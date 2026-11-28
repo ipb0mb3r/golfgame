@@ -36,8 +36,9 @@ export default makeMdwHole({
   // climbing west round the hill to the green's front
   fairwayShapes: [{ pts: [[-5, -28], [5, -28], [14, -90], [24, -150], [28, -188], [22, -220], [6, -238], [-16, -248], [-38, -256], [-56, -262], [-64, -262], [-66, -248], [-54, -232], [-36, -224], [-18, -216], [-7, -205], [-3, -182], [-4, -140], [-6, -90]] }],
   bunkers: [
-    // the inside of the corner, under the wood: a drive that only half cuts the corner
-    { cx: -12, cz: -194, rx: 7, rz: 7, rot: 0.2, wob: 0.12, seed: 82, depth: 1.1 },
+    // the inside of the corner, under the wood: a drive that only half cuts the corner. Owner (2026-11-28): bigger
+    // toward the second leg, so switching to the Driver to cut the corner is a real challenge
+    { cx: -12, cz: -194, rx: 7, rz: 7, rot: 0.2, wob: 0.12, seed: 82, depth: 1.1, blend: 0.5, lobes: [{ cx: -11, cz: -206, rx: 6, rz: 6 }] },
     // the far edge of the second leg: a brave drive that runs long or right
     { cx: -10, cz: -249, rx: 10, rz: 5.5, rot: 0.35, wob: 0.12, seed: 87, depth: 1.1 },
     // the outside of the corner: the safe drive that runs too far

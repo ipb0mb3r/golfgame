@@ -209,6 +209,8 @@ test('mdw-08: the green is on the hilltop; only a full, straight Driver over the
     const e = shot(startAt(h), { ...o, club: 'driver' });
     assert.ok(e.surface !== 'fairway' && e.ev !== 'penalty', `a brave miss ${JSON.stringify(o)} ends on the ${e.surface}`);
   }
+  // owner (2026-11-28): the corner bunker reaches up toward the second leg: a Driver that cuts the corner short finds it
+  assert.equal(shot(startAt(h), { at: { x: -10, z: -215 }, club: 'driver', power: 0.94 }).surface, 'sand');
   // the pitch up from the corner holds the hilltop green
   assert.equal(shot(startAt(h, { x: 10, z: -195 }), { at: { x: -88, z: -264 } }).surface, 'green');
 });
