@@ -276,6 +276,18 @@ export const SCENARIOS = {
     hole: 'mdw-08', ball: { x: 10, z: -195 }, strokes: 1, seed: 2803, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Meadows 8: up to the hilltop', text: 'The safe drive, at the corner: a pitch of about 120 m up the hill to the green on top, under the windmill.',
   },
+  'mdw9-over-the-lake': {
+    hole: 'mdw-09', ball: { x: 6, z: -252 }, aimAt: { x: -106, z: -405 }, strokes: 1, seed: 2901, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: over the lake in two', text: 'After a good drive, about 190 m: a 3 Wood straight over the lake\'s bay reaches the green in two. Come up short and it is wet.',
+  },
+  'mdw9-layup': {
+    hole: 'mdw-09', ball: { x: -2, z: -419 }, strokes: 2, seed: 2902, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: the lay-up', text: 'Laid up on the right shore: a pitch of about 105 m along the lake to the green by the water.',
+  },
+  'mdw9-apron': {
+    hole: 'mdw-09', ball: { x: -101, z: -390 }, strokes: 2, seed: 2903, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Meadows 9: between the lake and the green', text: 'A second shot that just made it over the water: a chip of about 16 m from the bank onto the green.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.
