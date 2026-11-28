@@ -192,20 +192,26 @@ test('mdw-07: the green tilts hard (about 3–4 %), gentler at the cup; a putt a
   assert.ok(e.toCup > 1.2, `a 13 m putt across the tilt, aimed straight, ends ${e.toCup.toFixed(1)} m away`);
 });
 
-// Hole 8 (owner's pick B, 2026-11-28): round the shoulder of a hill to a hilltop green
-test('mdw-08: the green is on the hilltop; over the shoulder a full Driver leaves a short pitch, a weaker one finds the bunker; the safe drive leaves a longer pitch', () => {
+// Hole 8 (owner's pick B, 2026-11-28): round the shoulder of a hill to a hilltop green. Redo (owner, same day: the
+// patch of fairway on the shoulder "seems unnatural" and was "way too easy"; pick A): a clean dogleg, a small wood on
+// the shoulder that the brave drive flies
+test('mdw-08: the green is on the hilltop; only a full, straight Driver over the wood reaches the second leg; the safe drive leaves a longer pitch', () => {
   const h = HOLES['mdw-08'];
   assert.ok(h.heightAt(-82, -258) - h.heightAt(10, -180) > 7, 'the green sits well above the corner');
   const safe = shot(startAt(h));
   assert.equal(safe.surface, 'fairway');
-  const brave = shot(startAt(h), { at: { x: -46, z: -205 }, club: 'driver', power: 1 });
+  const at = { x: -20, z: -222 };
+  const brave = shot(startAt(h), { at, club: 'driver', power: 1 });
   assert.equal(brave.surface, 'fairway');
-  assert.ok(brave.toCup < 85 && brave.toCup < safe.toCup - 40, `brave ${brave.toCup.toFixed(0)} m, safe ${safe.toCup.toFixed(0)} m from the cup`);
-  assert.equal(shot(startAt(h), { at: { x: -46, z: -205 }, club: 'driver', power: 0.92 }).surface, 'sand', 'a brave drive that comes up short finds the shoulder bunker');
+  assert.ok(brave.toCup < safe.toCup - 40, `brave ${brave.toCup.toFixed(0)} m, safe ${safe.toCup.toFixed(0)} m from the cup`);
+  // not too easy (owner): a little short, left into the wood, or right and long all miss the fairway (never a penalty)
+  for (const o of [{ at, power: 0.94 }, { at: { x: -36, z: -232 }, power: 1 }, { at: { x: -10, z: -215 }, power: 1 }]) {
+    const e = shot(startAt(h), { ...o, club: 'driver' });
+    assert.ok(e.surface !== 'fairway' && e.ev !== 'penalty', `a brave miss ${JSON.stringify(o)} ends on the ${e.surface}`);
+  }
   // the pitch up from the corner holds the hilltop green
-  assert.equal(shot(startAt(h, { x: 10, z: -195 }), { at: CUP8 }).surface, 'green');
+  assert.equal(shot(startAt(h, { x: 10, z: -195 }), { at: { x: -88, z: -264 } }).surface, 'green');
 });
-const CUP8 = { x: -88, z: -264 };
 
 // S24 deep rough (owner, 2026-11-24): on mdw-02's left, too far from the fairway is a punch-out; the brave gap stays open
 test('mdw-02: a drive pulled well left of the fairway ends in deep rough; the brave gap and the fairway stay clear of it', () => {
