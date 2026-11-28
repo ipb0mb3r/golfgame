@@ -8,7 +8,7 @@ import { holeLength } from '../src/core/vec.js';
 import { shot, startAt, layup } from './mtn.test.js';
 
 // The plan: [par, length m, difficulty]
-const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 518, 3] };
+const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 520, 3] };
 const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES §4
 
 test('Buttercup Meadows: every hole validates, is dressed in meadow-day, and has its plan par, length and difficulty', () => {
@@ -215,15 +215,19 @@ test('mdw-08: the green is on the hilltop; only a full, straight Driver over the
   assert.equal(shot(startAt(h, { x: 10, z: -195 }), { at: { x: -88, z: -264 } }).surface, 'green');
 });
 
-// Hole 9 (owner's pick A, 2026-11-28): the finale, a par 5 curving left round the lake
+// Hole 9 (owner's pick A, 2026-11-28): the finale, a par 5 curving left round the lake. Redone from the owner's
+// sketch (same day: "the sharp left hook is unnatural"): one long fairway up the right with a big rounded end, a
+// much bigger lake, a bunker between the lake and the green
 test('mdw-09: no water off the tee; after a good drive a 3 Wood over the bay reaches in two, a weak one is wet; the lay-up up the right shore leaves a pitch', () => {
   const h = HOLES['mdw-09'], cup = { x: -106, z: -405 };
   for (const at of [{ x: -6, z: -245 }, { x: 10, z: -240 }, { x: 20, z: -245 }]) assert.equal(shot(startAt(h), { at, club: 'driver', power: 1 }).surface, 'fairway');
   const good = { x: 6, z: -252 };
-  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.9 }).surface, 'green');
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.95 }).surface, 'green');
+  // owner's sketch: the bunker between the lake and the green catches a brave shot that only just clears the water
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.88 }).surface, 'sand');
   assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.75 }).ev, 'penalty', 'a weak brave second shot finds the lake');
   const safe = startAt(h); shot(safe);
-  const lay = layup(safe, { x: -4, z: -415 });
+  const lay = layup(safe, { x: 4, z: -410 });
   assert.equal(lay.surface, 'fairway');
   assert.equal(shot(safe, { at: cup }).surface, 'green');
   // the lake is big, and the green sits by it

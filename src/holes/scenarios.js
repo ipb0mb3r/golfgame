@@ -278,15 +278,15 @@ export const SCENARIOS = {
   },
   'mdw9-over-the-lake': {
     hole: 'mdw-09', ball: { x: 6, z: -252 }, aimAt: { x: -106, z: -405 }, strokes: 1, seed: 2901, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Meadows 9: over the lake in two', text: 'After a good drive, about 190 m: a 3 Wood straight over the lake\'s bay reaches the green in two. Come up short and it is wet.',
+    name: 'Meadows 9: over the lake in two', text: 'After a good drive, about 190 m: a full 3 Wood straight over the big lake reaches the green in two. Just short is the bunker in front of the green; well short is wet.',
   },
   'mdw9-layup': {
-    hole: 'mdw-09', ball: { x: -2, z: -419 }, strokes: 2, seed: 2902, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Meadows 9: the lay-up', text: 'Laid up on the right shore: a pitch of about 105 m along the lake to the green by the water.',
+    hole: 'mdw-09', ball: { x: 4, z: -420 }, strokes: 2, seed: 2902, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: the lay-up', text: 'Laid up in the big rounded end of the fairway: a pitch of about 110 m across to the green, the lake on the left.',
   },
   'mdw9-apron': {
-    hole: 'mdw-09', ball: { x: -101, z: -390 }, strokes: 2, seed: 2903, wind: { x: 0, z: 0 }, lie: 'rough',
-    name: 'Meadows 9: between the lake and the green', text: 'A second shot that just made it over the water: a chip of about 16 m from the bank onto the green.',
+    hole: 'mdw-09', ball: { x: -102, z: -393 }, strokes: 2, seed: 2903, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 9: the bunker by the water', text: 'A second shot that only just cleared the lake, in the bunker between the water and the green: about 14 m to the flag.',
   },
 };
 
