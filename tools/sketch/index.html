@@ -35,25 +35,33 @@
   #msg { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #000c; color: #fff; padding: 6px 12px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity .3s; max-width: 80%; }
   #msg.show { opacity: 1; }
   .grow { flex: 1; }
+  #hint { position: absolute; left: 8px; bottom: 6px; right: 8px; background: #000a; color: #fff; padding: 4px 10px; border-radius: 6px; pointer-events: none; font-size: 12px; }
+  #ask { position: absolute; z-index: 5; width: 220px; }
+  #ask input { width: 100%; box-shadow: 0 2px 10px #0008; border-color: var(--hi); }
+  .leg { display: flex; align-items: center; gap: 6px; padding: 1px 2px; }
+  .leg.off span:not(.sw) { opacity: .45; text-decoration: line-through; }
+  .leg.off .sw { opacity: .35; }
+  .eye { background: none; border: 0; color: var(--text); cursor: pointer; padding: 2px; line-height: 0; border-radius: 4px; }
+  .eye:hover { background: #ffffff18; }
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <b>Course sketch</b>
+    <label title="The colours and the pieces the markers offer come from this biome set">Biome <select id="biomeSel"></select></label>
     <select id="holeSel" title="Open a real hole"><option value="">Open a hole…</option></select>
     <button class="b" id="newBtn" title="Start an empty sketch">New</button>
     <span class="grow"></span>
     <button class="b" id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
     <button class="b" id="redoBtn" title="Redo (Ctrl+Y)">Redo</button>
-    <label><input type="checkbox" id="bgChk" checked> Hole background</label>
     <button class="b" id="copyBtn" title="Copy the sketch as JSON">Copy</button>
     <button class="b" id="dlBtn" title="Download the sketch as a .json file">Download .json</button>
     <button class="b" id="impBtn" title="Load a sketch .json file">Import .json</button>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
   </header>
   <nav id="tools"></nav>
-  <div id="wrap"><canvas id="cv"></canvas><div id="msg"></div></div>
+  <div id="wrap"><canvas id="cv"></canvas><div id="hint"></div><div id="msg"></div></div>
   <aside id="side"></aside>
   <footer id="foot"></footer>
 </div>

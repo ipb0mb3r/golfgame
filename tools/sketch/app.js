@@ -1,21 +1,30 @@
-// CS1: the course sketch tool's page (canvas, mouse, keyboard). All logic that can run without the DOM is in
+// CS1 / CS1b: the course sketch tool's page (canvas, mouse, keyboard). All logic that can run without the DOM is in
 // sketch-core.js (tested). Never part of the game: it only reads the hole files and the Meadow set.
-import { KINDS, newSketch, rounded, shapeArea, holeLengths, nearestEdge, toFile, fromFile, canonical, TREE_CANOPY, polyLength } from './sketch-core.js';
+import {
+  KINDS, ROLES, newSketch, upgradeSketch, rounded, shapeArea, holeLengths, nearestEdge, toFile, fromFile, canonical, polyLength, pointInPoly,
+  realBiomes, biomeOf, palette, rolePieces, markerInfo, herdSpots, CLUMP_DEFAULT_R, moveShape, outlineDistance,
+  BAG, lieAt, reachFor, aimAngle, chainClick, ROLL_BAND,
+} from './sketch-core.js';
 import { loadHoleSketch } from './hole-load.js';
 import { HOLES, MDW, MTN } from '../../src/holes/sets.js';
-import meadow from '../../src/biomes/meadow-day.js';
+import { BIOMES } from '../../src/biomes/index.js';
+import { CLUBS } from '../../src/core/clubs.js';
 
-const PAL = meadow.palette;
+let PAL = palette('meadow-day'), biomeId = 'meadow-day'; // the canvas colours: the chosen biome set's palette
 const STORE = 'pocket-links-sketch-v1';
 const HOLES_URL = new URL('../../src/holes/', import.meta.url).href;
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
 
 // ---- state ----
 let sk = newSketch();
 let view = { s: 2, ox: 0, oy: 0 }; // px per m; screen = o + world * s (z grows down the screen: the tee at the bottom)
 let tool = 'select', draft = null, sel = null, drag = null, cursor = null, spaceDown = false;
 let undo = [], redo = [], bg = null;
+const hidden = new Set(); // legend layers switched off (the eye)
+const reach = { chain: [], club: 'all' }; // the reach tool: the shots clicked so (spot + lie), the club picker
+const vis = layer => !hidden.has(layer);
 
 const colour = k => PAL[KINDS[k]?.colour] ?? '#888';
 const W2S = (x, z) => [view.ox + x * view.s, view.oy + z * view.s];
@@ -23,18 +32,29 @@ const S2W = (px, py) => [(px - view.ox) / view.s, (py - view.oy) / view.s];
 const snap = v => Math.round(v * 2) / 2; // points sit on a 0.5 m grid
 
 // ---- tools ----
-const PROPS = meadow.bigProps ?? []; // the pieces the Meadow set offers (read from the set)
-const FENCE_ID = meadow.fences?.[0] ?? 'railFence';
-const TOOLS = [
+const FENCE_ID = () => BIOMES[biomeId].fences?.[0] ?? 'railFence';
+const TOOLS = () => [
   ['Edit', [['select', 'Select / move', null, 'V']]],
   ['Shapes', Object.keys(KINDS).map(k => [k, KINDS[k].label, colour(k)])],
-  ['Points', [['tee', 'Tee (move it)', PAL.tee], ['cup', 'Cup', PAL.accent], ['tree', 'Tree (oak)', PAL.leaf], ...PROPS.map(id => [`prop:${id}`, id[0].toUpperCase() + id.slice(1), PAL.propSnow])]],
+  ['Points', [['tee', 'Tee (move it)', PAL.tee], ['cup', 'Cup', PAL.accent],
+    ...Object.entries(ROLES).map(([r, R]) => [`marker:${r}`, R.label, PAL[R.colour]])]],
   ['Height notes', [['note', 'Note pin', '#fff'], ['arrow', 'Slope arrow (high → low)', '#ff8a3a']]],
+  ['View aid', [['reach', 'Reach rings', '#ffffff', 'R']]],
 ];
+const LAYERS = () => [
+  ...Object.keys(KINDS).map(k => ({ id: k, name: KINDS[k].label, col: colour(k) })),
+  ...Object.entries(ROLES).map(([r, R]) => ({ id: `m:${r}`, name: `${R.label} markers`, col: PAL[R.colour] })),
+  { id: 'notes', name: 'Notes and slope arrows', col: '#ff8a3a' },
+  { id: 'bg', name: bg ? 'Opened hole (faint background)' : 'Opened hole (none open)', col: PAL.fairwayA },
+  { id: 'reach', name: 'Reach rings', col: '#ffffff' },
+];
+const EYE = on => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">${on
+  ? '<path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/>'
+  : '<path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z" opacity=".35"/><path d="M2 14L14 2"/>'}</svg>`;
 function buildTools() {
   const nav = $('tools');
   nav.innerHTML = '';
-  for (const [title, list] of TOOLS) {
+  for (const [title, list] of TOOLS()) {
     const h = document.createElement('h4'); h.textContent = title; nav.append(h);
     for (const [id, label, col, key] of list) {
       const b = document.createElement('button');
@@ -44,17 +64,47 @@ function buildTools() {
       nav.append(b);
     }
   }
+  const lh = document.createElement('h4'); lh.textContent = 'Legend (eye = show / hide)'; nav.append(lh);
+  for (const L of LAYERS()) {
+    const row = document.createElement('div');
+    row.className = 'leg' + (hidden.has(L.id) ? ' off' : '');
+    row.innerHTML = `<button class="eye" title="Show / hide">${EYE(!hidden.has(L.id))}</button><span class="sw" style="background:${L.col}"></span><span>${L.name}</span>`;
+    row.querySelector('.eye').onclick = () => { hidden.has(L.id) ? hidden.delete(L.id) : hidden.add(L.id); if (sel && !layerShown(selLayer())) sel = null; buildTools(); side(); draw(); };
+    nav.append(row);
+  }
   const help = document.createElement('div');
   help.className = 'help';
   help.innerHTML = `<h4>How</h4>Shape pens: click to add points. <kbd>Enter</kbd> or double-click finishes, <kbd>Esc</kbd> cancels, <kbd>Backspace</kbd> removes the last point.<br><br>
-    Select: drag a point to move it, <kbd>Alt</kbd>+click (or double-click) an edge to add a point, <kbd>Del</kbd> deletes the point (or the whole thing).<br><br>
+    Select: drag a point to move it, drag inside the selected shape (or <kbd>Shift</kbd>+drag) to move all of it, double-click an edge (or <kbd>Alt</kbd>+click) to add a point, <kbd>Del</kbd> deletes the point (or the whole thing).<br><br>
     Pan: drag empty space, middle mouse or <kbd>Space</kbd>+drag. Zoom: wheel.<br><br><kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Y</kbd> redo. Saved in this browser automatically.`;
   nav.append(help);
+}
+const selLayer = () => (!sel ? null : sel.type === 'shape' ? sk.shapes[sel.i]?.kind : sel.type === 'marker' ? `m:${sk.markers[sel.i]?.role}` : ['note', 'arrow'].includes(sel.type) ? 'notes' : null);
+const layerShown = l => !l || vis(l);
+const HINTS = {
+  closed: 'click to add points · click the first dot or Enter to close · Esc to cancel · Backspace removes the last point',
+  open: 'click to add points · Enter or double-click to finish · Esc to cancel · Backspace removes the last point',
+  select: 'click a shape or pin · drag a point to move it · drag inside the selected shape (or Shift+drag) to move all of it · double-click an edge to add a point · Del deletes',
+  reach: 'click a spot to see what each club reaches from there · click inside a ring for the next shot · Esc or "Clear shots" starts over',
+  place: 'click to place it · then use Select (V) to move or change it',
+  note: 'click where the note goes, type the text, Enter to save · Esc cancels',
+  arrow: 'drag from the HIGH end to the LOW end of the slope · then type the drop in metres (optional)',
+};
+function hintText() {
+  if (KINDS[tool]) return KINDS[tool].closed ? HINTS.closed : HINTS.open;
+  if (tool === 'select') return HINTS.select;
+  return HINTS[tool] ?? HINTS.place;
 }
 function setTool(id) {
   if (draft) finishDraft();
   tool = id;
-  buildTools(); draw();
+  buildTools(); side(); draw();
+}
+// the biome: the canvas colours and the pieces the markers offer come from this set
+function syncBiome() {
+  biomeId = biomeOf(sk); PAL = palette(biomeId);
+  $('biomeSel').value = biomeId;
+  repaintBg(); buildTools();
 }
 
 // ---- undo / autosave ----
@@ -67,7 +117,7 @@ function undoRedo(from, to) {
   if (!from.length) return;
   to.push(JSON.stringify(sk));
   sk = JSON.parse(from.pop());
-  sel = null; draft = null; saved();
+  sel = null; draft = null; syncBiome(); saved();
 }
 
 // ---- drawing a new shape ----
@@ -82,7 +132,7 @@ function finishDraft() {
     if (old >= 0) { sk.shapes.splice(old, 1); toast(`Replaced the old ${KINDS[d.kind].label.toLowerCase()} (one per hole)`); }
   }
   const sh = { kind: d.kind, pts: d.pts };
-  if (d.kind === 'fence') sh.id = FENCE_ID;
+  if (d.kind === 'fence') sh.id = FENCE_ID();
   sk.shapes.push(sh);
   sel = { type: 'shape', i: sk.shapes.length - 1 };
   saved();
@@ -91,14 +141,7 @@ function finishDraft() {
 // ---- hit tests (screen px) ----
 const HIT = 9;
 function near(px, py, x, z, r = HIT) { const [sx, sy] = W2S(x, z); return Math.hypot(sx - px, sy - py) <= r; }
-function inside(poly, x, z) {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [ax, az] = poly[j], [bx, bz] = poly[i];
-    if ((az > z) !== (bz > z) && x < ax + (z - az) / (bz - az) * (bx - ax)) c = !c;
-  }
-  return c;
-}
+const inside = pointInPoly;
 function hitTest(px, py) {
   const [x, z] = S2W(px, py);
   // the selected shape's points first
@@ -108,28 +151,30 @@ function hitTest(px, py) {
   }
   if (near(px, py, ...sk.tee)) return { type: 'tee' };
   if (sk.cup && near(px, py, ...sk.cup)) return { type: 'cup' };
-  for (let i = sk.arrows.length - 1; i >= 0; i--) {
-    if (near(px, py, ...sk.arrows[i].to)) return { type: 'arrow', i, end: 'to' };
-    if (near(px, py, ...sk.arrows[i].from)) return { type: 'arrow', i, end: 'from' };
+  if (vis('notes')) {
+    for (let i = sk.arrows.length - 1; i >= 0; i--) {
+      if (near(px, py, ...sk.arrows[i].to)) return { type: 'arrow', i, end: 'to' };
+      if (near(px, py, ...sk.arrows[i].from)) return { type: 'arrow', i, end: 'from' };
+    }
+    for (let i = sk.notes.length - 1; i >= 0; i--) if (near(px, py, sk.notes[i].x, sk.notes[i].z, 11)) return { type: 'note', i };
   }
-  for (let i = sk.notes.length - 1; i >= 0; i--) if (near(px, py, sk.notes[i].x, sk.notes[i].z, 11)) return { type: 'note', i };
-  for (let i = sk.props.length - 1; i >= 0; i--) if (near(px, py, sk.props[i].x, sk.props[i].z, 11)) return { type: 'prop', i };
-  for (let i = sk.trees.length - 1; i >= 0; i--) {
-    const t = sk.trees[i];
-    if (near(px, py, t.x, t.z, Math.max(HIT, TREE_CANOPY[t.kind ?? 'oak'] * t.s * view.s))) return { type: 'tree', i };
+  for (let i = sk.markers.length - 1; i >= 0; i--) {
+    const m = sk.markers[i];
+    if (vis(`m:${m.role}`) && near(px, py, m.x, m.z, Math.max(11, markerInfo(m, biomeId).radius * view.s * 0.5))) return { type: 'marker', i };
   }
   // any shape's raw points (so a point can be grabbed without selecting first), then lines, then the smallest area
   for (let i = sk.shapes.length - 1; i >= 0; i--) {
     const s = sk.shapes[i];
+    if (!vis(s.kind)) continue;
     for (let k = 0; k < s.pts.length; k++) if (near(px, py, s.pts[k][0], s.pts[k][1], 6)) return { type: 'shape', i, pt: k };
   }
   for (let i = sk.shapes.length - 1; i >= 0; i--) {
     const s = sk.shapes[i];
-    if (!KINDS[s.kind].closed && nearestEdge(s.pts, x, z, false).d * view.s < HIT) return { type: 'shape', i };
+    if (vis(s.kind) && !KINDS[s.kind].closed && nearestEdge(s.pts, x, z, false).d * view.s < HIT) return { type: 'shape', i };
   }
   let best = null, area = Infinity;
   sk.shapes.forEach((s, i) => {
-    if (!KINDS[s.kind].closed) return;
+    if (!KINDS[s.kind].closed || !vis(s.kind)) return;
     const r = rounded(s);
     if (inside(r, x, z)) { const a = shapeArea(s); if (a < area) { area = a; best = { type: 'shape', i }; } }
   });
@@ -141,7 +186,7 @@ function posOf(h) {
   if (h.type === 'cup') return sk.cup;
   if (h.type === 'arrow') return sk.arrows[h.i][h.end ?? 'from'];
   if (h.type === 'shape') return sk.shapes[h.i].pts[h.pt];
-  const o = h.type === 'tree' ? sk.trees[h.i] : h.type === 'prop' ? sk.props[h.i] : sk.notes[h.i];
+  const o = h.type === 'marker' ? sk.markers[h.i] : sk.notes[h.i];
   return [o.x, o.z];
 }
 function setPos(h, x, z) {
@@ -149,7 +194,7 @@ function setPos(h, x, z) {
   else if (h.type === 'cup') sk.cup = [x, z];
   else if (h.type === 'arrow') sk.arrows[h.i][h.end] = [x, z];
   else if (h.type === 'shape') { const s = sk.shapes[h.i]; s.pts[h.pt] = [x, z]; delete s.blob; }
-  else { const o = h.type === 'tree' ? sk.trees[h.i] : h.type === 'prop' ? sk.props[h.i] : sk.notes[h.i]; o.x = x; o.z = z; }
+  else { const o = h.type === 'marker' ? sk.markers[h.i] : sk.notes[h.i]; o.x = x; o.z = z; }
 }
 
 // ---- mouse ----
@@ -168,31 +213,42 @@ cv.addEventListener('mousedown', e => {
     draft.pts.push([x, z]); draw(); return;
   }
   if (tool === 'tee' || tool === 'cup') { change(); sk[tool] = [x, z]; sel = { type: tool }; saved(); return; }
-  if (tool === 'tree') { change(); sk.trees.push({ x, z, s: 1.2, kind: 'oak' }); sel = { type: 'tree', i: sk.trees.length - 1 }; saved(); return; }
-  if (tool.startsWith('prop:')) {
-    const id = tool.slice(5);
-    change(); sk.props.push({ id, x, z, turn: 0, scale: 1 }); sel = { type: 'prop', i: sk.props.length - 1 }; saved(); return;
+  if (tool === 'reach') { reach.chain = chainClick(sk, reach.chain, x, z, reachClubs()); side(); draw(); return; }
+  if (tool.startsWith('marker:')) {
+    const role = tool.slice(7), m = { role, piece: null, x, z };
+    if (role === 'tree') m.s = 1;
+    else if (role === 'clump') m.r = CLUMP_DEFAULT_R;
+    else { m.turn = 0; m.scale = 1; if (role === 'animals') m.count = 3; }
+    change(); sk.markers.push(m); sel = { type: 'marker', i: sk.markers.length - 1 }; saved(); return;
   }
   if (tool === 'note') {
-    const text = prompt('Note for the course designer (e.g. "green tilts down-left"):');
-    if (text) { change(); sk.notes.push({ x, z, text }); sel = { type: 'note', i: sk.notes.length - 1 }; saved(); }
+    askText(px, py, 'Note for the course designer', '', text => { if (text) { change(); sk.notes.push({ x, z, text }); sel = { type: 'note', i: sk.notes.length - 1 }; saved(); } });
     return;
   }
   if (tool === 'arrow') { drag = { arrow: { from: [x, z], to: [x, z] } }; return; }
   // select tool
   const h = hitTest(px, py);
-  if ((e.altKey || e.detail >= 2) && sel?.type === 'shape' && !(h && h.pt != null)) {
-    const s = sk.shapes[sel.i], ne = nearestEdge(s.pts, wx, wz, KINDS[s.kind].closed);
-    if (ne.index > 0 && ne.d * view.s < 14) {
-      change(); s.pts.splice(ne.index, 0, [x, z]); delete s.blob;
-      sel = { type: 'shape', i: sel.i, pt: ne.index };
-      drag = { hit: sel, moved: true }; saved(); return;
+  const selShape = sel?.type === 'shape' ? sk.shapes[sel.i] : null;
+  // a click on the outline of the selected shape (QA B1) keeps it selected, and a double-click / Alt+click there adds a point
+  const onOutline = selShape && vis(selShape.kind) && !(h && h.pt != null) && outlineDistance(selShape, wx, wz) * view.s < 14;
+  if (onOutline && (!h || (h.type === 'shape' && h.pt == null))) {
+    if (e.altKey || e.detail >= 2) {
+      const ne = nearestEdge(selShape.pts, wx, wz, KINDS[selShape.kind].closed);
+      if (ne.index > 0) {
+        change(); selShape.pts.splice(ne.index, 0, [x, z]); delete selShape.blob;
+        sel = { type: 'shape', i: sel.i, pt: ne.index };
+        drag = { hit: sel, moved: true }; saved(); return;
+      }
     }
+    drag = null; return;
   }
   if (!h) { sel = null; drag = { pan: true, px, py, ox: view.ox, oy: view.oy }; side(); draw(); return; }
+  const wasSel = sel?.type === 'shape' && sel.i === h.i;
   sel = h;
-  // a shape's body (no point) is selected but not moved: points move one by one
-  drag = h.type === 'shape' && h.pt == null ? null : { hit: h, moved: false, px, py };
+  if (h.type === 'shape' && h.pt == null) {
+    // a shape's body: drag it whole when it was already selected (or with Shift); else it is only selected (points move one by one)
+    drag = wasSel || e.shiftKey ? { whole: h.i, orig: clone(sk.shapes[h.i]), start: [x, z], moved: false, px, py } : null;
+  } else drag = { hit: h, moved: false, px, py };
   side(); draw();
 });
 addEventListener('mousemove', e => {
@@ -200,6 +256,12 @@ addEventListener('mousemove', e => {
   cursor = S2W(px, py);
   if (drag?.pan) { view.ox = drag.ox + px - drag.px; view.oy = drag.oy + py - drag.py; }
   else if (drag?.arrow) drag.arrow.to = [snap(cursor[0]), snap(cursor[1])];
+  else if (drag?.whole != null) {
+    if (!drag.moved) { if (Math.hypot(px - drag.px, py - drag.py) < 3) return; change(); drag.moved = true; }
+    const s = sk.shapes[drag.whole];
+    Object.assign(s, clone(drag.orig));
+    moveShape(s, snap(cursor[0]) - drag.start[0], snap(cursor[1]) - drag.start[1]);
+  }
   else if (drag?.hit) {
     if (!drag.moved) {
       if (Math.hypot(px - drag.px, py - drag.py) < 3) return;
@@ -212,15 +274,19 @@ addEventListener('mousemove', e => {
 addEventListener('mouseup', () => {
   if (drag?.arrow) {
     const a = drag.arrow;
+    drag = null;
     if (Math.hypot(a.to[0] - a.from[0], a.to[1] - a.from[1]) >= 2) {
-      const d = prompt('Drop from the high end to the low end, in metres (leave empty if you don\'t know):', '');
       change();
-      sk.arrows.push({ ...a, ...(d && Number.isFinite(+d) ? { drop: +d } : {}) });
+      const arrow = { ...a };
+      sk.arrows.push(arrow);
       sel = { type: 'arrow', i: sk.arrows.length - 1 };
-    }
-    drag = null; saved(); return;
+      const [sx, sy] = W2S(...a.to);
+      saved();
+      askText(sx + 8, sy, 'Drop from high to low (m), optional', '', v => { if (v !== '' && Number.isFinite(+v)) { arrow.drop = +v; saved(); } });
+    } else saved();
+    return;
   }
-  if (drag?.hit && drag.moved) saved();
+  if ((drag?.hit || drag?.whole != null) && drag.moved) saved();
   drag = null;
 });
 cv.addEventListener('wheel', e => {
@@ -240,10 +306,11 @@ addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); undoRedo(redo, undo); return; }
   if (e.key === ' ') { spaceDown = true; e.preventDefault(); return; }
   if (e.key === 'Enter') { finishDraft(); return; }
-  if (e.key === 'Escape') { draft = null; sel = null; side(); draw(); return; }
+  if (e.key === 'Escape') { if (tool === 'reach' && reach.chain.length) reach.chain = []; else { draft = null; sel = null; } side(); draw(); return; }
   if (e.key === 'Backspace' && draft) { draft.pts.pop(); if (!draft.pts.length) draft = null; draw(); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); deleteSel(); return; }
   if (k === 'v') setTool('select');
+  if (k === 'r') setTool('reach');
 });
 addEventListener('keyup', e => { if (e.key === ' ') spaceDown = false; });
 function deleteSel() {
@@ -256,7 +323,7 @@ function deleteSel() {
     if (sh.pts.length > min) { sh.pts.splice(s.pt, 1); delete sh.blob; sel = { type: 'shape', i: s.i }; saved(); return; }
     sk.shapes.splice(s.i, 1);
   } else if (s.type === 'shape') sk.shapes.splice(s.i, 1);
-  else ({ tree: sk.trees, prop: sk.props, note: sk.notes, arrow: sk.arrows })[s.type].splice(s.i, 1);
+  else ({ marker: sk.markers, note: sk.notes, arrow: sk.arrows })[s.type].splice(s.i, 1);
   sel = null; saved();
 }
 
@@ -270,10 +337,36 @@ function field(label, value, onset, type = 'number', step = 0.1) {
   l.append(inp);
   return l;
 }
+function choice(label, options, value, onset) {
+  const l = document.createElement('label'); l.textContent = label;
+  const sel = document.createElement('select');
+  for (const [v, t] of options) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
+  sel.value = value;
+  sel.onchange = () => { change(); onset(sel.value); saved(); };
+  l.append(sel);
+  return l;
+}
+const reachClubs = () => (reach.club === 'all' ? BAG : [reach.club]);
+function reachPanel(el, add) {
+  const h = document.createElement('h4'); h.textContent = 'Reach'; el.append(h);
+  const pick = choice('Club', [['all', 'All clubs'], ...BAG.map(id => [id, `${CLUBS[id].name} (${CLUBS[id].carry} m)`])], reach.club, v => { reach.club = v; });
+  pick.querySelector('select').onchange = e => { reach.club = e.target.value; side(); draw(); };
+  el.append(pick);
+  if (!reach.chain.length) add('Click a spot on the drawing. The lie there (fairway, rough, bunker, deep rough, green) comes from what you drew, and caps each club the way the game does.');
+  reach.chain.forEach((c, i) => {
+    const R = reachFor(c.lie, reachClubs());
+    add(`<b>Shot ${i + 1}</b> · ${R.name}` + (R.shot ? ` · power cap ${Math.round(R.cap * 100)}%` : ' · no shot from here') + ` <span style="color:var(--dim)">(${c.x}, ${c.z})</span>`);
+  });
+  const b = document.createElement('button'); b.className = 'b'; b.textContent = 'Clear shots (Esc)';
+  b.onclick = () => { reach.chain = []; side(); draw(); };
+  el.append(b);
+  add(`Flat ground: real slopes change the distance. Rings = carry. The faint band beyond = a typical roll (+${Math.round(ROLL_BAND * 100)}%, a rough figure). The shaded cone = a full left / right curve, aimed at the cup. Reach is a view aid: it is not saved in the file.`);
+}
 function side() {
   const el = $('side');
   el.innerHTML = '';
   const add = html => { const d = document.createElement('div'); d.className = 'help'; d.innerHTML = html; el.append(d); return d; };
+  if (tool === 'reach') reachPanel(el, add);
   const h = document.createElement('h4'); h.textContent = 'Selected'; el.append(h);
   if (!sel) add('Nothing. Click a shape, a point or a pin with Select (V).');
   else if (sel.type === 'shape') {
@@ -283,15 +376,20 @@ function side() {
       (s.blob ? '<br><i>The hole\'s exact blob; moving a point turns it into an outline.</i>' : '') +
       (s.from === 'strip' ? '<br><i>Approximate outline of a centre line in the hole file.</i>' : ''));
     if (s.kind === 'fence') el.append(field('Fence piece', s.id, v => { s.id = v; }, 'text'));
-  } else if (sel.type === 'tree') {
-    const t = sk.trees[sel.i];
-    add(`<b>Tree (${t.kind})</b> at ${t.x}, ${t.z}`);
-    el.append(field('Size (1 = canopy ' + TREE_CANOPY[t.kind] + ' m radius)', t.s, v => { t.s = v ?? 1; }));
-  } else if (sel.type === 'prop') {
-    const p = sk.props[sel.i];
-    add(`<b>${p.id}</b> at ${p.x}, ${p.z}`);
-    el.append(field('Turn (radians, 0 = faces the tee)', p.turn, v => { p.turn = v ?? 0; }));
-    el.append(field('Scale', p.scale, v => { p.scale = v ?? 1; }));
+  } else if (sel.type === 'marker') {
+    const m = sk.markers[sel.i], R = ROLES[m.role], info = markerInfo(m, biomeId);
+    add(`<b>${R.label}</b> at ${m.x}, ${m.z}<br>Drawn at its real footprint: radius <b>${info.radius.toFixed(1)} m</b> (${(info.radius * 2).toFixed(0)} m across)` +
+      (!m.piece ? `<br><i>${info.noPiece ? `This biome has no ${R.label.toLowerCase()} piece: drawn at a default size.` : 'Designer picks: drawn at the largest piece of this role in the biome.'}</i>` : '') +
+      (!info.offered ? `<br><i>${m.piece} is not in this biome's set.</i>` : ''));
+    const pieces = rolePieces(biomeId, m.role);
+    el.append(choice('Lock to piece (optional)', [['', 'Designer picks'], ...(m.piece && !pieces.includes(m.piece) ? [[m.piece, `${m.piece} (not in this biome)`]] : []), ...pieces.map(id => [id, id])], m.piece ?? '', v => { m.piece = v || null; }));
+    if (m.role === 'tree') el.append(field('Size (1 = the canopy radius of its piece)', m.s, v => { m.s = v ?? 1; }));
+    if (m.role === 'clump') el.append(field('Radius (m)', m.r, v => { m.r = v ?? CLUMP_DEFAULT_R; }));
+    if (m.role === 'animals') el.append(field('How many in the herd', m.count ?? 1, v => { m.count = Math.max(1, Math.round(v ?? 1)); }, 'number', 1));
+    if (['landmark', 'building', 'animals'].includes(m.role)) {
+      el.append(field('Scale', m.scale ?? 1, v => { m.scale = v ?? 1; }));
+      el.append(field('Turn (radians, 0 = faces the tee)', m.turn ?? 0, v => { m.turn = v ?? 0; }));
+    }
   } else if (sel.type === 'note') {
     const n = sk.notes[sel.i];
     el.append(field('Note text', n.text, v => { n.text = v; }, 'textarea'));
@@ -307,7 +405,7 @@ function side() {
   const count = k => sk.shapes.filter(s => s.kind === k).length;
   add((m.hole ? `From <b>${m.hole}</b> (${m.name ?? ''}, par ${m.par ?? '?'})<br>` : 'A new sketch<br>') +
     (L ? `Tee → cup: <b>${Math.round(L.straight)} m</b> straight` + (L.along ? `, <b>${Math.round(L.along)} m</b> along the play line` : '') : 'No cup yet') +
-    `<br>Fairways ${count('fairway')}, bunkers ${count('bunker')}, water ${count('water')}, deep rough ${count('deep')}, trees ${sk.trees.length}, props ${sk.props.length}, notes ${sk.notes.length + sk.arrows.length}` +
+    `<br>Fairways ${count('fairway')}, bunkers ${count('bunker')}, water ${count('water')}, deep rough ${count('deep')}, markers ${sk.markers.length}, notes ${sk.notes.length + sk.arrows.length}` +
     (m.skipped && Object.keys(m.skipped).length ? `<br><i>Not shown (not sketch shapes): ${Object.keys(m.skipped).join(', ')}.</i>` : ''));
   const list = document.createElement('div'); list.className = 'help';
   list.innerHTML = '<h4>Areas</h4>' + sk.shapes.map((s, i) => KINDS[s.kind].closed
@@ -331,7 +429,7 @@ function resize() {
 }
 function fit() {
   const r = cv.parentElement.getBoundingClientRect();
-  const pts = [sk.tee, ...(sk.cup ? [sk.cup] : []), ...sk.shapes.flatMap(s => s.pts), ...sk.props.map(p => [p.x, p.z]), ...sk.trees.map(t => [t.x, t.z])];
+  const pts = [sk.tee, ...(sk.cup ? [sk.cup] : []), ...sk.shapes.flatMap(s => s.pts), ...sk.markers.map(m => [m.x, m.z])];
   let x0 = Math.min(...pts.map(p => p[0])) - 30, x1 = Math.max(...pts.map(p => p[0])) + 30;
   let z0 = Math.min(...pts.map(p => p[1])) - 30, z1 = Math.max(...pts.map(p => p[1])) + 30;
   if (pts.length < 2) { x0 = -120; x1 = 120; z0 = -420; z1 = 40; }
@@ -348,7 +446,7 @@ function draw() {
   const w = cv.clientWidth, h = cv.clientHeight;
   ctx.fillStyle = PAL.farGround ?? '#223';
   ctx.fillRect(0, 0, w, h);
-  if (bg && $('bgChk').checked) {
+  if (bg && vis('bg')) {
     ctx.save(); ctx.globalAlpha = 0.45; ctx.imageSmoothingEnabled = true;
     const [x, y] = W2S(bg.x0, bg.z0);
     ctx.drawImage(bg.canvas, x, y, bg.w * bg.step * view.s, bg.h * bg.step * view.s);
@@ -379,6 +477,7 @@ function draw() {
   const order = sk.shapes.map((s, i) => i).sort((a, b) => ORDER.indexOf(sk.shapes[a].kind) - ORDER.indexOf(sk.shapes[b].kind));
   for (const i of order) {
     const s = sk.shapes[i], K = KINDS[s.kind], col = colour(s.kind);
+    if (!vis(s.kind)) continue;
     path(rounded(s), K.closed);
     if (K.closed) {
       ctx.fillStyle = col + (s.kind === 'land' ? 'cc' : s.kind === 'open' ? '40' : 'e6'); ctx.fill();
@@ -404,19 +503,9 @@ function draw() {
     ctx.strokeStyle = PAL.accent + '80'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5;
     path([sk.tee, play.pts[0]], false); ctx.stroke(); path([play.pts[play.pts.length - 1], sk.cup], false); ctx.stroke(); ctx.setLineDash([]);
   }
-  // trees, props
-  for (const t of sk.trees) {
-    const [x, y] = W2S(t.x, t.z);
-    ctx.beginPath(); ctx.arc(x, y, Math.max(3, TREE_CANOPY[t.kind ?? 'oak'] * t.s * view.s), 0, 2 * Math.PI);
-    ctx.fillStyle = PAL.leaf; ctx.fill(); ctx.strokeStyle = PAL.leafLow; ctx.lineWidth = 1.5; ctx.stroke();
-  }
-  for (const p of sk.props) {
-    const [x, y] = W2S(p.x, p.z);
-    ctx.fillStyle = p.id === 'cow' ? '#fff' : PAL.roof; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
-    ctx.beginPath(); p.id === 'cow' ? ctx.ellipse(x, y, 6, 4, -(p.turn ?? 0), 0, 2 * Math.PI) : ctx.rect(x - 6, y - 6, 12, 12);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.fillText(p.id, x + 8, y + 4);
-  }
+  // markers at their real footprint size
+  for (const m of sk.markers) if (vis(`m:${m.role}`)) drawMarker(m);
+  drawReach();
   // tee and cup
   ctx.fillStyle = PAL.tee; ctx.strokeStyle = '#000';
   ctx.fillRect(tx - 3.5 * view.s, ty - 4 * view.s, 7 * view.s, 8 * view.s); ctx.strokeRect(tx - 3.5 * view.s, ty - 4 * view.s, 7 * view.s, 8 * view.s);
@@ -429,7 +518,7 @@ function draw() {
     ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 2 * Math.PI); ctx.fill();
   }
   // height notes
-  const arrows = drag?.arrow ? [...sk.arrows, drag.arrow] : sk.arrows;
+  const arrows = vis('notes') ? (drag?.arrow ? [...sk.arrows, drag.arrow] : sk.arrows) : [];
   for (const a of arrows) {
     const [ax, ay] = W2S(...a.from), [bx, by] = W2S(...a.to), ang = Math.atan2(by - ay, bx - ax);
     ctx.strokeStyle = '#ff8a3a'; ctx.fillStyle = '#ff8a3a'; ctx.lineWidth = 3;
@@ -438,7 +527,7 @@ function draw() {
     ctx.beginPath(); ctx.arc(ax, ay, 4, 0, 2 * Math.PI); ctx.fill();
     if (a.drop != null) { ctx.fillStyle = '#fff'; ctx.fillText(`↓ ${a.drop} m`, (ax + bx) / 2 + 6, (ay + by) / 2); }
   }
-  for (const n of sk.notes) {
+  for (const n of vis('notes') ? sk.notes : []) {
     const [x, y] = W2S(n.x, n.z);
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(x, y - 10, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
@@ -460,10 +549,12 @@ function draw() {
     const s = sk.shapes[sel.i];
     ctx.strokeStyle = PAL.subAccent; ctx.lineWidth = 2.5; path(rounded(s), KINDS[s.kind].closed); ctx.stroke();
     handles(s.pts, KINDS[s.kind].closed, sel.pt);
-  } else if (sel) {
+  } else if (sel && layerShown(selLayer())) {
     const [x, y] = W2S(...posOf(sel));
-    ctx.strokeStyle = PAL.subAccent; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 12, 0, 2 * Math.PI); ctx.stroke();
+    const rr = sel.type === 'marker' ? Math.max(12, markerInfo(sk.markers[sel.i], biomeId).radius * view.s + 4) : 12;
+    ctx.strokeStyle = PAL.subAccent; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, rr, 0, 2 * Math.PI); ctx.stroke();
   }
+  const ht = hintText(); if ($('hint').textContent !== ht) $('hint').textContent = ht;
   if (draft) {
     const K = KINDS[draft.kind], pts = cursor ? [...draft.pts, [snap(cursor[0]), snap(cursor[1])]] : draft.pts;
     if (K.closed && pts.length >= 3) { path(rounded({ kind: draft.kind, pts }), true); ctx.fillStyle = colour(draft.kind) + '99'; ctx.fill(); }
@@ -471,15 +562,68 @@ function draw() {
   }
 }
 
+// A marker at its real footprint: landmark = circle, building = turned square, animals = one circle per animal,
+// tree = a solid canopy, clump = a dashed circle with a few trees
+function drawMarker(m) {
+  const info = markerInfo(m, biomeId), col = PAL[ROLES[m.role].colour] ?? '#fff', k = view.s;
+  const [x, y] = W2S(m.x, m.z), circle = (cx, cy, r) => { ctx.beginPath(); ctx.arc(cx, cy, Math.max(2.5, r), 0, 2 * Math.PI); };
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#000';
+  if (m.role === 'animals') {
+    for (const [dx, dz] of herdSpots(m.count ?? 1, info.unit)) { circle(x + dx * k, y + dz * k, info.unit * k); ctx.fillStyle = col + 'cc'; ctx.fill(); ctx.stroke(); }
+  } else if (m.role === 'building') {
+    const a = info.unit * k * 0.85; ctx.save(); ctx.translate(x, y); ctx.rotate(-(m.turn ?? 0));
+    ctx.fillStyle = col + 'cc'; ctx.fillRect(-a, -a, 2 * a, 2 * a); ctx.strokeRect(-a, -a, 2 * a, 2 * a); ctx.restore();
+    circle(x, y, info.unit * k); ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+  } else if (m.role === 'tree') {
+    circle(x, y, info.unit * k); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = PAL.leafLow; ctx.stroke();
+  } else if (m.role === 'clump') {
+    circle(x, y, info.radius * k); ctx.fillStyle = col + '55'; ctx.fill(); ctx.setLineDash([5, 4]); ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]);
+    for (let i = 0; i < 6; i++) { const a = i * 1.05, d = info.radius * (0.35 + 0.3 * (i % 2)); circle(x + Math.cos(a) * d * k, y + Math.sin(a) * d * k, info.radius * 0.22 * k); ctx.fillStyle = col; ctx.fill(); }
+  } else { circle(x, y, info.unit * k); ctx.fillStyle = col + 'cc'; ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#fff'; ctx.font = '11px system-ui';
+  const label = `${ROLES[m.role].label}: ${m.piece ?? (info.noPiece ? 'designer picks (none in set)' : 'designer picks')}`;
+  ctx.fillText(label, x + Math.max(8, info.radius * k * 0.7), y - 6);
+}
+// Reach: numbered spots, and for the last one a ring per club (carry), the faint roll band, and the curve cone
+function drawReach() {
+  if (!vis('reach') || !reach.chain.length) return;
+  ctx.save();
+  const ch = reach.chain;
+  ctx.strokeStyle = '#ffffffb0'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath();
+  ch.forEach((c, i) => { const [x, y] = W2S(c.x, c.z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
+  const last = ch[ch.length - 1], [sx, sy] = W2S(last.x, last.z), R = reachFor(last.lie, reachClubs()), a = aimAngle(sk, [last.x, last.z]);
+  const one = reach.club !== 'all';
+  for (const r of [...R.rings].reverse()) {
+    const rc = r.carry * view.s, rb = r.band * view.s, st = (r.start * Math.PI) / 180;
+    // the curve cone: the ball may start out this far left / right of the aim line
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.arc(sx, sy, rc, a - st, a + st); ctx.closePath();
+    ctx.fillStyle = one ? 'rgba(255,194,26,.30)' : 'rgba(255,194,26,.07)'; ctx.fill();
+    // the roll band
+    ctx.beginPath(); ctx.arc(sx, sy, rb, 0, 2 * Math.PI); ctx.arc(sx, sy, rc, 0, 2 * Math.PI, true);
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill('evenodd');
+    ctx.beginPath(); ctx.arc(sx, sy, rc, 0, 2 * Math.PI); ctx.strokeStyle = '#ffffffd0'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.font = 'bold 11px system-ui';
+    const t = ctx.measureText(r.label).width; ctx.fillStyle = '#000a'; ctx.fillRect(sx - t / 2 - 3, sy - rc - 7, t + 6, 14);
+    ctx.fillStyle = '#fff'; ctx.fillText(r.label, sx - t / 2, sy - rc + 4);
+  }
+  if (!R.shot) { ctx.fillStyle = '#ff8a3a'; ctx.font = 'bold 12px system-ui'; ctx.fillText(`${R.name}: no shot from here`, sx + 14, sy + 4); }
+  ch.forEach((c, i) => {
+    const [x, y] = W2S(c.x, c.z);
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, 2 * Math.PI); ctx.fillStyle = '#1a241d'; ctx.fill(); ctx.strokeStyle = '#ffc21a'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.fillText(String(i + 1), x - 3, y + 4);
+  });
+  ctx.restore();
+}
+
 // ---- the hole's own surfaces, painted faintly underneath ----
-const SURF = { fairway: PAL.fairwayA, green: PAL.greenA, fringe: PAL.fringe, rough: PAL.rough, deepRough: PAL.deepRough, sand: PAL.sand, water: PAL.water, tee: PAL.tee, rock: PAL.rock, ob: null };
+const surfColours = () => ({ fairway: PAL.fairwayA, green: PAL.greenA, fringe: PAL.fringe, rough: PAL.rough, deepRough: PAL.deepRough, sand: PAL.sand, water: PAL.water, tee: PAL.tee, rock: PAL.rock, ob: null });
 function paintBackground(hole) {
   const m = hole.map, step = 1;
   const w = Math.ceil((m.x1 - m.x0) / step), h = Math.ceil((m.z1 - m.z0) / step);
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'), img = g.createImageData(w, h);
   const rgb = {};
-  for (const [k, v] of Object.entries(SURF)) if (v) rgb[k] = [1, 3, 5].map(o => parseInt(v.slice(o, o + 2), 16));
+  for (const [k, v] of Object.entries(surfColours())) if (v) rgb[k] = [1, 3, 5].map(o => parseInt(v.slice(o, o + 2), 16));
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const col = rgb[hole.surfaceAt(m.x0 + (i + 0.5) * step, m.z0 + (j + 0.5) * step)];
     if (!col) continue;
@@ -490,6 +634,21 @@ function paintBackground(hole) {
   return { canvas: c, x0: m.x0, z0: m.z0, w, h, step };
 }
 
+function repaintBg() { bg = sk.meta.hole && HOLES[sk.meta.hole] ? paintBackground(HOLES[sk.meta.hole]) : null; }
+// a small text box where the owner clicked (replaces the browser pop-up): Enter or click away saves, Esc cancels
+function askText(px, py, label, initial, done) {
+  $('ask')?.remove();
+  const box = document.createElement('div'); box.id = 'ask';
+  box.style.left = Math.max(4, Math.min(px, cv.clientWidth - 230)) + 'px'; box.style.top = Math.max(4, py - 30) + 'px';
+  const inp = document.createElement('input'); inp.placeholder = label; inp.value = initial; inp.maxLength = 120;
+  box.append(inp); $('wrap').append(box);
+  let over = false;
+  const end = ok => { if (over) return; over = true; const v = inp.value.trim(); box.remove(); if (ok) done(v); };
+  inp.onkeydown = e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') end(false); e.stopPropagation(); };
+  inp.onblur = () => end(true);
+  setTimeout(() => inp.focus(), 0);
+}
+
 // ---- open / new / import / export ----
 async function openHole(id) {
   try {
@@ -497,8 +656,8 @@ async function openHole(id) {
       readText: async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.text(); },
       moduleUrl: src => URL.createObjectURL(new Blob([src], { type: 'text/javascript' })),
     });
-    change(); sk = next; sel = null; draft = null;
-    bg = HOLES[id] ? paintBackground(HOLES[id]) : null;
+    change(); sk = next; sel = null; draft = null; reach.chain = [];
+    syncBiome();
     fit(); saved();
     toast(`Opened ${id}`);
   } catch (err) { console.error(err); toast(`Could not open ${id}: ${err.message}`); }
@@ -521,15 +680,17 @@ $('impFile').onchange = async e => {
   if (!f) return;
   try {
     const next = fromFile(JSON.parse(await f.text()));
-    change(); sk = next; sel = null;
-    bg = sk.meta.hole && HOLES[sk.meta.hole] ? paintBackground(HOLES[sk.meta.hole]) : null;
+    change(); sk = next; sel = null; reach.chain = [];
+    syncBiome();
     fit(); saved(); toast(`Loaded ${f.name}`);
   } catch (err) { toast(`Could not load ${f.name}: ${err.message}`); }
 };
-$('newBtn').onclick = () => { change(); sk = newSketch(); bg = null; sel = null; fit(); saved(); };
+$('newBtn').onclick = () => { change(); sk = newSketch(); sk.meta.biome = biomeId; sel = null; reach.chain = []; syncBiome(); fit(); saved(); };
 $('undoBtn').onclick = () => undoRedo(undo, redo);
 $('redoBtn').onclick = () => undoRedo(redo, undo);
-$('bgChk').onchange = draw;
+const biomeSel = $('biomeSel');
+for (const id of realBiomes()) { const o = document.createElement('option'); o.value = id; o.textContent = BIOMES[id].name ?? id; biomeSel.append(o); }
+biomeSel.onchange = () => { change(); sk.meta.biome = biomeSel.value; sel = null; syncBiome(); saved(); };
 const holeSel = $('holeSel');
 for (const h of [...MDW, ...MTN]) {
   const o = document.createElement('option'); o.value = h.id; o.textContent = `${h.id}  ${h.name}`; holeSel.append(o);
@@ -542,10 +703,11 @@ function toast(t) { const m = $('msg'); m.textContent = t; m.classList.add('show
 // ---- start ----
 try {
   const s = localStorage.getItem(STORE);
-  if (s) sk = canonical(JSON.parse(s));
+  if (s) sk = canonical(upgradeSketch(JSON.parse(s)));
 } catch { sk = newSketch(); }
-if (sk.meta.hole && HOLES[sk.meta.hole]) bg = paintBackground(HOLES[sk.meta.hole]);
+biomeId = biomeOf(sk); PAL = palette(biomeId); $('biomeSel').value = biomeId;
+repaintBg();
 const q = new URLSearchParams(location.search).get('hole');
 buildTools(); addEventListener('resize', resize); resize(); fit(); side(); foot(); draw();
 if (q) openHole(q);
-window.__sketch = { get sketch() { return sk; }, get view() { return view; }, toFile: () => toFile(sk), openHole };
+window.__sketch = { get sketch() { return sk; }, get view() { return view; }, get reach() { return reach; }, get sel() { return sel; }, toFile: () => toFile(sk), openHole, setTool };

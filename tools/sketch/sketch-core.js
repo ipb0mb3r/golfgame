@@ -1,12 +1,21 @@
-// CS1: the course sketch tool's logic (no DOM, tested in tests/sketch.test.js). Dev/owner tool only, never part of
+// CS1 / CS1b: the course sketch tool's logic (no DOM, tested in tests/sketch.test.js). Dev/owner tool only, never part of
 // the game. It reads the engine's own shape helpers (read-only) so a sketch is rounded exactly as the game rounds it.
-//   sketch (in the tool) = { meta, tee, cup, shapes: [{ kind, pts: [[x, z]], blob?, id?, from? }], trees, props, notes, arrows }
+//   sketch (in the tool) = { meta, tee, cup, shapes: [{ kind, pts: [[x, z]], blob?, id?, from? }], markers, notes, arrows }
+//   marker = { role, piece (a library piece id, or null = "designer picks"), x, z, turn?, scale?, s? (tree), count? (animals), r? (clump) }
 //   file (exported)      = docs/course/SKETCH_FORMAT.md, field names as in the hole kit (docs/course/HANDBOOK.md §2)
 // Axes as in the game: x right, z toward the tee, holes play toward −z, metres.
-import { smoothClosed, blobR } from '../../src/holes/mtn-course.js';
+import { smoothClosed, blobR, pine } from '../../src/holes/mtn-course.js';
+import { oak } from '../../src/holes/mdw-course.js';
+import { BIOMES } from '../../src/biomes/index.js';
+import { LIBRARY } from '../../src/biomes/library.js';
+import { pickId, fullPalette } from '../../src/core/biome.js';
+import { footprintOf } from '../../src/core/bigProps.js';
+import { TUNABLES, TREE_LOOK } from '../../src/core/config.js';
+import { CLUBS, FULL_BAG, lieFor, clubShape } from '../../src/core/clubs.js';
+import { BASE_SURFACES } from '../../src/core/surfaces.js';
 
 export const FORMAT = 'pocket-links-sketch';
-export const VERSION = 1;
+export const VERSION = 2; // CS1b: v2 = generic markers by role (v1 = trees + the Meadow big props); fromFile still reads v1
 // Chaikin rounds the hole kit uses for land and fairwayShapes (smoothClosed's default, mtn-course.js)
 export const ROUNDS = 4;
 
@@ -27,15 +36,24 @@ export const KINDS = {
 export const BLOB_KINDS = ['green', 'bunker', 'water', 'deep', 'open'];
 const GROUPS = [['fairway', 'fairwayShapes'], ['bunker', 'bunkers'], ['water', 'ponds'], ['deep', 'deepRoughs']];
 
-// Tree sizes as the kit's helpers make them (mdw-course.js oak, mtn-course.js pine): canopyR = k * s
-export const TREE_CANOPY = { oak: 3.4, pine: 2.6 };
+// Tree sizes of a CS1 (v1) file: canopyR = k * s as the kit's helpers make them (read from the helpers, not copied)
+const V1_CANOPY = { oak: oak(0, 0, 1).canopyR, pine: pine(0, 0, 1).canopyR };
 
 const r1 = v => Math.round(v * 10) / 10 || 0; // (no -0: JSON would turn it into 0)
 const xz = p => (Array.isArray(p) ? [p[0], p[1]] : [p.x, p.z]);
 const clone = o => JSON.parse(JSON.stringify(o));
 
 export function newSketch() {
-  return { meta: {}, tee: [0, 0], cup: null, shapes: [], trees: [], props: [], notes: [], arrows: [] };
+  return { meta: {}, tee: [0, 0], cup: null, shapes: [], markers: [], notes: [], arrows: [] };
+}
+// An autosave from the CS1 tool has trees / props: turn them into markers (the tool's own copy, not a file)
+export function upgradeSketch(sk) {
+  if (!sk.markers) {
+    const f = { hole: sk.meta, trees: sk.trees, scenery: { bigProps: sk.props } };
+    sk.markers = v1Markers(f);
+  }
+  delete sk.trees; delete sk.props;
+  return sk;
 }
 
 // ---- geometry ----
@@ -145,6 +163,154 @@ export function stripToPts(pts0, w0 = 4) {
   return [...L, end(pts[pts.length - 1], pts[pts.length - 2]), ...R.reverse(), end(pts[0], pts[1])];
 }
 
+// ---- CS1b: biomes, markers by role, real footprints ----
+// The sets the owner may sketch in: every real set, not the dev sets (test-*).
+export const realBiomes = () => Object.keys(BIOMES).filter(id => !id.startsWith('test-'));
+export const DEFAULT_BIOME = 'meadow-day';
+export const biomeOf = sk => (BIOMES[sk.meta?.biome] ? sk.meta.biome : DEFAULT_BIOME);
+export const palette = biomeId => fullPalette((BIOMES[biomeId] ?? BIOMES[DEFAULT_BIOME]).palette); // with the optional keys filled in
+
+// The roles a marker has. `pool` = where the set lists its pieces: bigProps (placed by hand beyond OB) or onTrees.
+export const ROLES = {
+  landmark: { label: 'Landmark', pool: 'bigProps', colour: 'roof' },
+  building: { label: 'Building', pool: 'bigProps', colour: 'wood' },
+  animals: { label: 'Animals (herd)', pool: 'bigProps', colour: 'cowCoat' },
+  tree: { label: 'Tree', pool: 'onTrees', colour: 'leaf' },
+  clump: { label: 'Tree clump', pool: 'onTrees', colour: 'leafLow' },
+};
+// LIBRARY has no "role" field for a piece, so this small table says which big props are not landmarks. Any piece
+// not listed here (the windmill, and every future one) is a Landmark. Add a line when the artist adds a house or animal.
+export const PIECE_ROLE = { cow: 'animals', chalet: 'building', chaletTall: 'building', beachHut: 'building' };
+export const roleOfPiece = id => PIECE_ROLE[id] ?? 'landmark';
+// The piece ids a biome set offers for a role (read from the set, never hard-coded)
+export function rolePieces(biomeId, role) {
+  const set = BIOMES[biomeId];
+  if (!set || !ROLES[role]) return [];
+  if (ROLES[role].pool === 'onTrees') return (set.onTrees ?? []).map(pickId);
+  return (set.bigProps ?? []).map(pickId).filter(id => LIBRARY.bigProps[id] && roleOfPiece(id) === role);
+}
+// Footprints. A big prop: the engine's own footprintOf (its piece's radius) at scale × the piece's `size` × the
+// BIG_PROP_SCALE default, as validateHole checks it. A tree: its canopy radius × s: the kit's own oak() / pine()
+// sizes for the pieces they stand for, else the size the game draws a scenery tree of that piece (TREE_LOOK).
+export function treeCanopy(piece) {
+  if (piece === 'roundCanopy') return oak(0, 0, 1).canopyR;
+  if (piece === 'roundTree' || piece === 'pineTree') return pine(0, 0, 1).canopyR;
+  return TREE_LOOK[piece]?.scenery?.canopyR ?? oak(0, 0, 1).canopyR;
+}
+export const bigPropRadius = (id, scale = 1) => footprintOf({ id, scale: scale * LIBRARY.bigProps[id].size * TUNABLES.BIG_PROP_SCALE.def });
+// Used when a set has no piece for a role and nothing is locked (the owner still sees roughly how big a thing is)
+export const NO_PIECE_RADIUS = 4;
+export const CLUMP_DEFAULT_R = 8; // m, a new tree clump
+export const HERD_SPACING = 1.6; // centres of a herd are this × one animal's footprint apart
+// Where the animals of a herd stand (a sunflower spiral, relative to the marker), for drawing and the herd's radius
+export function herdSpots(count, r1) {
+  const out = [];
+  for (let i = 0; i < Math.max(1, count); i++) {
+    const d = HERD_SPACING * r1 * Math.sqrt(i), a = i * 2.39996;
+    out.push([d * Math.cos(a), d * Math.sin(a)]);
+  }
+  return out;
+}
+// What a marker looks like in a biome: { piece (resolved, or null), radius (m, the whole marker), unit (m, one animal /
+// one tree), offered (the set offers the piece), noPiece (the set has none for the role) }.
+// "Designer picks" (piece null) draws the LARGEST piece of its role in the set, so the owner sees if it fits.
+export function markerInfo(m, biomeId) {
+  const offeredIds = rolePieces(biomeId, m.role);
+  if (m.role === 'clump') return { piece: m.piece ?? null, radius: m.r ?? CLUMP_DEFAULT_R, unit: m.r ?? CLUMP_DEFAULT_R, offered: !m.piece || offeredIds.includes(m.piece), noPiece: !offeredIds.length };
+  const size = id => (m.role === 'tree' ? treeCanopy(id) * (m.s ?? 1) : bigPropRadius(id, m.scale ?? 1));
+  let piece = m.piece ?? null, unit;
+  if (piece && (m.role === 'tree' || LIBRARY.bigProps[piece])) unit = size(piece);
+  else {
+    piece = null;
+    const best = offeredIds.filter(id => m.role === 'tree' || LIBRARY.bigProps[id]).sort((a, b) => size(b) - size(a))[0];
+    unit = best ? size(best) : NO_PIECE_RADIUS;
+  }
+  const spots = m.role === 'animals' ? herdSpots(m.count ?? 1, unit) : [[0, 0]];
+  const radius = Math.max(...spots.map(([x, z]) => Math.hypot(x, z))) + unit;
+  return { piece, radius, unit, offered: !m.piece || offeredIds.includes(m.piece), noPiece: !offeredIds.length };
+}
+// The size a tree marker's `s` is measured against: the largest tree the set offers
+export const defaultTreeCanopy = biomeId => Math.max(...rolePieces(biomeId, 'tree').map(treeCanopy), 0.01);
+const r2 = v => Math.round(v * 100) / 100;
+// CS1 (v1) file or autosave → markers: oaks / pines → Tree markers, big props → markers locked to their piece
+function v1Markers(f) {
+  const base = defaultTreeCanopy(f.hole?.biome ?? DEFAULT_BIOME), out = [];
+  for (const t of f.trees ?? []) out.push({ role: 'tree', piece: null, x: t.x, z: t.z, s: r2(((t.s ?? 1) * V1_CANOPY[t.kind ?? 'oak']) / base) });
+  for (const { id, ...p } of f.scenery?.bigProps ?? []) out.push({ role: roleOfPiece(id), piece: id, ...clone(p), ...(roleOfPiece(id) === 'animals' ? { count: 1 } : {}) });
+  return out;
+}
+
+// ---- CS1b: the reach tool (a view aid, never exported) ----
+// The band beyond the carry for a typical roll on a fairway, as a fraction of the carry. The engine has no single
+// number for it (the roll comes from playing the shot), so this is a rough figure for the owner's eye only.
+export const ROLL_BAND = 0.12;
+export const TEE_HALF = { x: 3.5, z: 4 }; // the tee box the tool draws (7 x 8 m, centred on the tee)
+export const MAX_CHAIN = 6;
+export const BAG = FULL_BAG.filter(id => !CLUBS[id].putter); // the clubs that carry: the putter has no rings
+export function pointInPoly(poly, x, z) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, az] = poly[j], [bx, bz] = poly[i];
+    if ((az > z) !== (bz > z) && x < ax + (z - az) / (bz - az) * (bx - ax)) c = !c;
+  }
+  return c;
+}
+// The surface under a spot, from the drawing (surface ids as the engine names them). Out of bounds and water come first
+// (no shot from there); then the green, a bunker (sand), the tee box, fairway, deep rough; else the rough. The fringe is
+// not drawn, so it is not a lie here. A sketch with no land outline has no out of bounds.
+export function lieAt(sk, x, z) {
+  const inKind = k => sk.shapes.some(s => s.kind === k && s.pts.length >= 3 && pointInPoly(rounded(s), x, z));
+  const land = sk.shapes.find(s => s.kind === 'land');
+  if (land && land.pts.length >= 3 && !pointInPoly(rounded(land), x, z)) return 'ob';
+  if (inKind('water')) return 'water';
+  if (inKind('green')) return 'green';
+  if (inKind('bunker')) return 'sand';
+  if (Math.abs(x - sk.tee[0]) <= TEE_HALF.x && Math.abs(z - sk.tee[1]) <= TEE_HALF.z) return 'tee';
+  if (inKind('fairway')) return 'fairway';
+  if (inKind('deep')) return 'deepRough';
+  return 'rough';
+}
+// What each club reaches from a lie: the carry scaled by the lie's power cap (the engine's own: surfaces.js and the
+// club's lieOverrides, e.g. the S Wedge in sand). carry = power × club.carry (swing.js). start = the degrees a full left /
+// right shape sends the ball out (clubs.js shape.start, less on lies that allow less shape).
+export function reachFor(lie, clubIds = BAG) {
+  const surf = BASE_SURFACES[lie];
+  if (!surf || surf.penalty) return { lie, name: surf?.name ?? lie, shot: false, cap: 0, rings: [] };
+  const rings = clubIds.filter(id => CLUBS[id] && !CLUBS[id].putter).map(id => {
+    const club = CLUBS[id], cap = lieFor(club, lie, BASE_SURFACES).maxPower, carry = club.carry * cap;
+    return { id, name: club.name, label: `${id} ${Math.round(carry)}`, cap, carry, band: carry * (1 + ROLL_BAND), start: clubShape(club).start * (surf.shape ?? 1) };
+  });
+  return { lie, name: surf.name, shot: true, cap: surf.maxPower ?? 1, rings };
+}
+// The direction a shot from here is aimed: toward the cup (angle in the x, z plane), else straight down the hole (−z)
+export const aimAngle = (sk, from) => (sk.cup ? Math.atan2(sk.cup[1] - from[1], sk.cup[0] - from[0]) : -Math.PI / 2);
+// Click chaining: the first click sets shot 1. A click inside the reach of the last spot (the band of the picked clubs)
+// is the next shot's spot (up to MAX_CHAIN); a click outside it starts a new chain there.
+export function chainClick(sk, chain, x, z, clubIds = BAG) {
+  const spot = { x, z, lie: lieAt(sk, x, z) };
+  const last = chain[chain.length - 1];
+  if (!last) return [spot];
+  const far = Math.max(0, ...reachFor(last.lie, clubIds).rings.map(r => r.band));
+  const d = Math.hypot(x - last.x, z - last.z);
+  if (d <= far && d > 0.5) return [...chain, spot].slice(-MAX_CHAIN);
+  return [spot];
+}
+// Drag a whole shape: every point (and an exact blob's centres) moves by dx, dz
+export function moveShape(s, dx, dz) {
+  s.pts = s.pts.map(p => [p[0] + dx, p[1] + dz]);
+  if (s.blob) {
+    s.blob.cx += dx; s.blob.cz += dz;
+    for (const l of s.blob.lobes ?? []) { l.cx += dx; l.cz += dz; }
+  }
+}
+// How far a click is from a shape's drawn outline (the rounded one) or its raw edges, in metres: the
+// selected shape stays selected when a click lands on either (QA B1)
+export function outlineDistance(s, x, z) {
+  const closed = KINDS[s.kind].closed, raw = nearestEdge(s.pts, x, z, closed).d;
+  const r = rounded(s), curve = r.length > 1 ? nearestEdge(r, x, z, closed).d : Infinity;
+  return Math.min(raw, curve);
+}
+
 // ---- a real hole → a sketch ----
 // spec = the object a hole file passes to makeMtnHole / makeMdwHole (its source definition, see hole-load.js).
 // Everything the kit draws as an outline comes in as its raw points; blobs keep their exact numbers (shape.blob)
@@ -155,7 +321,7 @@ export function holeToSketch(spec) {
   const sk = newSketch();
   const skipped = {};
   const skip = (k, n = 1) => { if (n) skipped[k] = (skipped[k] ?? 0) + n; };
-  sk.meta = { hole: spec.id, name: spec.name, par: spec.par, biome: spec.biome ?? null, ...(spec.ob ? { ob: { ...spec.ob } } : {}) };
+  sk.meta = { hole: spec.id, name: spec.name, par: spec.par, biome: spec.biome ?? 'mtn-default', ...(spec.ob ? { ob: { ...spec.ob } } : {}) };
   sk.tee = xz(spec.tee ?? [0, 0]);
   sk.cup = spec.cup ? xz(spec.cup) : null;
   const blobShape = (kind, b) => ({ kind, pts: blobToPts(b), blob: clone(b) });
@@ -172,12 +338,15 @@ export function holeToSketch(spec) {
   }
   for (const f of spec.scenery?.fences ?? []) sk.shapes.push({ kind: 'fence', id: f.id, pts: f.points.map(xz) });
   if (spec.playLine?.length) sk.shapes.push({ kind: 'play', pts: spec.playLine.map(xz) });
+  const base = defaultTreeCanopy(sk.meta.biome);
   for (const o of spec.obstacles ?? []) {
     if (o.type !== 'tree') { skip(o.type ?? 'obstacle'); continue; }
-    const kind = o.look === 'roundCanopy' ? 'oak' : 'pine';
-    sk.trees.push({ x: o.x, z: o.z, s: Math.round((o.canopyR / TREE_CANOPY[kind]) * 100) / 100, kind });
+    sk.markers.push({ role: 'tree', piece: null, x: o.x, z: o.z, s: r2(o.canopyR / base) });
   }
-  for (const p of spec.scenery?.bigProps ?? []) sk.props.push(clone(p));
+  for (const { id, ...p } of spec.scenery?.bigProps ?? []) {
+    const role = roleOfPiece(id);
+    sk.markers.push({ role, piece: id, ...clone(p), ...(role === 'animals' ? { count: 1 } : {}) });
+  }
   if (spec.base || spec.hills?.length) skip('heights (base, hills)');
   skip('rocks', spec.rocks?.length ?? 0); skip('paths', spec.paths?.length ?? 0); skip('roughs', spec.roughs?.length ?? 0);
   if (spec.land?.deepBand) sk.meta.deepBand = clone(spec.land.deepBand);
@@ -204,8 +373,8 @@ export function toFile(sk) {
   f.land = { pts: land ? land.pts.map(xz) : [], open: all('open').map(shapeOut) };
   for (const [k, out] of GROUPS) f[out] = all(k).map(shapeOut);
   f.green = green ? shapeOut(green) : null;
-  f.trees = sk.trees.map(t => ({ x: t.x, z: t.z, s: t.s, kind: t.kind ?? 'oak' }));
-  f.scenery = { bigProps: sk.props.map(clone), fences: all('fence').map(s => ({ id: s.id ?? null, points: s.pts.map(xz) })) };
+  f.markers = sk.markers.map(clone);
+  f.scenery = { fences: all('fence').map(s => ({ id: s.id ?? null, points: s.pts.map(xz) })) };
   f.playLine = play ? play.pts.map(xz) : [];
   f.notes = sk.notes.map(n => ({ x: n.x, z: n.z, text: n.text }));
   f.arrows = sk.arrows.map(a => ({ from: xz(a.from), to: xz(a.to), ...(a.drop != null ? { drop: a.drop } : {}) }));
@@ -215,7 +384,7 @@ const isPt = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
 // The file → a sketch. Throws a plain-English error when the file is not a sketch.
 export function fromFile(f) {
   if (!f || f.format !== FORMAT) throw new Error('This is not a Pocket Links sketch file (format is missing).');
-  if (!(f.version <= VERSION)) throw new Error(`This sketch was saved by a newer tool (version ${f.version}).`);
+  if (!(f.version >= 1 && f.version <= VERSION)) throw new Error(`This sketch was saved by a newer tool (version ${f.version}).`);
   const sk = newSketch();
   sk.meta = { ...(f.hole ?? {}) };
   sk.tee = isPt(f.tee) ? [...f.tee] : [0, 0];
@@ -231,8 +400,14 @@ export function fromFile(f) {
   if (f.green) sk.shapes.push(shapeIn('green', f.green, 'green'));
   (f.scenery?.fences ?? []).forEach((o, i) => sk.shapes.push({ kind: 'fence', id: o.id ?? null, pts: pts(o.points, `fences[${i}]`) }));
   if (f.playLine?.length) sk.shapes.push({ kind: 'play', pts: pts(f.playLine, 'playLine') });
-  sk.trees = (f.trees ?? []).map(t => ({ x: t.x, z: t.z, s: t.s ?? 1, kind: t.kind ?? 'oak' }));
-  sk.props = (f.scenery?.bigProps ?? []).map(clone);
+  if (f.version >= 2) {
+    const list = f.markers ?? [];
+    if (!Array.isArray(list)) throw new Error('markers must be a list.');
+    sk.markers = list.map((m, i) => {
+      if (!ROLES[m?.role] || !Number.isFinite(m.x) || !Number.isFinite(m.z)) throw new Error(`markers[${i}]: needs a known role and x, z.`);
+      return clone(m);
+    });
+  } else sk.markers = v1Markers(f); // a CS1 file: oaks and pines → Tree markers, big props → markers locked to their piece
   sk.notes = (f.notes ?? []).map(n => ({ x: n.x, z: n.z, text: String(n.text ?? '') }));
   sk.arrows = (f.arrows ?? []).map(a => ({ from: [...a.from], to: [...a.to], ...(a.drop != null ? { drop: a.drop } : {}) }));
   return sk;
