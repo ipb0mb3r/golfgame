@@ -1,4 +1,4 @@
-# Sketch file format (CS1, version 2 since CS1b)
+# Sketch file format (CS1, version 2 since CS1b; CS1c changed no key)
 
 What the course sketch tool (`tools/sketch/index.html`, served from the repo root or
 https://ipb0mb3r.github.io/golfgame/tools/sketch/) exports with **Copy** or **Download .json**, and reads back
@@ -54,3 +54,13 @@ are not exported.**
 
 Not in a sketch (left in the hole file): heights (`base`, `hills`, `teePad`, green `contour`), rocks, paths,
 `roughs`, boulders, `forest`, event props. The tool lists what it left out when it opens a hole.
+
+## CS1c additions (no version bump: no existing key changed)
+
+- **`hole.par`** (3, 4 or 5): the par the owner picked in the tool's Hole panel (a hole opened from the game starts with its own par). The tool
+  warns when tee → cup (along the play line if there is one) is outside the length guide of docs/HOLE_GUIDELINES.md. Absent in older files.
+- **The background picture is not in the file.** The owner may lay a picture (any PNG / JPG / WebP, loaded from his own computer, never uploaded) under
+  the drawing for inspiration and trace shapes from it; the traced shapes are ordinary shapes in the file. The picture's placement lives only in
+  the tool's autosave (`picture`: `{ name, w, h, x, z, scale (m per image pixel), rot (degrees), opacity, locked }`), never the image data.
+  Other tool actions (resize, rotate, mirror) just change the points as if he had drawn them that way. A shape that was a hole file's exact `blob`
+  becomes an outline (with `fit`) when it is rotated or mirrored; resized with "keep sizes" on, it keeps its `blob` and only moves.

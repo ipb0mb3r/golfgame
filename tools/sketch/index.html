@@ -8,7 +8,7 @@
   :root { --bg: #1e2a22; --panel: #26352b; --line: #3c5244; --text: #e8f0e4; --dim: #a7b8a6; --hi: #ffc21a; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
-  #app { display: grid; grid-template-columns: 190px 1fr 240px; grid-template-rows: 42px 1fr 26px; height: 100%; }
+  #app { display: grid; grid-template-columns: 236px 1fr 270px; grid-template-rows: 42px 1fr 26px; height: 100%; }
   header { grid-column: 1 / 4; display: flex; gap: 6px; align-items: center; padding: 0 8px; background: var(--panel); border-bottom: 1px solid var(--line); }
   header b { margin-right: 8px; }
   #tools, #side { background: var(--panel); overflow-y: auto; padding: 6px; }
@@ -43,6 +43,22 @@
   .leg.off .sw { opacity: .35; }
   .eye { background: none; border: 0; color: var(--text); cursor: pointer; padding: 2px; line-height: 0; border-radius: 4px; }
   .eye:hover { background: #ffffff18; }
+  /* CS1c: compact left panel (two-column tools, folding sections) so the legend fits at 1440x900 */
+  #tools { padding: 4px 6px; }
+  details > summary { cursor: pointer; margin: 6px 2px 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); user-select: none; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 3px; }
+  .grid .tool:only-child { grid-column: 1 / 3; }
+  .grid .tool { padding: 3px 5px; gap: 5px; margin: 0; min-width: 0; }
+  .tool .tl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .leg { padding: 0 2px; font-size: 12px; }
+  .eye { padding: 1px; }
+  .row { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+  .row > input, .row > select { flex: 1; min-width: 0; }
+  button.b.on { border-color: var(--hi); background: #ffc21a1c; }
+  #side label.chk { display: flex; gap: 6px; align-items: flex-start; color: var(--text); margin: 6px 2px; }
+  #side label.chk input { width: auto; margin-top: 2px; }
+  #side input[type=range] { padding: 0; }
+  .warn { color: #ffb347; } .good { color: #8fd17f; }
 </style>
 </head>
 <body>
@@ -59,6 +75,7 @@
     <button class="b" id="dlBtn" title="Download the sketch as a .json file">Download .json</button>
     <button class="b" id="impBtn" title="Load a sketch .json file">Import .json</button>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <input type="file" id="picFile" accept="image/png,image/jpeg,image/webp" hidden>
   </header>
   <nav id="tools"></nav>
   <div id="wrap"><canvas id="cv"></canvas><div id="hint"></div><div id="msg"></div></div>
