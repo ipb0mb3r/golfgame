@@ -265,16 +265,28 @@ export const SCENARIOS = {
     name: 'Meadows 7: across the tilt', text: 'A 13 m putt across the tilting green: straight at the cup misses by about 2 m. Aim high.',
   },
   'mdw8-over-the-shoulder': {
-    hole: 'mdw-08', ball: { x: 0, z: 0 }, aimAt: { x: -46, z: -205 }, strokes: 0, seed: 2801, wind: { x: 0, z: 0 }, lie: 'tee',
-    name: 'Meadows 8: over the shoulder', text: 'Straight over the hill\'s shoulder, past the trees: a full Driver reaches the fairway high on the hill and can run down its far side, leaving a short pitch. Come up short and the bunker waits.',
+    hole: 'mdw-08', ball: { x: 0, z: 0 }, aimAt: { x: -20, z: -222 }, strokes: 0, seed: 2801, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 8: over the wood', text: 'Over the little wood on the hill\'s shoulder: a full, straight Driver reaches the second leg and leaves about 80 m. Short is in the trees or the bunker at the corner; long finds the bunker beyond.',
   },
-  'mdw8-shoulder-bunker': {
-    hole: 'mdw-08', ball: { x: -38, z: -180 }, strokes: 1, seed: 2802, lie: 'sand',
-    name: 'Meadows 8: the shoulder bunker', text: 'The brave drive came up short, into the bunker cut into the shoulder: about 100 m up the hill to the green.',
+  'mdw8-under-the-trees': {
+    hole: 'mdw-08', ball: { x: -24, z: -177 }, strokes: 1, seed: 2802, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Meadows 8: in the wood', text: 'The brave drive came up short, in the rough under the trees on the shoulder: about 110 m to the green, find a way out.',
   },
   'mdw8-pitch-up': {
     hole: 'mdw-08', ball: { x: 10, z: -195 }, strokes: 1, seed: 2803, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Meadows 8: up to the hilltop', text: 'The safe drive, at the corner: a pitch of about 120 m up the hill to the green on top, under the windmill.',
+  },
+  'mdw9-over-the-lake': {
+    hole: 'mdw-09', ball: { x: 6, z: -252 }, aimAt: { x: -106, z: -405 }, strokes: 1, seed: 2901, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: over the lake in two', text: 'After a good drive, about 190 m: a full 3 Wood straight over the big lake reaches the green in two. Just short is the bunker in front of the green; well short is wet.',
+  },
+  'mdw9-layup': {
+    hole: 'mdw-09', ball: { x: 4, z: -420 }, strokes: 2, seed: 2902, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: the lay-up', text: 'Laid up in the big rounded end of the fairway: a pitch of about 110 m across to the green, the lake on the left.',
+  },
+  'mdw9-apron': {
+    hole: 'mdw-09', ball: { x: -102, z: -393 }, strokes: 2, seed: 2903, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 9: the bunker by the water', text: 'A second shot that only just cleared the lake, in the bunker between the water and the green: about 14 m to the flag.',
   },
 };
 

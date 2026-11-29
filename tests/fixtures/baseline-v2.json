@@ -2366,9 +2366,9 @@
       },
       "aimOff": 0,
       "end": {
-        "x": 9.63200974166743,
-        "y": 0.10982809236501921,
-        "z": -164.58125118792665,
+        "x": 9.700295093881351,
+        "y": 0.15845592395679298,
+        "z": -164.58871830404792,
         "event": "stopped",
         "reason": "still",
         "strokes": 1,
@@ -2380,7 +2380,7 @@
       }
     },
     {
-      "name": "MDW mdw8 Driver over the shoulder",
+      "name": "MDW mdw8 Driver over the wood",
       "hole": "mdw-08",
       "seed": null,
       "start": {
@@ -2394,16 +2394,73 @@
         "x": 10,
         "z": -175
       },
-      "aimOff": -0.2778,
+      "aimOff": -0.1469,
       "club": "driver",
       "end": {
-        "x": -49.95164285724928,
-        "y": 6.273014661371814,
-        "z": -240.47190149457373,
+        "x": -19.07984614738719,
+        "y": 2.1613349870106386,
+        "z": -224.09511067568303,
         "event": "stopped",
         "reason": "still",
         "strokes": 1,
         "club": "driver",
+        "wind": {
+          "x": 0,
+          "z": 0
+        }
+      }
+    },
+    {
+      "name": "MDW mdw9 default drive in seeded wind",
+      "hole": "mdw-09",
+      "seed": 59,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "strokes": 0,
+      "power": 0.9,
+      "acc": 0.02,
+      "aimFrom": {
+        "x": 10,
+        "z": -240
+      },
+      "aimOff": 0,
+      "end": {
+        "x": 12.468372927564811,
+        "y": 0.6572133684462257,
+        "z": -225.10565669701577,
+        "event": "stopped",
+        "reason": "still",
+        "strokes": 1,
+        "club": "driver",
+        "wind": {
+          "x": 1.68820140748252,
+          "z": 2.1860853063245287
+        }
+      }
+    },
+    {
+      "name": "MDW mdw9 3 Wood over the lake in two",
+      "hole": "mdw-09",
+      "seed": null,
+      "start": {
+        "x": 6,
+        "z": -252
+      },
+      "strokes": 1,
+      "power": 0.95,
+      "acc": 0,
+      "aimOff": 0,
+      "club": "3w",
+      "end": {
+        "x": -120.88732555655504,
+        "y": 0.15805891152920587,
+        "z": -418.8459281667023,
+        "event": "stopped",
+        "reason": "still",
+        "strokes": 2,
+        "club": "3w",
         "wind": {
           "x": 0,
           "z": 0

@@ -8,7 +8,7 @@ import { holeLength } from '../src/core/vec.js';
 import { shot, startAt, layup } from './mtn.test.js';
 
 // The plan: [par, length m, difficulty]
-const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2] };
+const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 520, 3] };
 const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES §4
 
 test('Buttercup Meadows: every hole validates, is dressed in meadow-day, and has its plan par, length and difficulty', () => {
@@ -192,20 +192,50 @@ test('mdw-07: the green tilts hard (about 3–4 %), gentler at the cup; a putt a
   assert.ok(e.toCup > 1.2, `a 13 m putt across the tilt, aimed straight, ends ${e.toCup.toFixed(1)} m away`);
 });
 
-// Hole 8 (owner's pick B, 2026-11-28): round the shoulder of a hill to a hilltop green
-test('mdw-08: the green is on the hilltop; over the shoulder a full Driver leaves a short pitch, a weaker one finds the bunker; the safe drive leaves a longer pitch', () => {
+// Hole 8 (owner's pick B, 2026-11-28): round the shoulder of a hill to a hilltop green. Redo (owner, same day: the
+// patch of fairway on the shoulder "seems unnatural" and was "way too easy"; pick A): a clean dogleg, a small wood on
+// the shoulder that the brave drive flies
+test('mdw-08: the green is on the hilltop; only a full, straight Driver over the wood reaches the second leg; the safe drive leaves a longer pitch', () => {
   const h = HOLES['mdw-08'];
   assert.ok(h.heightAt(-82, -258) - h.heightAt(10, -180) > 7, 'the green sits well above the corner');
   const safe = shot(startAt(h));
   assert.equal(safe.surface, 'fairway');
-  const brave = shot(startAt(h), { at: { x: -46, z: -205 }, club: 'driver', power: 1 });
+  const at = { x: -20, z: -222 };
+  const brave = shot(startAt(h), { at, club: 'driver', power: 1 });
   assert.equal(brave.surface, 'fairway');
-  assert.ok(brave.toCup < 85 && brave.toCup < safe.toCup - 40, `brave ${brave.toCup.toFixed(0)} m, safe ${safe.toCup.toFixed(0)} m from the cup`);
-  assert.equal(shot(startAt(h), { at: { x: -46, z: -205 }, club: 'driver', power: 0.92 }).surface, 'sand', 'a brave drive that comes up short finds the shoulder bunker');
+  assert.ok(brave.toCup < safe.toCup - 40, `brave ${brave.toCup.toFixed(0)} m, safe ${safe.toCup.toFixed(0)} m from the cup`);
+  // not too easy (owner): a little short, left into the wood, or right and long all miss the fairway (never a penalty)
+  for (const o of [{ at, power: 0.94 }, { at: { x: -36, z: -232 }, power: 1 }, { at: { x: -10, z: -215 }, power: 1 }]) {
+    const e = shot(startAt(h), { ...o, club: 'driver' });
+    assert.ok(e.surface !== 'fairway' && e.ev !== 'penalty', `a brave miss ${JSON.stringify(o)} ends on the ${e.surface}`);
+  }
+  // owner (2026-11-28): the corner bunker reaches up toward the second leg: a Driver that cuts the corner short finds it
+  assert.equal(shot(startAt(h), { at: { x: -10, z: -215 }, club: 'driver', power: 0.94 }).surface, 'sand');
   // the pitch up from the corner holds the hilltop green
-  assert.equal(shot(startAt(h, { x: 10, z: -195 }), { at: CUP8 }).surface, 'green');
+  assert.equal(shot(startAt(h, { x: 10, z: -195 }), { at: { x: -88, z: -264 } }).surface, 'green');
 });
-const CUP8 = { x: -88, z: -264 };
+
+// Hole 9 (owner's pick A, 2026-11-28): the finale, a par 5 curving left round the lake. Redone from the owner's
+// sketch (same day: "the sharp left hook is unnatural"): one long fairway up the right with a big rounded end, a
+// much bigger lake, a bunker between the lake and the green
+test('mdw-09: no water off the tee; after a good drive a 3 Wood over the bay reaches in two, a weak one is wet; the lay-up up the right shore leaves a pitch', () => {
+  const h = HOLES['mdw-09'], cup = { x: -106, z: -405 };
+  for (const at of [{ x: -6, z: -245 }, { x: 10, z: -240 }, { x: 20, z: -245 }]) assert.equal(shot(startAt(h), { at, club: 'driver', power: 1 }).surface, 'fairway');
+  const good = { x: 6, z: -252 };
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.95 }).surface, 'green');
+  // owner's sketch: the bunker between the lake and the green catches a brave shot that only just clears the water
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.88 }).surface, 'sand');
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.75 }).ev, 'penalty', 'a weak brave second shot finds the lake');
+  const safe = startAt(h); shot(safe);
+  const lay = layup(safe, { x: 4, z: -410 });
+  assert.equal(lay.surface, 'fairway');
+  assert.equal(shot(safe, { at: cup }).surface, 'green');
+  // the lake is big, and the green sits by it
+  let water = 0, near = Infinity;
+  for (let z = -250; z > -410; z -= 2) for (let x = -150; x < 0; x += 2) if (h.surfaceAt(x, z) === 'water') { water += 4; near = Math.min(near, Math.hypot(x + 114, z + 412)); }
+  assert.ok(water > 6000, `${water} m² of water`);
+  assert.ok(near < 45, `the water is ${near.toFixed(0)} m from the green's centre`);
+});
 
 // S24 deep rough (owner, 2026-11-24): on mdw-02's left, too far from the fairway is a punch-out; the brave gap stays open
 test('mdw-02: a drive pulled well left of the fairway ends in deep rough; the brave gap and the fairway stay clear of it', () => {
@@ -219,7 +249,7 @@ test('mdw-02: a drive pulled well left of the fairway ends in deep rough; the br
 
 // Owner rule L20 (2026-11-25): deep rough is the layer between the rough and OB (holes redone in the map-study style)
 test('Buttercup Meadows (map-study holes): deep rough lies between the rough and OB on both sides, its width varying', () => {
-  for (const id of ['mdw-01', 'mdw-02', 'mdw-03', 'mdw-04', 'mdw-05', 'mdw-06', 'mdw-07', 'mdw-08']) {
+  for (const id of ['mdw-01', 'mdw-02', 'mdw-03', 'mdw-04', 'mdw-05', 'mdw-06', 'mdw-07', 'mdw-08', 'mdw-09']) {
     const h = HOLES[id], widths = { left: [], right: [] };
     for (let z = -40; z >= -260; z -= 10) {
       for (const [side, dir] of [['left', -1], ['right', 1]]) {

@@ -2,8 +2,9 @@
 // Plan (docs/COURSE_PLAN_MEADOW.md: short, uphill to a hilltop green, the breather) + owner's pick B (2026-11-28,
 // "round the shoulder"): the hole curves LEFT and climbs round the side of a hill to the green on its top. Safe: drive
 // to the corner on the right and follow the fairway round, a longer pitch up the hill. Brave: straight over the
-// hill's shoulder (the inside of the bend: rough, trees either side and a bunker cut into it) onto the swelling of
-// fairway high on the shoulder, a short pitch left. A big, gentle green (a breather after hole 7), the cup in its
+// hill's shoulder: fly the small wood on it with a full, straight Driver onto the second leg (owner, 2026-11-28: the
+// first version's patch of fairway on the shoulder "seems unnatural" and was "way too easy"; his pick A: a clean
+// dogleg, more trees in front). Short is in the trees; long or right runs into a bunker on the far edge of the leg. A big, gentle green (a breather after hole 7), the cup in its
 // back-left lobe; a deep bunker in the face short right of it, a feature bunker on the left where the hilltop falls
 // away. Props: a windmill on the knoll right behind the green (the aim point).
 import { makeMdwHole, mdwIntro, oak } from './mdw-course.js';
@@ -22,7 +23,7 @@ export default makeMdwHole({
   base: (x, z) => 0.5 * Math.sin(x / 18 + 0.3) * Math.cos(z / 29) + 0.3 * Math.sin(z / 21 + x / 37),
   hills: [
     { x: -88, z: -262, r: 60, h: 10 },   // the hill: its top is the green
-    { x: -50, z: -192, r: 30, h: 4.5 },  // its shoulder, reaching toward the tee inside the bend
+    { x: -38, z: -180, r: 26, h: 3.5 },  // its shoulder inside the bend, under the small wood
     { x: 54, z: -212, r: 26, h: 3 },     // a bank beyond the corner (stops through-drives)
     { x: -168, z: -300, r: 28, h: 10 },  // the windmill's knoll beyond the green, beyond OB
   ],
@@ -31,12 +32,15 @@ export default makeMdwHole({
     contour: (x, z) => -0.013 * (x + 82) - 0.006 * (z + 258) },
   // the clearing: out to the right round the corner, then west round the hill to its top; deep rough at its edge
   land: { pts: [[-13, 18], [13, 18], [22, -40], [34, -110], [46, -180], [44, -226], [24, -254], [-10, -270], [-40, -288], [-74, -302], [-108, -296], [-126, -268], [-118, -232], [-96, -206], [-82, -170], [-60, -120], [-36, -64], [-22, -24], [-15, -8]], deepBand: { w: 8, wob: 0.75, seed: 81 } },
-  // one blob: narrow off the tee, a fat landing zone at the corner, then the second leg climbing west round the hill
-  // to the green's front; on the inside of the bend it swells toward the tee up the shoulder (the brave landing)
-  fairwayShapes: [{ pts: [[-5, -28], [5, -28], [14, -90], [24, -150], [28, -190], [20, -222], [0, -240], [-24, -250], [-46, -258], [-62, -264], [-66, -250], [-62, -228], [-60, -198], [-46, -182], [-30, -187], [-12, -200], [-4, -180], [-4, -150], [-6, -95]] }],
+  // a clean dogleg: narrow off the tee, a fat landing zone at the corner, then a narrower second leg bending left and
+  // climbing west round the hill to the green's front
+  fairwayShapes: [{ pts: [[-5, -28], [5, -28], [14, -90], [24, -150], [28, -188], [22, -220], [6, -238], [-16, -248], [-38, -256], [-56, -262], [-64, -262], [-66, -248], [-54, -232], [-36, -224], [-18, -216], [-7, -205], [-3, -182], [-4, -140], [-6, -90]] }],
   bunkers: [
-    // cut into the shoulder short of the brave landing: a brave drive that comes up short
-    { cx: -38, cz: -180, rx: 8, rz: 6, rot: 0.2, wob: 0.12, seed: 82, depth: 1.1, blend: 0.5, lobes: [{ cx: -46, cz: -178, rx: 6, rz: 5 }] },
+    // the inside of the corner, under the wood: a drive that only half cuts the corner. Owner (2026-11-28): bigger
+    // toward the second leg, so switching to the Driver to cut the corner is a real challenge
+    { cx: -12, cz: -194, rx: 7, rz: 7, rot: 0.2, wob: 0.12, seed: 82, depth: 1.1, blend: 0.5, lobes: [{ cx: -11, cz: -206, rx: 6, rz: 6 }] },
+    // the far edge of the second leg: a brave drive that runs long or right
+    { cx: -10, cz: -249, rx: 10, rz: 5.5, rot: 0.35, wob: 0.12, seed: 87, depth: 1.1 },
     // the outside of the corner: the safe drive that runs too far
     { cx: 27, cz: -204, rx: 6, rz: 12, rot: -0.3, wob: 0.12, seed: 83, depth: 1.1 },
     // cut into the face right of the climb, short of the back lobe: a pitch that comes up short and right
@@ -49,10 +53,11 @@ export default makeMdwHole({
   ob: { x0: -134, x1: 54, z0: -310, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 108, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
   obstacles: [
-    // inside the bend, either side of the brave line (never in front of its landing: no blind shot): a pair between
-    // the safe and the brave line, and one on the left of it
-    oak(-11, -116, 1.2), oak(-17, -127, 1.0), oak(-55, -140, 1.05),
-    // left of the brave landing: too far left on the shoulder is under the trees
+    // the small wood on the shoulder, inside the bend (owner: "more trees in front"): the brave drive flies it; kept
+    // low (s ≤ 1) so the second leg shows over it from the tee, and off the line to the green
+    oak(-22, -158, 0.9), oak(-31, -165, 1.0), oak(-41, -170, 0.9), oak(-19, -172, 0.8),
+    oak(-28, -180, 0.95), oak(-38, -186, 0.85), oak(-47, -180, 0.8),
+    // under the hill, left of the wood
     oak(-74, -200, 1.15), oak(-78, -212, 0.95),
   ],
   scenery: {
@@ -60,12 +65,12 @@ export default makeMdwHole({
     bigProps: [{ id: 'windmill', x: -168, z: -300, turn: 1.0, scale: 1.05 }],
   },
   intro: mdwIntro({
-    par: 4, prev: 'mdw-07', // next: 'mdw-09' once it exists
+    par: 4, prev: 'mdw-07', next: 'mdw-09',
     tagline: 'A short par 4, round the shoulder of a hill to a green on its top.',
     steps: [
       'The fairway curves left and climbs round the hill. The green is on top, under the windmill.',
       '<b>Safe:</b> drive to the corner on the right, then a pitch up the hill.',
-      '<b>Brave:</b> straight over the shoulder (the trees, then a bunker) onto the fairway high on the hill: a short pitch left.',
+      '<b>Brave:</b> fly the little wood on the shoulder with a full, straight Driver onto the second leg. Short is in the trees, long finds the bunker.',
     ],
     blurb: 'Buttercup Meadows, hole 8: a short par 4 climbing round a hill.',
   }),
