@@ -243,7 +243,7 @@ cv.addEventListener('mousedown', e => {
     drag = null; return;
   }
   if (!h) { sel = null; drag = { pan: true, px, py, ox: view.ox, oy: view.oy }; side(); draw(); return; }
-  const wasSel = sel?.type === 'shape' && sel.i === h.i && sel.pt == null;
+  const wasSel = sel?.type === 'shape' && sel.i === h.i;
   sel = h;
   if (h.type === 'shape' && h.pt == null) {
     // a shape's body: drag it whole when it was already selected (or with Shift); else it is only selected (points move one by one)
@@ -710,4 +710,4 @@ repaintBg();
 const q = new URLSearchParams(location.search).get('hole');
 buildTools(); addEventListener('resize', resize); resize(); fit(); side(); foot(); draw();
 if (q) openHole(q);
-window.__sketch = { get sketch() { return sk; }, get view() { return view; }, get reach() { return reach; }, toFile: () => toFile(sk), openHole, setTool };
+window.__sketch = { get sketch() { return sk; }, get view() { return view; }, get reach() { return reach; }, get sel() { return sel; }, toFile: () => toFile(sk), openHole, setTool };

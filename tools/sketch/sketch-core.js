@@ -8,7 +8,7 @@ import { smoothClosed, blobR, pine } from '../../src/holes/mtn-course.js';
 import { oak } from '../../src/holes/mdw-course.js';
 import { BIOMES } from '../../src/biomes/index.js';
 import { LIBRARY } from '../../src/biomes/library.js';
-import { pickId } from '../../src/core/biome.js';
+import { pickId, fullPalette } from '../../src/core/biome.js';
 import { footprintOf } from '../../src/core/bigProps.js';
 import { TUNABLES, TREE_LOOK } from '../../src/core/config.js';
 import { CLUBS, FULL_BAG, lieFor, clubShape } from '../../src/core/clubs.js';
@@ -168,7 +168,7 @@ export function stripToPts(pts0, w0 = 4) {
 export const realBiomes = () => Object.keys(BIOMES).filter(id => !id.startsWith('test-'));
 export const DEFAULT_BIOME = 'meadow-day';
 export const biomeOf = sk => (BIOMES[sk.meta?.biome] ? sk.meta.biome : DEFAULT_BIOME);
-export const palette = biomeId => (BIOMES[biomeId] ?? BIOMES[DEFAULT_BIOME]).palette;
+export const palette = biomeId => fullPalette((BIOMES[biomeId] ?? BIOMES[DEFAULT_BIOME]).palette); // with the optional keys filled in
 
 // The roles a marker has. `pool` = where the set lists its pieces: bigProps (placed by hand beyond OB) or onTrees.
 export const ROLES = {

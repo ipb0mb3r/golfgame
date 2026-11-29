@@ -1,4 +1,4 @@
-# Sketch file format (CS1)
+# Sketch file format (CS1, version 2 since CS1b)
 
 What the course sketch tool (`tools/sketch/index.html`, served from the repo root or
 https://ipb0mb3r.github.io/golfgame/tools/sketch/) exports with **Copy** or **Download .json**, and reads back
@@ -10,8 +10,8 @@ Field names follow the hole kit (docs/course/HANDBOOK.md §2), so most fields pa
 
 ```js
 {
-  "format": "pocket-links-sketch", "version": 1,
-  "hole": { "hole": "mdw-06", "name": "…", "par": 3, "biome": "meadow-day",   // where it came from (empty for a new sketch)
+  "format": "pocket-links-sketch", "version": 2,
+  "hole": { "hole": "mdw-06", "name": "…", "par": 3, "biome": "meadow-day",   // where it came from; "biome" = the set picked in the tool (any real set)
             "ob": { "x0", "x1", "z0", "z1" }, "deepBand": { … } },            // copied from the hole file, not editable
   "tee": [0, 0],                    // spec.tee (the kit's convention is (0, 0); TEE_DRESS assumes it)
   "cup": [12, -188],                // spec.cup, or null
@@ -20,14 +20,28 @@ Field names follow the hole kit (docs/course/HANDBOOK.md §2), so most fields pa
   "fairwayShapes": [{ "pts": … }],  // fairwayShapes, as they are
   "green": shape | null,            // green
   "bunkers": [shape], "ponds": [shape], "deepRoughs": [shape],
-  "trees": [{ "x", "z", "s", "kind": "oak" | "pine" }],         // obstacles: oak(x, z, s) / pine(x, z, s)
-  "scenery": { "bigProps": [{ "id", "x", "z", "turn", "scale", … }],  // scenery.bigProps, as they are
-               "fences": [{ "id": "railFence", "points": [[x, z], …] }] },  // scenery.fences (open polylines)
+  "markers": [{ "role", "piece", "x", "z", … }],                 // trees and props, by role (below)
+  "scenery": { "fences": [{ "id": "railFence", "points": [[x, z], …] }] },  // scenery.fences (open polylines)
   "playLine": [[x, z], …],          // the play line's own points (tee and cup not repeated); spec.playLine
   "notes":  [{ "x", "z", "text" }],                    // height notes for the designer, not terrain
   "arrows": [{ "from": [x, z], "to": [x, z], "drop": 18 }]  // slope: from = high, to = low; drop (m) optional
 }
 ```
+
+**`markers`** (version 2; the owner draws them at their real footprint size so he can see if they fit):
+`{ "role", "piece", "x", "z", … }`, `role` is one of `landmark`, `building`, `animals`, `tree`, `clump`, and `piece` is
+a library piece id, or **`null` = "designer picks"**: the course designer chooses a piece of that role from the hole's
+biome (`biome` above; the roles of a set's pieces: `tools/sketch/sketch-core.js` `PIECE_ROLE`, every other big prop is a landmark).
+- `landmark`, `building`: `{ turn, scale }` as `scenery.bigProps` (a locked `piece` is its `id`).
+- `animals` (a herd): `{ count, turn, scale }`: `count` animals around the spot (`x, z` = the centre). Opened holes give one marker per cow
+  (`count` 1, with its `pose` / `pattern` kept).
+- `tree`: `{ s }`, a single tree at size `s` (1 = the canopy radius of its piece, or of the biggest tree the set offers when `piece` is
+  `null`): `oak(x, z, s)` in the Meadow kit.
+- `clump`: `{ r }`, a clump of trees inside a circle of radius `r` m (the designer fills it).
+
+**Version 1 files (CS1) are still read** by Import: `trees` become `tree` markers (same canopy size on the canvas) and
+`scenery.bigProps` become markers locked to their piece. The tool writes version 2. The **reach rings are a view aid and
+are not exported.**
 
 **`shape`** (green, bunkers, ponds, deep roughs, open views) = `{ "pts": [[x, z], …], "blob"?, "fit"?, "from"? }`:
 - `blob`: the hole file's exact blob (`{ cx, cz, rx, rz, rot, wob, seed, blend, lobes, … }`) when the shape came
