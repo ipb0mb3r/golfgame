@@ -1,10 +1,13 @@
 // CS1 / CS1b: the course sketch tool's page (canvas, mouse, keyboard). All logic that can run without the DOM is in
 // sketch-core.js (tested). Never part of the game: it only reads the hole files and the Meadow set.
 import {
-  KINDS, ROLES, newSketch, upgradeSketch, rounded, shapeArea, holeLengths, nearestEdge, toFile, fromFile, canonical, polyLength, pointInPoly,
+  KINDS, ROLES, newSketch, upgradeSketch, rounded, shapeArea, holeLengths, nearestEdge, toFile, fromFile, polyLength, pointInPoly,
   realBiomes, biomeOf, palette, rolePieces, markerInfo, herdSpots, CLUMP_DEFAULT_R, moveShape, outlineDistance,
   BAG, lieAt, reachFor, aimAngle, chainClick, ROLL_BAND,
+  restoreSketch, newPicture, picToWorld, worldToPic, calibratePicture, refitPicture, picPointsToWorld, pictureCorners,
+  transformSketch, scaleFactor, holeLength, lengthCheck, PARS, PAR_LENGTHS, ringLabelAngle,
 } from './sketch-core.js';
+import { traceRegion, scaleUp, TRACE_MAX_SIDE } from './trace.js';
 import { loadHoleSketch } from './hole-load.js';
 import { HOLES, MDW, MTN } from '../../src/holes/sets.js';
 import { BIOMES } from '../../src/biomes/index.js';
@@ -22,6 +25,11 @@ let sk = newSketch();
 let view = { s: 2, ox: 0, oy: 0 }; // px per m; screen = o + world * s (z grows down the screen: the tee at the bottom)
 let tool = 'select', draft = null, sel = null, drag = null, cursor = null, spaceDown = false;
 let undo = [], redo = [], bg = null;
+// CS1c: the background picture. sk.picture is its placement (saved); the pixels live only here, in this tab.
+let picImg = null, picUrl = null, picWork = null; // the loaded image, its object URL, the traced copy (small, RGBA)
+const cal = { on: false, pts: [], unit: 'm' }; // "Set scale": two clicked image pixels, then the typed distance
+const trace = { on: false, tol: 40 }; // click-to-trace
+const sections = { picture: true, resize: false, selected: true, hole: true, areas: true }; // which side-panel sections are open
 const hidden = new Set(); // legend layers switched off (the eye)
 const reach = { chain: [], club: 'all' }; // the reach tool: the shots clicked so (spot + lie), the club picker
 const vis = layer => !hidden.has(layer);
@@ -47,37 +55,49 @@ const LAYERS = () => [
   { id: 'notes', name: 'Notes and slope arrows', col: '#ff8a3a' },
   { id: 'bg', name: bg ? 'Opened hole (faint background)' : 'Opened hole (none open)', col: PAL.fairwayA },
   { id: 'reach', name: 'Reach rings', col: '#ffffff' },
+  { id: 'picture', name: sk.picture ? (picImg ? `Picture: ${sk.picture.name}` : 'Picture (load the file again)') : 'Background picture (none)', col: '#c9b8ff' },
 ];
 const EYE = on => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">${on
   ? '<path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/>'
   : '<path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z" opacity=".35"/><path d="M2 14L14 2"/>'}</svg>`;
+// short names for the two-column tool grid (the full name is the tooltip)
+const SHORT = { land: 'Land / OB edge', fairway: 'Fairway', green: 'Green', bunker: 'Bunker', water: 'Water', deep: 'Deep rough', open: 'Open view', fence: 'Fence', play: 'Play line', note: 'Note pin', arrow: 'Slope arrow', select: 'Select / move', 'marker:animals': 'Animals', 'marker:landmark': 'Landmark', 'marker:clump': 'Tree clump', reach: 'Reach rings', tee: 'Tee (move)', cup: 'Cup' };
+const fold = {}; // which left-panel sections are folded open (kept while the page lives)
 function buildTools() {
   const nav = $('tools');
   nav.innerHTML = '';
+  const section = (id, title, dflt) => {
+    const d = document.createElement('details'); d.open = fold[id] ?? dflt;
+    d.ontoggle = () => { fold[id] = d.open; };
+    const sm = document.createElement('summary'); sm.textContent = title; d.append(sm);
+    nav.append(d);
+    return d;
+  };
   for (const [title, list] of TOOLS()) {
-    const h = document.createElement('h4'); h.textContent = title; nav.append(h);
+    const d = section(`t:${title}`, title, true), grid = document.createElement('div'); grid.className = 'grid'; d.append(grid);
     for (const [id, label, col, key] of list) {
       const b = document.createElement('button');
       b.className = 'tool' + (tool === id ? ' on' : '');
-      b.innerHTML = `<span class="sw" style="background:${col ?? 'transparent'}"></span>${label}${key ? `<span class="key">${key}</span>` : ''}`;
+      b.title = label + (key ? ` (${key})` : '');
+      b.innerHTML = `<span class="sw" style="background:${col ?? 'transparent'}"></span><span class="tl">${SHORT[id] ?? label}</span>`;
       b.onclick = () => setTool(id);
-      nav.append(b);
+      grid.append(b);
     }
   }
-  const lh = document.createElement('h4'); lh.textContent = 'Legend (eye = show / hide)'; nav.append(lh);
+  const lg = section('legend', 'Legend (eye = show / hide)', true);
   for (const L of LAYERS()) {
     const row = document.createElement('div');
     row.className = 'leg' + (hidden.has(L.id) ? ' off' : '');
     row.innerHTML = `<button class="eye" title="Show / hide">${EYE(!hidden.has(L.id))}</button><span class="sw" style="background:${L.col}"></span><span>${L.name}</span>`;
     row.querySelector('.eye').onclick = () => { hidden.has(L.id) ? hidden.delete(L.id) : hidden.add(L.id); if (sel && !layerShown(selLayer())) sel = null; buildTools(); side(); draw(); };
-    nav.append(row);
+    lg.append(row);
   }
-  const help = document.createElement('div');
+  const hp = section('how', 'How to draw', false), help = document.createElement('div');
   help.className = 'help';
-  help.innerHTML = `<h4>How</h4>Shape pens: click to add points. <kbd>Enter</kbd> or double-click finishes, <kbd>Esc</kbd> cancels, <kbd>Backspace</kbd> removes the last point.<br><br>
+  help.innerHTML = `Shape pens: click to add points. <kbd>Enter</kbd> or double-click finishes, <kbd>Esc</kbd> cancels, <kbd>Backspace</kbd> removes the last point.<br><br>
     Select: drag a point to move it, drag inside the selected shape (or <kbd>Shift</kbd>+drag) to move all of it, double-click an edge (or <kbd>Alt</kbd>+click) to add a point, <kbd>Del</kbd> deletes the point (or the whole thing).<br><br>
     Pan: drag empty space, middle mouse or <kbd>Space</kbd>+drag. Zoom: wheel.<br><br><kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Y</kbd> redo. Saved in this browser automatically.`;
-  nav.append(help);
+  hp.append(help);
 }
 const selLayer = () => (!sel ? null : sel.type === 'shape' ? sk.shapes[sel.i]?.kind : sel.type === 'marker' ? `m:${sk.markers[sel.i]?.role}` : ['note', 'arrow'].includes(sel.type) ? 'notes' : null);
 const layerShown = l => !l || vis(l);
@@ -91,6 +111,9 @@ const HINTS = {
   arrow: 'drag from the HIGH end to the LOW end of the slope · then type the drop in metres (optional)',
 };
 function hintText() {
+  if (cal.on) return cal.pts.length < 2 ? `Set scale: click point ${cal.pts.length + 1} of 2 on the picture (two spots whose real distance you know) · Esc cancels` : 'Set scale: type the real distance in the right-hand panel, then Apply';
+  if (trace.on && picImg && KINDS[tool]?.closed) return `Trace: click on the picture inside the ${KINDS[tool].label.toLowerCase()} · it adds an editable shape · Undo removes it · tolerance slider on the right`;
+  if (trace.on && picImg) return 'Trace is on: pick a shape pen on the left (fairway, green, bunker, water, deep rough, land, open view), then click on the picture';
   if (KINDS[tool]) return KINDS[tool].closed ? HINTS.closed : HINTS.open;
   if (tool === 'select') return HINTS.select;
   return HINTS[tool] ?? HINTS.place;
@@ -126,16 +149,86 @@ function finishDraft() {
   if (!d) return;
   const need = KINDS[d.kind].closed ? 3 : 2;
   if (d.pts.length < need) { toast(`${KINDS[d.kind].label}: needs at least ${need} points`); draw(); return; }
+  addShape(d.kind, d.pts);
+}
+function addShape(kind, pts) {
   change();
-  if (KINDS[d.kind].single) {
-    const old = sk.shapes.findIndex(s => s.kind === d.kind);
-    if (old >= 0) { sk.shapes.splice(old, 1); toast(`Replaced the old ${KINDS[d.kind].label.toLowerCase()} (one per hole)`); }
+  if (KINDS[kind].single) {
+    const old = sk.shapes.findIndex(s => s.kind === kind);
+    if (old >= 0) { sk.shapes.splice(old, 1); toast(`Replaced the old ${KINDS[kind].label.toLowerCase()} (one per hole)`); }
   }
-  const sh = { kind: d.kind, pts: d.pts };
-  if (d.kind === 'fence') sh.id = FENCE_ID();
+  const sh = { kind, pts };
+  if (kind === 'fence') sh.id = FENCE_ID();
   sk.shapes.push(sh);
   sel = { type: 'shape', i: sk.shapes.length - 1 };
   saved();
+}
+
+// ---- CS1c: the picture ----
+const picActive = () => !!(sk.picture && picImg);
+const picDraggable = () => picActive() && vis('picture') && !sk.picture.locked && tool === 'select' && !cal.on;
+// the rotate handle: a dot 30 px beyond the middle of the picture's top edge, in screen px
+function rotHandle() {
+  const p = sk.picture, [x, y] = W2S(...picToWorld(p, p.w / 2, 0)), a = (p.rot * Math.PI) / 180;
+  return [x + Math.sin(a) * 30, y - Math.cos(a) * 30];
+}
+function loadPicture(f) {
+  if (!f) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { toast('Use a PNG, JPG or WebP picture'); return; }
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onerror = () => { URL.revokeObjectURL(url); toast(`Could not read ${f.name} as a picture`); };
+  img.onload = () => {
+    const w = img.naturalWidth, h = img.naturalHeight, waiting = sk.picture && !picImg; // a saved placement waits for its file
+    if (picUrl) URL.revokeObjectURL(picUrl);
+    picUrl = url; picImg = img; picWork = null; cal.on = false; cal.pts = [];
+    change();
+    if (waiting) {
+      // after a reload the placement is applied to whatever picture is loaded next (the name is shown, not checked)
+      const was = sk.picture.name;
+      sk.picture = refitPicture(sk.picture, f.name, w, h);
+      toast(was === f.name ? `${f.name} is back where you left it` : `${f.name} placed where "${was}" was`);
+    } else {
+      const mid = sk.cup ? [(sk.tee[0] + sk.cup[0]) / 2, (sk.tee[1] + sk.cup[1]) / 2] : [0, -150];
+      sk.picture = newPicture(f.name, w, h, mid);
+      toast('Picture loaded: use Set scale to size it, drag it to move it');
+    }
+    saved(); buildTools();
+  };
+  img.src = url;
+}
+function removePicture() {
+  change(); delete sk.picture;
+  if (picUrl) URL.revokeObjectURL(picUrl);
+  picImg = null; picUrl = null; picWork = null; cal.on = false; cal.pts = []; trace.on = false;
+  saved(); buildTools();
+}
+// carry the picture over when the sketch itself is replaced (open a hole, import)
+const carryPicture = next => { if (sk.picture) next.picture = sk.picture; return next; };
+// the traced copy: the picture at TRACE_MAX_SIDE px at most, as the pixels the flood fill reads
+function workImage() {
+  if (picWork) return picWork;
+  const k = Math.min(1, TRACE_MAX_SIDE / Math.max(picImg.naturalWidth, picImg.naturalHeight));
+  const w = Math.max(1, Math.round(picImg.naturalWidth * k)), h = Math.max(1, Math.round(picImg.naturalHeight * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(picImg, 0, 0, w, h);
+  return (picWork = { data: g.getImageData(0, 0, w, h).data, w, h });
+}
+function traceAt(wx, wz) {
+  const p = sk.picture, [u, v] = worldToPic(p, wx, wz);
+  if (u < 0 || v < 0 || u >= p.w || v >= p.h) { toast('Click on the picture'); return; }
+  const img = workImage(), kx = img.w / p.w, ky = img.h / p.h;
+  const r = traceRegion(img, u * kx, v * ky, trace.tol);
+  if (!r) { toast('Nothing to trace there: the area is too small. Raise the tolerance or click somewhere bigger'); return; }
+  const pts = picPointsToWorld(p, scaleUp(r.pts, kx, ky)).filter((q, i, a) => !i || q[0] !== a[i - 1][0] || q[1] !== a[i - 1][1]);
+  if (pts.length < 3) { toast('The traced area is too small at this scale: zoom the picture or raise the tolerance'); return; }
+  addShape(tool, pts);
+  toast(`Traced ${KINDS[tool].label.toLowerCase()}: ${pts.length} points (Undo removes it)`);
+}
+function calClick(wx, wz) {
+  if (cal.pts.length >= 2) return;
+  cal.pts.push(worldToPic(sk.picture, wx, wz));
+  buildTools(); side(); draw();
 }
 
 // ---- hit tests (screen px) ----
@@ -204,6 +297,12 @@ cv.addEventListener('mousedown', e => {
   const [wx, wz] = S2W(px, py), x = snap(wx), z = snap(wz);
   if (e.button === 1 || spaceDown) { drag = { pan: true, px, py, ox: view.ox, oy: view.oy }; return; }
   if (e.button !== 0) return;
+  if (cal.on) { calClick(wx, wz); return; }
+  if (trace.on && picActive() && KINDS[tool]?.closed) { traceAt(wx, wz); return; }
+  if (picDraggable() && !draft) { // the rotate handle
+    const [hx, hy] = rotHandle();
+    if (Math.hypot(px - hx, py - hy) <= 10) { drag = { rotpic: true, rot0: sk.picture.rot, a0: Math.atan2(wz - sk.picture.z, wx - sk.picture.x), moved: false }; return; }
+  }
   if (KINDS[tool]) {
     if (!draft) draft = { kind: tool, pts: [] };
     const first = draft.pts[0];
@@ -242,6 +341,7 @@ cv.addEventListener('mousedown', e => {
     }
     drag = null; return;
   }
+  if (!h && picDraggable() && pointInPoly(pictureCorners(sk.picture), wx, wz)) { sel = null; drag = { pic: true, start: [wx, wz], x0: sk.picture.x, z0: sk.picture.z, moved: false, px, py }; side(); draw(); return; }
   if (!h) { sel = null; drag = { pan: true, px, py, ox: view.ox, oy: view.oy }; side(); draw(); return; }
   const wasSel = sel?.type === 'shape' && sel.i === h.i;
   sel = h;
@@ -256,6 +356,15 @@ addEventListener('mousemove', e => {
   cursor = S2W(px, py);
   if (drag?.pan) { view.ox = drag.ox + px - drag.px; view.oy = drag.oy + py - drag.py; }
   else if (drag?.arrow) drag.arrow.to = [snap(cursor[0]), snap(cursor[1])];
+  else if (drag?.pic) {
+    if (!drag.moved) { if (Math.hypot(px - drag.px, py - drag.py) < 3) return; change(); drag.moved = true; }
+    sk.picture.x = drag.x0 + cursor[0] - drag.start[0]; sk.picture.z = drag.z0 + cursor[1] - drag.start[1];
+  } else if (drag?.rotpic) {
+    if (!drag.moved) { change(); drag.moved = true; }
+    let rot = drag.rot0 + ((Math.atan2(cursor[1] - sk.picture.z, cursor[0] - sk.picture.x) - drag.a0) * 180) / Math.PI;
+    if (e.shiftKey) rot = Math.round(rot / 5) * 5; // Shift: steps of 5 degrees
+    sk.picture.rot = Math.round((((rot % 360) + 540) % 360 - 180) * 10) / 10;
+  }
   else if (drag?.whole != null) {
     if (!drag.moved) { if (Math.hypot(px - drag.px, py - drag.py) < 3) return; change(); drag.moved = true; }
     const s = sk.shapes[drag.whole];
@@ -286,7 +395,7 @@ addEventListener('mouseup', () => {
     } else saved();
     return;
   }
-  if ((drag?.hit || drag?.whole != null) && drag.moved) saved();
+  if ((drag?.hit || drag?.whole != null || drag?.pic || drag?.rotpic) && drag.moved) saved();
   drag = null;
 });
 cv.addEventListener('wheel', e => {
@@ -306,7 +415,7 @@ addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); undoRedo(redo, undo); return; }
   if (e.key === ' ') { spaceDown = true; e.preventDefault(); return; }
   if (e.key === 'Enter') { finishDraft(); return; }
-  if (e.key === 'Escape') { if (tool === 'reach' && reach.chain.length) reach.chain = []; else { draft = null; sel = null; } side(); draw(); return; }
+  if (e.key === 'Escape') { if (cal.on) { cal.on = false; cal.pts = []; buildTools(); } else if (tool === 'reach' && reach.chain.length) reach.chain = []; else { draft = null; sel = null; } side(); draw(); return; }
   if (e.key === 'Backspace' && draft) { draft.pts.pop(); if (!draft.pts.length) draft = null; draw(); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); deleteSel(); return; }
   if (k === 'v') setTool('select');
@@ -362,12 +471,115 @@ function reachPanel(el, add) {
   el.append(b);
   add(`Flat ground: real slopes change the distance. Rings = carry. The faint band beyond = a typical roll (+${Math.round(ROLL_BAND * 100)}%, a rough figure). The shaded cone = a full left / right curve, aimed at the cup. Reach is a view aid: it is not saved in the file.`);
 }
+// small helpers for the panels: label + input (no undo step of their own), buttons, rows
+function plain(label, input) { const l = document.createElement('label'); l.textContent = label; l.append(input); return l; }
+const numInput = (value, step = 1) => { const i = document.createElement('input'); i.type = 'number'; i.step = step; i.value = value ?? ''; return i; };
+const btn = (text, onclick, title = '') => { const b = document.createElement('button'); b.className = 'b'; b.textContent = text; b.title = title; b.onclick = onclick; return b; };
+const row = (...kids) => { const d = document.createElement('div'); d.className = 'row'; d.append(...kids); return d; };
+function choice0(label, options, value, onset) { // a select with no undo step
+  const l = document.createElement('label'); l.textContent = label;
+  const s = document.createElement('select');
+  for (const [v, t] of options) { const o = document.createElement('option'); o.value = v; o.textContent = t; s.append(o); }
+  s.value = value; s.onchange = () => onset(s.value); l.append(s);
+  return l;
+}
+function picturePanel(el, add) {
+  const p = sk.picture;
+  el.append(row(btn(p ? 'Load another…' : 'Load picture…', () => $('picFile').click(), 'A PNG, JPG or WebP from your computer. It stays in this tab: it is never uploaded or saved.')));
+  if (!p) { add('For inspiration only: it sits under your drawing and is <b>not</b> in the exported file.'); return; }
+  add(`<b>${p.name}</b>` + (picImg ? ` · ${p.w}×${p.h} px · ${Math.round(p.w * p.scale)} m wide` : '<br><span class="warn">Load the same file again: it snaps back where you left it (the picture itself is not saved).</span>'));
+  if (!picImg) { el.append(btn('Forget the placement', removePicture)); return; }
+  const op = document.createElement('input'); op.type = 'range'; op.min = 0.05; op.max = 1; op.step = 0.05; op.value = p.opacity;
+  op.oninput = () => { sk.picture.opacity = +op.value; draw(); };
+  op.onchange = () => saved();
+  el.append(plain('Opacity', op));
+  const rot = numInput(p.rot, 0.5); rot.disabled = p.locked;
+  rot.onchange = () => { change(); sk.picture.rot = Number.isFinite(+rot.value) ? +rot.value : 0; saved(); };
+  el.append(plain('Rotation (degrees, clockwise; or drag the dot above the picture)', rot));
+  const lock = document.createElement('input'); lock.type = 'checkbox'; lock.checked = p.locked;
+  lock.onchange = () => { change(); sk.picture.locked = lock.checked; saved(); };
+  const ll = document.createElement('label'); ll.className = 'chk'; ll.append(lock, ' Lock (it cannot be moved or turned by accident)');
+  el.append(ll);
+  el.append(row(btn(cal.on ? 'Cancel set scale' : 'Set scale…', () => { cal.on = !cal.on; cal.pts = []; buildTools(); side(); draw(); }, 'Click two points on the picture and type the real distance between them'),
+    btn('Remove', removePicture, 'Takes the picture off (your drawing stays)')));
+  if (cal.on) {
+    if (cal.pts.length < 2) add(`<b>Set scale:</b> click point ${cal.pts.length + 1} of 2 on the picture.`);
+    else {
+      const dist = numInput('', 1), unit = document.createElement('select');
+      for (const u of ['m', 'yd']) { const o = document.createElement('option'); o.value = u; o.textContent = u === 'm' ? 'metres' : 'yards'; unit.append(o); }
+      unit.value = cal.unit;
+      unit.onchange = () => { cal.unit = unit.value; };
+      el.append(plain('The real distance between the two points', row(dist, unit)));
+      const apply = () => {
+        try {
+          const next = calibratePicture(sk.picture, cal.pts[0], cal.pts[1], +dist.value, unit.value);
+          change(); sk.picture = next; cal.on = false; cal.pts = []; saved(); buildTools();
+          toast(`Scale set: the picture is now ${Math.round(next.w * next.scale)} m wide`);
+        } catch (err) { toast(err.message); }
+      };
+      dist.onkeydown = e => { if (e.key === 'Enter') apply(); e.stopPropagation(); };
+      el.append(row(btn('Apply', apply), btn('Cancel', () => { cal.on = false; cal.pts = []; buildTools(); side(); draw(); })));
+      setTimeout(() => dist.focus(), 0);
+    }
+  }
+  // click to trace
+  const t = document.createElement('input'); t.type = 'checkbox'; t.checked = trace.on;
+  t.onchange = () => { trace.on = t.checked; side(); draw(); };
+  const tl = document.createElement('label'); tl.className = 'chk'; tl.append(t, ' Trace: click on the picture to outline an area');
+  el.append(tl);
+  if (trace.on) {
+    const tol = document.createElement('input'); tol.type = 'range'; tol.min = 5; tol.max = 150; tol.step = 5; tol.value = trace.tol;
+    const lab = plain(`Tolerance ${trace.tol} (how different a colour may be)`, tol);
+    tol.oninput = () => { trace.tol = +tol.value; lab.firstChild.textContent = `Tolerance ${trace.tol} (how different a colour may be)`; };
+    el.append(lab);
+    add(KINDS[tool]?.closed ? `Pen: <b>${KINDS[tool].label}</b>. Click inside the area on the picture.` : '<span class="warn">Pick a shape pen on the left first (fairway, green, bunker, water, deep rough, land, open view).</span>');
+  }
+}
+const rs = { target: 'length', value: null, mode: 'whole', keep: true, deg: 15 }; // the resize panel's settings
+const actsOnSel = () => sel && ['shape', 'marker', 'note', 'arrow', 'cup'].includes(sel.type);
+function applyOp(op, what) {
+  try {
+    const target = actsOnSel() ? { type: sel.type, i: sel.i } : null;
+    const next = transformSketch(sk, op, target);
+    change(); sk = next; saved();
+    toast(`${what}: ${target ? 'the selected thing' : 'the whole hole'} (Undo takes it back)`);
+  } catch (err) { toast(err.message); }
+}
+function resizePanel(el, add) {
+  add(`Acts on <b>${actsOnSel() ? 'the selected thing' : 'everything'}</b> (select nothing to change the whole hole). Everything scales and turns around the tee. One Undo per action.`);
+  const tsel = document.createElement('select');
+  for (const [v, t] of [['length', 'Tee → cup length (m)'], ['percent', 'Percent of now (%)']]) { const o = document.createElement('option'); o.value = v; o.textContent = t; tsel.append(o); }
+  tsel.value = rs.target; tsel.onchange = () => { rs.target = tsel.value; rs.value = null; side(); };
+  const val = numInput(rs.value ?? (rs.target === 'length' ? Math.round(holeLength(sk)) : 100), 1);
+  val.onchange = () => { rs.value = +val.value; };
+  el.append(plain('Make it', row(tsel, val)));
+  el.append(choice0('How', [['whole', 'Whole hole (scale everything)'], ['length', 'Length only (width stays)']], rs.mode, v => { rs.mode = v; }));
+  const k = document.createElement('input'); k.type = 'checkbox'; k.checked = rs.keep; k.onchange = () => { rs.keep = k.checked; };
+  const kl = document.createElement('label'); kl.className = 'chk';
+  kl.title = 'Greens, bunkers, ponds, deep-rough blobs and markers move with the hole but keep their own size; fairways, land, open view, fences, the play line and notes stretch.';
+  kl.append(k, ' Keep sizes (greens, bunkers, ponds, markers keep their size)'); el.append(kl);
+  el.append(btn('Resize', () => {
+    try {
+      const f = scaleFactor(sk, rs.target === 'length' ? { length: +val.value } : { percent: +val.value });
+      applyOp({ type: 'scale', f, mode: rs.mode, keepSizes: rs.keep }, `Resized to ${Math.round(f * 100)}%`);
+    } catch (err) { toast(err.message); }
+  }));
+  const deg = numInput(rs.deg, 1); deg.onchange = () => { rs.deg = +deg.value; };
+  el.append(plain('Rotate around the tee (degrees, clockwise)', row(deg, btn('Rotate', () => { const d = +deg.value; if (Number.isFinite(d) && d) applyOp({ type: 'rotate', deg: d }, `Rotated ${d}°`); }))));
+  el.append(row(btn('Mirror left ↔ right', () => applyOp({ type: 'mirror' }, 'Mirrored'), 'A dogleg left becomes a dogleg right (about the tee)')));
+}
 function side() {
-  const el = $('side');
-  el.innerHTML = '';
+  const root = $('side');
+  let el = root;
+  root.innerHTML = '';
+  const begin = (id, title, dflt = true) => {
+    const d = document.createElement('details'); d.open = sections[id] ?? dflt;
+    d.ontoggle = () => { sections[id] = d.open; };
+    const sm = document.createElement('summary'); sm.textContent = title; d.append(sm); root.append(d); el = d; return d;
+  };
   const add = html => { const d = document.createElement('div'); d.className = 'help'; d.innerHTML = html; el.append(d); return d; };
   if (tool === 'reach') reachPanel(el, add);
-  const h = document.createElement('h4'); h.textContent = 'Selected'; el.append(h);
+  begin('selected', 'Selected');
   if (!sel) add('Nothing. Click a shape, a point or a pin with Select (V).');
   else if (sel.type === 'shape') {
     const s = sk.shapes[sel.i];
@@ -399,16 +611,31 @@ function side() {
     el.append(field('Drop (m, optional)', a.drop, v => { if (v == null) delete a.drop; else a.drop = v; }));
   } else add(`<b>${sel.type === 'tee' ? 'Tee' : 'Cup'}</b> at ${(sel.type === 'tee' ? sk.tee : sk.cup).join(', ')}` +
     (sel.type === 'tee' ? '<br><i>The kit puts the tee at (0, 0) by convention; another spot works, but the tournament tee props (TEE_DRESS) assume (0, 0).</i>' : ''));
+  begin('picture', sk.picture ? 'Background picture' : 'Background picture (none)', true);
+  picturePanel(el, add);
+  begin('resize', 'Resize, rotate, mirror', false);
+  resizePanel(el, add);
   // the hole at a glance
-  const h2 = document.createElement('h4'); h2.textContent = 'Hole'; el.append(h2);
+  begin('hole', 'Hole');
   const L = holeLengths(sk), m = sk.meta;
   const count = k => sk.shapes.filter(s => s.kind === k).length;
   add((m.hole ? `From <b>${m.hole}</b> (${m.name ?? ''}, par ${m.par ?? '?'})<br>` : 'A new sketch<br>') +
     (L ? `Tee → cup: <b>${Math.round(L.straight)} m</b> straight` + (L.along ? `, <b>${Math.round(L.along)} m</b> along the play line` : '') : 'No cup yet') +
     `<br>Fairways ${count('fairway')}, bunkers ${count('bunker')}, water ${count('water')}, deep rough ${count('deep')}, markers ${sk.markers.length}, notes ${sk.notes.length + sk.arrows.length}` +
     (m.skipped && Object.keys(m.skipped).length ? `<br><i>Not shown (not sketch shapes): ${Object.keys(m.skipped).join(', ')}.</i>` : ''));
+  // par and the length check (docs/HOLE_GUIDELINES.md)
+  const chk = lengthCheck(sk), pr = document.createElement('div'); pr.className = 'row';
+  pr.append(Object.assign(document.createElement('span'), { textContent: 'Par' }));
+  for (const n of PARS) {
+    const b = btn(String(n), () => { change(); sk.meta.par = n; saved(); }, `Length range: ${PAR_LENGTHS[n].min}–${PAR_LENGTHS[n].max} m`);
+    if (sk.meta.par === n) b.classList.add('on');
+    pr.append(b);
+  }
+  el.append(pr);
+  add(`<span class="${chk.status === 'ok' ? 'good' : chk.status === 'none' ? '' : 'warn'}">${['ok', 'none'].includes(chk.status) ? '' : '⚠ '}${chk.text}</span>`);
+  begin('areas', 'Areas');
   const list = document.createElement('div'); list.className = 'help';
-  list.innerHTML = '<h4>Areas</h4>' + sk.shapes.map((s, i) => KINDS[s.kind].closed
+  list.innerHTML =  sk.shapes.map((s, i) => KINDS[s.kind].closed
     ? `<div data-i="${i}" style="cursor:pointer"><span class="sw" style="display:inline-block;vertical-align:-2px;background:${colour(s.kind)}"></span> ${KINDS[s.kind].label}: ${Math.round(shapeArea(s)).toLocaleString()} m²</div>` : '').join('');
   list.onclick = e => { const d = e.target.closest('[data-i]'); if (d) { sel = { type: 'shape', i: +d.dataset.i }; side(); draw(); } };
   el.append(list);
@@ -416,7 +643,8 @@ function side() {
 function foot() {
   const L = holeLengths(sk);
   const c = cursor ? `x <b>${cursor[0].toFixed(1)}</b> z <b>${cursor[1].toFixed(1)}</b> m · from tee <b>${Math.round(Math.hypot(cursor[0] - sk.tee[0], cursor[1] - sk.tee[1]))}</b> m` : '';
-  $('foot').innerHTML = `<span>${c}</span><span>${L ? `Tee → cup <b>${Math.round(L.straight)} m</b>${L.along ? ` · play line <b>${Math.round(L.along)} m</b>` : ''}` : 'No cup'}</span>` +
+  const chk = lengthCheck(sk), warn = !['ok', 'none'].includes(chk.status) ? `<span style="color:#ffb347">⚠ ${chk.text}</span>` : '';
+  $('foot').innerHTML = `<span>${c}</span>${warn}<span>${L ? `Tee → cup <b>${Math.round(L.straight)} m</b>${L.along ? ` · play line <b>${Math.round(L.along)} m</b>` : ''}` : 'No cup'}</span>` +
     `<span>${draft ? `Drawing ${KINDS[draft.kind].label}: ${draft.pts.length} points (Enter to finish)` : ''}</span>`;
 }
 
@@ -446,6 +674,7 @@ function draw() {
   const w = cv.clientWidth, h = cv.clientHeight;
   ctx.fillStyle = PAL.farGround ?? '#223';
   ctx.fillRect(0, 0, w, h);
+  drawPicture();
   if (bg && vis('bg')) {
     ctx.save(); ctx.globalAlpha = 0.45; ctx.imageSmoothingEnabled = true;
     const [x, y] = W2S(bg.x0, bg.z0);
@@ -554,11 +783,46 @@ function draw() {
     const rr = sel.type === 'marker' ? Math.max(12, markerInfo(sk.markers[sel.i], biomeId).radius * view.s + 4) : 12;
     ctx.strokeStyle = PAL.subAccent; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, rr, 0, 2 * Math.PI); ctx.stroke();
   }
+  drawPictureTools();
   const ht = hintText(); if ($('hint').textContent !== ht) $('hint').textContent = ht;
   if (draft) {
     const K = KINDS[draft.kind], pts = cursor ? [...draft.pts, [snap(cursor[0]), snap(cursor[1])]] : draft.pts;
     if (K.closed && pts.length >= 3) { path(rounded({ kind: draft.kind, pts }), true); ctx.fillStyle = colour(draft.kind) + '99'; ctx.fill(); }
     ctx.strokeStyle = colour(draft.kind); handles(pts, K.closed);
+  }
+}
+
+// ---- CS1c: the picture, under everything; its frame, rotate handle and the two scale points on top ----
+function drawPicture() {
+  const p = sk.picture;
+  if (!p || !vis('picture')) return;
+  if (!picImg) { // the placement is saved, the file is not: show where it will land
+    ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#c9b8ff'; ctx.lineWidth = 1.5; path(pictureCorners(p), true); ctx.stroke(); ctx.restore();
+    const [x, y] = W2S(p.x, p.z); ctx.fillStyle = '#c9b8ff'; ctx.font = '12px system-ui'; ctx.fillText(`Load ${p.name} again`, x - 50, y);
+    return;
+  }
+  const [cx, cy] = W2S(p.x, p.z);
+  ctx.save(); ctx.globalAlpha = p.opacity; ctx.imageSmoothingEnabled = true;
+  ctx.translate(cx, cy); ctx.rotate((p.rot * Math.PI) / 180); ctx.scale(p.scale * view.s, p.scale * view.s);
+  ctx.drawImage(picImg, -p.w / 2, -p.h / 2, p.w, p.h);
+  ctx.restore();
+}
+function drawPictureTools() {
+  const p = sk.picture;
+  if (!p || !picImg || !vis('picture')) return;
+  if (picDraggable()) { // frame + the handle to turn it
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = '#c9b8ffaa'; ctx.lineWidth = 1; path(pictureCorners(p), true); ctx.stroke(); ctx.setLineDash([]);
+    const [hx, hy] = rotHandle(), [mx, my] = W2S(...picToWorld(p, p.w / 2, 0));
+    ctx.strokeStyle = '#c9b8ff'; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.fillStyle = '#c9b8ff'; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(hx, hy, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  if (cal.on) { // the two points and the line between them
+    const P = cal.pts.map(([u, v]) => W2S(...picToWorld(p, u, v)));
+    ctx.save(); ctx.strokeStyle = '#ffd400'; ctx.fillStyle = '#ffd400'; ctx.lineWidth = 2;
+    if (P.length === 2) { ctx.beginPath(); ctx.moveTo(...P[0]); ctx.lineTo(...P[1]); ctx.stroke(); }
+    P.forEach(([x, y], i) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.fillText(String(i + 1), x + 8, y - 8); ctx.fillStyle = '#ffd400'; ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 2; });
+    ctx.restore();
   }
 }
 
@@ -592,7 +856,7 @@ function drawReach() {
   ctx.strokeStyle = '#ffffffb0'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath();
   ch.forEach((c, i) => { const [x, y] = W2S(c.x, c.z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
   const last = ch[ch.length - 1], [sx, sy] = W2S(last.x, last.z), R = reachFor(last.lie, reachClubs()), a = aimAngle(sk, [last.x, last.z]);
-  const one = reach.club !== 'all';
+  const one = reach.club !== 'all', labels = [];
   for (const r of [...R.rings].reverse()) {
     const rc = r.carry * view.s, rb = r.band * view.s, st = (r.start * Math.PI) / 180;
     // the curve cone: the ball may start out this far left / right of the aim line
@@ -601,11 +865,19 @@ function drawReach() {
     // the roll band
     ctx.beginPath(); ctx.arc(sx, sy, rb, 0, 2 * Math.PI); ctx.arc(sx, sy, rc, 0, 2 * Math.PI, true);
     ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill('evenodd');
-    ctx.beginPath(); ctx.arc(sx, sy, rc, 0, 2 * Math.PI); ctx.strokeStyle = '#ffffffd0'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.font = 'bold 11px system-ui';
-    const t = ctx.measureText(r.label).width; ctx.fillStyle = '#000a'; ctx.fillRect(sx - t / 2 - 3, sy - rc - 7, t + 6, 14);
-    ctx.fillStyle = '#fff'; ctx.fillText(r.label, sx - t / 2, sy - rc + 4);
+    ctx.beginPath(); ctx.arc(sx, sy, rc, 0, 2 * Math.PI); ctx.strokeStyle = r === R.rings[0] ? '#ffffffe0' : '#ffffffb0'; ctx.lineWidth = 1.5; ctx.stroke();
+    // each ring's label sits on its own angle (CS1c, QA #169) so neighbouring labels do not pile up at the top
+    const ang = (ringLabelAngle(R.rings.indexOf(r)) * Math.PI) / 180;
+    labels.push([r.label, sx + rc * Math.cos(ang), sy + rc * Math.sin(ang)]);
   }
+  ctx.font = 'bold 12px system-ui'; ctx.textBaseline = 'middle';
+  for (const [text, lx, ly] of labels) {
+    const t = ctx.measureText(text).width;
+    ctx.fillStyle = '#000d'; ctx.fillRect(lx - t / 2 - 4, ly - 8, t + 8, 16);
+    ctx.strokeStyle = '#ffffffb0'; ctx.lineWidth = 1; ctx.strokeRect(lx - t / 2 - 4, ly - 8, t + 8, 16);
+    ctx.fillStyle = '#fff'; ctx.fillText(text, lx - t / 2, ly + 0.5);
+  }
+  ctx.textBaseline = 'alphabetic';
   if (!R.shot) { ctx.fillStyle = '#ff8a3a'; ctx.font = 'bold 12px system-ui'; ctx.fillText(`${R.name}: no shot from here`, sx + 14, sy + 4); }
   ch.forEach((c, i) => {
     const [x, y] = W2S(c.x, c.z);
@@ -656,7 +928,7 @@ async function openHole(id) {
       readText: async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.text(); },
       moduleUrl: src => URL.createObjectURL(new Blob([src], { type: 'text/javascript' })),
     });
-    change(); sk = next; sel = null; draft = null; reach.chain = [];
+    change(); sk = carryPicture(next); sel = null; draft = null; reach.chain = [];
     syncBiome();
     fit(); saved();
     toast(`Opened ${id}`);
@@ -680,12 +952,13 @@ $('impFile').onchange = async e => {
   if (!f) return;
   try {
     const next = fromFile(JSON.parse(await f.text()));
-    change(); sk = next; sel = null; reach.chain = [];
+    change(); sk = carryPicture(next); sel = null; reach.chain = [];
     syncBiome();
     fit(); saved(); toast(`Loaded ${f.name}`);
   } catch (err) { toast(`Could not load ${f.name}: ${err.message}`); }
 };
-$('newBtn').onclick = () => { change(); sk = newSketch(); sk.meta.biome = biomeId; sel = null; reach.chain = []; syncBiome(); fit(); saved(); };
+$('newBtn').onclick = () => { change(); const had = sk.picture; sk = newSketch(); sk.meta.biome = biomeId; if (had) sk.picture = had; sel = null; reach.chain = []; syncBiome(); fit(); saved(); };
+$('picFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; loadPicture(f); };
 $('undoBtn').onclick = () => undoRedo(undo, redo);
 $('redoBtn').onclick = () => undoRedo(redo, undo);
 const biomeSel = $('biomeSel');
@@ -703,11 +976,11 @@ function toast(t) { const m = $('msg'); m.textContent = t; m.classList.add('show
 // ---- start ----
 try {
   const s = localStorage.getItem(STORE);
-  if (s) sk = canonical(upgradeSketch(JSON.parse(s)));
+  if (s) sk = restoreSketch(JSON.parse(s)); // keeps the picture's placement (not in the file format)
 } catch { sk = newSketch(); }
 biomeId = biomeOf(sk); PAL = palette(biomeId); $('biomeSel').value = biomeId;
 repaintBg();
 const q = new URLSearchParams(location.search).get('hole');
 buildTools(); addEventListener('resize', resize); resize(); fit(); side(); foot(); draw();
 if (q) openHole(q);
-window.__sketch = { get sketch() { return sk; }, get view() { return view; }, get reach() { return reach; }, get sel() { return sel; }, toFile: () => toFile(sk), openHole, setTool };
+window.__sketch = { get sketch() { return sk; }, get picImg() { return picImg; }, loadPicture, trace, cal, get view() { return view; }, get reach() { return reach; }, get sel() { return sel; }, toFile: () => toFile(sk), openHole, setTool };
