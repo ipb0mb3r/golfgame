@@ -85,7 +85,9 @@ test('Buttercup Meadows bunkers are big, deep bowls; the Sand Wedge always gets 
       // a Sand Wedge at the pin from the middle gets out
       const p = startAt(h, { x: b.cx, z: b.cz }, 1);
       const e = shot(p, { club: 'sw', power: near ? 'pin' : 1 });
-      assert.notEqual(e.surface, 'sand', `${h.id}: stuck in the bunker at (${b.cx}, ${b.cz})`);
+      // out = not in the sand, or well away from this bunker (a full wedge may carry into another one, mdw-09)
+      const out = e.surface !== 'sand' || Math.hypot(e.x - b.cx, e.z - b.cz) > 2 * Math.max(b.rx, b.rz) + 5;
+      assert.ok(out, `${h.id}: stuck in the bunker at (${b.cx}, ${b.cz})`);
     }
   }
 });
@@ -220,14 +222,18 @@ test('mdw-08: the green is on the hilltop; only a full, straight Driver over the
 // much bigger lake, a bunker between the lake and the green
 test('mdw-09: no water off the tee; after a good drive a 3 Wood over the bay reaches in two, a weak one is wet; the lay-up up the right shore leaves a pitch', () => {
   const h = HOLES['mdw-09'], cup = { x: -106, z: -405 };
-  for (const at of [{ x: -6, z: -245 }, { x: 10, z: -240 }, { x: 20, z: -245 }]) assert.equal(shot(startAt(h), { at, club: 'driver', power: 1 }).surface, 'fairway');
+  for (const at of [{ x: 10, z: -240 }, { x: 20, z: -245 }, { x: 30, z: -250 }]) assert.equal(shot(startAt(h), { at, club: 'driver', power: 1 }).surface, 'fairway');
+  // the owner's sketch file (2026-11-29): a pinch on the left of the drive zone, deep rough beside it; a drive down the
+  // left misses the fairway (never a penalty)
+  const left = shot(startAt(h), { at: { x: -6, z: -245 }, club: 'driver', power: 1 });
+  assert.ok(left.surface !== 'fairway' && left.ev !== 'penalty', `a drive down the left ends on the ${left.surface}`);
   const good = { x: 6, z: -252 };
   assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.95 }).surface, 'green');
   // owner's sketch: the bunker between the lake and the green catches a brave shot that only just clears the water
   assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.88 }).surface, 'sand');
   assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.75 }).ev, 'penalty', 'a weak brave second shot finds the lake');
   const safe = startAt(h); shot(safe);
-  const lay = layup(safe, { x: 4, z: -410 });
+  const lay = layup(safe, { x: 6, z: -368 }); // short of the pot in the lay-up zone
   assert.equal(lay.surface, 'fairway');
   assert.equal(shot(safe, { at: cup }).surface, 'green');
   // the lake is big, and the green sits by it
