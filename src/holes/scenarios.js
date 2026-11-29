@@ -281,8 +281,8 @@ export const SCENARIOS = {
     name: 'Meadows 9: over the lake in two', text: 'After a good drive, about 190 m: a full 3 Wood straight over the big lake reaches the green in two. Just short is the bunker in front of the green; well short is wet.',
   },
   'mdw9-layup': {
-    hole: 'mdw-09', ball: { x: 4, z: -420 }, strokes: 2, seed: 2902, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Meadows 9: the lay-up', text: 'Laid up in the big rounded end of the fairway: a pitch of about 110 m across to the green, the lake on the left.',
+    hole: 'mdw-09', ball: { x: 6, z: -368 }, strokes: 2, seed: 2902, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: the lay-up', text: 'Laid up short of the pot bunker on the right side: a pitch of about 120 m across to the green, the lake and the long bunker on the left.',
   },
   'mdw9-apron': {
     hole: 'mdw-09', ball: { x: -102, z: -393 }, strokes: 2, seed: 2903, wind: { x: 0, z: 0 }, lie: 'sand',
