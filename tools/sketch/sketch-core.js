@@ -1,6 +1,7 @@
 // CS1 / CS1b: the course sketch tool's logic (no DOM, tested in tests/sketch.test.js). Dev/owner tool only, never part of
 // the game. It reads the engine's own shape helpers (read-only) so a sketch is rounded exactly as the game rounds it.
-//   sketch (in the tool) = { meta, tee, cup, shapes: [{ kind, pts: [[x, z]], blob?, id?, from? }], markers, notes, arrows }
+//   sketch (in the tool) = { meta, tee, cup, shapes: [{ kind, pts: [[x, z]], blob?, id?, from? }], markers, notes, arrows, picture? }
+//   picture (CS1c: the placement only, never the image data, never exported) = { name, w, h, x, z, scale (m per px), rot (deg), opacity, locked }
 //   marker = { role, piece (a library piece id, or null = "designer picks"), x, z, turn?, scale?, s? (tree), count? (animals), r? (clump) }
 //   file (exported)      = docs/course/SKETCH_FORMAT.md, field names as in the hole kit (docs/course/HANDBOOK.md §2)
 // Axes as in the game: x right, z toward the tee, holes play toward −z, metres.
@@ -10,7 +11,7 @@ import { BIOMES } from '../../src/biomes/index.js';
 import { LIBRARY } from '../../src/biomes/library.js';
 import { pickId, fullPalette } from '../../src/core/biome.js';
 import { footprintOf } from '../../src/core/bigProps.js';
-import { TUNABLES, TREE_LOOK } from '../../src/core/config.js';
+import { TUNABLES, TREE_LOOK, M2Y } from '../../src/core/config.js';
 import { CLUBS, FULL_BAG, lieFor, clubShape } from '../../src/core/clubs.js';
 import { BASE_SURFACES } from '../../src/core/surfaces.js';
 
@@ -437,3 +438,138 @@ export function kitShimSource(file, realUrl) {
   }
   return `export * from ${u};\nexport const makeMtnHole = spec => ({ __sketchSpec: spec });\n`;
 }
+
+// ---- CS1c: the background picture (placement only; the image itself never leaves the browser tab) ----
+// Image pixels (u right, v down, origin top-left) <-> metres. The picture's centre sits at (x, z), `scale` metres per
+// pixel, turned `rot` degrees clockwise on the screen (z grows down the screen, so this is the canvas's own rotation).
+export const PIC_DEFAULT_WIDTH = 300; // m: a new picture is laid out this wide until the owner calibrates it
+export const PIC_DEFAULT_OPACITY = 0.5;
+export const YD_TO_M = 1 / M2Y; // the engine's own constant (config.js M2Y = 1.09361 yd per m)
+const rad = d => (d * Math.PI) / 180;
+export function newPicture(name, w, h, center = [0, -150]) {
+  return { name: String(name), w, h, x: center[0], z: center[1], scale: PIC_DEFAULT_WIDTH / w, rot: 0, opacity: PIC_DEFAULT_OPACITY, locked: false };
+}
+export function picToWorld(pic, u, v) {
+  const lx = (u - pic.w / 2) * pic.scale, lz = (v - pic.h / 2) * pic.scale, c = Math.cos(rad(pic.rot)), s = Math.sin(rad(pic.rot));
+  return [pic.x + lx * c - lz * s, pic.z + lx * s + lz * c];
+}
+export function worldToPic(pic, x, z) {
+  const dx = x - pic.x, dz = z - pic.z, c = Math.cos(rad(pic.rot)), s = Math.sin(rad(pic.rot));
+  return [(dx * c + dz * s) / pic.scale + pic.w / 2, (-dx * s + dz * c) / pic.scale + pic.h / 2];
+}
+export const distanceToMetres = (dist, unit) => (unit === 'yd' ? dist * YD_TO_M : dist);
+// Calibrate: a and b are two image pixels the owner clicked, `dist` the real distance between them in `unit` ('m' | 'yd').
+// The picture is scaled about the middle of a and b (which stays where it is) so a and b end up that far apart on the grid.
+export function calibratePicture(pic, a, b, dist, unit = 'm') {
+  const px = Math.hypot(b[0] - a[0], b[1] - a[1]), m = distanceToMetres(dist, unit);
+  if (!(px > 0)) throw new Error('The two points are on the same spot: click two different points.');
+  if (!(m > 0) || !Number.isFinite(m)) throw new Error('Type a distance bigger than zero.');
+  const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], before = picToWorld(pic, ...mid);
+  const out = { ...pic, scale: m / px }, after = picToWorld(out, ...mid);
+  out.x += before[0] - after[0]; out.z += before[1] - after[1];
+  return out;
+}
+// A saved placement meets the file the owner loads again: same size = the same placement; another size keeps the
+// picture's width in metres (its height follows)
+export function refitPicture(pic, name, w, h) {
+  return { ...pic, name, scale: pic.scale * (pic.w / w), w, h };
+}
+// An autosave's `picture` key, or null when it is not one
+export function cleanPicture(p) {
+  if (!p || typeof p !== 'object') return null;
+  const n = k => (Number.isFinite(p[k]) ? p[k] : null);
+  if ([n('w'), n('h'), n('x'), n('z'), n('scale')].includes(null) || !(p.w > 0 && p.h > 0 && p.scale > 0)) return null;
+  return { name: String(p.name ?? ''), w: p.w, h: p.h, x: p.x, z: p.z, scale: p.scale, rot: n('rot') ?? 0, opacity: Math.min(1, Math.max(0, n('opacity') ?? PIC_DEFAULT_OPACITY)), locked: !!p.locked };
+}
+// The autosave / undo form of a sketch → a sketch. canonical() alone would drop `picture` (it is not in the file).
+export function restoreSketch(raw) {
+  const sk = canonical(upgradeSketch(raw));
+  const pic = cleanPicture(raw.picture);
+  if (pic) sk.picture = pic;
+  return sk;
+}
+// Image pixel points (a traced outline) → [x, z] metres on the 0.5 m grid the tool draws on
+export const picPointsToWorld = (pic, pts) => pts.map(([u, v]) => picToWorld(pic, u, v).map(c => Math.round(c * 2) / 2 || 0));
+// The corners of the picture on the grid (for the frame and hit tests)
+export const pictureCorners = pic => [[0, 0], [pic.w, 0], [pic.w, pic.h], [0, pic.h]].map(([u, v]) => picToWorld(pic, u, v));
+
+// ---- CS1c: resize / rotate / mirror the hole ----
+// Everything is about the tee. Greens, bunkers, water, deep rough and markers move with the hole (by their centre) but keep
+// their own size when "keep sizes" is on; fairways, land, open views, fences, the play line, notes and arrows stretch.
+export const KEEP_SIZE_KINDS = ['green', 'bunker', 'water', 'deep'];
+export const SCALE_LIMITS = [0.1, 10];
+export function holeLength(sk) {
+  return sk.cup ? Math.hypot(sk.cup[0] - sk.tee[0], sk.cup[1] - sk.tee[1]) : 0;
+}
+// The scale factor for "tee → cup = N m" ({ length }) or "N %" ({ percent })
+export function scaleFactor(sk, { length, percent }) {
+  let f;
+  if (length != null) {
+    const L = holeLength(sk);
+    if (!sk.cup || !(L > 0)) throw new Error('Put the cup down first: the length is measured tee to cup.');
+    f = length / L;
+  } else f = (percent ?? 100) / 100;
+  if (!(f >= SCALE_LIMITS[0] && f <= SCALE_LIMITS[1])) throw new Error('That is too big a change: stay between 10% and 1000%.');
+  return f;
+}
+const bboxCentre = pts => {
+  const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+};
+// op = { type: 'scale', f, mode: 'whole' | 'length', keepSizes } | { type: 'rotate', deg } | { type: 'mirror' }
+// sel = null (everything) | { type: 'shape' | 'marker' | 'note' | 'arrow' | 'cup', i }. Returns a new sketch; the tee stays put.
+export function transformSketch(sk, op, sel = null) {
+  const out = clone(sk), T = [...sk.tee];
+  const all = !sel, on = (type, i) => all || (sel.type === type && sel.i === i);
+  let map;
+  if (op.type === 'scale') {
+    const f = op.f;
+    if (!(f >= SCALE_LIMITS[0] && f <= SCALE_LIMITS[1])) throw new Error('That is too big a change: stay between 10% and 1000%.');
+    if (op.mode === 'length') {
+      const L = holeLength(sk), u = L > 0 ? [(sk.cup[0] - T[0]) / L, (sk.cup[1] - T[1]) / L] : [0, -1]; // no cup: along the hole's way (−z)
+      map = ([x, z]) => { const a = (x - T[0]) * u[0] + (z - T[1]) * u[1]; return [x + (f - 1) * a * u[0], z + (f - 1) * a * u[1]]; };
+    } else map = ([x, z]) => [T[0] + (x - T[0]) * f, T[1] + (z - T[1]) * f];
+  } else if (op.type === 'rotate') {
+    const c = Math.cos(rad(op.deg)), s = Math.sin(rad(op.deg));
+    map = ([x, z]) => { const dx = x - T[0], dz = z - T[1]; return [T[0] + dx * c - dz * s, T[1] + dx * s + dz * c]; };
+  } else if (op.type === 'mirror') map = ([x, z]) => [2 * T[0] - x, z];
+  else throw new Error(`Unknown action ${op.type}`);
+  const m1 = p => map(p).map(r1);
+  const keep = op.type === 'scale' && op.keepSizes;
+  out.shapes.forEach((s, i) => {
+    if (!on('shape', i) || !s.pts.length) return;
+    if (keep && KEEP_SIZE_KINDS.includes(s.kind)) { const c = bboxCentre(s.pts), d = map(c); moveShape(s, r1(d[0] - c[0]), r1(d[1] - c[1])); return; }
+    s.pts = s.pts.map(m1); delete s.blob;
+  });
+  out.markers.forEach((m, i) => {
+    if (!on('marker', i)) return;
+    [m.x, m.z] = m1([m.x, m.z]);
+    if (m.turn != null) { if (op.type === 'mirror') m.turn = -m.turn; else if (op.type === 'rotate') m.turn = Math.round((m.turn - rad(op.deg)) * 1000) / 1000; }
+  });
+  out.notes.forEach((n, i) => { if (on('note', i)) [n.x, n.z] = m1([n.x, n.z]); });
+  out.arrows.forEach((a, i) => { if (on('arrow', i)) { a.from = m1(a.from); a.to = m1(a.to); } });
+  if (out.cup && (all || sel.type === 'cup')) out.cup = m1(out.cup);
+  if (all) { delete out.meta.ob; delete out.meta.deepBand; } // the hole file's own boxes cannot follow a resize
+  return out;
+}
+
+// ---- CS1c: length check against docs/HOLE_GUIDELINES.md "No holes that are too long" (tee to cup along the playing line) ----
+// The numbers are not in code anywhere else: if the guideline changes, change this table.
+export const PAR_LENGTHS = { 3: { min: 120, max: 210 }, 4: { min: 285, max: 440, drivableMin: 260 }, 5: { min: 460, max: 550 } };
+export const PARS = Object.keys(PAR_LENGTHS).map(Number);
+export function lengthCheck(sk, par = sk.meta?.par) {
+  const R = PAR_LENGTHS[par], L = holeLengths(sk);
+  if (!R) return { status: 'none', text: 'Pick a par to check the length.' };
+  if (!L) return { status: 'none', par, ...R, text: 'Put the cup down to check the length.' };
+  const len = L.along ?? L.straight, basis = L.along ? 'along the play line' : 'tee to cup', n = Math.round(len);
+  const base = { par, length: len, basis, min: R.min, max: R.max };
+  if (len < R.min && R.drivableMin && len >= R.drivableMin) return { ...base, status: 'drivable', text: `${n} m ${basis}: a short, drivable par ${par} (${R.drivableMin}–${R.min} m is allowed).` };
+  if (len < R.min) return { ...base, status: 'short', text: `${n} m ${basis} is too short for a par ${par} (${R.min}–${R.max} m).` };
+  if (len > R.max) return { ...base, status: 'long', text: `${n} m ${basis} is too long for a par ${par} (${R.min}–${R.max} m).` };
+  return { ...base, status: 'ok', text: `${n} m ${basis}: fine for a par ${par} (${R.min}–${R.max} m).` };
+}
+
+// ---- CS1c: where a reach ring's label sits: each ring on its own angle (degrees, 0 = right, −90 = straight up), fanned
+// out so neighbouring rings' labels do not land on top of each other. i = 0 is the biggest ring.
+export const RING_LABEL_STEP = 17;
+export const ringLabelAngle = i => -120 + ((i * RING_LABEL_STEP) % 150);
