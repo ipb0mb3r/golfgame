@@ -65,7 +65,7 @@ export default makeMdwHole({
     bigProps: [{ id: 'windmill', x: -168, z: -300, turn: 1.0, scale: 1.05 }],
   },
   intro: mdwIntro({
-    par: 4, prev: 'mdw-07', // next: 'mdw-09' once it exists
+    par: 4, prev: 'mdw-07', next: 'mdw-09',
     tagline: 'A short par 4, round the shoulder of a hill to a green on its top.',
     steps: [
       'The fairway curves left and climbs round the hill. The green is on top, under the windmill.',

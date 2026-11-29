@@ -2411,6 +2411,63 @@
       }
     },
     {
+      "name": "MDW mdw9 default drive in seeded wind",
+      "hole": "mdw-09",
+      "seed": 59,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "strokes": 0,
+      "power": 0.9,
+      "acc": 0.02,
+      "aimFrom": {
+        "x": 10,
+        "z": -240
+      },
+      "aimOff": 0,
+      "end": {
+        "x": 12.468372927564811,
+        "y": 0.6572133684462257,
+        "z": -225.10565669701577,
+        "event": "stopped",
+        "reason": "still",
+        "strokes": 1,
+        "club": "driver",
+        "wind": {
+          "x": 1.68820140748252,
+          "z": 2.1860853063245287
+        }
+      }
+    },
+    {
+      "name": "MDW mdw9 3 Wood over the lake in two",
+      "hole": "mdw-09",
+      "seed": null,
+      "start": {
+        "x": 6,
+        "z": -252
+      },
+      "strokes": 1,
+      "power": 0.95,
+      "acc": 0,
+      "aimOff": 0,
+      "club": "3w",
+      "end": {
+        "x": -120.88732555655504,
+        "y": 0.15805891152920587,
+        "z": -418.8459281667023,
+        "event": "stopped",
+        "reason": "still",
+        "strokes": 2,
+        "club": "3w",
+        "wind": {
+          "x": 0,
+          "z": 0
+        }
+      }
+    },
+    {
       "name": "BC h1 tee, left impact (starts left, curves right)",
       "hole": "pl-01",
       "seed": null,
