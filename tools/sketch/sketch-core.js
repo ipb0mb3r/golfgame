@@ -30,7 +30,7 @@ const GROUPS = [['fairway', 'fairwayShapes'], ['bunker', 'bunkers'], ['water', '
 // Tree sizes as the kit's helpers make them (mdw-course.js oak, mtn-course.js pine): canopyR = k * s
 export const TREE_CANOPY = { oak: 3.4, pine: 2.6 };
 
-const r1 = v => Math.round(v * 10) / 10;
+const r1 = v => Math.round(v * 10) / 10 || 0; // (no -0: JSON would turn it into 0)
 const xz = p => (Array.isArray(p) ? [p[0], p[1]] : [p.x, p.z]);
 const clone = o => JSON.parse(JSON.stringify(o));
 
@@ -111,29 +111,23 @@ export function nearestEdge(pts, x, z, closed) {
 }
 // A hint for the course designer: the ellipse that best matches a drawn outline (as a blob's cx, cz, rx, rz, rot)
 export function fitEllipse(shape) {
-  const P = resample(rounded(shape), 96);
-  const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length;
-  let sxx = 0, szz = 0, sxz = 0;
-  for (const [x, z] of P) { sxx += (x - cx) ** 2; szz += (z - cz) ** 2; sxz += (x - cx) * (z - cz); }
-  sxx /= P.length; szz /= P.length; sxz /= P.length;
+  // the area moments of the rounded outline (exact for a polygon); a filled ellipse has variance r² / 4 along each axis
+  const P = rounded(shape);
+  let A = 0, cx = 0, cz = 0, ixx = 0, izz = 0, ixz = 0;
+  for (let i = 0; i < P.length; i++) {
+    const [x0, z0] = P[i], [x1, z1] = P[(i + 1) % P.length], c = x0 * z1 - x1 * z0;
+    A += c; cx += (x0 + x1) * c; cz += (z0 + z1) * c;
+    ixx += (x0 * x0 + x0 * x1 + x1 * x1) * c; izz += (z0 * z0 + z0 * z1 + z1 * z1) * c;
+    ixz += (x0 * z1 + 2 * x0 * z0 + 2 * x1 * z1 + x1 * z0) * c;
+  }
+  A /= 2; cx /= 6 * A; cz /= 6 * A;
+  const sxx = ixx / (12 * A) - cx * cx, szz = izz / (12 * A) - cz * cz, sxz = ixz / (24 * A) - cx * cz;
   const tr = sxx + szz, det = sxx * szz - sxz * sxz, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
   const l1 = tr / 2 + disc, l2 = tr / 2 - disc;
-  // the edge of an ellipse has variance r² / 2 along each axis; blobR's rx runs along (cos rot, sin rot)
+  // blobR's rx runs along (cos rot, sin rot): the main axis
   const rot = Math.abs(sxz) < 1e-9 ? (sxx >= szz ? 0 : Math.PI / 2) : Math.atan2(l1 - sxx, sxz);
-  return { cx: r1(cx), cz: r1(cz), rx: r1(Math.sqrt(2 * l1)), rz: r1(Math.sqrt(2 * Math.max(0, l2))), rot: Math.round(rot * 100) / 100 };
+  return { cx: r1(cx), cz: r1(cz), rx: r1(2 * Math.sqrt(l1)), rz: r1(2 * Math.sqrt(Math.max(0, l2))), rot: Math.round(rot * 100) / 100 || 0 };
 }
-function resample(poly, n) {
-  const closed = [...poly, poly[0]], L = polyLength(closed), out = [];
-  let k = 0, run = 0;
-  for (let i = 0; i < n; i++) {
-    const t = (i / n) * L;
-    while (k < closed.length - 2 && run + segLen(closed, k) < t) { run += segLen(closed, k); k++; }
-    const a = closed[k], b = closed[k + 1], u = (t - run) / (segLen(closed, k) || 1);
-    out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
-  }
-  return out;
-}
-const segLen = (P, k) => Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]);
 
 // A centre line with half-widths (a kit `fairways` spine, a creek, a deep-rough strip) as a closed outline (approximate)
 export function stripToPts(pts0, w0 = 4) {
