@@ -589,9 +589,9 @@ export const TUNABLES = Object.freeze({
   CHIP_FLAG_SHORT:       { def: 1.5,  min: 0,     max: 10 },   // m: within CHIP_AIM_RANGE the ⚑ marks a finish this far short of the cup (PM on PR #31: no free chip-ins)
   MINIMAP_SCALE:         { def: 1.2,  min: 0.6,   max: 1.6 },  // S22 (owner on PR #53): the minimap's size × this (1.2 = +44% area); short screens still cap its height
   BALL_LOOK:             { def: 1,    min: 0,     max: 3 },    // X53: the ball's pattern, so the roll shows: 0 = plain white (as before), 1 = dimple dots, 2 = seam stripe (the set's accent), 3 = ring mark + dots (whole numbers; a fraction is rounded)
-  BALL_DOT_SIZE:         { def: 2.6,  min: 1,     max: 8 },    // X53b: dimple dot radius in texture px (512 wide). Looks only
-  BALL_DOT_COUNT:        { def: 350,  min: 60,    max: 1200 }, // X53b: about how many dots are on the ball, evenly spread. Looks only
-  BALL_DOT_TINT:         { def: 0.3,  min: 0,     max: 1 },    // X53b: how dark the dots are, 0 = white (invisible) .. 1 = mid grey. Looks only
+  BALL_DOT_SIZE:         { def: 4,    min: 1,     max: 8 },    // X53b: dimple dot radius in texture px (512 wide). Looks only
+  BALL_DOT_COUNT:        { def: 280,  min: 60,    max: 1200 }, // X53b: about how many dots are on the ball, evenly spread. Looks only
+  BALL_DOT_TINT:         { def: 0.55, min: 0,     max: 1 },    // X53b: how dark the dots are, 0 = white (invisible) .. 1 = mid grey. Looks only
   BALL_SPIN_DECAY:       { def: 0.8,  min: 0,     max: 5 },    // X53: 1/s, how fast the last spin fades while the ball is in the air (0 = keeps spinning; looks only)
   AIM_FLAT_RISE:         { def: 0.5,  min: 0,     max: 5 },    // m: the aim marker's ground reads "Flat" when the landing spot is less than this above or below the ball (S22)
   TEE_AIM_CARRY:         { def: 1,    min: 0.5,   max: 1.2 },  // S21: a tee shot's default aim point is this share of the club's carry straight ahead along the tee's facing
