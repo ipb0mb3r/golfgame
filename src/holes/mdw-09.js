@@ -72,9 +72,14 @@ export default makeMdwHole({
   ],
   scenery: {
     eventProps: [
-      // two flags beside the green (plan), on the dry side
+      // the course's last green (owner, 2026-11-30: "since it's the 9th, a bit more flags at the green"): six flags in an
+      // arc behind and beside it, on the dry side, never in front of it, all at least 8 m from its edge
+      { id: 'featherFlag', x: -140, z: -388, turn: 1.6 },
       { id: 'featherFlag', x: -138, z: -400, turn: 1.2 },
+      { id: 'featherFlag', x: -146, z: -410, turn: 1.4 },
+      { id: 'featherFlag', x: -128, z: -447, turn: 0.6 },
       { id: 'featherFlag', x: -112, z: -440, turn: 0.4 },
+      { id: 'featherFlag', x: -96, z: -444, turn: 0.1 },
     ],
     // across the lake: seen from the tee, the drive zone and the brave second shot
     bigProps: [{ id: 'windmill', x: -205, z: -330, turn: 1.3, scale: 1.1 }],
