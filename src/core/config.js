@@ -594,7 +594,7 @@ export const TUNABLES = Object.freeze({
   BALL_DOT_COUNT:        { def: 280,  min: 60,    max: 1200 }, // X53b: about how many dots are on the ball, evenly spread. Looks only
   BALL_DOT_TINT:         { def: 0.55, min: 0,     max: 1 },    // X53b: how dark the dots are, 0 = white (invisible) .. 1 = mid grey. Looks only
   BALL_SPIN_DECAY:       { def: 0.8,  min: 0,     max: 5 },    // X53: 1/s, how fast the last spin fades while the ball is in the air (0 = keeps spinning; looks only)
-  BALL_AIR_SPIN:         { def: 4,    min: 0,     max: 12 },   // X53c: backspin of the drawn ball in flight, rev/s for a full S Wedge shot (x loft / 46, x 0.5..1 with power); fades with BALL_SPIN_DECAY, then blends into the roll on landing. 0 = off (as X53). Looks only
+  BALL_AIR_SPIN:         { def: 2,    min: 0,     max: 12 },   // X53c: backspin of the drawn ball in flight, rev/s for a full S Wedge shot (x loft / 46, x 0.5..1 with power); fades with BALL_SPIN_DECAY, then blends into the roll on landing. 0 = off (as X53). Looks only
   AIM_FLAT_RISE:         { def: 0.5,  min: 0,     max: 5 },    // m: the aim marker's ground reads "Flat" when the landing spot is less than this above or below the ball (S22)
   TEE_AIM_CARRY:         { def: 1,    min: 0.5,   max: 1.2 },  // S21: a tee shot's default aim point is this share of the club's carry straight ahead along the tee's facing
   // AI rivals (Phase T, DESIGN §8 "Rivals", core/rivals.js). A rival's expected score on a hole, in strokes
