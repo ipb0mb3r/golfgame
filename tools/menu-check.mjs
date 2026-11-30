@@ -21,6 +21,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { SETS, HOLES } from '../src/holes/sets.js';
+import { soloCourses } from '../src/core/menu.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -327,6 +329,8 @@ await p2.waitForFunction(() => window.__golf?.app, null, { timeout: 10000 }).cat
 ok(await p2.evaluate(() => window.__golf?.app?.menu === 'main'), 'with storage blocked the game still opens the menu');
 
 // --- Dev links still skip the menu ---
+// A bare ?ai= plays the first Solo course (QA #181 B1: `meadows` since #145, read from the data, not hard-coded)
+const FIRST_SOLO = soloCourses(SETS, HOLES)[0].id;
 for (const q of ['?hole=pl-02', '?scenario=h1-bunker', '?set=test9', '?seed=4', '?tune=SWEET:0.06', '?debug=1', '?set=test9&ai=hard', '?ai=easy']) {
   await page.goto(`http://golf.test/index.html${q}`);
   await page.waitForFunction(() => window.__golf?.app);
@@ -334,7 +338,7 @@ for (const q of ['?hole=pl-02', '?scenario=h1-bunker', '?set=test9', '?seed=4', 
   ok(a.menu === null && a.playing, `${q} skips the menu`);
   if (/ai=/.test(q)) {
     const g = await ev(() => window.__golf.round);
-    ok(g?.mode === 'ai' && g.difficulty === (q.includes('hard') ? 'hard' : 'easy') && g.set === (q.includes('test9') ? 'test9' : 'mountain9'), `${q} plays a round vs AI (${g?.set} ${g?.difficulty})`);
+    ok(g?.mode === 'ai' && g.difficulty === (q.includes('hard') ? 'hard' : 'easy') && g.set === (q.includes('test9') ? 'test9' : FIRST_SOLO), `${q} plays a round vs AI (${g?.set} ${g?.difficulty})`);
   }
 }
 // Same ?seed= = same rival scores

@@ -91,6 +91,26 @@ await page.waitForTimeout(2500);
 const st = await page.evaluate(() => [window.__golf.state, window.__golf.strokes]);
 if (st[0] !== 'aim' || st[1] !== 0) fail(`a timer from the old hole changed the new one (state ${st[0]}, strokes ${st[1]})`);
 
+// SG1: the slope grid (one geometry + one texture while it shows) is freed with the hole, and the toggle stays on
+// for the next hole. pl-02 with the grid on, three loads (no growth), then off: back to the level without it.
+{
+  await page.evaluate(() => window.__golf.loadHole('pl-02')); await startHole(); await frames(3);
+  const off = await page.evaluate(() => window.__golf.renderInfo());
+  await page.evaluate(() => window.__golf.slopesTap()); await frames(3);
+  const seen = [];
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => window.__golf.loadHole('pl-02')); await startHole(); await frames(3);
+    seen.push({ ...(await page.evaluate(() => window.__golf.renderInfo())), grid: await page.evaluate(() => window.__golf.slopeGrid()) });
+  }
+  if (!seen.every(s => s.grid.on && s.grid.shown)) fail(`slope grid: not kept on / shown on the next hole ${JSON.stringify(seen.map(s => s.grid))}`);
+  for (const k of ['geometries', 'textures']) if (seen[2][k] > seen[0][k]) fail(`slope grid: ${k} grew from ${seen[0][k]} to ${seen[2][k]}`);
+  await page.evaluate(() => window.__golf.slopesTap());
+  await page.evaluate(() => window.__golf.loadHole('pl-02')); await startHole(); await frames(3);
+  const back = await page.evaluate(() => window.__golf.renderInfo());
+  for (const k of ['geometries', 'textures']) if (back[k] > off[k]) fail(`slope grid: after turning it off ${k} ${back[k]} > ${off[k]} before it was on`);
+  console.log(`slope grid: on = +${seen[0].geometries - off.geometries} geometry / +${seen[0].textures - off.textures} texture, kept on over 3 loads (${seen.map(s => s.geometries).join('/')} geometries), off again ${back.geometries}`);
+}
+
 // 3b. AP5: a hole dressed in another biome set (?biome=meadow-day) draws with that set's colours and
 // frees like any other: pl-01 dressed (its level), mtn-07 three times (no growth), then pl-01 must be back
 // to its own dressed level. X34: like with like (pl-01 meadow-day vs pl-01 meadow-day): plain pl-01

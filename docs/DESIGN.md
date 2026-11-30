@@ -266,6 +266,15 @@ Trees planted by `forest` may stand in deep rough (like rough); small props stan
 - [x] ✅ S14: a putt is 2 clicks and always goes exactly along the aim, whatever the click timing or the meter value (no pull, push or curve); full shots keep 3 clicks. *(tests/two-click-putt.test.js, tests/putt-cup.test.js T5)* Before S14 a mistimed putt was pushed by the curve error × `PUTT.aimErrorK` (0.25 rad, ≈ 2.1° at acc ±0.15) and a shanked putt ≈ 8.6° right.
 - [x] A ball faster than the capture speed over the cup doesn't drop (tested at 3.5–5 m/s, G8). A slower one does.
 
+### Slope grid (SG1) ✅ (owner, 2026-11-30)
+A **viewing aid only** (no physics change): see-through grid lines draped on the ground so the slopes read.
+- **Toggle:** the **▦ Slopes** button next to 🔍 Landing / 👁 Read (same style, shown "on" while pressed), or the **H** key, while aiming. **Off** by default; the choice stays for the rest of the round (and the visit, not saved in Settings). The grid shows in every aiming state (also while the meter runs), is hidden while the ball flies or rolls and comes back at the next aim.
+- **Where:** on a full shot a `SLOPE_GRID_SIZE` (20 m) square round the **landing marker**, following the aim; on a putt a box covering the **ball and the cup** plus `SLOPE_GRID_MARGIN` (3 m), at most `SLOPE_GRID.maxCells` (64) cells a side. Lines every `SLOPE_GRID_STEP` (1 m), on whole multiples of the step. The grid moves with the aim in jumps (the centre snaps to the step, a rebuild at most every `SLOPE_GRID.rebuildMs`), never every frame. Far away (lines closer than a few px on screen) the lines fade out: from the tee, 🔍 Landing shows the landing grid.
+- **Colour = severity** of each line segment (the mean grade of its two nodes, core `slopeGrid.js`): **flat** below `SLOPE_GRID_FLAT` (1%), **gentle** to `SLOPE_GRID_GENTLE` (2.5%), **moderate** to `SLOPE_GRID_STEEP` (5%), **steep** above; the last part of each band blends into the next. The palettes are `SLOPE_GRID_COLORS` (default "cool → warm": ice, sky blue, orange, raspberry; also "heat" and "mono"), picked with `?tune=SLOPE_GRID_PALETTE:0|1|2`. Each steps in lightness too, for colour-blind players and every grass.
+- **Colour mode** (`?tune=SLOPE_GRID_COLOR_MODE:0|1|2`, SG1b): **0** = the steepness bands above. **1 = height vs the target (default)**: the reference is the ground under the **ball** on a putt and under the **landing marker** on a full shot; the line colour is a diverging ramp (`SLOPE_GRID_HEIGHT_COLORS`): below = dark blue, the same height = light grey, above = orange (blue / orange for colour blindness, and the ends differ in lightness), full colour at `SLOPE_GRID_HEIGHT_RANGE` m off (0.25 m on a putt, owner pick 2026-11-30) or `SLOPE_GRID_HEIGHT_RANGE_FULL` (3 m on a full shot), clamped beyond. **2 = height across the grid**: the lowest node of the current grid is dark blue, the highest orange, light grey half way (all the middle colour on perfectly flat ground). In modes 1 and 2 the colour runs smoothly along each line between its two nodes (core `heightValues`, one byte per node in a second small texture). The pulses are the same in every mode (downhill, faster when steeper).
+- **Flow:** small white pulses travel **downhill** along each line, faster on steeper lines (`SLOPE_GRID_FLOW` m/s at 10% along the line, capped), none where the grade along the line is under the flat threshold. Drawn in the shader with a time uniform (no geometry change per frame).
+- **Drawing:** one mesh, one draw call (≈ 800 triangles at the default size, at most ≈ 8 200 on the longest putt), lifted `SLOPE_GRID.lift` m, see-through, no depth write, drawn before the aim marks and the ball and cleared round the ball and the cup, so it never hides them. Freed with the hole. The painted putt grid (Settings "Putt grid", coursePainter) stays as it is; the two are independent.
+
 ---
 
 ## 7. Weather ❌ (wind ✅)
@@ -594,6 +603,7 @@ src/
     cowShape.js            ✅ the cow's 3 part groups and 3 patch layouts (AP7i, docs/art/cow/pieces.js look C)
     cows.js                ✅ the cow's rules (pose / pattern, ≤ 6, 3 m from a fence), its drop, the grazing head's clearance, the head bob / tail swish (AP7i)
     ground.js              ✅ the ground material's pure part (AP6, §8b "The ground material"): drawn kinds, edge / lip / bank bands, water depth, the colour of a map pixel, the tiling detail texture, the shader's surface mask, tree shadows
+    slopeGrid.js           ✅ the slope grid's pure part (SG1, §6 "Slope grid (SG1)"): its box, grade and downhill direction per node, severity and flow per line segment
     water.js               ✅ the see-through water surface's pure part (X43, §8b "The water surface"): where the water is, each body's level, the mesh, the colours
   biomes/                  ✅ biome sets as data (AP5, §8b)
     library.js             ✅ the shared library: every piece once, its material slots → palette keys
@@ -625,6 +635,7 @@ src/
     cows.js                ✅ the cows drawn (AP7i): 3 instanced draw calls (body, head, tail), the patch layout per copy, the animation
     camera.js              ✅ eases the camera toward the view core/views.js gives (Phase V)
     hud.js                 ✅ HUD panel, meter, minimap (biome colours, X26), cards, flash
+    slopeGrid.js           ✅ the slope grid drawn (SG1): one see-through shader mesh, rebuilt only when its box moves
     input.js               ✅ keyboard, mouse, touch (primary press only, Gate A C7)
     roundUi.js             ✅ summary card between holes, final scorecard (groups of 9), personal best in localStorage (Phase 6); leaderboard and final standings (Phase T)
     debug.js               ✅ debug overlay (backtick, or ?debug=1 on phones, Gate A C5)

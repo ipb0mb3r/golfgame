@@ -319,6 +319,10 @@ The models and pieces the first three biome sets need. They shape AP3 → AP7 �
 - [x] **CS1c** **Sketch tool: background picture, click-to-trace, resize hole** (owner). ✅ (dev): a picture from a local file under the drawing (move, rotate, opacity, Lock, eye, Remove; **Set scale** from two clicked points in m or yd; placement autosaved, the image never saved or exported; reload then load the file again and it snaps back); **Trace** (magic wand, no AI: colour flood fill → outer edge → ~10–20 points → an ordinary shape, tolerance slider; maths in `tools/sketch/trace.js`); **Resize / rotate / mirror** the hole or the selection about the tee (target length or %, whole hole or length only, keep sizes on by default, one Undo each); par picker + length check against HOLE_GUIDELINES; QA #169 fixes (left panel fits at 1440x900, reach labels staggered). Tests in `tests/sketch-cs1c.test.js`.
 - [ ] **CS2** **Preview: play the sketch as a rough 3D hole** (later).
 
+## Slope grid (SG) (owner, 2026-11-30)
+- [x] **SG1** **Slope grid toggle** (a viewing aid, no physics): the ▦ Slopes button (and H) while aiming shows see-through grid lines draped on the ground, round the landing marker on a full shot and over ball → cup on a putt; colour by slope severity, white pulses flowing downhill. ✅ (dev): `core/slopeGrid.js` (tests/slope-grid.test.js), `game/slopeGrid.js` (one shader mesh), tunables `SLOPE_GRID_*` + `SLOPE_GRID` / `SLOPE_GRID_COLORS` in config.js, DESIGN §6 "Slope grid (SG1)". Also tools/menu-check.mjs: a bare `?ai=easy` plays the first Solo course (QA #181 B1)
+- [ ] **SG2** Tune size / spacing / colours / flow with the owner from compare links
+
 ## Backlog from the S24 pass and owner ideas (PM, 2026-11-24/25)
 - [ ] **X55** Rename the palette key `deepRough` (today = the ground beyond OB) to something like `obGround`, so it can't be mixed up with the deep-rough surface (`roughDeep` key). Touches every set and the tests (PM on #152, low).
 - [ ] **X56** `tools/perf-check.mjs` without `--hole` measures only `HOLES`, so dev holes (`DEV_HOLES`, e.g. `dev-deep-rough`) are never measured unless named (#152, low).
