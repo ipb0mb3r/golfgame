@@ -5,7 +5,7 @@
 // in, the lake well right. Brave: carry the lake's corner (about 35 m of water at 150–190 m) onto the second leg for
 // a short iron. A weak brave drive is wet. Big bunkers on the outside of the corner; a two-tier bean green, the cup
 // on the upper (back) tier. Props: a rail fence along the left OB line.
-import { makeMdwHole, mdwIntro, oak } from './mdw-course.js';
+import { makeMdwHole, mdwIntro, oak, TEE_DRESS } from './mdw-course.js';
 
 const TEE = { x: 0, z: 0 };
 const CORNER = { x: 0, z: -200 };
@@ -65,6 +65,8 @@ export default makeMdwHole({
     oak(26, -112, 1.0),
   ],
   scenery: {
+    // owner (2026-11-30: benches on a few holes of the front nine): a bench behind the tee (bench SPEC §4)
+    eventProps: [TEE_DRESS.benchBack],
     // the edge of the course on the outside of the bend, then away over the bank
     fences: [{ id: 'railFence', points: [[-63, 14], [-63, -270], [-90, -310]] }],
   },

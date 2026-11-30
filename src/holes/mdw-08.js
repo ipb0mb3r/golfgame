@@ -7,7 +7,7 @@
 // dogleg, more trees in front). Short is in the trees; long or right runs into a bunker on the far edge of the leg. A big, gentle green (a breather after hole 7), the cup in its
 // back-left lobe; a deep bunker in the face short right of it, a feature bunker on the left where the hilltop falls
 // away. Props: a windmill on the knoll right behind the green (the aim point).
-import { makeMdwHole, mdwIntro, oak } from './mdw-course.js';
+import { makeMdwHole, mdwIntro, oak, TEE_DRESS } from './mdw-course.js';
 
 const TEE = { x: 0, z: 0 };
 const BEND = { x: 10, z: -170 };
@@ -61,6 +61,8 @@ export default makeMdwHole({
     oak(-74, -200, 1.15), oak(-78, -212, 0.95),
   ],
   scenery: {
+    // owner (2026-11-30: benches on a few holes of the front nine): a bench beside the tee (bench SPEC §4)
+    eventProps: [TEE_DRESS.bench],
     // the aim point: a windmill on the knoll beyond the green, in line with the approach from the corner
     bigProps: [{ id: 'windmill', x: -168, z: -300, turn: 1.0, scale: 1.05 }],
   },

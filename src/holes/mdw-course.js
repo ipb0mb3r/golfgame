@@ -32,4 +32,6 @@ export const TEE_DRESS = {
   flagL: { id: 'featherFlag', x: -6.3, z: -2.8, turn: 0.35 },
   flagBack: { id: 'featherFlag', x: 7, z: 7, turn: -0.6 },
   bench: { id: 'parkBench', x: 7.5, z: 3.5, turn: -1.57 },
+  // bench SPEC §4's second spot: behind the tee box and to its left, facing it
+  benchBack: { id: 'parkBench', x: -6.5, z: 6.5, turn: 2.32 },
 };

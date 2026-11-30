@@ -6,7 +6,7 @@
 // (owner, 2026-11-25). Props: a fenced pasture with cows on the left hillside beyond OB,
 // a windmill above it.
 import { ss } from '../core/terrain.js';
-import { makeMdwHole, mdwIntro } from './mdw-course.js';
+import { makeMdwHole, mdwIntro, TEE_DRESS } from './mdw-course.js';
 
 const TEE = { x: 0, z: 0 };
 const BEND = { x: -2, z: -255 };
@@ -56,6 +56,8 @@ export default makeMdwHole({
   forest: { size: [1.0, 1.6], seed: 104, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
   obstacles: [],
   scenery: {
+    // owner (2026-11-30: benches on a few holes of the front nine): a bench beside the tee (bench SPEC §4)
+    eventProps: [TEE_DRESS.bench],
     // a pasture on the left hillside (a closed fence = a pasture), its cows and a windmill on the knoll above
     fences: [{ id: 'railFence', points: [[-68, -195], [-68, -300], [-112, -318], [-140, -270], [-118, -200], [-68, -195]] }],
     bigProps: [
