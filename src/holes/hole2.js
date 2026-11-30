@@ -1,6 +1,7 @@
 // Pocket Links #2: a long, rolling par 5 with a raised tee, a big hill in the drive zone,
 // a side slope toward a pond, a cross bunker and a raised two-level green.
 import { ss, ell, bump } from '../core/terrain.js';
+import { MAX_STROKES } from '../core/config.js';
 import { treesFrom } from './trees.js';
 
 const GREEN = { cx: 22, cz: -440, rx: 17, rz: 14 };
@@ -169,7 +170,7 @@ const TREES_IN_PLAY = [
 ];
 
 export default {
-  id: 'pl-02', number: 2, name: 'Pocket Links #2', par: 5, maxStrokes: 12, difficulty: 3,
+  id: 'pl-02', number: 2, name: 'Pocket Links #2', par: 5, maxStrokes: MAX_STROKES, difficulty: 3,
   biome: 'proto-default', // AP5: the biome set (src/biomes/), the look only
   tee: { x: 0, z: 0 }, cup: { x: 26, z: -448 },
   // S18: the tee shot's default aim, the dogleg corner in the middle of the fairway (a full Driver

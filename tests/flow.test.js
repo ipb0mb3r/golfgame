@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testHole, scriptedSwing } from './helpers.js';
 import { createHolePlay } from '../src/core/play.js';
+import { MAX_STROKES } from '../src/core/config.js';
 import { getHole } from '../src/holes/sets.js';
 import { METER_PHASES, SWING_PHASES, GAME_STATES, isSwinging, isAimingState, isAimView, isBallMoving, isFlyover } from '../src/core/states.js';
 import { createMeter, pressMeter, tickMeter } from '../src/core/swing.js';
@@ -185,4 +186,20 @@ test('A3: game-state predicates (used by the HUD, camera and input) cover every 
   }
   assert.ok(isAimingState('grace') && isAimingState('nopower') && isAimView('nopower'), 'S8 phases are aiming (the camera missed them before)');
   assert.ok(!isAimingState('intro') && isAimView('intro'));
+});
+
+// X59: one flat limit, whatever the par (strokes incl. penalties)
+test('X59: par 3, 4 and 5 all end "picked up" at 10 strokes incl. penalties; real holes use MAX_STROKES', () => {
+  assert.equal(MAX_STROKES, 10);
+  for (const par of [3, 4, 5]) {
+    const hole = testHole({ par, maxStrokes: MAX_STROKES, cup: { x: 0, z: -60 }, surfaceAt: (x, z) => (z < -30 && z > -40 ? 'water' : 'fairway') });
+    const play = createHolePlay(hole, { seed: 1 });
+    play.reset(); play.ball.pos.z = -10; play.prepare(); play.setAim(0); play.setClub(play.bag.findIndex(c => c.id === 'pw'));
+    play.strokes = 8; // the next shot goes in the water: stroke + penalty = 10
+    play.swing({ power: 0.25, acc: 0, outcome: 'normal' });
+    runShot(play);
+    assert.equal(play.next, 'pickedUp', `par ${par}`);
+    assert.deepEqual(play.finished, { holed: false, pickedUp: true, strokes: 10, penalties: 1, par }, `par ${par}`);
+  }
+  for (const id of ['pl-01', 'pl-02', 'pl-03', 'mtn-01', 'mtn-07']) assert.equal(getHole(id).maxStrokes, 10, id);
 });

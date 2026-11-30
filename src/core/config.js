@@ -5,6 +5,9 @@
 // The names in TUNABLES (at the end) can be overridden for one visit by a ?tune= link (X8), each
 // clamped to its range; code reads them from TUNE. See src/core/tune.js.
 
+// --- Rules ---
+export const MAX_STROKES = 10;      // X59: the stroke limit on every hole (strokes incl. penalties); at this the hole ends as "picked up" and counts 10
+
 // --- World ---
 export const M2Y = 1.09361;          // meters → yards (display only)
 export const G = 9.81;               // gravity, m/s²

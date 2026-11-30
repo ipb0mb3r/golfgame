@@ -310,7 +310,7 @@ Random per hole, 0–5.5 m/s, shown with an arrow, and it only affects the ball 
 - ✅ **Owner rule (2026-11-17): a course is just a playlist of hole ids, of ANY length (1, 9, 18, 99…), and the same hole can appear in several courses (or several times in one).** Nothing may assume 9 holes: `round.js`, the summary card and the final scorecard work for any length. In a round a hole is numbered by its place in the round ("Hole 4 of 9"), not by its own `number`.
 - ✅ A round has **one seed**. Each hole's seed comes from the round seed and the hole's place in the round (`holeSeed`), so its wind and the rivals' scores can be replayed, and the same hole played twice gets two winds. `?seed=` fixes it; the debug overlay shows the round seed and each hole's seed.
 - ✅ A round plays its holes in order and keeps a scorecard: strokes (penalties included), par, result per hole (eagle, birdie, par, bogey…), total vs par.
-- ✅ The stroke cap per hole (`maxStrokes`) means "picked up": the hole counts the strokes taken (the cap), is flagged on the card, and the round continues.
+- ✅ The stroke cap (`maxStrokes`) means "picked up": the hole counts the strokes taken (the cap), is flagged on the card, and the round continues. **X59: the cap is a flat 10 strokes incl. penalties on every hole whatever the par** (`MAX_STROKES` in `config.js`; no real hole overrides it).
 - ✅ Hole 1 of a round opens with the full intro card (how to play). **Holes 2+ open with a compact hole card** (PM on PR #38): "Hole 4 of 9", par, distance ("· plays N yd" when the play line is longer) and the hole's one-line `intro.tagline`; it closes by itself after `TIMING.holeCard` (2.5 s, counted from when the hole is on screen, owner on PR #40) or on a tap. Single-hole play (`?hole=`) keeps the full intro.
 - ✅ Between holes: a summary card (result, penalty strokes, running total vs par) with a **Next hole** button (and later the leaderboard in vs AI). The next hole loads in the same page as a new hole session (no reload).
 - ✅ At the end: the full scorecard with **Play again** (a new round, everything cleared) and **Menu** (back to the main menu, no reload, Phase 7). **The scorecard shows the holes in groups of 9** (`SCORECARD_GROUP`): a full first group is **"Out"**, a full second group **"In"** (PM Phase 7, golf's names), every other group by its numbers ("Holes 19–27", "Holes 10–12"); the last group may be shorter; a round shorter than 9 is one group named by its holes ("Holes 1–3"), a 9-hole round is one "Out" group. Each group has Par, Score and ± rows and a subtotal column, then the round total. It fits a phone in portrait (320 px) for any length; a long round scrolls. (vs AI adds the final place.)
@@ -651,7 +651,7 @@ tools/
 ### Hole module contract
 ```js
 export default {
-  id: 'pl-02', name: 'Pocket Links #2', par: 5, maxStrokes: 12,
+  id: 'pl-02', name: 'Pocket Links #2', par: 5, maxStrokes: 10,
   tee: { x: 0, z: 0 }, cup: { x: 26, z: -448 },
   aimTarget: { x: 9, z: -270 },                             // optional, par 4/5: the landing area; since S21 only the tee auto-pick's distance (it no longer steers the aim)
   teeFacing: { x, z },                                      // optional (S21): the point a turned tee box faces; the tee shot aims straight along it. Default: straight down −z
