@@ -343,6 +343,33 @@ export const GROUND_LOOK = Object.freeze({
 //   ballClear: [from, to] m: the lines are gone within `from` m of the ball and full beyond `to` m (the ball is white).
 //   renderOrder: drawn first among the see-through things (the aim marks, rings and the ball's shadow come after,
 //   so they read on top); the ball is drawn after the water too (props.js).
+// SG1 (owner 2026-11-30, DESIGN "Slope grid (SG1)"): the see-through slope grid, a viewing aid only (no physics).
+// The size, spacing, margin, thresholds, flow and palette are TUNABLES (SLOPE_GRID_*, ?tune=); the fixed parts are here.
+//   snapSteps: the grid's centre snaps to this many grid steps (it moves with the aim in jumps, never every frame);
+//   rebuildMs: and at most once per this many ms while the aim moves; maxCells: cells per side at most (a long putt);
+//   lift: m above heightAt (plus a polygon offset); ballClear / cupClear: [from, to] m, the lines are gone within
+//   `from` of the ball / cup and full beyond `to` (never hides them); edge: m over which the grid fades at its border;
+//   lodPx: [gone, full] px between two lines on screen: far away the lines fade out instead of turning to noise;
+//   flow: { spacing m between two pulses along a line, dash = a pulse's length (share of the spacing), maxSpeed m/s,
+//   white = the pulses' strength }; renderOrder: after the sky, before the aim marks, rings and the ball (drawn on top).
+// SLOPE_GRID_COLORS: the palettes, flat → gentle → moderate → steep (TUNE.SLOPE_GRID_PALETTE picks one). Each steps up
+// in warmth AND changes lightness, so the bands also read without hue (colour-blind players) and on every grass.
+export const SLOPE_GRID = Object.freeze({
+  snapSteps: 1, rebuildMs: 120, maxCells: 64, lift: 0.05,
+  ballClear: Object.freeze([0.25, 0.6]), cupClear: Object.freeze([0.3, 0.7]), edge: 1.5,
+  lodPx: Object.freeze([4, 9]),
+  flow: Object.freeze({ spacing: 2, dash: 0.22, maxSpeed: 3, white: 0.9 }),
+  renderOrder: -0.2,
+});
+export const SLOPE_GRID_COLORS = Object.freeze([
+  // 0 "cool → warm": ice → sky blue → amber → raspberry (L* ≈ 96 → 76 → 79 → 47; blue vs amber keeps its contrast with red-green colour blindness)
+  Object.freeze({ name: 'cool-warm', colors: Object.freeze(['#eaf6ff', '#6cc4ff', '#ffb21e', '#d6145a']) }),
+  // 1 "heat": white → yellow → orange → red (lightness falls steadily: L* ≈ 100 → 93 → 72 → 52)
+  Object.freeze({ name: 'heat', colors: Object.freeze(['#ffffff', '#fff06a', '#ff9a2e', '#e8271c']) }),
+  // 2 "mono": white → light grey → dark grey → near black (lightness only)
+  Object.freeze({ name: 'mono', colors: Object.freeze(['#ffffff', '#c8c8c8', '#6e6e6e', '#141414']) }),
+]);
+
 export const WATER_LOOK = Object.freeze({
   step: 1, lift: 0.08, drop: 0.05,
   edge: Object.freeze([0.5, 0.9]), hug: 0.06, bisect: 4,
@@ -686,6 +713,21 @@ export const TUNABLES = Object.freeze({
   WATER_LINE_PX:         { def: 1.2,   min: 0.5,   max: 4 },
   WATER_WIDTH:           { def: 0.45,   min: 0.2,   max: 2 },
   WATER_TINT:            { def: 0.05,   min: 0,     max: 0.3 },
+  // SG1 (looks only): the slope grid (DESIGN "Slope grid (SG1)", SLOPE_GRID above). SIZE = m across on a full shot (round the
+  // landing marker), STEP = m between two lines, MARGIN = m round the ball and the cup on a putt; FLAT / GENTLE / STEEP = the
+  // % grade thresholds of the bands (below FLAT: flat, then gentle, moderate from GENTLE, steep from STEEP); FLOW = m/s of the
+  // downhill pulses at 10% grade along a line (0 = no pulses; flat ground has none); PALETTE = SLOPE_GRID_COLORS index;
+  // OPACITY = the lines' alpha; LINE_PX = the lines' width in CSS px
+  SLOPE_GRID_SIZE:       { def: 20,   min: 6,     max: 60 },
+  SLOPE_GRID_STEP:       { def: 1,    min: 0.5,   max: 4 },
+  SLOPE_GRID_MARGIN:     { def: 3,    min: 0,     max: 10 },
+  SLOPE_GRID_FLAT:       { def: 1,    min: 0,     max: 5 },
+  SLOPE_GRID_GENTLE:     { def: 2.5,  min: 0.5,   max: 10 },
+  SLOPE_GRID_STEEP:      { def: 5,    min: 1,     max: 30 },
+  SLOPE_GRID_FLOW:       { def: 1,    min: 0,     max: 5 },
+  SLOPE_GRID_PALETTE:    { def: 0,    min: 0,     max: 2 },
+  SLOPE_GRID_OPACITY:    { def: 0.8,  min: 0.2,   max: 1 },
+  SLOPE_GRID_LINE_PX:    { def: 2,    min: 1,     max: 5 },
 });
 
 // The live values. Only setTunable() / resetTunables() change them.
