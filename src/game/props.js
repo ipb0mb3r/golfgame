@@ -1,6 +1,7 @@
 // Flag, cup, ball, shadow, flight trail and the aim guide.
 import * as THREE from 'three';
-import { CUP_R, BALL_R, HUD, TUNE, FLAG_FX, UI_COLORS } from '../core/config.js';
+import { CUP_R, BALL_R, HUD, TUNE, FLAG_FX, UI_COLORS, BALL_FX } from '../core/config.js';
+import { rollStep, decayRate } from './ballRoll.js';
 import { flagColour } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
 
@@ -41,7 +42,10 @@ export function createProps(scene, hole, terrain, cup, biome) {
   // Ball, shadow, flight trail
   // X43: the ball is drawn after the see-through water surface (a see-through draw of its own, opacity 1),
   // so a ball in or under the water always reads
-  const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 20, 14), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x333333, transparent: true }));
+  // X53: BALL_LOOK picks a small generated texture (one canvas, one draw call; freed with the scene by
+  // disposeScene): 0 plain, 1 dimple dots, 2 seam stripe in the set's accent, 3 ring mark + dots
+  const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 20, 14), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x333333, transparent: true, map: ballTexture(Math.round(TUNE.BALL_LOOK), biome?.palette?.accent) }));
+  ballMesh.rotation.set(0.35, 0, 1.45); // X53: start turned so the stripe / mark shows from the camera at the first look
   ballMesh.renderOrder = 1;
   scene.add(ballMesh);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(BALL_R * 1.1, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
@@ -112,6 +116,8 @@ export function createProps(scene, hole, terrain, cup, biome) {
     out.x = pts[0].x; out.z = pts[0].z; return out;
   }
   const tmpQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+  let spinPrev = null, spinRate = 0; // X53: last drawn ball position; spin rate (rad/s) about spinAxis
+  const spinAxis = new THREE.Vector3(1, 0, 0), spinTurn = new THREE.Quaternion();
   const tmpM = new THREE.Matrix4(), tmpV = new THREE.Vector3(), tmpS = new THREE.Vector3();
 
   return {
@@ -127,15 +133,34 @@ export function createProps(scene, hole, terrain, cup, biome) {
     // The top of the marker (world y), where its label sits
     pinTop() { return pinGround + (P.hover + 1) * pinScale; },
     // pos = where to draw the ball (world), holed = hide the shadow
-    setBall(pos, holed) {
-      ballMesh.position.set(pos.x, pos.y + BALL_R, pos.z);
+    // dt = the frame's seconds (X53: the spin fades in the air); resetSpin() on a new shot, hole or drop
+    setBall(pos, holed, dt = 0) {
       const gy = heightAt(pos.x, pos.z);
+      if (holed) spinRate = 0;
+      else if (spinPrev) {
+        if (pos.y - gy < BALL_FX.airMin) { // on the ground: roll without slipping
+          const r = rollStep(spinPrev, pos, BALL_R, BALL_FX.maxStep);
+          if (r) {
+            spinAxis.set(r.axis.x, 0, r.axis.z); spinTurn.setFromAxisAngle(spinAxis, r.angle);
+            ballMesh.quaternion.premultiply(spinTurn);
+            if (dt > 0) spinRate = r.angle / dt;
+          }
+        } else if (dt > 0 && spinRate > 0) { // in the air: keep the last spin, let it fade
+          spinTurn.setFromAxisAngle(spinAxis, spinRate * dt);
+          ballMesh.quaternion.premultiply(spinTurn);
+          spinRate = decayRate(spinRate, dt, TUNE.BALL_SPIN_DECAY);
+        }
+      }
+      if (!spinPrev) spinPrev = { x: 0, y: 0, z: 0 };
+      spinPrev.x = pos.x; spinPrev.y = pos.y; spinPrev.z = pos.z;
+      ballMesh.position.set(pos.x, pos.y + BALL_R, pos.z);
       shadow.position.set(pos.x, gy + 0.03, pos.z);
       shadow.visible = !holed;
       const air = Math.max(pos.y - gy, 0);
       shadow.material.opacity = 0.35 / (1 + air * 0.15);
       shadow.scale.setScalar(1 + air * 0.02);
     },
+    resetSpin() { spinRate = 0; spinPrev = null; }, // X53: the ball starts still (the pattern keeps its turn)
     resetTrail() { trailCount = 0; trailGeo.setDrawRange(0, 0); },
     addTrail(pos) {
       if (trailCount >= TRAIL_N) return;
@@ -233,4 +258,47 @@ export function createProps(scene, hole, terrain, cup, biome) {
       if (v !== stickShown) { stickShown = v; stick.visible = v; }
     },
   };
+}
+
+// X53: the ball's pattern as a small equirect canvas texture (null for look 0 or without a DOM). Mostly white;
+// the marks are big and contrasty enough to show at phone size.
+function ballTexture(look, accent) {
+  if (!(look >= 1) || typeof document === 'undefined') return null;
+  const { w, h } = BALL_FX.tex, cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  // X53b: dimples = soft grey dots on an even (Fibonacci) spread over the sphere. Each one is drawn as an
+  // ellipse widened by 1/cos(latitude) so it is round on the ball, and again one width left / right so it wraps.
+  const dots = (count, rPx) => {
+    const t = Math.min(1, Math.max(0, TUNE.BALL_DOT_TINT)), c = Math.round(255 - t * (255 - 0x80));
+    const col = `${c},${Math.min(255, c + 4)},${Math.min(255, c + 10)}`;
+    const GA = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i++) {
+      const y = 1 - (2 * (i + 0.5)) / count, lat = Math.asin(y), lon = ((i * GA) % (Math.PI * 2));
+      const x = (lon / (Math.PI * 2)) * w, v = (0.5 - lat / Math.PI) * h;
+      const sx = 1 / Math.max(0.3, Math.cos(lat)), r = rPx * 1.5;
+      for (const dx of [0, -w, w]) {
+        if (x + dx + r * sx < 0 || x + dx - r * sx > w) continue;
+        g.save(); g.translate(x + dx, v); g.scale(sx, 1);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+        gr.addColorStop(0, `rgba(${col},0.95)`); gr.addColorStop(0.55, `rgba(${col},0.7)`); gr.addColorStop(1, `rgba(${col},0)`);
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore();
+      }
+    }
+  };
+  const cnt = Math.round(TUNE.BALL_DOT_COUNT), px = TUNE.BALL_DOT_SIZE * (w / 512);
+  if (look === 1) dots(cnt, px);
+  else if (look === 2) {
+    g.fillStyle = accent || BALL_FX.stripeFallback;
+    g.fillRect(0, h * (0.5 - BALL_FX.stripe / 2), w, h * BALL_FX.stripe);
+  } else {
+    dots(Math.round(cnt / 2), px);
+    g.strokeStyle = accent || BALL_FX.ring; g.lineWidth = h * 0.045; // the mark: one ring on the equator
+    g.beginPath(); g.ellipse(w * 0.25, h * 0.5, h * 0.13, h * 0.13, 0, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.ellipse(w * 0.75, h * 0.5, h * 0.13, h * 0.13, 0, 0, Math.PI * 2); g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }

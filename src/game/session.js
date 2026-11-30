@@ -201,6 +201,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     state = 'aim';
     resetMeter(meter);
     props.resetTrail();
+    props.resetSpin(); // X53
     setView(null);
     updateHud();
     if (snapCamera) rig.snap(camView());
@@ -300,7 +301,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     if (state === 'flyover') { endFlyover(); return true; } // V4: Space / Enter / ⏩ skip the flyover too
     if (!canSkip()) return false;
     for (const ev of play.skip()) onEvent(ev);
-    props.setBall(ball.pos, false);
+    props.resetSpin(); props.setBall(ball.pos, false); // X53: a skip jumps, no roll
     hud.setDistance(state);
     showSkip(false);
     return true;
@@ -361,7 +362,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       shown.z += (cup.z - shown.z) * Math.min(1, dt * 10);
       shown.y = cup.y - Math.min(0.3, holedT * 1.2);
       props.setBall(shown, true);
-    } else props.setBall(ball.pos, false);
+    } else props.setBall(ball.pos, false, dt);
 
     // Aim guide
     const isAim = isAimingState(state);
