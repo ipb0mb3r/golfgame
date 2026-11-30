@@ -89,6 +89,9 @@ export const SHAPE_PREVIEW = Object.freeze({ every: 12 });
 export const IMPACT_UI = Object.freeze({ keyStep: 0.25, snap: 0.12, doubleTapMs: 320 });
 
 // --- Ball (§4) ---
+// X53 (looks only): the ball's pattern and spin. airMin = m above the ground from which the ball counts as in
+// the air (keeps its last spin); maxStep = m per frame above which a move is a jump (new shot, drop), not a roll.
+export const BALL_FX = Object.freeze({ airMin: 0.04, maxStep: 4, tex: { w: 256, h: 128 }, dot: '#9aa1ab', ring: '#6b7380', stripe: 0.09, stripeFallback: '#d94a4a' });
 export const BALL_R = 0.09;          // drawn a bit bigger than real so you can see it
 export const BOUNCE_TO_ROLL = 1.2;   // a bounce slower than this (m/s, off the ground) becomes a roll
 export const BOUNCE_LIFT = 0.002;    // lift the ball this much after a bounce so it doesn't re-hit the ground
@@ -585,6 +588,8 @@ export const TUNABLES = Object.freeze({
   CHIP_AIM_RANGE:        { def: 30,   min: 0,     max: 80 },   // m: this close to the cup, the default aim is the cup on any surface (S19)
   CHIP_FLAG_SHORT:       { def: 1.5,  min: 0,     max: 10 },   // m: within CHIP_AIM_RANGE the ⚑ marks a finish this far short of the cup (PM on PR #31: no free chip-ins)
   MINIMAP_SCALE:         { def: 1.2,  min: 0.6,   max: 1.6 },  // S22 (owner on PR #53): the minimap's size × this (1.2 = +44% area); short screens still cap its height
+  BALL_LOOK:             { def: 2,    min: 0,     max: 3 },    // X53: the ball's pattern, so the roll shows: 0 = plain white (as before), 1 = dimple dots, 2 = seam stripe (the set's accent), 3 = ring mark + dots (whole numbers; a fraction is rounded)
+  BALL_SPIN_DECAY:       { def: 0.8,  min: 0,     max: 5 },    // X53: 1/s, how fast the last spin fades while the ball is in the air (0 = keeps spinning; looks only)
   AIM_FLAT_RISE:         { def: 0.5,  min: 0,     max: 5 },    // m: the aim marker's ground reads "Flat" when the landing spot is less than this above or below the ball (S22)
   TEE_AIM_CARRY:         { def: 1,    min: 0.5,   max: 1.2 },  // S21: a tee shot's default aim point is this share of the club's carry straight ahead along the tee's facing
   // AI rivals (Phase T, DESIGN §8 "Rivals", core/rivals.js). A rival's expected score on a hole, in strokes
