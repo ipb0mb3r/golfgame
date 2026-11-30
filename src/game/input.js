@@ -2,7 +2,7 @@
 // visit (main.js); the handlers forward to the current hole session.
 //   on = { swing(t), skip() → true if it skipped, club(step), start() → true if it teed off, again(),
 //          toggleDebug(), canAim(), active() → false while a menu or the pause menu is open, escape(), pause(),
-//          view(down, atMs) (Phase V: the view button pressed / released),
+//          view(down, atMs) (Phase V: the view button pressed / released), slopes() (SG1: the ▦ Slopes toggle, or H),
 //          impactPress(dx, dy, r, atMs) / impactDrag(dx, dy, r) (BC5: the ball icon, px from its centre, r = its radius),
 //          impactStep(dx, dy) (BC5: Shift + arrows) }
 const $ = id => document.getElementById(id);
@@ -40,6 +40,8 @@ export function bindInput(canvas, on) {
   const viewBtn = $('viewBtn');
   viewBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (isSwingPress(e) && on.active()) on.view(true, e.timeStamp || performance.now()); });
   for (const ev of ['pointerup', 'pointercancel']) viewBtn.addEventListener(ev, e => { if (on.active()) on.view(false, e.timeStamp || performance.now()); });
+  // SG1: the ▦ Slopes toggle (and the H key below)
+  $('slopeBtn').addEventListener('pointerdown', e => { e.preventDefault(); if (isSwingPress(e) && on.active()) on.slopes(); });
   // BC5: the ball icon. A press places the impact dot (a second press soon after resets it, session.js);
   // dragging moves it. The icon is not the course canvas, so a tap on it never swings.
   const ball = $('impactBall');
@@ -76,6 +78,7 @@ export function bindInput(canvas, on) {
     if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); on.club(-1); }
     if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); on.club(1); }
     if (e.code === 'Backquote' && !e.repeat) on.toggleDebug();
+    if (e.code === 'KeyH' && !e.repeat) on.slopes(); // SG1: the slope grid on / off
     if (e.code === 'KeyV' && !e.repeat) { const t = performance.now(); on.view(true, t); on.view(false, t); } // V: a tap on the view button
   });
   window.addEventListener('keyup', e => {

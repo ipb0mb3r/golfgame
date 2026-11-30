@@ -362,8 +362,8 @@ export const SLOPE_GRID = Object.freeze({
   renderOrder: -0.2,
 });
 export const SLOPE_GRID_COLORS = Object.freeze([
-  // 0 "cool → warm": ice → sky blue → amber → raspberry (L* ≈ 96 → 76 → 79 → 47; blue vs amber keeps its contrast with red-green colour blindness)
-  Object.freeze({ name: 'cool-warm', colors: Object.freeze(['#eaf6ff', '#6cc4ff', '#ffb21e', '#d6145a']) }),
+  // 0 "cool → warm": ice → sky blue → orange → raspberry (L* ≈ 96 → 76 → 70 → 47; blue vs orange keeps its contrast with red-green colour blindness; orange, not amber, so it is not the yellow aim dots)
+  Object.freeze({ name: 'cool-warm', colors: Object.freeze(['#eaf6ff', '#6cc4ff', '#ff8c1a', '#d6145a']) }),
   // 1 "heat": white → yellow → orange → red (lightness falls steadily: L* ≈ 100 → 93 → 72 → 52)
   Object.freeze({ name: 'heat', colors: Object.freeze(['#ffffff', '#fff06a', '#ff9a2e', '#e8271c']) }),
   // 2 "mono": white → light grey → dark grey → near black (lightness only)
