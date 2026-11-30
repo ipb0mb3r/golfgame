@@ -31,7 +31,7 @@ export default makeMdwHole({
   green: { cx: -82, cz: -258, rx: 17, rz: 12, rot: 0.75, wob: 0.07, seed: 81, blend: 0.5, lobes: [{ cx: -88, cz: -264, rx: 10, rz: 9 }, { cx: -75, cz: -252, rx: 10, rz: 9 }], raise: 0.3,
     contour: (x, z) => -0.013 * (x + 82) - 0.006 * (z + 258) },
   // the clearing: out to the right round the corner, then west round the hill to its top; deep rough at its edge
-  land: { pts: [[-13, 18], [13, 18], [22, -40], [34, -110], [46, -180], [44, -226], [24, -254], [-10, -270], [-40, -288], [-74, -302], [-108, -296], [-126, -268], [-118, -232], [-96, -206], [-82, -170], [-60, -120], [-36, -64], [-22, -24], [-15, -8]], deepBand: { w: 8, wob: 0.75, seed: 81 } },
+  land: { pts: [[-13, 18], [13, 18], [22, -40], [34, -110], [46, -180], [44, -226], [24, -254], [-10, -270], [-40, -288], [-74, -302], [-108, -296], [-126, -268], [-118, -232], [-96, -206], [-49.5, -168], [-30, -124.5], [-36, -64], [-22, -24], [-15, -8]], deepBand: { w: 8, wob: 0.75, seed: 81 } },
   // a clean dogleg: narrow off the tee, a fat landing zone at the corner, then a narrower second leg bending left and
   // climbing west round the hill to the green's front
   fairwayShapes: [{ pts: [[-5, -28], [5, -28], [14, -90], [24, -150], [28, -188], [22, -220], [6, -238], [-16, -248], [-38, -256], [-56, -262], [-64, -262], [-66, -248], [-54, -232], [-36, -224], [-18, -216], [-7, -205], [-3, -182], [-4, -140], [-6, -90]] }],
@@ -48,8 +48,9 @@ export default makeMdwHole({
     // the feature bunker behind the green, where the hilltop falls away
     { cx: -106, cz: -262, rx: 6, rz: 11, rot: 0.3, wob: 0.1, seed: 85, depth: 1.5 },
   ],
-  // the layer swells into a deep-rough area under the hill, left of the shoulder (a big pull off the tee)
-  deepRoughs: [{ cx: -84, cz: -168, rx: 12, rz: 30, rot: 0.45, wob: 0.08, seed: 86 }],
+  // owner's sketch file (2026-11-30): a deep-rough band through the wood inside the bend, from the corner to under the
+  // hill (lobes fitted to his outline); its ends pulled back to about 8 m from both legs of the fairway (L20, L22)
+  deepRoughs: [{ cx: -47.5, cz: -197.5, rx: 18.5, rz: 18.5, wob: 0.06, seed: 86, blend: 0.8, lobes: [{ cx: -64.5, cz: -214, rx: 15, rz: 15 }, { cx: -24.5, cz: -166.5, rx: 13, rz: 13 }, { cx: -40.5, cz: -179.5, rx: 12, rz: 12 }, { cx: -70, cz: -218, rx: 12, rz: 12 }, { cx: -57.5, cz: -205, rx: 16, rz: 16 }, { cx: -32.5, cz: -171.5, rx: 12.5, rz: 12.5 }] }],
   ob: { x0: -134, x1: 54, z0: -310, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 108, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
   obstacles: [
@@ -59,6 +60,8 @@ export default makeMdwHole({
     oak(-28, -180, 0.95), oak(-38, -186, 0.85), oak(-47, -180, 0.8),
     // under the hill, left of the wood
     oak(-74, -200, 1.15), oak(-78, -212, 0.95),
+    // sketch file (2026-11-30): three more on the far side of the wood, by the second leg (the brave drive's left)
+    oak(-27, -204.5, 1.0), oak(-38, -220, 1.0), oak(-41.5, -203.5, 1.0),
   ],
   scenery: {
     // owner (2026-11-30: benches on a few holes of the front nine): a bench beside the tee (bench SPEC §4)

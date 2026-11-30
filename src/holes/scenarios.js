@@ -269,8 +269,8 @@ export const SCENARIOS = {
     name: 'Meadows 8: over the wood', text: 'Over the little wood on the hill\'s shoulder: a full, straight Driver reaches the second leg and leaves about 80 m. Short is in the trees or the bunker at the corner; long finds the bunker beyond.',
   },
   'mdw8-under-the-trees': {
-    hole: 'mdw-08', ball: { x: -24, z: -177 }, strokes: 1, seed: 2802, wind: { x: 0, z: 0 }, lie: 'rough',
-    name: 'Meadows 8: in the wood', text: 'The brave drive came up short, in the rough under the trees on the shoulder: about 110 m to the green, find a way out.',
+    hole: 'mdw-08', ball: { x: -24, z: -177 }, strokes: 1, seed: 2802, wind: { x: 0, z: 0 }, lie: 'deepRough',
+    name: 'Meadows 8: in the wood', text: 'The brave drive came up short, in the deep rough under the trees on the shoulder: about 110 m to the green, find a way out.',
   },
   'mdw8-pitch-up': {
     hole: 'mdw-08', ball: { x: 10, z: -195 }, strokes: 1, seed: 2803, wind: { x: 0, z: 0 }, lie: 'fairway',
