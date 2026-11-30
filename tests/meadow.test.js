@@ -8,7 +8,7 @@ import { holeLength } from '../src/core/vec.js';
 import { shot, startAt, layup } from './mtn.test.js';
 
 // The plan: [par, length m, difficulty]
-const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 520, 3] };
+const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 516, 3] };
 const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES §4
 
 test('Buttercup Meadows: every hole validates, is dressed in meadow-day, and has its plan par, length and difficulty', () => {
@@ -220,20 +220,20 @@ test('mdw-08: the green is on the hilltop; only a full, straight Driver over the
 // Hole 9 (owner's pick A, 2026-11-28): the finale, a par 5 curving left round the lake. Redone from the owner's
 // sketch (same day: "the sharp left hook is unnatural"): one long fairway up the right with a big rounded end, a
 // much bigger lake, a bunker between the lake and the green
-test('mdw-09: no water off the tee; after a good drive a 3 Wood over the bay reaches in two, a weak one is wet; the lay-up up the right shore leaves a pitch', () => {
+test('mdw-09: no water off the tee; after a good drive a full 3 Wood over the lake reaches in two, just short is the bunker, a weak one is wet; the lay-up leaves a pitch', () => {
   const h = HOLES['mdw-09'], cup = { x: -106, z: -405 };
-  for (const at of [{ x: 10, z: -240 }, { x: 20, z: -245 }, { x: 30, z: -250 }]) assert.equal(shot(startAt(h), { at, club: 'driver', power: 1 }).surface, 'fairway');
-  // the owner's sketch file (2026-11-29): a pinch on the left of the drive zone, deep rough beside it; a drive down the
-  // left misses the fairway (never a penalty)
+  for (const at of [{ x: 35, z: -245 }, { x: 50, z: -250 }]) assert.equal(shot(startAt(h), { at, club: 'driver', power: 1 }).surface, 'fairway');
+  // the owner's sketch files (2026-11-29): the drive zone sits right, away from the lake; a drive down the left ends
+  // in the rough, the trees or the deep rough (never a penalty)
   const left = shot(startAt(h), { at: { x: -6, z: -245 }, club: 'driver', power: 1 });
   assert.ok(left.surface !== 'fairway' && left.ev !== 'penalty', `a drive down the left ends on the ${left.surface}`);
-  const good = { x: 6, z: -252 };
-  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.95 }).surface, 'green');
-  // owner's sketch: the bunker between the lake and the green catches a brave shot that only just clears the water
-  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.88 }).surface, 'sand');
+  const good = { x: 30, z: -252 };
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 1 }).surface, 'green');
+  // owner's sketch: the long bunker between the lake and the green catches a brave shot that only just clears the water
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.9 }).surface, 'sand');
   assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.75 }).ev, 'penalty', 'a weak brave second shot finds the lake');
   const safe = startAt(h); shot(safe);
-  const lay = layup(safe, { x: 6, z: -368 }); // short of the pot in the lay-up zone
+  const lay = layup(safe, { x: 4, z: -400 });
   assert.equal(lay.surface, 'fairway');
   assert.equal(shot(safe, { at: cup }).surface, 'green');
   // the lake is big, and the green sits by it
