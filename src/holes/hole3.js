@@ -4,6 +4,7 @@
 // player cuts over them (a full, well-struck drive clears the leaves, a weak or mishit one doesn't).
 // Straight drives that run through the corner find a rock outcrop with two boulders.
 import { ss, ell, bump } from '../core/terrain.js';
+import { MAX_STROKES } from '../core/config.js';
 
 const TEE = { x: 0, z: 0 };
 const CORNER = { x: 0, z: -222 };          // where the first leg turns right
@@ -89,7 +90,7 @@ function surfaceAt(x, z) {
 }
 
 export default {
-  id: 'pl-03', number: 3, name: 'Pocket Links #3', par: 4, maxStrokes: 10, difficulty: 2,
+  id: 'pl-03', number: 3, name: 'Pocket Links #3', par: 4, maxStrokes: MAX_STROKES, difficulty: 2,
   biome: 'proto-default', // AP5: the biome set (src/biomes/), the look only
   tee: TEE, cup: CUP,
   // S18: the tee shot's default aim, right of the lone tree in the landing area (the corner). The
