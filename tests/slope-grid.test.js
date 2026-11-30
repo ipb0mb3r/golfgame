@@ -91,7 +91,7 @@ test('pack: severity and flow bytes per segment, last column / row flat', () => 
 
 test('tunables and palettes: defaults, 4 colours per palette, the palette index in range', () => {
   const o = slopeGridOptions();
-  assert.deepEqual(o, { size: 20, step: 1, margin: 3, thresholds: [1, 2.5, 5], flow: 1, colorMode: 1, heightRange: 0.5, heightRangeFull: 3 });
+  assert.deepEqual(o, { size: 20, step: 1, margin: 3, thresholds: [1, 2.5, 5], flow: 1, colorMode: 1, heightRange: 0.25, heightRangeFull: 3 });
   assert.equal(TUNABLES.SLOPE_GRID_PALETTE.max, SLOPE_GRID_COLORS.length - 1);
   for (const p of SLOPE_GRID_COLORS) { assert.equal(p.colors.length, 4); for (const c of p.colors) assert.match(c, /^#[0-9a-f]{6}$/); }
   // thresholds out of order are put in order (a tune can't make a band negative)
@@ -131,11 +131,11 @@ test('colour mode 0 unchanged: no height values, packing leaves the data alone, 
   const p = packSlopeGrid(grid, new Uint8Array(8 * 8 * 4), 8);
   assert.equal(p[0], Math.round(slopeSeverity(10, slopeGridOptions().thresholds) * 85));
 });
-test('height bytes: mode 1 maps -1..1 to 0..255 (neutral 128), mode 2 maps 0..1; defaults: mode 1, putt range 0.5, full 3', () => {
+test('height bytes: mode 1 maps -1..1 to 0..255 (neutral 128), mode 2 maps 0..1; defaults: mode 1, putt range 0.25, full 3', () => {
   const out = packHeightValues(new Float32Array([-1, 0, 1, 0.5]), 1, 2, 2, new Uint8Array(4 * 4 * 4), 4);
   assert.deepEqual([out[0], out[4], out[16], out[20]], [0, 128, 255, 191]);
   const o2 = packHeightValues(new Float32Array([0, 1, 0.5, 0.25]), 2, 2, 2, new Uint8Array(4 * 4 * 4), 4);
   assert.deepEqual([o2[0], o2[4], o2[16]], [0, 255, 128]);
   const o = slopeGridOptions();
-  assert.equal(o.colorMode, 1); assert.equal(o.heightRange, 0.5); assert.equal(o.heightRangeFull, 3);
+  assert.equal(o.colorMode, 1); assert.equal(o.heightRange, 0.25); assert.equal(o.heightRangeFull, 3);
 });

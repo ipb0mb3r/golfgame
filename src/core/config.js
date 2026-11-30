@@ -737,7 +737,7 @@ export const TUNABLES = Object.freeze({
   // marker on a full shot; HEIGHT_RANGE m = full colour on a putt, HEIGHT_RANGE_FULL on a full shot), 2 = height across the grid
   // (lowest → highest node). The pulses are the same in every mode.
   SLOPE_GRID_COLOR_MODE: { def: 1,    min: 0,     max: 2 },
-  SLOPE_GRID_HEIGHT_RANGE:      { def: 0.5, min: 0.1, max: 5 },
+  SLOPE_GRID_HEIGHT_RANGE:      { def: 0.25, min: 0.1, max: 5 },
   SLOPE_GRID_HEIGHT_RANGE_FULL: { def: 3,   min: 0.5, max: 20 },
 });
 
