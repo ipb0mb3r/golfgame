@@ -6,7 +6,7 @@
 // left, a pot at the back right. Deep rough is the clearing's edge layer, swelling on the bad side beyond the pond.
 // Props: two windmills on the hill behind the green, the course's postcard view.
 import { ss } from '../core/terrain.js';
-import { makeMdwHole, mdwIntro } from './mdw-course.js';
+import { makeMdwHole, mdwIntro, TEE_DRESS } from './mdw-course.js';
 
 const TEE = { x: 0, z: 0 };
 const CUP = { x: 12, z: -188 }; // in the middle of the front-right lobe, nearest the water
@@ -42,6 +42,8 @@ export default makeMdwHole({
   forest: { size: [1.0, 1.6], seed: 106, keep: 5, edgeGap: [5, 14], inset: [3, 8], clump: 3, back: false },
   obstacles: [],
   scenery: {
+    // owner (2026-11-30: benches on a few holes of the front nine): two benches on the hilltop tee, for the view (bench SPEC §4)
+    eventProps: [TEE_DRESS.bench, TEE_DRESS.benchBack],
     // the postcard: two windmills on the hill behind the green, facing the tee
     bigProps: [
       { id: 'windmill', x: -28, z: -318, turn: 0.15, scale: 1.05 },
