@@ -45,6 +45,7 @@ export function createProps(scene, hole, terrain, cup, biome) {
   // X53: BALL_LOOK picks a small generated texture (one canvas, one draw call; freed with the scene by
   // disposeScene): 0 plain, 1 dimple dots, 2 seam stripe in the set's accent, 3 ring mark + dots
   const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 20, 14), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x333333, transparent: true, map: ballTexture(Math.round(TUNE.BALL_LOOK), biome?.palette?.accent) }));
+  ballMesh.rotation.set(0.35, 0, 1.45); // X53: start turned so the stripe / mark shows from the camera at the first look
   ballMesh.renderOrder = 1;
   scene.add(ballMesh);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(BALL_R * 1.1, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
