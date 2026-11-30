@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SLOPE_GRID, SLOPE_GRID_COLORS, TUNABLES } from '../src/core/config.js';
-import { slopeSeverity, slopeBand, flowSpeed, gridBoxAround, gridBoxCovering, sampleSlopeGrid, packSlopeGrid, slopeGridOptions, SLOPE_BANDS } from '../src/core/slopeGrid.js';
+import { slopeSeverity, slopeBand, flowSpeed, gridBoxAround, gridBoxCovering, sampleSlopeGrid, packSlopeGrid, slopeGridOptions, SLOPE_BANDS, heightValues, packHeightValues } from '../src/core/slopeGrid.js';
 
 const TH = [1, 2.5, 5];
 const OPTS = { thresholds: TH, flow: 1 };
@@ -91,7 +91,7 @@ test('pack: severity and flow bytes per segment, last column / row flat', () => 
 
 test('tunables and palettes: defaults, 4 colours per palette, the palette index in range', () => {
   const o = slopeGridOptions();
-  assert.deepEqual(o, { size: 20, step: 1, margin: 3, thresholds: [1, 2.5, 5], flow: 1 });
+  assert.deepEqual(o, { size: 20, step: 1, margin: 3, thresholds: [1, 2.5, 5], flow: 1, colorMode: 1, heightRange: 0.5, heightRangeFull: 3 });
   assert.equal(TUNABLES.SLOPE_GRID_PALETTE.max, SLOPE_GRID_COLORS.length - 1);
   for (const p of SLOPE_GRID_COLORS) { assert.equal(p.colors.length, 4); for (const c of p.colors) assert.match(c, /^#[0-9a-f]{6}$/); }
   // thresholds out of order are put in order (a tune can't make a band negative)
@@ -101,4 +101,41 @@ test('tunables and palettes: defaults, 4 colours per palette, the palette index 
 test('lightness steps: each palette changes lightness from flat to steep (colour-blind readable)', () => {
   const L = hex => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   for (const p of SLOPE_GRID_COLORS) assert.ok(L(p.colors[0]) - L(p.colors[3]) > 0.4, `${p.name}: flat is much lighter than steep`);
+});
+
+// SG1b: colour modes (0 steepness, 1 height vs the reference, 2 height across the grid)
+test('colour mode 1: below the reference is negative, above positive, the reference 0, clamped at the range', () => {
+  const plane = (x, z) => 0.1 * x; // rises towards +x
+  const box = { x0: -5, z0: -5, step: 1, nx: 11, nz: 11 };
+  const grid = sampleSlopeGrid(plane, box, slopeGridOptions());
+  const v = heightValues(grid, 1, 0, 0.5), at = (x, z) => v[(z + 5) * 11 + (x + 5)];
+  assert.ok(at(-3, 0) < 0 && at(3, 0) > 0);
+  assert.ok(Math.abs(at(0, 2)) < 1e-6, 'same height as the reference');
+  assert.ok(Math.abs(at(2, 0) - 0.4) < 1e-6 && Math.abs(at(-2, 3) + 0.4) < 1e-6);
+  assert.equal(at(5, 0), 1); assert.equal(at(-5, 0), -1); // 0.5 m off = full, clamped beyond
+  const hi = heightValues(grid, 1, 0.3, 0.5); assert.ok(Math.abs(hi[5 * 11 + 8]) < 1e-6, 'the reference moves the neutral line');
+});
+test('colour mode 2: lowest node 0, highest 1, linear between, flat ground all 0', () => {
+  const grid = sampleSlopeGrid((x, z) => 0.1 * x, { x0: -5, z0: -5, step: 1, nx: 11, nz: 11 }, slopeGridOptions());
+  const v = heightValues(grid, 2);
+  assert.equal(Math.min(...v), 0); assert.equal(Math.max(...v), 1);
+  assert.ok(Math.abs(v[5 * 11 + 5] - 0.5) < 1e-6 && Math.abs(v[5 * 11 + 7] - 0.7) < 1e-6);
+  const flat = sampleSlopeGrid(() => 2, { x0: 0, z0: 0, step: 1, nx: 4, nz: 4 }, slopeGridOptions());
+  assert.ok(heightValues(flat, 2).every(x => x === 0));
+});
+test('colour mode 0 unchanged: no height values, packing leaves the data alone, steepness bytes as before', () => {
+  const grid = sampleSlopeGrid((x, z) => 0.1 * x, { x0: 0, z0: 0, step: 1, nx: 4, nz: 4 }, slopeGridOptions());
+  assert.equal(heightValues(grid, 0), null);
+  const out = new Uint8Array(8 * 8 * 4).fill(7);
+  assert.strictEqual(packHeightValues(null, 0, 4, 4, out, 8), out); assert.ok(out.every(b => b === 7));
+  const p = packSlopeGrid(grid, new Uint8Array(8 * 8 * 4), 8);
+  assert.equal(p[0], Math.round(slopeSeverity(10, slopeGridOptions().thresholds) * 85));
+});
+test('height bytes: mode 1 maps -1..1 to 0..255 (neutral 128), mode 2 maps 0..1; defaults: mode 1, putt range 0.5, full 3', () => {
+  const out = packHeightValues(new Float32Array([-1, 0, 1, 0.5]), 1, 2, 2, new Uint8Array(4 * 4 * 4), 4);
+  assert.deepEqual([out[0], out[4], out[16], out[20]], [0, 128, 255, 191]);
+  const o2 = packHeightValues(new Float32Array([0, 1, 0.5, 0.25]), 2, 2, 2, new Uint8Array(4 * 4 * 4), 4);
+  assert.deepEqual([o2[0], o2[4], o2[16]], [0, 255, 128]);
+  const o = slopeGridOptions();
+  assert.equal(o.colorMode, 1); assert.equal(o.heightRange, 0.5); assert.equal(o.heightRangeFull, 3);
 });

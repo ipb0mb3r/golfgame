@@ -11,7 +11,7 @@ const TOP = SLOPE_BANDS.length - 1;
 // The live settings (TUNE.SLOPE_GRID_*, ?tune=)
 export function slopeGridOptions(tune = TUNE) {
   const flat = tune.SLOPE_GRID_FLAT, gentle = Math.max(flat, tune.SLOPE_GRID_GENTLE), steep = Math.max(gentle, tune.SLOPE_GRID_STEEP);
-  return { size: tune.SLOPE_GRID_SIZE, step: tune.SLOPE_GRID_STEP, margin: tune.SLOPE_GRID_MARGIN, thresholds: [flat, gentle, steep], flow: tune.SLOPE_GRID_FLOW };
+  return { colorMode: Math.round(tune.SLOPE_GRID_COLOR_MODE), heightRange: tune.SLOPE_GRID_HEIGHT_RANGE, heightRangeFull: tune.SLOPE_GRID_HEIGHT_RANGE_FULL, size: tune.SLOPE_GRID_SIZE, step: tune.SLOPE_GRID_STEP, margin: tune.SLOPE_GRID_MARGIN, thresholds: [flat, gentle, steep], flow: tune.SLOPE_GRID_FLOW };
 }
 
 // Severity of a grade (in %): a continuous 0..3 that passes 1 at the flat threshold, 2 at gentle and 3 at
@@ -104,6 +104,37 @@ export function packSlopeGrid(grid, out, texW, maxSpeed = SLOPE_GRID.flow.maxSpe
     const o = (j * texW + i) * 4, hs = j * (nx - 1) + i, vs = j * nx + i;
     out[o] = i < nx - 1 ? sev(grid.hSev[hs]) : 0; out[o + 1] = i < nx - 1 ? fl(grid.hFlow[hs]) : 128;
     out[o + 2] = j < nz - 1 ? sev(grid.vSev[vs]) : 0; out[o + 3] = j < nz - 1 ? fl(grid.vFlow[vs]) : 128;
+  }
+  return out;
+}
+
+// Colour by height (colour modes 1 and 2): one value per node, for the shader to blend along each line.
+//   mode 1: (node height − ref) / range clamped to −1..1 (negative = below the reference: the ball on a putt, the landing
+//           marker on a full shot; 0 = the same height; the colour is full at |1|, i.e. `range` m off);
+//   mode 2: (node height − lowest) / (highest − lowest) of the grid, 0..1 (all 0 on perfectly flat ground);
+//   mode 0 (or anything else): null, the colour is the steepness.
+export function heightValues(grid, mode, ref = 0, range = 1) {
+  if (mode !== 1 && mode !== 2) return null;
+  const h = grid.heights, out = new Float32Array(h.length);
+  if (mode === 1) {
+    const r = range > 0 ? range : 1;
+    for (let k = 0; k < h.length; k++) out[k] = Math.max(-1, Math.min(1, (h[k] - ref) / r));
+    return out;
+  }
+  let lo = Infinity, hi = -Infinity;
+  for (let k = 0; k < h.length; k++) { if (h[k] < lo) lo = h[k]; if (h[k] > hi) hi = h[k]; }
+  const span = hi - lo;
+  for (let k = 0; k < h.length; k++) out[k] = span > 1e-9 ? (h[k] - lo) / span : 0;
+  return out;
+}
+
+// Pack the node values into bytes (R channel, one texel per node, texW wide): 0..255 = −1..1 (mode 1) or 0..1 (mode 2).
+// null values (mode 0) leave `out` alone.
+export function packHeightValues(values, mode, nx, nz, out, texW) {
+  if (!values) return out;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const v = values[j * nx + i], t = mode === 1 ? (v + 1) / 2 : v, o = (j * texW + i) * 4;
+    out[o] = Math.round(Math.min(1, Math.max(0, t)) * 255); out[o + 1] = out[o + 2] = 0; out[o + 3] = 255;
   }
   return out;
 }

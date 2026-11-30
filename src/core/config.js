@@ -361,6 +361,11 @@ export const SLOPE_GRID = Object.freeze({
   flow: Object.freeze({ spacing: 2, dash: 0.22, maxSpeed: 3, white: 0.9 }),
   renderOrder: -0.2,
 });
+// SLOPE_GRID_HEIGHT_COLORS: the colour ramp of the height modes (TUNE.SLOPE_GRID_COLOR_MODE 1 and 2): low → middle → high.
+// Mode 1 (height vs the ball / landing marker): below = dark blue, the same height = light grey, above = orange (blue vs
+// orange stays apart in red-green colour blindness, and the ends differ in lightness: L* ≈ 38 / 85 / 68). Mode 2 (lowest →
+// highest node of the grid) uses the same ramp, the middle at half way.
+export const SLOPE_GRID_HEIGHT_COLORS = Object.freeze(['#1d4fc4', '#d8d8d8', '#ff8c1a']);
 export const SLOPE_GRID_COLORS = Object.freeze([
   // 0 "cool → warm": ice → sky blue → orange → raspberry (L* ≈ 96 → 76 → 70 → 47; blue vs orange keeps its contrast with red-green colour blindness; orange, not amber, so it is not the yellow aim dots)
   Object.freeze({ name: 'cool-warm', colors: Object.freeze(['#eaf6ff', '#6cc4ff', '#ff8c1a', '#d6145a']) }),
@@ -728,6 +733,12 @@ export const TUNABLES = Object.freeze({
   SLOPE_GRID_PALETTE:    { def: 0,    min: 0,     max: 2 },
   SLOPE_GRID_OPACITY:    { def: 0.8,  min: 0.2,   max: 1 },
   SLOPE_GRID_LINE_PX:    { def: 2,    min: 1,     max: 5 },
+  // COLOR_MODE: 0 = line colour is the steepness (the palette above), 1 = height vs the target (the ball on a putt, the landing
+  // marker on a full shot; HEIGHT_RANGE m = full colour on a putt, HEIGHT_RANGE_FULL on a full shot), 2 = height across the grid
+  // (lowest → highest node). The pulses are the same in every mode.
+  SLOPE_GRID_COLOR_MODE: { def: 1,    min: 0,     max: 2 },
+  SLOPE_GRID_HEIGHT_RANGE:      { def: 0.5, min: 0.1, max: 5 },
+  SLOPE_GRID_HEIGHT_RANGE_FULL: { def: 3,   min: 0.5, max: 20 },
 });
 
 // The live values. Only setTunable() / resetTunables() change them.
