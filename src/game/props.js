@@ -1,7 +1,7 @@
 // Flag, cup, ball, shadow, flight trail and the aim guide.
 import * as THREE from 'three';
 import { CUP_R, BALL_R, HUD, TUNE, FLAG_FX, UI_COLORS, BALL_FX } from '../core/config.js';
-import { rollStep, decayRate } from './ballRoll.js';
+import { rollStep, decayRate, backspinRate, groundBlend } from './ballRoll.js';
 import { flagColour } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
 
@@ -46,7 +46,7 @@ export function createProps(scene, hole, terrain, cup, biome) {
   // disposeScene): 0 plain, 1 dimple dots, 2 seam stripe in the set's accent, 3 ring mark + dots
   const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 20, 14), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x333333, transparent: true, map: ballTexture(Math.round(TUNE.BALL_LOOK), biome?.palette?.accent) }));
   ballMesh.rotation.set(0.35, 0, 1.45); // X53: start turned so the stripe / mark shows from the camera at the first look
-  ballMesh.renderOrder = 1;
+  ballMesh.renderOrder = 1; ballMesh.name = 'ball'; // X53c: named so tools can read its turn (__golf.ballQuat)
   scene.add(ballMesh);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(BALL_R * 1.1, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
   shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
@@ -117,6 +117,8 @@ export function createProps(scene, hole, terrain, cup, biome) {
   }
   const tmpQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
   let spinPrev = null, spinRate = 0; // X53: last drawn ball position; spin rate (rad/s) about spinAxis
+  let airRate = 0, groundT = 0, wasAir = false; // X53c: signed launch spin (rad/s, negative = backspin) about airAxis; s on the ground since the launch
+  const airAxis = new THREE.Vector3(1, 0, 0);
   const spinAxis = new THREE.Vector3(1, 0, 0), spinTurn = new THREE.Quaternion();
   const tmpM = new THREE.Matrix4(), tmpV = new THREE.Vector3(), tmpS = new THREE.Vector3();
 
@@ -138,13 +140,25 @@ export function createProps(scene, hole, terrain, cup, biome) {
       const gy = heightAt(pos.x, pos.z);
       if (holed) spinRate = 0;
       else if (spinPrev) {
+        const k = airRate === 0 ? 1 : wasAir ? groundBlend(groundT, BALL_FX.blend) : 0; // (0 while still leaving the tee) // X53c: roll share on landing
         if (pos.y - gy < BALL_FX.airMin) { // on the ground: roll without slipping
           const r = rollStep(spinPrev, pos, BALL_R, BALL_FX.maxStep);
+          if (airRate !== 0 && dt > 0) { // the launch spin fades out while the roll fades in (a little "check")
+            if (wasAir) groundT += dt;
+            spinTurn.setFromAxisAngle(airAxis, airRate * dt * (1 - k)); ballMesh.quaternion.premultiply(spinTurn);
+            airRate = decayRate(airRate, dt, TUNE.BALL_SPIN_DECAY);
+            if (k >= 1) airRate = 0;
+          }
           if (r) {
-            spinAxis.set(r.axis.x, 0, r.axis.z); spinTurn.setFromAxisAngle(spinAxis, r.angle);
+            spinAxis.set(r.axis.x, 0, r.axis.z); spinTurn.setFromAxisAngle(spinAxis, r.angle * k);
             ballMesh.quaternion.premultiply(spinTurn);
             if (dt > 0) spinRate = r.angle / dt;
           }
+        } else if (dt > 0 && airRate !== 0) { // X53c: in the air after a full swing: the launch backspin, fading
+          wasAir = true;
+          spinTurn.setFromAxisAngle(airAxis, airRate * dt);
+          ballMesh.quaternion.premultiply(spinTurn);
+          airRate = decayRate(airRate, dt, TUNE.BALL_SPIN_DECAY);
         } else if (dt > 0 && spinRate > 0) { // in the air: keep the last spin, let it fade
           spinTurn.setFromAxisAngle(spinAxis, spinRate * dt);
           ballMesh.quaternion.premultiply(spinTurn);
@@ -160,7 +174,14 @@ export function createProps(scene, hole, terrain, cup, biome) {
       shadow.material.opacity = 0.35 / (1 + air * 0.15);
       shadow.scale.setScalar(1 + air * 0.02);
     },
-    resetSpin() { spinRate = 0; spinPrev = null; }, // X53: the ball starts still (the pattern keeps its turn)
+    // X53c: a full swing launches the ball with backspin (dir = the shot's direction {x,z}, loft in deg, power 0..1)
+    launchSpin(dir, loft, power) {
+      const h = Math.hypot(dir.x, dir.z); groundT = 0; airRate = 0; wasAir = false;
+      if (h < 1e-9) return;
+      airAxis.set(dir.z / h, 0, -dir.x / h); // up x direction, as rollStep
+      airRate = backspinRate(TUNE.BALL_AIR_SPIN, loft, BALL_FX.loftRef, power, BALL_FX.powerMin);
+    },
+    resetSpin() { spinRate = 0; airRate = 0; groundT = 0; wasAir = false; spinPrev = null; }, // X53: the ball starts still (the pattern keeps its turn)
     resetTrail() { trailCount = 0; trailGeo.setDrawRange(0, 0); },
     addTrail(pos) {
       if (trailCount >= TRAIL_N) return;

@@ -1,7 +1,7 @@
 // X53: the rolling maths (looks only)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rollStep, decayRate } from '../src/game/ballRoll.js';
+import { rollStep, decayRate, backspinRate, groundBlend } from '../src/game/ballRoll.js';
 import { TUNE, TUNABLES, BALL_R } from '../src/core/config.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
@@ -30,4 +30,17 @@ test('X53: no move or a jump gives no roll; the spin decays', () => {
 test('X53: BALL_LOOK is a tunable 0..3', () => {
   assert.ok(TUNABLES.BALL_LOOK.min === 0 && TUNABLES.BALL_LOOK.max === 3);
   assert.ok(Number.isInteger(TUNE.BALL_LOOK));
+});
+
+test('X53c: backspin grows with loft and power, turns against the roll, 0 = off', () => {
+  const sw = backspinRate(4, 46, 46), dr = backspinRate(4, 12, 46), pw = backspinRate(4, 46, 46, 0, 0.5);
+  near(sw, -4 * 2 * Math.PI); // S Wedge, full power: BALL_AIR_SPIN rev/s, negative = against a forward roll
+  assert.ok(Math.abs(dr) < Math.abs(sw) && dr < 0, 'Driver spins less than the wedge');
+  near(pw, sw / 2); // power 0 keeps powerMin of it
+  assert.equal(backspinRate(0, 46, 46), 0); assert.equal(backspinRate(4, 0, 46), 0); // off / putter
+});
+
+test('X53c: the landing blend runs 0..1 over its duration', () => {
+  near(groundBlend(0, 0.15), 0); near(groundBlend(0.075, 0.15), 0.5); near(groundBlend(1, 0.15), 1); near(groundBlend(0, 0), 1);
+  assert.ok(TUNABLES.BALL_AIR_SPIN && TUNE.BALL_AIR_SPIN === TUNABLES.BALL_AIR_SPIN.def);
 });
