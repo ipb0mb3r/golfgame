@@ -236,6 +236,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     }
     if (shot.label) hud.flash(shot.label); // a putt has no label (S14)
     state = shot.kind === 'putt' ? 'roll' : 'flight';
+    if (shot.kind === 'full') props.launchSpin(play.shotDir, play.club.loft, result.power); // X53c
     shotT = 0; treeFlash = false; pinFlash = false;
     const sd = play.shotDir, carry = land ? dist2D(from, land) : 0;
     flight = pickFlightView(flightWorld, viewRng, flightHistory, {

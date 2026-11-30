@@ -417,6 +417,7 @@ window.__golf = {
   loadHole: (id, seedOverride) => { loadHole(getHole(id), { seed: seedOverride ?? game?.seed }); return id; },
   // AP3: the round's model cache (tools/session-check.mjs): files known, and whether a hole waits for its files
   get assets() { return { files: assets.size, loading: !!loading }; },
+  ballQuat: () => session?.scene.getObjectByName('ball')?.quaternion.toArray() ?? null, // X53c: the drawn ball's turn (tools)
   objectNames: () => session?.scene.children.map(o => o.name) ?? [],
   smallProps: () => api().smallProps(), // AP7c: { scattered, drawn, drawCalls, tris, nearestToBall } or null
   bigProps: () => api().bigProps(), // AP7e: { drawn, skipped, drawCalls, tris, props: [{ id, x, y, z, turn, scale }] }

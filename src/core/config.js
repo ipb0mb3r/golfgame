@@ -90,8 +90,9 @@ export const IMPACT_UI = Object.freeze({ keyStep: 0.25, snap: 0.12, doubleTapMs:
 
 // --- Ball (§4) ---
 // X53 (looks only): the ball's pattern and spin. airMin = m above the ground from which the ball counts as in
-// the air (keeps its last spin); maxStep = m per frame above which a move is a jump (new shot, drop), not a roll.
-export const BALL_FX = Object.freeze({ airMin: 0.04, maxStep: 4, tex: { w: 512, h: 256 }, dot: '#9aa1ab', ring: '#6b7380', stripe: 0.09, stripeFallback: '#d94a4a' });
+// the air (keeps its last spin); X53c: loftRef = the loft (deg, S Wedge) that spins BALL_AIR_SPIN rev/s, powerMin = the
+// share of that spin at power 0, blend = s after landing to turn the air spin into the ground roll; maxStep = m per frame above which a move is a jump (new shot, drop), not a roll.
+export const BALL_FX = Object.freeze({ airMin: 0.04, maxStep: 4, tex: { w: 512, h: 256 }, dot: '#9aa1ab', ring: '#6b7380', stripe: 0.09, stripeFallback: '#d94a4a', loftRef: 46, powerMin: 0.5, blend: 0.15 });
 export const BALL_R = 0.09;          // drawn a bit bigger than real so you can see it
 export const BOUNCE_TO_ROLL = 1.2;   // a bounce slower than this (m/s, off the ground) becomes a roll
 export const BOUNCE_LIFT = 0.002;    // lift the ball this much after a bounce so it doesn't re-hit the ground
@@ -593,6 +594,7 @@ export const TUNABLES = Object.freeze({
   BALL_DOT_COUNT:        { def: 280,  min: 60,    max: 1200 }, // X53b: about how many dots are on the ball, evenly spread. Looks only
   BALL_DOT_TINT:         { def: 0.55, min: 0,     max: 1 },    // X53b: how dark the dots are, 0 = white (invisible) .. 1 = mid grey. Looks only
   BALL_SPIN_DECAY:       { def: 0.8,  min: 0,     max: 5 },    // X53: 1/s, how fast the last spin fades while the ball is in the air (0 = keeps spinning; looks only)
+  BALL_AIR_SPIN:         { def: 2,    min: 0,     max: 12 },   // X53c: backspin of the drawn ball in flight, rev/s for a full S Wedge shot (x loft / 46, x 0.5..1 with power); fades with BALL_SPIN_DECAY, then blends into the roll on landing. 0 = off (as X53). Looks only
   AIM_FLAT_RISE:         { def: 0.5,  min: 0,     max: 5 },    // m: the aim marker's ground reads "Flat" when the landing spot is less than this above or below the ball (S22)
   TEE_AIM_CARRY:         { def: 1,    min: 0.5,   max: 1.2 },  // S21: a tee shot's default aim point is this share of the club's carry straight ahead along the tee's facing
   // AI rivals (Phase T, DESIGN §8 "Rivals", core/rivals.js). A rival's expected score on a hole, in strokes
