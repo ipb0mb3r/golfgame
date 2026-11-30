@@ -13,7 +13,9 @@
 - **He merges hole PRs himself.** Open the PR and stop; **don't message the PM**. No QA per hole: one QA pass on the
   whole course at the end. Your own checks stay (§4).
 - **He sketches on minimap screenshots** (a red/orange/blue/yellow shape on our map). Turn the sketch into hole
-  coordinates (§5) and follow it closely: his sketches are the brief.
+  coordinates (§5) and follow its idea closely: his sketches are the brief. Since 2026-11-29 he can also send a
+  sketch-tool file (`docs/course/SKETCH_FORMAT.md`). Either way the shapes **don't have to match exactly** (owner, L22):
+  keep the intent, shape it with the rules, and say where you differ.
 - He often batches comments ("don't change yet, I'll drop comments"): wait for "go", then list what you will do.
 - Rules he gives are **for every hole from then on**: write each one into GENRE_NOTES §6d (next free L-number) in
   the same commit, and add a test when it can be checked (tests/meadow.test.js has examples).
