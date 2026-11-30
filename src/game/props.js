@@ -268,23 +268,32 @@ function ballTexture(look, accent) {
   cv.width = w; cv.height = h;
   const g = cv.getContext('2d');
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
-  // dots in rows; the spacing in u widens toward the poles (the sphere's rows get shorter there)
-  const dots = (rows, perRow, r, colour) => {
-    g.fillStyle = colour;
-    rows.forEach((v, i) => {
-      const n = Math.max(3, Math.round(perRow * Math.sin(Math.PI * v)));
-      for (let k = 0; k < n; k++) {
-        const x = ((k + (i % 2) * 0.5) / n) * w, y = v * h, rx = r / Math.max(0.35, Math.sin(Math.PI * v));
-        g.beginPath(); g.ellipse(x, y, rx, r, 0, 0, Math.PI * 2); g.fill();
+  // X53b: dimples = soft grey dots on an even (Fibonacci) spread over the sphere. Each one is drawn as an
+  // ellipse widened by 1/cos(latitude) so it is round on the ball, and again one width left / right so it wraps.
+  const dots = (count, rPx) => {
+    const t = Math.min(1, Math.max(0, TUNE.BALL_DOT_TINT)), c = Math.round(255 - t * (255 - 0x80));
+    const col = `${c},${Math.min(255, c + 4)},${Math.min(255, c + 10)}`;
+    const GA = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i++) {
+      const y = 1 - (2 * (i + 0.5)) / count, lat = Math.asin(y), lon = ((i * GA) % (Math.PI * 2));
+      const x = (lon / (Math.PI * 2)) * w, v = (0.5 - lat / Math.PI) * h;
+      const sx = 1 / Math.max(0.3, Math.cos(lat)), r = rPx * 1.5;
+      for (const dx of [0, -w, w]) {
+        if (x + dx + r * sx < 0 || x + dx - r * sx > w) continue;
+        g.save(); g.translate(x + dx, v); g.scale(sx, 1);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+        gr.addColorStop(0, `rgba(${col},0.95)`); gr.addColorStop(0.55, `rgba(${col},0.7)`); gr.addColorStop(1, `rgba(${col},0)`);
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore();
       }
-    });
+    }
   };
-  if (look === 1) dots([0.2, 0.4, 0.6, 0.8], 8, h * 0.075, BALL_FX.dot);
+  const cnt = Math.round(TUNE.BALL_DOT_COUNT), px = TUNE.BALL_DOT_SIZE * (w / 512);
+  if (look === 1) dots(cnt, px);
   else if (look === 2) {
     g.fillStyle = accent || BALL_FX.stripeFallback;
     g.fillRect(0, h * (0.5 - BALL_FX.stripe / 2), w, h * BALL_FX.stripe);
   } else {
-    dots([0.25, 0.75], 6, h * 0.05, BALL_FX.dot);
+    dots(Math.round(cnt / 2), px);
     g.strokeStyle = accent || BALL_FX.ring; g.lineWidth = h * 0.045; // the mark: one ring on the equator
     g.beginPath(); g.ellipse(w * 0.25, h * 0.5, h * 0.13, h * 0.13, 0, 0, Math.PI * 2); g.stroke();
     g.beginPath(); g.ellipse(w * 0.75, h * 0.5, h * 0.13, h * 0.13, 0, 0, Math.PI * 2); g.stroke();
