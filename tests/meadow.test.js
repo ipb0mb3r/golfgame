@@ -6,6 +6,7 @@ import { HOLES, SETS, MDW, checkHoleLooks } from '../src/holes/sets.js';
 import { validateHole } from '../src/core/validate.js';
 import { holeLength } from '../src/core/vec.js';
 import { shot, startAt, layup } from './mtn.test.js';
+import { createHolePlay } from '../src/core/play.js';
 
 // The plan: [par, length m, difficulty]
 const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 516, 3] };
@@ -283,4 +284,31 @@ test('Buttercup Meadows: no tree stands in the water or within 2 m of it', () =>
       assert.notEqual(h.surfaceAt(o.x + Math.cos(a * Math.PI / 8) * r, o.z + Math.sin(a * Math.PI / 8) * r), 'water', `${h.id}: tree at (${o.x}, ${o.z}) is at the water`);
     }
   }
+});
+
+// X63 (QA N1): mdw-09's default second shot from the fairway goes to the lay-up, not over the lake: 60 seeds with
+// random wind, the default aim at the ⚑ power, never a penalty (before: 27 penalties, 33 sand, 0 green)
+test('mdw-09: the default second shot from the drive landing aims at the lay-up and never ends in water (60 seeds, wind)', () => {
+  const h = HOLES['mdw-09'];
+  assert.ok(h.layups?.length);
+  for (let s = 1; s <= 60; s++) {
+    const a = ((s * 2654435761) % 1000) / 1000 * Math.PI * 2, w = h.windMax * Math.sqrt(((s * 40503) % 997) / 997);
+    const p = createHolePlay(h, { seed: s });
+    p.reset({ seed: s, wind: { x: Math.cos(a) * w, z: Math.sin(a) * w } });
+    const go = () => {
+      p.hit(Math.min(p.pinPower(), p.lieOf().maxPower), 0);
+      let ev = null;
+      for (let n = 0; p.ball.moving && n < 200000; n++) { const e = p.step(); if (e && ['stopped', 'holed', 'penalty'].includes(e.type)) ev = e; }
+      return { ev: ev?.type, surface: p.terrain.surfaceAt(p.ball.pos.x, p.ball.pos.z) };
+    };
+    const drive = go();
+    assert.notEqual(drive.ev, 'penalty', `seed ${s}: the drive`);
+    p.proceed();
+    assert.equal(p.targetKind, 'layup', `seed ${s}`);
+    assert.deepEqual([p.target.x, p.target.z], [h.layups[0].x, h.layups[0].z]);
+    const second = go();
+    assert.notEqual(second.ev, 'penalty', `seed ${s}: the second shot ended in ${second.surface}`);
+  }
+  // from the lay-up the line to the green is dry: the default aim is the green centre again
+  assert.equal(startAt(h, { ...h.layups[0] }, 2).targetKind, 'green');
 });

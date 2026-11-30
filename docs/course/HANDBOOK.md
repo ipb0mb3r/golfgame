@@ -27,6 +27,7 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 
 | Field | What it does | Notes |
 |---|---|---|
+| `layups: [{ x, z }]` (optional) | **Lay-up aim points** (X63). When the straight line from the ball to the green centre crosses water or OB, the default aim of a full shot is the nearest lay-up point ahead of the ball (closer to the cup, ≥ 30 m away); the auto club reaches it. Going for the green is the player's choice (aim by hand). | Dry ground (validated), where the next shot has a clear line to the green. Not for the tee shot. mdw-09. |
 | `land: { pts }` | The playable **clearing** (closed outline, Chaikin-rounded). Outside it is OB, painted dark, filled with scenery forest. | Keep the OB box (`ob`) around it: props and fences are checked against the box, and the stakes stand on it. |
 | `land.deepBand: { w, wob, seed }` | **Deep rough layer** just inside the clearing's edge (owner L20), width `w`·(1 ± `wob`). | `w: 7–8, wob: 0.75` gives 2–14 m. |
 | `land.deepJoin` | How round (m) the join between the layer and a `deepRoughs` blob is (default 18; L21). | |

@@ -258,3 +258,47 @@ test('the auto-pick uses the default aim distance (a target nearer than the pin 
   assert.equal(plain.targetKind, 'cup');
   assert.ok(aimsAt(plain, plain.cup));
 });
+
+// X63 (owner's pick B on QA N1): `layups`: when the line to the green crosses a penalty surface, the default
+// aim of a full non-tee shot is the nearest lay-up point ahead of the ball
+const lakeHole = (extra = {}) => testHole({
+  number: 1,
+  par: 5, cup: { x: 0, z: -300 },
+  map: { x0: -200, x1: 200, z0: -400, z1: 50 },
+  features: { green: { cx: 0, cz: -300, rx: 15, rz: 15 } },
+  surfaceAt: (x, z) => (Math.hypot(x, z) < 4 ? 'tee' : Math.hypot(x, z + 200) < 30 ? 'water' : Math.hypot(x, z + 300) < 15 ? 'green' : 'fairway'),
+  ...extra,
+});
+const playAt = (hole, x, z) => {
+  const play = createHolePlay(hole, { seed: 1 });
+  play.reset({ wind: { x: 0, z: 0 } });
+  play.ball.pos.x = x; play.ball.pos.z = z; play.prepare();
+  return play;
+};
+test('X63: a wet line to the green + a lay-up ahead: the default aim is the lay-up (the nearest one, ahead only)', () => {
+  const hole = lakeHole({ layups: [{ x: 50, z: -120 }, { x: 40, z: -150 }, { x: 0, z: 20 }, { x: 20, z: -90 }] });
+  const play = playAt(hole, 0, -80);
+  assert.equal(play.lie, 'fairway');
+  assert.equal(play.targetKind, 'layup');
+  // (20, -90) is under 30 m away and (0, 20) is behind: the nearest valid one is (50, -120)
+  assert.ok(aimsAt(play, { x: 50, z: -120 }));
+  assert.ok(Math.abs(play.target.x - 50) < 1e-9 && Math.abs(play.target.z + 120) < 1e-9);
+});
+test('X63: no water on the line to the green: the default aim stays the green centre', () => {
+  const play = playAt(lakeHole({ layups: [{ x: 50, z: -120 }] }), 100, -150); // the line to (0, -300) clears the lake
+  assert.equal(play.targetKind, 'green');
+  assert.ok(aimsAt(play, { x: 0, z: -300 }));
+});
+test('X63: a hole without layups aims at the green centre over the lake, as before; a lay-up behind the ball is ignored', () => {
+  const none = playAt(lakeHole(), 0, -80);
+  assert.equal(none.targetKind, 'green');
+  assert.ok(aimsAt(none, { x: 0, z: -300 }));
+  assert.equal(playAt(lakeHole({ layups: [{ x: 0, z: 20 }] }), 0, -80).targetKind, 'green');
+});
+test('X63: validateHole accepts layups on dry ground only, as finite points', () => {
+  const ok = x => lakeHole({ teeFacing: { x: 100, z: -50 }, ...x });
+  validateHole(ok({ layups: [{ x: 50, z: -120 }] }));
+  assert.throws(() => validateHole(ok({ layups: [{ x: 0, z: -200 }] })), /layups/);
+  assert.throws(() => validateHole(ok({ layups: [{ x: NaN, z: -120 }] })), /layups/);
+  assert.throws(() => validateHole(ok({ layups: [] })), /layups/);
+});

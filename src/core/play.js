@@ -12,7 +12,7 @@
 //   skip()         (X9) run the rest of the shot at once: the same fixed steps, nothing drawn, same end
 //   proceed()      do it (after whatever delay the game shows): prepares the next shot, or nothing when the hole is over
 import {
-  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, PUTT, LANDING_SIM, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
+  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, LAYUP_AIM, PUTT, LANDING_SIM, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
 } from './config.js';
 import { v3, copy, set, dist2D, aimAt, dirFromAim, rightFromAim } from './vec.js';
 import { createRng } from './rng.js';
@@ -111,8 +111,29 @@ export function createHolePlay(hole, { seed = 1, handed = TUNE.BC_LEFTY >= 0.5 ?
     if (lie === 'green' || lie === 'fringe') return { kind: 'cup', x: cup.x, z: cup.z };
     if (distToCup() <= TUNE.CHIP_AIM_RANGE) return { kind: 'chip', x: cup.x, z: cup.z };
     if (lie === 'tee') return { kind: 'tee', ...teeAimPoint(i) };
-    if (greenCentre) return { kind: 'green', ...greenCentre };
+    if (greenCentre) {
+      const lu = layupPoint();
+      return lu ? { kind: 'layup', ...lu } : { kind: 'green', ...greenCentre };
+    }
     return { kind: 'cup', x: cup.x, z: cup.z };
+  }
+  // X63: the hole's optional `layups` [{ x, z }]. When the straight line from the ball to the green centre
+  // crosses a penalty surface (water, OB), the default aim is the nearest lay-up point that is ahead of the ball
+  // (closer to the cup, at least LAYUP_AIM.minAhead m away); else null (the green centre, as always).
+  function layupPoint() {
+    const lus = hole.layups;
+    if (!lus?.length || !greenCentre) return null;
+    const { x, z } = ball.pos, dx = greenCentre.x - x, dz = greenCentre.z - z, len = Math.hypot(dx, dz);
+    let wet = false;
+    for (let t = LAYUP_AIM.step; t < len && !wet; t += LAYUP_AIM.step) wet = !!surfaces[terrain.surfaceAt(x + dx * t / len, z + dz * t / len)]?.penalty;
+    if (!wet) return null;
+    const dc = distToCup();
+    let best = null, bd = Infinity;
+    for (const q of lus) {
+      const d = dist2D(ball.pos, q);
+      if (d >= LAYUP_AIM.minAhead && dist2D(q, cup) < dc && d < bd) { best = q; bd = d; }
+    }
+    return best ? { x: best.x, z: best.z } : null;
   }
   // S21: the way the tee box faces. Straight down the hole's −z axis (every tee box is drawn square
   // to it, AGENTS "Axes"; PM on PR #53: the owner's "straight away"), unless the hole's `teeFacing`
@@ -496,7 +517,8 @@ export function createHolePlay(hole, { seed = 1, handed = TUNE.BC_LEFTY >= 0.5 ?
   // One fixed physics step. A penalty costs a stroke here. The event that ends the shot sets p.next.
   function step() {
     const ev = ball.step(PHYSICS_DT);
-    if (ev && ev.type === 'penalty') { p.strokes++; p.penalties++; }
+    // X62: a penalty never takes the count past the limit (the 10th stroke in water still counts 10)
+    if (ev && ev.type === 'penalty') { p.strokes = Math.min(p.strokes + 1, hole.maxStrokes); p.penalties++; }
     if (isShotEnd(ev)) decide(ev);
     return ev;
   }
@@ -508,7 +530,7 @@ export function createHolePlay(hole, { seed = 1, handed = TUNE.BC_LEFTY >= 0.5 ?
     if (ev.type === 'holed') next = 'holed';
     else if (p.pickedUp) next = 'pickedUp';
     else next = ev.type === 'penalty' ? 'returnToLast' : 'aim';
-    if (next === 'holed' || next === 'pickedUp') p.finished = { holed: next === 'holed', pickedUp: next === 'pickedUp', strokes: p.strokes, penalties: p.penalties, par: hole.par };
+    if (next === 'holed' || next === 'pickedUp') p.finished = { holed: next === 'holed', pickedUp: next === 'pickedUp', strokes: Math.min(p.strokes, hole.maxStrokes), penalties: p.penalties, par: hole.par };
     p.next = next;
     return next;
   }

@@ -280,6 +280,10 @@ export const SCENARIOS = {
     hole: 'mdw-09', ball: { x: 30, z: -252 }, aimAt: { x: -106, z: -405 }, strokes: 1, seed: 2901, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Meadows 9: over the lake in two', text: 'After a good drive, about 205 m: a full 3 Wood straight over the big lake reaches the green in two. Just short is the bunker in front of the green; well short is wet.',
   },
+  'mdw9-second-shot': {
+    hole: 'mdw-09', ball: { x: 30, z: -252 }, strokes: 1, seed: 2904, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: the second shot (default aim)', text: 'After a good drive: the default aim is the lay-up point in the big rounded end of the fairway, not the green over the lake (X63). Aim by hand to go for it.',
+  },
   'mdw9-layup': {
     hole: 'mdw-09', ball: { x: 4, z: -400 }, strokes: 2, seed: 2902, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Meadows 9: the lay-up', text: 'Laid up in the big rounded end of the fairway: a pitch of about 110 m across to the green, the lake and the long bunker on the left.',
