@@ -44,7 +44,7 @@ export const HUD = { slopeMinPct: 0.5, elevMinM: 0.5, pinTickMax: 1.02, pinFlagF
   // (× its size). Its size (m) = screenK × the camera distance, clamped to [min, max], × AIM_PIN_SIZE.
   aimPin: Object.freeze({ radius: 0.36, hover: 0.45, dotR: 0.32, screenK: 0.016, min: 0.6, max: 4.5 }) }; // pinFlagFlip: above this power the ⚑ flag sits left of its line (H1); atTeeM: "plays N yd" shows while the ball is this close to the tee; minimapFit (S22): px the minimap keeps clear of the bottom panel, and its smallest height; accFrame (S22, owner on PR #53): the accuracy window's edge lines past the bar (px wide, opacity, px above and below); puttMarkerMinPx (S14, PM on PR #61): on a putt bar the marker's centre stays at least this far from the left edge, inside the rounded end
 
-// G3 (Gate B compat B2, Gate A C7): touch safety for the HUD buttons (DESIGN §8 "Touch targets"). Every HUD / aim button
+// GB3 (Gate B compat B2, Gate A C7): touch safety for the HUD buttons (DESIGN §8 "Touch targets"). Every HUD / aim button
 // takes taps in at least target × target px (the look may stay smaller: index.html .hit44), and a press on the course
 // canvas within guard px of a button's hit area is not a swing (core/touch.js swingAllowedAt).
 export const TOUCH = Object.freeze({ target: 44, guard: 10 });

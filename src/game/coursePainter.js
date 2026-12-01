@@ -22,7 +22,7 @@ const GREEN_STYLES = {
 // AP6: the ground (DESIGN §8b "The ground material"). → { canvas, mask, level, stripe, green }:
 // canvas = the painted course map (the terrain's colour and the minimap), mask = the shader's surface mask
 // (level 2, else null; core/ground.js surfaceMask). Level 0 (?tune=GROUND_DETAIL:0) = the flat look of before AP6.
-// G4: maxTexture = the renderer's MAX_TEXTURE_SIZE; the map is painted at fewer px per m when it would not fit (paintRes).
+// GB4: maxTexture = the renderer's MAX_TEXTURE_SIZE; the map is painted at fewer px per m when it would not fit (paintRes).
 export function paintGround(hole, surfaceAt, biome, { green: greenOverride = null, level = groundLevel(TUNE.GROUND_DETAIL), maxTexture = 0 } = {}) {
   const green = greenOverride ?? hole.scenery.paint.green, stripe = hole.scenery.paint.stripe;
   if (level === 0) return { canvas: paintCourse(hole, surfaceAt, biome, { green, maxTexture }), mask: null, level, stripe, green };

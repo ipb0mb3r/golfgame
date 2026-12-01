@@ -1,4 +1,4 @@
-// G9 (Gate B scal S7): the dev / test biome sets (DESIGN §8b), never shipped to players. main.js imports this file only
+// GB9 (Gate B scal S7): the dev / test biome sets (DESIGN §8b), never shipped to players. main.js imports this file only
 // for a ?biome= link; tests and tools import it directly. Importing it registers the sets with index.js (resolveBiome),
 // and BIOMES here = every set, real and dev (so a test can loop over all of them).
 // Adding a dev set = a file next to this one and one line here.

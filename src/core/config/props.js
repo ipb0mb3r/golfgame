@@ -48,7 +48,7 @@ export const BIG_PROPS = Object.freeze({
   drop: Object.freeze({ rings: Object.freeze([0.5, 1]), perRing: 12 }),
   maxTris: 1500,
 });
-// AP7i: the cow, a big prop with a pose, a patch layout and a little animation (DESIGN §8b "Big props: the cow",
+// AP7i: the cow, a big prop with a pose, a patch layout and a little animation (DESIGN §8b "Big props" › "The cow",
 // docs/art/cow/SPEC.md; core/cowShape.js, core/cows.js). Looks only.
 //   poses / patterns: what a scenery.bigProps cow may say (pose default 'stand', pattern 0..patterns-1, default 0).
 //   maxPerHole: cows on one hole. fenceClear: m a cow's scaled footprint stays from every fence leg (no cow pokes

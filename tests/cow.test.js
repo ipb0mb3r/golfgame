@@ -1,4 +1,4 @@
-// AP7i: the cow (DESIGN §8b "Big props: the cow", docs/art/cow/SPEC.md): the piece, its palette keys, the pose /
+// AP7i: the cow (DESIGN §8b "Big props" › "The cow", docs/art/cow/SPEC.md): the piece, its palette keys, the pose /
 // pattern fields and their checks, the drop, the grazing muzzle above the grass, the animation, the dev herd.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

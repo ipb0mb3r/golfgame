@@ -14,7 +14,7 @@
 //   cells per m, dab cells (m) and dab size (m), and the turn (rad) of its world mapping.
 //   kinds: per drawn ground kind, the recipe's base multiplier (`base`), its soft large patches (`patch`: amount,
 //   scale m), the fine speckle (`speck`) and brush dabs (`dab`) amounts.
-// G4 (Gate B compat B4, DESIGN §8b "Phone performance budget"): the painted course map is one canvas texture of
+// GB4 (Gate B compat B4, DESIGN §8b "Phone performance budget"): the painted course map is one canvas texture of
 // (map size × paint.res) px. Its longer side never goes over min(maxSide, the GPU's MAX_TEXTURE_SIZE): over it, the
 // px per m is lowered for that hole (core/ground.js paintRes). Every hole today fits, so none changes.
 export const PAINT_LIMITS = Object.freeze({ maxSide: 4096 });

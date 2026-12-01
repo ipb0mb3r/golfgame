@@ -33,7 +33,7 @@ import { greenStyle } from '../core/menu.js';
 import { LIBRARY } from '../biomes/library.js';
 
 const $ = id => document.getElementById(id);
-// G5 (Gate B compat B1): index.html shows "Loading…" on a disabled Tee off until the game's modules have loaded (this
+// GB5 (Gate B compat B1): index.html shows "Loading…" on a disabled Tee off until the game's modules have loaded (this
 // line runs only once every static import is in). A start-up error after this still turns it into "Can't start".
 { const b = $('startBtn'); if (b.hasAttribute('data-boot')) { b.removeAttribute('data-boot'); b.disabled = false; b.textContent = 'Tee off'; } }
 const params = new URLSearchParams(location.search);
@@ -47,7 +47,7 @@ const settings = loadSettings();
 // artist preview, never in a menu). Matched case-insensitively; an unknown id is ignored with a notice.
 const requestedBiome = params.get('biome');
 const biomeKey = (requestedBiome ?? '').trim().toLowerCase();
-// G9: the dev / test sets are not part of the game; a ?biome= link that names no real set loads them first
+// GB9: the dev / test sets are not part of the game; a ?biome= link that names no real set loads them first
 if (biomeKey && !biomeSet(biomeKey)) {
   try { await import('../biomes/dev-index.js'); } catch (e) { console.error('dev biome sets did not load', e); }
 }
@@ -103,7 +103,7 @@ try { renderer = createRenderer(canvas); } catch (e) {
   window.__golfFail?.("Your browser can't show 3D graphics (WebGL is off or not supported), so the game can't start. Try another browser, or turn on hardware acceleration in the browser settings.", e);
   throw e;
 }
-// G4 (Gate B compat B3): a phone can drop the WebGL context (tab in the background, low memory). Say so instead of a
+// GB4 (Gate B compat B3): a phone can drop the WebGL context (tab in the background, low memory). Say so instead of a
 // black screen: "Graphics stopped, tap to reload". preventDefault lets the browser give it back; Three.js then rebuilds
 // its GPU state and the message goes away. A tap anywhere on the message reloads the page.
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); $('glLost').classList.remove('hidden'); window.__golfContextLost = true; });

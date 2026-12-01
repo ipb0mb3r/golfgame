@@ -1,4 +1,4 @@
-// AP7i: the cows drawn (DESIGN §8b "Big props: the cow", docs/art/cow/SPEC.md §5 / §6). Three instanced draw calls
+// AP7i: the cows drawn (DESIGN §8b "Big props" › "The cow", docs/art/cow/SPEC.md §5 / §6). Three instanced draw calls
 // per hole, whatever the herd: body, head and tail (core/cowShape.js groups). The 3 patch layouts are the same
 // vertices with other colours, so the body and head geometries carry all three colour sets and each copy picks its
 // own (a per-instance `cowPattern`, read in the vertex shader): no extra triangles, no extra draw calls.
