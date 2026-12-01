@@ -1,0 +1,56 @@
+// src/core/config/ui.js: The game layer: timing, the ball's and the flag's looks, HUD colours and thresholds, touch.
+// Part of the tunables, split by concern (L2); src/core/config.js re-exports every file, so import from there.
+// Not physics. HUD, POWER_SECTIONS and MINIMAP_TICKS also shape the aim marks (core/play.js aimMarks, what the HUD shows),
+// and MINIMAP_DARKEN / DEEP_ROUGH_DARKEN are biome readability rules (core/biome.js); none moves a shot.
+
+// --- Game-layer timing (ms) ---
+// Rounds (Phase 6, DESIGN §8): a course is a playlist of hole ids of any length. The final scorecard
+// shows the holes in groups of this many (Out / In / Holes 19–27 …), each with a subtotal.
+export const SCORECARD_GROUP = 9;
+export const TIMING = { afterStop: 1300, afterPenalty: 1700, afterHoled: 1600, afterPickUp: 900, flash: 1500, skipAfter: 1000, holeCard: 2500 }; // skipAfter: X9 ⏩ Skip shows this long after the hit; holeCard: the compact hole card (holes 2+ of a round) closes by itself after this
+
+// FL1: how the flagstick looks (src/game/props.js). Its size is TUNE.FLAG_R / FLAG_H (what the ball hits).
+// cloth: m wide/high, its centre clothDrop m below the top; minH: m, a 0-tall pole still gets a valid mesh
+// (hidden). wobble: rad the stick leans after a hit, swinging wobbleHz times a second, fading with time
+// constant wobbleDecay s, over after wobbleS s.
+export const FLAG_FX = Object.freeze({ clothW: 0.9, clothH: 0.55, clothDrop: 0.3, minH: 0.01, wobble: 0.09, wobbleHz: 2.5, wobbleDecay: 0.35, wobbleS: 1.6 });
+
+// AP5: the HUD's own colours on the course (aim line, obstacle warning, aim dots). They never come
+// from a biome set; the biome readability rules (core/biome.js, ART_STYLE §4.4) check every palette against them.
+// X25: the aim guide's other states, read by props.js (3D) and hud.js (minimap) from here: capped = the
+// lie's power cap (the minimap's grey is a touch lighter, as before), hazard = lands in water or OB (S23).
+export const UI_COLORS = Object.freeze({ aim: '#ffd447', warn: '#ff4a3a', aimDot: '#ffffff', capped: '#b8b8b8', cappedMap: '#c8c8c8', hazard: '#46b4ff' });
+// X26: the minimap draws a tree in its canopy colour and a boulder in its rock colour; when one is too
+// close to the fairway or the rough (core/biome.js MINIMAP_READABILITY), the minimap darkens it ONE fixed
+// step: each RGB channel moves this share of the way to black (0.5: half way, so they read clearly, not
+// just pass the rule: 0.35 passed but left today's mountain trees only ΔL 9 from the rough, hard to see).
+// If it still fails, the set fails (validateBiomeSet).
+export const MINIMAP_DARKEN = 0.5;
+// S24: a set without its own `roughDeep` colour (the deep-rough surface, core/biome.js OPTIONAL_PALETTE_KEYS) draws it
+// as its `rough` with each RGB channel moved this share of the way to black (one fixed step, never searched). 0.3 passes
+// roughDeep/rough, roughDeep/fairway and roughDeep/ob (ΔE / ΔL) in every set today (tools/biome-check.mjs); 0.2 left
+// it only ΔE 14 from mtn-default's rough and ΔE 4–6 from the ground beyond OB.
+export const DEEP_ROUGH_DARKEN = 0.3;
+
+// --- HUD display thresholds ---
+// S22 (owner, playtest 1): the power bar is split into POWER_SECTIONS equal parts, and the aim line
+// has a tick where a straight, no-wind shot at each of those powers lands (25/50/75% for 4)
+export const POWER_SECTIONS = 4;
+// S22 (owner on PR #53): the minimap's aim line shows only these ticks (less busy than the 3D line)
+export const MINIMAP_TICKS = Object.freeze([0.5]);
+export const HUD = { slopeMinPct: 0.5, elevMinM: 0.5, pinTickMax: 1.02, pinFlagFlip: 0.85, atTeeM: 1, minimapFit: { gap: 8, minH: 40 }, accFrame: { widthPx: 1.5, opacity: 0.6, overPx: 6 }, puttMarkerMinPx: 8,
+  // PR #63 (owner: "the landing triangle is way too big"): the S22 marker is a cone pointing down at the landing spot.
+  // radius = of its top for a 1 m cone; hover = gap between its tip and the ground (× its size); dotR = the dot on the ground
+  // (× its size). Its size (m) = screenK × the camera distance, clamped to [min, max], × AIM_PIN_SIZE.
+  aimPin: Object.freeze({ radius: 0.36, hover: 0.45, dotR: 0.32, screenK: 0.016, min: 0.6, max: 4.5 }) }; // pinFlagFlip: above this power the ⚑ flag sits left of its line (H1); atTeeM: "plays N yd" shows while the ball is this close to the tee; minimapFit (S22): px the minimap keeps clear of the bottom panel, and its smallest height; accFrame (S22, owner on PR #53): the accuracy window's edge lines past the bar (px wide, opacity, px above and below); puttMarkerMinPx (S14, PM on PR #61): on a putt bar the marker's centre stays at least this far from the left edge, inside the rounded end
+
+// G3 (Gate B compat B2, Gate A C7): touch safety for the HUD buttons (DESIGN §8 "Touch targets"). Every HUD / aim button
+// takes taps in at least target × target px (the look may stay smaller: index.html .hit44), and a press on the course
+// canvas within guard px of a button's hit area is not a swing (core/touch.js swingAllowedAt).
+export const TOUCH = Object.freeze({ target: 44, guard: 10 });
+
+// --- Ball look (X53) ---
+// X53 (looks only): the ball's pattern and spin. airMin = m above the ground from which the ball counts as in
+// the air (keeps its last spin); X53c: loftRef = the loft (deg, S Wedge) that spins BALL_AIR_SPIN rev/s, powerMin = the
+// share of that spin at power 0, blend = s after landing to turn the air spin into the ground roll; maxStep = m per frame above which a move is a jump (new shot, drop), not a roll.
+export const BALL_FX = Object.freeze({ airMin: 0.04, maxStep: 4, tex: { w: 512, h: 256 }, dot: '#9aa1ab', ring: '#6b7380', stripe: 0.09, stripeFallback: '#d94a4a', loftRef: 46, powerMin: 0.5, blend: 0.15 });

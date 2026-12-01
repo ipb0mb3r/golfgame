@@ -106,7 +106,10 @@ test('every hole module is complete and registered', () => {
 
 test('src/core is pure: no Three.js, no DOM, no Math.random', () => {
   const dir = new URL('../src/core/', import.meta.url);
-  for (const f of readdirSync(dir)) {
+  // L2: also the files in src/core/config/ (config.js re-exports them)
+  const files = readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.js'));
+  assert.ok(files.some(f => /^config[\/]/.test(f)), 'src/core/config/ is checked too');
+  for (const f of files) {
     const src = readFileSync(new URL(f, dir), 'utf8').replace(/\/\/.*$/gm, '');
     assert.doesNotMatch(src, /from\s+['"]three['"]|THREE\./, `${f} imports Three.js`);
     assert.doesNotMatch(src, /\b(document|window|localStorage|requestAnimationFrame)\b/, `${f} touches the DOM`);

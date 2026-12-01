@@ -57,7 +57,7 @@ test('the add-ons import only "three" and files that are vendored with them', ()
 });
 
 test('no game module imports from a URL', () => {
-  for (const sub of ['src/core/', 'src/game/', 'src/holes/']) {
+  for (const sub of ['src/core/', 'src/core/config/', 'src/game/', 'src/holes/']) {
     for (const f of readdirSync(new URL(sub, root)).filter(f => f.endsWith('.js'))) {
       assert.doesNotMatch(read(sub + f), /from\s+['"]https?:/, `${sub}${f}`);
     }
