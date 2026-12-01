@@ -7,6 +7,7 @@ import { dist2D, dirFromAim, rightFromAim, holeLength } from '../core/vec.js';
 import { flagColour, minimapColours, holeTreeLooks } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
 import { shoreMapColour } from '../core/backdrop.js';
+import { esc } from '../core/esc.js';
 
 const $ = id => document.getElementById(id);
 export const yd = m => Math.round(m * M2Y);
@@ -48,7 +49,9 @@ export function setupHolePage(hole, round = null, { links = true, green = hole.s
   document.title = round ? `Pocket Links: Hole ${num} of ${round.of}` : `Pocket Links: Hole ${num}`;
   $('holeTitle').textContent = round ? `HOLE ${num}/${round.of} · PAR ${hole.par}` : `HOLE ${num} · PAR ${hole.par}`;
   const it = hole.intro;
-  $('introSub').innerHTML = (round ? `Hole ${num} of ${round.of} · ` : `Hole ${num} · `) + it.subtitle.replace('{yards}', yards);
+  // G1: the intro texts are the hole file's own markup (code, like the hole itself: <b>, <kbd>, <i>); the values put
+  // into them are escaped
+  $('introSub').innerHTML = esc(round ? `Hole ${num} of ${round.of} · ` : `Hole ${num} · `) + it.subtitle.replace('{yards}', esc(yards));
   const gridLine = green === 'grid' ? (it.grid ?? '') : '';
   $('introSteps').innerHTML = it.steps.map(s => `<li>${s.replaceAll('{grid}', gridLine)}</li>`).join('');
   $('introBlurb').textContent = it.blurb;
@@ -167,7 +170,8 @@ export function createHud(play) {
 
   function flash(text, sub = '') {
     const m = $('msg');
-    m.innerHTML = text + (sub ? `<small>${sub}</small>` : '');
+    m.textContent = text; // G1: built as text, never HTML (a hole or rival name may reach it one day)
+    if (sub) m.append(Object.assign(document.createElement('small'), { textContent: sub }));
     fitFlash(m);
     m.classList.add('show');
     clearTimeout(msgTimer);
