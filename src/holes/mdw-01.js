@@ -1,9 +1,9 @@
 // Buttercup Meadows, hole 1: par 4, about 350 m, straight. Difficulty 1, the opener.
 // Map-study pilot (owner, 2026-11-24, docs/course/MAP_STUDY.md): a clearing in the forest, not a field. The
 // fairway is drawn as an outline: narrow off the tee, a fat landing zone leaning right, a pinch short of the green,
-// then it opens into the green. The decision (owner's map 6): a big bunker sits in the left half of the landing
-// zone and a lone tree (on a ring of rough) guards the right of it. Safe: lay back short of both (the default aim).
-// Brave: a full drive threaded between them. Even the easy opener has a feature: a big bunker wrapping the back
+// then it opens into the green. A lone tree (on a ring of rough) stands in the right of the landing zone; the
+// landing-zone bunker is gone (owner, 2026-12-01: "let's keep this hole easy"). Safe: lay back short of the tree (the
+// default aim). Brave: a full drive past it leaves a wedge. Even the easy opener has a feature: a big bunker wrapping the back
 // left of the green. Props: the full tournament tee, two flags behind the green, a windmill on the hill beyond.
 import { makeMdwHole, mdwIntro, oak, TEE_DRESS } from './mdw-course.js';
 
@@ -13,7 +13,7 @@ const CUP = { x: 3, z: -348 }; // dead centre of the green (owner: sometimes the
 export default makeMdwHole({
   id: 'mdw-01', number: 1, name: 'Buttercup Meadows · 1', par: 4, difficulty: 1,
   tee: TEE, cup: CUP,
-  aimTarget: { x: 9, z: -194 }, // the safe lay-back, short of the bunker and the tree
+  aimTarget: { x: 9, z: -194 }, // the safe lay-back, short of the tree
   teePad: { h: 0.5, r: 4.5 },
   // soft rolls across and along the fairway, a very gentle fall toward the green (heights: a later step)
   base: (x, z) => 0.005 * z + 0.6 * Math.sin(x / 23 + 0.5) * Math.cos(z / 41) + 0.35 * Math.sin(z / 29 + x / 50),
@@ -32,14 +32,12 @@ export default makeMdwHole({
   green: { cx: 3, cz: -348, rx: 18, rz: 12, rot: -0.15, wob: 0.07, seed: 3, blend: 0.5, lobes: [{ cx: -7, cz: -353, rx: 10, rz: 9 }, { cx: 13, cz: -343, rx: 10, rz: 9 }], raise: 0.3,
     contour: (x, z) => 0.011 * (x - 3) - 0.009 * (z + 348) },
   bunkers: [
-    // the landing-zone bunker, in the left half of the fairway where a full drive lands
-    { cx: -5, cz: -236, rx: 8, rz: 14, rot: 0.15, wob: 0.12, seed: 2, depth: 1.1, blend: 0.5, lobes: [{ cx: 0, cz: -250, rx: 6, rz: 7 }] },
     // the feature bunker: a big bowl wrapping the back left of the green
     { cx: -25, cz: -359, rx: 7, rz: 12, rot: 0.6, wob: 0.1, seed: 9, depth: 1.5, blend: 0.5, lobes: [{ cx: -13, cz: -372, rx: 8, rz: 5 }] },
     // a small pot short right of the green
     { cx: 27, cz: -331, rx: 6, rz: 7, rot: 0.4, wob: 0.1, seed: 10, depth: 1.4 },
   ],
-  // the lone tree right of the landing bunker stands on a ring of rough in the fairway (owner's pick A)
+  // the lone tree in the right of the landing zone stands on a ring of rough in the fairway (owner's pick A)
   roughs: [{ cx: 24, cz: -210, rx: 7.5, rz: 7.5, wob: 0.15, seed: 4 }],
   // deep rough (owner, 2026-11-25): the layer swells into a big area across the left side, out from under the trees
   // but never close to the fairway (13 m at least): a hooked drive is a punch-out
@@ -61,9 +59,9 @@ export default makeMdwHole({
     par: 4, next: 'mdw-02',
     tagline: 'Welcome to Buttercup Meadows. A friendly opener through the trees.',
     steps: [
-      'A big bunker sits in the left of the landing zone, and a lone tree guards the right of it.',
-      '<b>Safe:</b> lay back short of both, then a mid-iron in.',
-      '<b>Brave:</b> a full drive threaded between them leaves a wedge.',
+      'A wide, friendly fairway. A lone tree stands in the right of the landing zone.',
+      '<b>Safe:</b> lay back short of the tree, then a mid-iron in.',
+      '<b>Brave:</b> a full drive past it leaves a wedge.',
       'A big bunker wraps the back left of the green. The flag is in the middle.',
     ],
     blurb: 'Buttercup Meadows, hole 1: a straight par 4 through a clearing in the trees.',
