@@ -1,27 +1,20 @@
 // Renderer, lights, sky, the terrain mesh (built from the hole's heightAt) and the scenery.
 import * as THREE from 'three';
 import { createRng } from '../core/rng.js';
-import { TUNE, SMALL_PROPS, BIG_PROPS, FENCES } from '../core/config.js';
+import { TUNE, BIG_PROPS } from '../core/config.js';
 import { buildTerrainMesh } from '../core/terrainMesh.js';
 import { detailTexture, MASK_AMOUNT, GRID } from '../core/ground.js';
 import { GROUND_LOOK } from '../core/config.js';
 import { sceneLight, holeTreeLooks, pieceColours } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
-import { backdropScale, cloudPuffs, ridgeLayer, hornRange, oceanShore, parseSeaSide, mixHex } from '../core/backdrop.js';
-import { SKY_LOOK, HORN_PEAKS_LOOK, HAZE_HILLS_LOOK, OCEAN_LOOK, TREE_LOOK, TREE_VARIETY } from '../core/config.js';
-import { treeParts, sceneryTree, isFarTree, treeColours, canopyAspect, canopyDrawRy } from '../core/trees.js';
+import { backdropScale, cloudPuffs, ridgeLayer, hornRange, mixHex } from '../core/backdrop.js';
+import { SKY_LOOK, HORN_PEAKS_LOOK, HAZE_HILLS_LOOK, OCEAN_LOOK, TREE_VARIETY } from '../core/config.js';
+import { treeParts, sceneryTree, treeColours, canopyAspect, canopyDrawRy } from '../core/trees.js';
 import { addSmallProps } from './smallProps.js';
 import { addBigProps } from './bigProps.js';
-import { holeBigProps, devBigPropsFences } from '../holes/dev-big-props.js';
-import { bigPropsFor, bigPropsClear, footprintOf, scaleBigProps } from '../core/bigProps.js';
 import { addFences } from './fences.js';
+import { sceneLayout, gradientSceneryPicks } from '../core/sceneLayout.js';
 import { addEventProps } from './eventProps.js';
-import { holeFences } from '../holes/dev-fences.js';
-import { holeEventProps } from '../holes/dev-event-props.js';
-import { fencesClear } from '../core/fences.js';
-import { scaleEventProps, eventPropsClear } from '../core/eventProps.js';
-import { eventPropShape } from '../core/eventPropShapes.js';
-import { clearOf, stakeThings } from '../core/smallProps.js';
 import { waterSurface, waterColours } from '../core/water.js';
 import { WATER_LOOK } from '../core/config.js';
 
@@ -69,7 +62,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   const sky = look('skies', biome.sky);
   // AP6a: the ocean backdrop draws the shore (core/backdrop.js oceanShore): the DRAWN ground beyond OB on the
   // sea side(s) slopes under the sea; heightAt (physics) is never changed.
-  const shore = biome.backdrop === 'ocean' ? makeShore(hole, terrain, sc) : null;
+  const layout = sceneLayout(hole, terrain, biome), shore = layout.shore;
   scene.background = new THREE.Color(sky.sky);
   scene.fog = new THREE.Fog(sky.fog, sc.fog[0], sc.fog[1]);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.05, sc.cameraFar);
@@ -129,32 +122,13 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
     }
     scene.add(instanced(new THREE.CylinderGeometry(0.05, 0.05, 1, 6), new THREE.MeshLambertMaterial({ color: FIXED_WHITE }), stakes, 'OB stakes (instanced)'));
   }
-  // AP7e: the big props this set draws (the hole's own, plus the dev overlay with ?biome=test-big-props): no
-  // scenery tree within BIG_PROPS.treeClear m of their footprints, nor in each one's sight corridor to the tee
-  const bigAsked = holeBigProps(hole, biome.id), { keep: bigList, clipped: bigClipped } = scaleBigProps(hole, bigAsked, TUNE.BIG_PROP_SCALE, LIBRARY);
+  // GB8: where the big props, fences, event props, scenery trees and small props go is core/sceneLayout.js (the
+  // node --test triangle estimate, core/triEstimate.js, counts the same spots)
+  const { bigList, bigClipped, eventAsked, fenceAsked, trees, smallKeep: keep } = layout;
   if (bigClipped.length) console.info(`Pocket Links: BIG_PROP_SCALE ${TUNE.BIG_PROP_SCALE} would put ${bigClipped.length} big prop(s) of ${hole.id} (${bigClipped.map(p => p.id).join(', ')}) within ${BIG_PROPS.obClear} m of OB, so they are not drawn.`);
-  const bigKept = bigPropsFor(bigList, biome.bigProps).keep;
-  // AP7f / AP7g: the fences (laid at FENCE_SCALE) and the event props (at EVENT_PROP_SCALE) this set draws, the hole's own
-  // plus the dev overlays with ?biome=test-fences / test-event-props: no scenery tree within FENCES.treeClear m of a
-  // fence leg, nor within BIG_PROPS.treeClear m of an event prop's footprint or in its sight corridor to the tee
-  const fenceAsked = [...holeFences(hole, biome.id), ...devBigPropsFences(hole, biome.id)], eventAsked = scaleEventProps(holeEventProps(hole, biome.id), TUNE.EVENT_PROP_SCALE);
-  const eventKept = bigPropsFor(eventAsked, biome.eventProps).keep;
-  const treeFree = allOf([bigPropsClear(bigKept, BIG_PROPS.treeClear, hole.tee), fencesClear(bigPropsFor(fenceAsked, biome.fences).keep, FENCES.treeClear),
-    eventPropsClear(eventKept, BIG_PROPS.treeClear, hole.tee)]);
-  const sceneryTrees = addTrees(scene, sc.trees, heightAt, terrain.surfaceAt, biome, look, shore, toon, sc.stakes, treeFree);
+  addTrees(scene, sc.trees, trees, heightAt, biome, look, toon, sc.stakes);
   const colliderOutlines = addObstacles(scene, obstacles, hole.obstacles ?? [], biome, look, shapeOf, toon);
   addBackdrop(scene, sc, look('backdrops', biome.backdrop), sky, biome, shore);
-  // AP7c: the set's small props (or null); like the scenery trees, none on the ocean's beach or in the sea.
-  // AP7d: and none within 1 m of a tree trunk (in play or scenery) or an OB stake.
-  let keep;
-  if (biome.smallProps.pieces.length) {
-    const things = [...(hole.obstacles ?? []).filter(o => o.type === 'tree').map(o => ({ x: o.x, z: o.z, r: o.trunkR ?? SMALL_PROPS.sceneryTrunkR })),
-      ...sceneryTrees.map(([x, z]) => ({ x, z, r: SMALL_PROPS.sceneryTrunkR })), ...stakeThings(sc.stakes),
-      ...bigKept.map(p => ({ x: p.x, z: p.z, r: footprintOf(p) })), // AP7e: none under a big prop
-      ...eventKept.map(p => ({ x: p.x, z: p.z, r: eventPropShape(p.id).radius * p.scale }))]; // AP7g: nor under an event prop (fences: small props may stay, SPEC §7.5)
-    const clear = clearOf(things), onLand = shore ? (x, z) => shore.outward(x, z) <= -OCEAN_LOOK.gap / 2 : () => true;
-    keep = (x, z) => onLand(x, z) && clear(x, z);
-  }
   const smallProps = addSmallProps(scene, hole, terrain, biome, look, keep, toon);
   // AP7e: the hand-placed big props (looks only), the hole's own plus the dev overlay with ?biome=test-big-props
   // (with the ocean they stand on the DRAWN ground, which slopes under the sea beyond the beach top)
@@ -164,12 +138,6 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   const fences = addFences(scene, hole, fenceAsked, drawnY, biome, look, toon, TUNE.FENCE_SCALE);
   const eventProps = addEventProps(scene, hole, eventAsked, drawnY, biome, look, toon);
   return { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, eventProps, water }; // X43: water (or null) follows the ball; AP6b: shore (or null) for the minimap's sea
-}
-
-// (x, z) → true where every given rule allows a tree (each a function or null); null when there is none
-function allOf(rules) {
-  const r = rules.filter(Boolean);
-  return r.length ? (x, z) => r.every(f => f(x, z)) : null;
 }
 
 // X43 (DESIGN §8b "The water surface"): one see-through mesh over every water area of the hole (core/water.js:
@@ -378,6 +346,8 @@ function shadeOf(shade, slotColour, r, out) {
   const h = shade.h[0] + r() * shade.h[1];
   return out.setHSL(h, shade.s, shade.l[0] + r() * shade.l[1]);
 }
+// Its draws given back in order (gradientSceneryPicks drew them already)
+const replay = draws => { let i = 0; return () => draws[i++]; };
 const shadedMaterial = (shade, slotColour, opts = {}) => new THREE.MeshLambertMaterial({ color: shade.mode === 'around' ? 0xffffff : slotColour, ...opts });
 
 // K5: the trees and boulders in play, from the same colliders the physics uses. A trunk mesh is the
@@ -466,20 +436,8 @@ function addObstacles(scene, obstacles, data, biome, look, shapeOf, toon) {
 // AP7d: returns the spots (x, z, size), so the small props keep clear of the trunks.
 // AP7e: freeOfBig(x, z) (or null) = no big prop's footprint there; the spots are dropped after they are all drawn,
 // so the other trees keep their places.
-function addTrees(scene, t, heightAt, surfaceAt, biome, look, shore, toon, stakes, freeOfBig) {
-  const r = createRng(42);
-  const spots = [];
-  let guard = 0;
-  while (spots.length < t.count && guard++ < 20000) {
-    const x = (r() - 0.5) * t.xSpan, z = t.zTop - r() * t.zSpan;
-    if (t.exclude(x, z)) continue;
-    spots.push([x, z, 0.8 + r() * 0.7]);
-  }
-  for (let i = spots.length - 1; i >= 0; i--) if (surfaceAt(spots[i][0], spots[i][1]) !== 'ob') spots.splice(i, 1);
-  // AP6a: no scenery tree on the beach or in the sea (only with the ocean backdrop)
-  if (shore) for (let i = spots.length - 1; i >= 0; i--) if (shore.outward(spots[i][0], spots[i][1]) > -OCEAN_LOOK.gap / 2) spots.splice(i, 1);
-  if (freeOfBig) for (let i = spots.length - 1; i >= 0; i--) if (!freeOfBig(spots[i][0], spots[i][1])) spots.splice(i, 1);
-  if (LIBRARY.offTrees[biome.offTrees[0]].gradient) { gradientScenery(scene, spots, t, heightAt, biome, look, toon, stakes); return spots; }
+function addTrees(scene, t, { spots, rng: r }, heightAt, biome, look, toon, stakes) {
+  if (LIBRARY.offTrees[biome.offTrees[0]].gradient) { gradientScenery(scene, spots, t, heightAt, biome, look, toon, stakes); return; }
   const id = biome.offTrees[0], b = builder(OFF_TREES, id), colours = look('offTrees', id), shade = LIBRARY.offTrees[id].shade;
   const trunks = new THREE.InstancedMesh(b.trunk(), new THREE.MeshLambertMaterial({ color: colours.trunk }), spots.length);
   const leaves = new THREE.InstancedMesh(b.canopy(), shadedMaterial(shade, colours.canopy, { flatShading: true }), spots.length);
@@ -493,7 +451,6 @@ function addTrees(scene, t, heightAt, surfaceAt, biome, look, shore, toon, stake
   });
   trunks.name = 'scenery trees: trunks (instanced)'; leaves.name = 'scenery trees: leaves (instanced)';
   scene.add(trunks, leaves);
-  return spots;
 }
 
 // ---- AP7a: the gradient trees (core/trees.js builds the shapes, config TREE_LOOK / TREE_VARIETY) ----
@@ -523,13 +480,12 @@ const toonTreeMaterial = (ramp, doubleSide = false) => new THREE.MeshToonMateria
 // AP7b: a spot more than TREE_FAR.from m outside the OB stakes' box is drawn with the piece's cheap far
 // version (core/trees.js isFarTree): one more draw call per piece, the same random draws per spot.
 function gradientScenery(scene, spots, t, heightAt, biome, look, toon, stakes) {
-  const V = TREE_VARIETY, r = createRng(V.seed + 1), ids = biome.offTrees.filter(id => LIBRARY.offTrees[id].gradient);
+  const ids = biome.offTrees.filter(id => LIBRARY.offTrees[id].gradient);
   const by = new Map(ids.flatMap(id => [false, true].map(far => [`${id}${far ? ' far' : ''}`, { id, far, matrices: [], tints: [] }])));
-  for (const [x, z, s] of spots) {
-    const id = ids[Math.floor(r() * ids.length) % ids.length], g = by.get(`${id}${isFarTree(id, stakes, x, z) ? ' far' : ''}`), wide = V.width[0] + r() * V.width[1];
-    const lean = (TREE_LOOK[id].lean ?? V.sceneryLean) * r();
-    g.matrices.push(posed(x, heightAt(x, z) - t.sink, z, s * wide, s, s * wide, r() * TAU, r() * TAU, lean));
-    g.tints.push(shadeOf(LIBRARY.offTrees[id].shade, look('offTrees', id).canopy, r, new THREE.Color()));
+  for (const p of gradientSceneryPicks(spots, biome.offTrees, stakes)) { // core/sceneLayout.js: the same draws as before GB8
+    const g = by.get(`${p.id}${p.far ? ' far' : ''}`), s = p.s;
+    g.matrices.push(posed(p.x, heightAt(p.x, p.z) - t.sink, p.z, s * p.wide, s, s * p.wide, p.yaw, p.leanDir, p.lean));
+    g.tints.push(shadeOf(LIBRARY.offTrees[p.id].shade, look('offTrees', p.id).canopy, replay(p.shade), new THREE.Color()));
   }
   for (const { id, far, ...g } of by.values()) {
     if (!g.matrices.length) continue;
@@ -666,18 +622,6 @@ const BACKDROP_PIECES = {
   },
 };
 
-// The ocean's shore for this hole: the sea side(s) from the hole (scenery.seaSide) or the piece's default
-function makeShore(hole, terrain, sc) {
-  const sides = parseSeaSide(sc.seaSide ?? LIBRARY.backdrops.ocean.seaSide);
-  const ends = parts => [parts[0][0], parts[parts.length - 1][1]];
-  const [x0, x1] = ends(sc.mesh.xs), [z0, z1] = ends(sc.mesh.zs);
-  return oceanShore({ ob: obBox(hole), heightAt: terrain.heightAt, extent: { x0, x1, z0, z1 }, groundY: sc.ground.y, reach: sc.cameraFar, sides, cz: sc.hills.cz });
-}
-// The OB box from the stake lines (the stakes stand on the OB line; the far end is the last stake row)
-function obBox(hole) {
-  const st = hole.scenery.stakes, xs = st.xs ?? [-st.x, st.x];
-  return { x0: Math.min(...xs), x1: Math.max(...xs), z0: st.z1, z1: st.z0 };
-}
 // Lower the drawn terrain beyond the beach top (positions and normals, in place) → the shore tint per
 // vertex (rgb linear + amount), painted over the course map by groundMaterial
 function lowerShore(m, shore, P) {

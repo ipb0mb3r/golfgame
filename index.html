@@ -108,7 +108,8 @@
   /* Phase V (V2): the optional view button while aiming, small, above the meter on the left (⏩ Skip's
      row; the two never show at the same time) */
   /* SG1: the ▦ Slopes toggle sits next to it (#aimTools lines the two up; a toggle shows "on" while pressed) */
-  #aimTools { position: absolute; left: 0; bottom: calc(100% + 8px); display: flex; gap: 6px; pointer-events: none; }
+  /* GB (QA #197): a clear 14 px gap between 🔍 and ▦, so a thumb between them picks neither by mistake */
+  #aimTools { position: absolute; left: 0; bottom: calc(100% + 8px); display: flex; gap: 14px; pointer-events: none; }
   #viewBtn, #slopeBtn { font-size: 13px; font-weight: 700; padding: 5px 10px; min-height: 32px; pointer-events: auto;
     background: rgba(12, 28, 20, .7); border-color: rgba(255,255,255,.45); touch-action: none; white-space: nowrap; }
   #viewBtn.on, #slopeBtn.on { border-color: var(--accent); color: var(--accent); background: rgba(12, 28, 20, .9); }
@@ -480,13 +481,9 @@
 <link rel="modulepreload" href="src/core/trees.js">
 <link rel="modulepreload" href="src/game/smallProps.js">
 <link rel="modulepreload" href="src/game/bigProps.js">
-<link rel="modulepreload" href="src/holes/dev-big-props.js">
 <link rel="modulepreload" href="src/game/fences.js">
+<link rel="modulepreload" href="src/core/sceneLayout.js">
 <link rel="modulepreload" href="src/game/eventProps.js">
-<link rel="modulepreload" href="src/holes/dev-fences.js">
-<link rel="modulepreload" href="src/holes/dev-event-props.js">
-<link rel="modulepreload" href="src/core/eventPropShapes.js">
-<link rel="modulepreload" href="src/core/smallProps.js">
 <link rel="modulepreload" href="src/core/water.js">
 <link rel="modulepreload" href="src/core/touch.js">
 <link rel="modulepreload" href="src/core/perf.js">
@@ -510,14 +507,19 @@
 <link rel="modulepreload" href="src/core/bigPropShapes.js">
 <link rel="modulepreload" href="src/core/cows.js">
 <link rel="modulepreload" href="src/core/fenceShapes.js">
+<link rel="modulepreload" href="src/core/eventPropShapes.js">
+<link rel="modulepreload" href="src/core/smallProps.js">
 <link rel="modulepreload" href="src/game/cows.js">
 <link rel="modulepreload" href="src/core/windmills.js">
-<link rel="modulepreload" href="src/core/smallPropShapes.js">
+<link rel="modulepreload" href="src/holes/dev-big-props.js">
+<link rel="modulepreload" href="src/holes/dev-fences.js">
+<link rel="modulepreload" href="src/holes/dev-event-props.js">
 <link rel="modulepreload" href="src/core/ball.js">
 <link rel="modulepreload" href="src/game/ballRoll.js">
 <link rel="modulepreload" href="src/core/slopeGrid.js">
 <link rel="modulepreload" href="src/holes/lazy.js">
 <link rel="modulepreload" href="src/core/cowShape.js">
+<link rel="modulepreload" href="src/core/smallPropShapes.js">
 <!-- modulepreload:end -->
 </head>
 <body>

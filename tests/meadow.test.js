@@ -30,7 +30,8 @@ test('Buttercup Meadows: every hole validates, is dressed in meadow-day, and has
 });
 
 test('Buttercup Meadows: the default first shot stays out of trouble, and the safe line makes par or better', () => {
-  for (const h of MDW) {
+  // GB2: the fast run checks every 3rd hole here (tests/helpers.js sampled); FULL=1 every hole
+  for (const h of MDW.filter((x, i) => sampled(i, 3))) {
     const e = shot(startAt(h));
     assert.notEqual(e.ev, 'penalty', h.id);
     // mdw-06's big drop: the default tee aim is the club's flat carry (engine S21), so on a drop it lands short in the
