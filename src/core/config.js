@@ -7,6 +7,7 @@
 //
 // L2: the numbers are split by concern into src/core/config/ (each file says whether it can move the shot
 // baselines); this file re-exports all of them, so every module keeps importing from config.js.
+// Import only from this file (the barrel), never from src/core/config/*.js directly (PM on #202).
 // Feel (can move the baselines):
 export * from './config/world.js';     // rules, world, timestep
 export * from './config/swing.js';     // swing meter, held aim

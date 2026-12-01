@@ -29,7 +29,7 @@ import { setupHolePage, fitMinimap, yd } from './hud.js';
 import { greenStyle } from '../core/menu.js';
 import { buildHoleScene } from './sessionScene.js';
 import { createShotCamera } from './sessionCamera.js';
-import { createHudWiring, $intro, $holeCard } from './sessionHud.js';
+import { createHudWiring, $intro, $holeCard, $impact } from './sessionHud.js';
 import { createTimers } from './sessionTimers.js';
 import { sessionDebugText, createTestHooks } from './sessionDebug.js';
 
@@ -336,7 +336,9 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     timers.clear();
     $holeCard().classList.add('hidden');
     wiring.hideButtons();
-    slopeGrid.dispose(); // SG1 if ($impact()) $impact().hidden = true; document.body.classList.remove('flyover');
+    slopeGrid.dispose(); // SG1
+    if ($impact()) $impact().hidden = true;
+    document.body.classList.remove('flyover');
     hud.dispose();
     disposeScene(scene);
   }

@@ -53,7 +53,7 @@ if (process.env.RECORD_TERRAIN) {
 }
 const REF = JSON.parse(readFileSync(FIXTURE, 'utf8'));
 
-// G2: the fast run checks every 3rd hole (a fixed set), FULL=1 every hole
+// GB2: the fast run checks every 3rd hole (a fixed set), FULL=1 every hole
 for (const [i, hole] of Object.values(HOLES).entries()) {
   test(`X20: ${hole.id} heightAt gives the recorded heights exactly`, sampleTest(i, 3), () => {
     const ref = REF[hole.id];

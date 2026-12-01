@@ -1,4 +1,4 @@
-// G3 (Gate B compat B2, Gate A C7): HUD buttons take taps in at least 44 x 44 px, and a course press on or near a
+// GB3 (Gate B compat B2, Gate A C7): HUD buttons take taps in at least 44 x 44 px, and a course press on or near a
 // button is not a swing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

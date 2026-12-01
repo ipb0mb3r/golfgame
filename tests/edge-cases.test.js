@@ -1,4 +1,4 @@
-// G7 (Gate B test T4, T5, T6): boundary cases. The cup edge, power 0 and 1 through the hole flow, a biome set with
+// GB7 (Gate B test T4, T5, T6): boundary cases. The cup edge, power 0 and 1 through the hole flow, a biome set with
 // only the required keys, and bad `layups` data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

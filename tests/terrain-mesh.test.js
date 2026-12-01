@@ -27,7 +27,7 @@ const PLAY = new Set(TERRAIN_LOD.detailSurfaces);
 const built = new Map();
 const meshOf = hole => built.get(hole.id) ?? built.set(hole.id, buildTerrainMesh(hole, makeTerrain(hole))).get(hole.id);
 
-// G2: the fast run checks every 3rd hole here (a fixed set; building a hole's mesh is most of the cost), FULL=1 every
+// GB2: the fast run checks every 3rd hole here (a fixed set; building a hole's mesh is most of the cost), FULL=1 every
 // hole. tools/perf-check.mjs checks every hole's whole frame in a browser.
 for (const [i, hole] of Object.values(HOLES).entries()) {
   const opts = sampleTest(i, 3, 1);

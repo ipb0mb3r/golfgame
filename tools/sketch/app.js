@@ -12,7 +12,7 @@ import { loadHoleSketch } from './hole-load.js';
 import { HOLES, MDW, MTN } from '../../src/holes/sets.js';
 import { BIOMES } from '../../src/biomes/index.js';
 import { CLUBS } from '../../src/core/clubs.js';
-import { esc } from '../../src/core/esc.js'; // G1: every string from a file, the autosave or a picture name is escaped
+import { esc } from '../../src/core/esc.js'; // GB1: every string from a file, the autosave or a picture name is escaped
 
 let PAL = palette('meadow-day'), biomeId = 'meadow-day'; // the canvas colours: the chosen biome set's palette
 const STORE = 'pocket-links-sketch-v1';

@@ -110,7 +110,7 @@ test('FL1: the pole is not a tree: the aim line, marker, K4 warning, ⚑ and aut
   const look = p => JSON.stringify({ m: p.aimMarks(), w: p.shotWarning(), pin: p.pinPower(), club: p.clubIdx });
   let checked = 0;
   // every hole's tee and every scenario spot, every club (incl. h2-green-step's Driver, whose full shot hits the pole)
-  // G2: the fast run checks a fixed subset (every hole's tee, every 4th scenario plus h2-green-step, one impact and
+  // GB2: the fast run checks a fixed subset (every hole's tee, every 4th scenario plus h2-green-step, one impact and
   // every 4th club per spot, rotating); FULL=1 checks them all
   const spots = [...Object.values(HOLES).map(h => [h, null]), ...Object.entries(SCENARIOS).map(([id, sc]) => [HOLES[sc.hole], { id, ...sc, wind: { x: 0, z: 0 } }])]
     .filter(([hole, start], k) => start?.id === 'h2-green-step' || (sampledHole(hole.id) && (!start || sampled(k, 4)))); // GB2: only the sampled holes' spots

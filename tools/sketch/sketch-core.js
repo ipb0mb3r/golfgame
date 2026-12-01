@@ -382,7 +382,7 @@ export function toFile(sk) {
   f.arrows = sk.arrows.map(a => ({ from: xz(a.from), to: xz(a.to), ...(a.drop != null ? { drop: a.drop } : {}) }));
   return f;
 }
-// G1 (Gate B sec S1/S3): a sketch file is untrusted (it is the planned way to share holes). Limits on what fromFile
+// GB1 (Gate B sec S1/S3): a sketch file is untrusted (it is the planned way to share holes). Limits on what fromFile
 // accepts: counts over a cap are trimmed (with a warning), a coordinate outside ±coord m or a wrong type is refused.
 export const SKETCH_LIMITS = {
   coord: 5000, // m from the tee: any real hole is well inside (the longest is ~600 m)

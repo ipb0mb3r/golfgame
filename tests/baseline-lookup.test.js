@@ -1,4 +1,4 @@
-// G6 (Gate B maint M4): baseline data is matched by shot name, and a mismatch fails loudly.
+// GB6 (Gate B maint M4): baseline data is matched by shot name, and a mismatch fails loudly.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

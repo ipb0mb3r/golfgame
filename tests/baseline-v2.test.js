@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { SHOTS, playShot } from './baseline-v2.shots.js';
 import { pairV2 } from './baseline-lookup.js';
 
-// G6 (Gate B maint M4): each shot is played from its definition in baseline-v2.shots.js (the one place to edit a
+// GB6 (Gate B maint M4): each shot is played from its definition in baseline-v2.shots.js (the one place to edit a
 // shot) and compared with the end recorded under the same NAME in the JSON. A name on one side only fails loudly.
 const base = JSON.parse(readFileSync(new URL('./fixtures/baseline-v2.json', import.meta.url), 'utf8'));
 const pairs = pairV2(SHOTS, base.shots);

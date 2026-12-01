@@ -1,4 +1,4 @@
-// Gate B fix pass G1 (sec S1, S3, S4/S5, S7): strings from files and links are inert, sketch files are capped,
+// Gate B fix pass GB1 (sec S1, S3, S4/S5, S7): strings from files and links are inert, sketch files are capped,
 // and the dev-link lookups only see their own entries.
 import test from 'node:test';
 import assert from 'node:assert/strict';

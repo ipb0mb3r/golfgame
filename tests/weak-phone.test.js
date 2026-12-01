@@ -1,4 +1,4 @@
-// G4 (Gate B compat B3, B4): weak-phone safety. The painted course map fits the GPU's texture limit, and a lost
+// GB4 (Gate B compat B3, B4): weak-phone safety. The painted course map fits the GPU's texture limit, and a lost
 // WebGL context shows a message instead of a black screen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

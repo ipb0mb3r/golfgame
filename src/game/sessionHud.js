@@ -142,5 +142,5 @@ export const $holeCard = () => document.getElementById('holeCard');
 const $skip = () => document.getElementById('skipBtn');
 const $view = () => document.getElementById('viewBtn');
 const $slope = () => document.getElementById('slopeBtn');
-const $impact = () => document.getElementById('impactBox');
+export const $impact = () => document.getElementById('impactBox');
 const IMPACT_DOT_TRAVEL = 40; // % of the icon's size from the centre to the dot at the rim (inside the ball's edge)

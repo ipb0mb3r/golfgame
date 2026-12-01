@@ -1,5 +1,5 @@
-// G5 (Gate B compat B1): index.html preloads the whole start-up module graph, and the list can't go stale.
-// G9 (scal S7): the game's graph holds only the real biome sets.
+// GB5 (Gate B compat B1): index.html preloads the whole start-up module graph, and the list can't go stale.
+// GB9 (scal S7): the game's graph holds only the real biome sets.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';

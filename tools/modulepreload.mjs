@@ -1,4 +1,4 @@
-// G5 (Gate B compat B1): the <link rel="modulepreload"> list in index.html (plain Node, no browser).
+// GB5 (Gate B compat B1): the <link rel="modulepreload"> list in index.html (plain Node, no browser).
 // The game is ~100 un-bundled modules; a browser finds each import only after it has parsed the file that imports
 // it, so a phone on a slow network waits one round trip per level. Preloading the whole start-up graph lets it
 // fetch them all at once. The list is the STATIC import graph of src/game/main.js (dynamic import() is left out:

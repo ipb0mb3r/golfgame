@@ -294,7 +294,7 @@ test('mdw-09: the default second shot from the drive landing aims at the lay-up 
   const h = HOLES['mdw-09'];
   assert.ok(h.layups?.length);
   for (let s = 1; s <= 60; s++) {
-    if (!sampled(s, 5)) continue; // G2: 12 of the 60 seeds in the fast run, all with FULL=1
+    if (!sampled(s, 5)) continue; // GB2: 12 of the 60 seeds in the fast run, all with FULL=1
     const a = ((s * 2654435761) % 1000) / 1000 * Math.PI * 2, w = h.windMax * Math.sqrt(((s * 40503) % 997) / 997);
     const p = createHolePlay(h, { seed: s });
     p.reset({ seed: s, wind: { x: Math.cos(a) * w, z: Math.sin(a) * w } });

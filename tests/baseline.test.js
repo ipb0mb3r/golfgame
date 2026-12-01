@@ -24,7 +24,7 @@ const base = JSON.parse(readFileSync(new URL('./fixtures/baseline.json', import.
 
 // Intentional physics changes (AGENTS.md rule 9): per-shot exceptions with the task and the expected
 // new spot, in tests/baseline-exceptions.js (shared with tools/baseline.mjs check).
-// G6: looked up by the shot's unique name (scenario #stroke), never by position (tests/baseline-lookup.js).
+// GB6: looked up by the shot's unique name (scenario #stroke), never by position (tests/baseline-lookup.js).
 import { exceptionsByName, v1Name } from './baseline-lookup.js';
 const EXCEPTIONS_BY_NAME = exceptionsByName(base.shots);
 
