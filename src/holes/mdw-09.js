@@ -16,6 +16,9 @@ export default makeMdwHole({
   id: 'mdw-09', number: 9, name: 'Buttercup Meadows · 9', par: 5, difficulty: 3,
   tee: TEE, cup: CUP,
   aimTarget: { x: 35, z: -245 },
+  // X63 (owner's pick B, QA N1): the default second shot from the fairway aims here, in the big rounded end, not over the
+  // lake; the brave line over the water is the player's choice (aim by hand)
+  layups: [LAYUP],
   // sketch file (2026-11-29): the drive zone moved right, so the tee box turns a little right to face it (S21)
   teeFacing: { x: 30, z: -245 },
   playLine: [TEE, LAND, LAYUP, CUP],

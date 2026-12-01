@@ -66,6 +66,9 @@ export const PUTT = {
   rangeMax: 36,
   pinTickExtra: 0.3,  // the ⚑ mark aims this far past the cup
 };
+// X63: the default aim's lay-up rule (hole `layups`): a point must be at least `minAhead` m from the ball, and the
+// line to the green centre is sampled every `step` m for a penalty surface
+export const LAYUP_AIM = { minAhead: 30, step: 3 };
 export const LANDING_SIM = {          // aim-ring / reach / ⚑ prediction (no wind, no curve)
   dt: 1 / 60, maxSteps: 900,
   pinMaxPower: 1.5,                  // S12: the ⚑ search looks up to this power (above 1 = out of reach)

@@ -82,6 +82,14 @@ export function validateHole(hole, { shots = true } = {}) {
     const s = at(hole.aimTarget.x, hole.aimTarget.z);
     if (BASE_SURFACES[s].penalty) bad(`aimTarget (${hole.aimTarget.x}, ${hole.aimTarget.z}) is in ${s}`);
   }
+  // X63: layups (optional): the default aim for an approach whose line to the green crosses water or OB
+  if (hole.layups !== undefined) {
+    if (!Array.isArray(hole.layups) || !hole.layups.length || !hole.layups.every(isPoint)) bad('layups must be a list of { x, z } points with finite numbers');
+    for (const q of hole.layups) {
+      const s = at(q.x, q.z);
+      if (BASE_SURFACES[s].penalty) bad(`layups point (${q.x}, ${q.z}) is in ${s}`);
+    }
+  }
   if (hole.teeFacing !== undefined) {
     if (!isPoint(hole.teeFacing)) bad('teeFacing must be { x, z } with finite numbers (the point the tee box faces, S21)');
     if (Math.hypot(hole.teeFacing.x - hole.tee.x, hole.teeFacing.z - hole.tee.z) < 1) bad('teeFacing must be away from the tee (it sets the direction the tee box faces)');

@@ -203,3 +203,23 @@ test('X59: par 3, 4 and 5 all end "picked up" at 10 strokes incl. penalties; rea
   }
   for (const id of ['pl-01', 'pl-02', 'pl-03', 'mtn-01', 'mtn-07']) assert.equal(getHole(id).maxStrokes, 10, id);
 });
+
+// X62 (QA B1): a picked-up hole counts exactly MAX_STROKES, never one more for the last penalty
+test('X62: the 10th stroke into water counts 10 (picked up), the 9th into water counts 10, a holed 10th is not picked up', () => {
+  const water = () => testHole({ par: 4, maxStrokes: MAX_STROKES, cup: { x: 0, z: -60 }, surfaceAt: (x, z) => (z < -30 && z > -40 ? 'water' : 'fairway') });
+  for (const before of [MAX_STROKES - 1, MAX_STROKES - 2]) { // strokes already taken: the next shot is the 10th / the 9th
+    const play = createHolePlay(water(), { seed: 1 });
+    play.reset(); play.ball.pos.z = -10; play.prepare(); play.setAim(0); play.setClub(play.bag.findIndex(c => c.id === 'pw'));
+    play.strokes = before;
+    play.swing({ power: 0.25, acc: 0, outcome: 'normal' });
+    assert.equal(runShot(play).at(-1).type, 'penalty');
+    assert.equal(play.strokes, MAX_STROKES, `after ${before} strokes`);
+    assert.equal(play.next, 'pickedUp');
+    assert.deepEqual(play.finished, { holed: false, pickedUp: true, strokes: MAX_STROKES, penalties: 1, par: 4 });
+  }
+  const putt = createHolePlay(testHole({ cup: { x: 0, z: -3 }, maxStrokes: MAX_STROKES }), { seed: 1 });
+  putt.reset(); putt.strokes = MAX_STROKES - 1;
+  putt.swing({ power: 0.6, acc: 0, outcome: 'normal' });
+  assert.equal(runShot(putt).at(-1).type, 'holed');
+  assert.deepEqual(putt.finished, { holed: true, pickedUp: false, strokes: MAX_STROKES, penalties: 0, par: 4 });
+});
