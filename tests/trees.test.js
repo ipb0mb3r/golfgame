@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { TREE_IDS, palmColliderError, canopyDrawRy, treeParts, sceneryTree, triangles, partBounds, gradientHex, treeColours, lathe, canopyAspect, isFarTree } from '../src/core/trees.js';
 import { TREE_LOOK, TREE_FAR, PERF_BUDGET } from '../src/core/config.js';
 import { LIBRARY } from '../src/biomes/library.js';
-import { BIOMES } from '../src/biomes/index.js';
+import { BIOMES } from '../src/biomes/dev-index.js';
 import { minimapColours, minimapShade, pieceColours } from '../src/core/biome.js';
 
 const gradientPieces = group => Object.entries(LIBRARY[group]).filter(([, p]) => p.gradient).map(([id]) => id);

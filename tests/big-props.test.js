@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIBRARY } from '../src/biomes/library.js';
-import { BIOMES, resolveBiome } from '../src/biomes/index.js';
+import { BIOMES, resolveBiome } from '../src/biomes/dev-index.js';
 import { ALL_PALETTE_KEYS, validateBiomeSet } from '../src/core/biome.js';
 import { BIG_PROPS, TUNABLES } from '../src/core/config.js';
 import { parseTune } from '../src/core/tune.js';

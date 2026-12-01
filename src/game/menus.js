@@ -11,9 +11,9 @@
 import { MODES, PUTT_GRID, FLIGHT_CAM, soloCourses, aiCourses, difficultyItems, practiceItems } from '../core/menu.js';
 import { toParText } from '../core/round.js';
 import { RIVALS, DEFAULT_DIFFICULTY } from '../core/rivals.js';
+import { esc } from '../core/esc.js';
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Each screen's parent, for Back and Esc
 const PARENT = { play: 'main', solo: 'play', ai: 'play', aiDiff: 'ai', practice: 'play', how: 'main', settings: 'main' };
 const GRID_TEXT = { hole: 'Hole default', on: 'Every green', off: 'Off' };

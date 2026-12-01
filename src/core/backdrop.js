@@ -4,10 +4,10 @@
 // ocean lowers the DRAWN ground beyond OB, never heightAt (physics), so no ball stops anywhere else.
 // Colours are '#rrggbb' (sRGB), mixed in sRGB like the artist's mock-ups.
 import { BACKDROP_FIT, SKY_LOOK, RIDGE, HORN_PEAKS_LOOK, OCEAN_LOOK } from './config.js';
+import { clamp01 } from './vec.js';
 
 // '#rrggbb' → [r, g, b] 0..255 (as core/biome.js parseColour; not imported, so biome.js can import this file)
 const parseColour = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-const clamp01 = v => Math.min(1, Math.max(0, v));
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 // a → b by t (0..1), in sRGB, like the mock-ups' mixHex
 export function mixHex(a, b, t) {

@@ -1,7 +1,7 @@
 // CS1 / CS1b: the course sketch tool's page (canvas, mouse, keyboard). All logic that can run without the DOM is in
 // sketch-core.js (tested). Never part of the game: it only reads the hole files and the Meadow set.
 import {
-  KINDS, ROLES, newSketch, upgradeSketch, rounded, shapeArea, holeLengths, nearestEdge, toFile, fromFile, polyLength, pointInPoly,
+  KINDS, ROLES, newSketch, upgradeSketch, rounded, shapeArea, holeLengths, nearestEdge, toFile, readSketchFile, polyLength, pointInPoly,
   realBiomes, biomeOf, palette, rolePieces, markerInfo, herdSpots, CLUMP_DEFAULT_R, moveShape, outlineDistance,
   BAG, lieAt, reachFor, aimAngle, chainClick, ROLL_BAND,
   restoreSketch, newPicture, picToWorld, worldToPic, calibratePicture, refitPicture, picPointsToWorld, pictureCorners,
@@ -12,6 +12,7 @@ import { loadHoleSketch } from './hole-load.js';
 import { HOLES, MDW, MTN } from '../../src/holes/sets.js';
 import { BIOMES } from '../../src/biomes/index.js';
 import { CLUBS } from '../../src/core/clubs.js';
+import { esc } from '../../src/core/esc.js'; // G1: every string from a file, the autosave or a picture name is escaped
 
 let PAL = palette('meadow-day'), biomeId = 'meadow-day'; // the canvas colours: the chosen biome set's palette
 const STORE = 'pocket-links-sketch-v1';
@@ -88,7 +89,7 @@ function buildTools() {
   for (const L of LAYERS()) {
     const row = document.createElement('div');
     row.className = 'leg' + (hidden.has(L.id) ? ' off' : '');
-    row.innerHTML = `<button class="eye" title="Show / hide">${EYE(!hidden.has(L.id))}</button><span class="sw" style="background:${L.col}"></span><span>${L.name}</span>`;
+    row.innerHTML = `<button class="eye" title="Show / hide">${EYE(!hidden.has(L.id))}</button><span class="sw" style="background:${esc(L.col)}"></span><span>${esc(L.name)}</span>`;
     row.querySelector('.eye').onclick = () => { hidden.has(L.id) ? hidden.delete(L.id) : hidden.add(L.id); if (sel && !layerShown(selLayer())) sel = null; buildTools(); side(); draw(); };
     lg.append(row);
   }
@@ -487,7 +488,7 @@ function picturePanel(el, add) {
   const p = sk.picture;
   el.append(row(btn(p ? 'Load another…' : 'Load picture…', () => $('picFile').click(), 'A PNG, JPG or WebP from your computer. It stays in this tab: it is never uploaded or saved.')));
   if (!p) { add('For inspiration only: it sits under your drawing and is <b>not</b> in the exported file.'); return; }
-  add(`<b>${p.name}</b>` + (picImg ? ` · ${p.w}×${p.h} px · ${Math.round(p.w * p.scale)} m wide` : '<br><span class="warn">Load the same file again: it snaps back where you left it (the picture itself is not saved).</span>'));
+  add(`<b>${esc(p.name)}</b>` + (picImg ? ` · ${p.w}×${p.h} px · ${Math.round(p.w * p.scale)} m wide` : '<br><span class="warn">Load the same file again: it snaps back where you left it (the picture itself is not saved).</span>'));
   if (!picImg) { el.append(btn('Forget the placement', removePicture)); return; }
   const op = document.createElement('input'); op.type = 'range'; op.min = 0.05; op.max = 1; op.step = 0.05; op.value = p.opacity;
   op.oninput = () => { sk.picture.opacity = +op.value; draw(); };
@@ -592,7 +593,7 @@ function side() {
     const m = sk.markers[sel.i], R = ROLES[m.role], info = markerInfo(m, biomeId);
     add(`<b>${R.label}</b> at ${m.x}, ${m.z}<br>Drawn at its real footprint: radius <b>${info.radius.toFixed(1)} m</b> (${(info.radius * 2).toFixed(0)} m across)` +
       (!m.piece ? `<br><i>${info.noPiece ? `This biome has no ${R.label.toLowerCase()} piece: drawn at a default size.` : 'Designer picks: drawn at the largest piece of this role in the biome.'}</i>` : '') +
-      (!info.offered ? `<br><i>${m.piece} is not in this biome's set.</i>` : ''));
+      (!info.offered ? `<br><i>${esc(m.piece)} is not in this biome's set.</i>` : ''));
     const pieces = rolePieces(biomeId, m.role);
     el.append(choice('Lock to piece (optional)', [['', 'Designer picks'], ...(m.piece && !pieces.includes(m.piece) ? [[m.piece, `${m.piece} (not in this biome)`]] : []), ...pieces.map(id => [id, id])], m.piece ?? '', v => { m.piece = v || null; }));
     if (m.role === 'tree') el.append(field('Size (1 = the canopy radius of its piece)', m.s, v => { m.s = v ?? 1; }));
@@ -619,10 +620,10 @@ function side() {
   begin('hole', 'Hole');
   const L = holeLengths(sk), m = sk.meta;
   const count = k => sk.shapes.filter(s => s.kind === k).length;
-  add((m.hole ? `From <b>${m.hole}</b> (${m.name ?? ''}, par ${m.par ?? '?'})<br>` : 'A new sketch<br>') +
+  add((m.hole ? `From <b>${esc(m.hole)}</b> (${esc(m.name ?? '')}, par ${esc(m.par ?? '?')})<br>` : 'A new sketch<br>') +
     (L ? `Tee → cup: <b>${Math.round(L.straight)} m</b> straight` + (L.along ? `, <b>${Math.round(L.along)} m</b> along the play line` : '') : 'No cup yet') +
     `<br>Fairways ${count('fairway')}, bunkers ${count('bunker')}, water ${count('water')}, deep rough ${count('deep')}, markers ${sk.markers.length}, notes ${sk.notes.length + sk.arrows.length}` +
-    (m.skipped && Object.keys(m.skipped).length ? `<br><i>Not shown (not sketch shapes): ${Object.keys(m.skipped).join(', ')}.</i>` : ''));
+    (m.skipped && Object.keys(m.skipped).length ? `<br><i>Not shown (not sketch shapes): ${esc(Object.keys(m.skipped).join(', '))}.</i>` : ''));
   // par and the length check (docs/HOLE_GUIDELINES.md)
   const chk = lengthCheck(sk), pr = document.createElement('div'); pr.className = 'row';
   pr.append(Object.assign(document.createElement('span'), { textContent: 'Par' }));
@@ -632,7 +633,7 @@ function side() {
     pr.append(b);
   }
   el.append(pr);
-  add(`<span class="${chk.status === 'ok' ? 'good' : chk.status === 'none' ? '' : 'warn'}">${['ok', 'none'].includes(chk.status) ? '' : '⚠ '}${chk.text}</span>`);
+  add(`<span class="${chk.status === 'ok' ? 'good' : chk.status === 'none' ? '' : 'warn'}">${['ok', 'none'].includes(chk.status) ? '' : '⚠ '}${esc(chk.text)}</span>`);
   begin('areas', 'Areas');
   const list = document.createElement('div'); list.className = 'help';
   list.innerHTML =  sk.shapes.map((s, i) => KINDS[s.kind].closed
@@ -951,10 +952,10 @@ $('impFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   try {
-    const next = fromFile(JSON.parse(await f.text()));
+    const { sketch: next, warnings } = readSketchFile(JSON.parse(await f.text()));
     change(); sk = carryPicture(next); sel = null; reach.chain = [];
     syncBiome();
-    fit(); saved(); toast(`Loaded ${f.name}`);
+    fit(); saved(); toast(`Loaded ${f.name}${warnings.length ? ` (trimmed: ${warnings.slice(0, 3).join('; ')}${warnings.length > 3 ? '; …' : ''})` : ''}`);
   } catch (err) { toast(`Could not load ${f.name}: ${err.message}`); }
 };
 $('newBtn').onclick = () => { change(); const had = sk.picture; sk = newSketch(); sk.meta.biome = biomeId; if (had) sk.picture = had; sel = null; reach.chain = []; syncBiome(); fit(); saved(); };

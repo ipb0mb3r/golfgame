@@ -8,7 +8,7 @@ import { TUNE, CUP_R, CUP_FLY_IN } from '../src/core/config.js';
 import { applyTune, resetAllTunables } from '../src/core/tune.js';
 import { HOLES } from '../src/holes/sets.js';
 import { SCENARIOS } from '../src/holes/scenarios.js';
-import { testHole } from './helpers.js';
+import { testHole, sampled } from './helpers.js';
 
 afterEach(() => resetAllTunables());
 
@@ -110,15 +110,20 @@ test('FL1: the pole is not a tree: the aim line, marker, K4 warning, ⚑ and aut
   const look = p => JSON.stringify({ m: p.aimMarks(), w: p.shotWarning(), pin: p.pinPower(), club: p.clubIdx });
   let checked = 0;
   // every hole's tee and every scenario spot, every club (incl. h2-green-step's Driver, whose full shot hits the pole)
-  const spots = [...Object.values(HOLES).map(h => [h, null]), ...Object.entries(SCENARIOS).map(([id, sc]) => [HOLES[sc.hole], { id, ...sc, wind: { x: 0, z: 0 } }])];
-  for (const [hole, start] of spots) {
-    for (const impact of [{ x: 0, y: 0 }, { x: 0, y: 1 }]) {
+  // G2: the fast run checks a fixed subset (every hole's tee, every 4th scenario plus h2-green-step, one impact and
+  // every 4th club per spot, rotating); FULL=1 checks them all
+  const spots = [...Object.values(HOLES).map(h => [h, null]), ...Object.entries(SCENARIOS).map(([id, sc]) => [HOLES[sc.hole], { id, ...sc, wind: { x: 0, z: 0 } }])]
+    .filter(([, start], k) => !start || start.id === 'h2-green-step' || sampled(k, 4));
+  for (const [k, [hole, start]] of spots.entries()) {
+    const all = start?.id === 'h2-green-step';
+    for (const [j, impact] of [{ x: 0, y: 0 }, { x: 0, y: 1 }].entries()) {
+      if (!all && !sampled(k + j, 2)) continue;
       const out = [];
       for (const tune of ['', 'FLAG_H:0']) {
         resetAllTunables(); if (tune) applyTune(tune);
         const p = createHolePlay(hole, { seed: 1 }); p.reset(start);
         const s = [look(p)];
-        for (let i = 0; i < p.bag.length - 1; i++) { p.setClub(i); p.setImpact(impact); s.push(look(p)); }
+        for (let i = 0; i < p.bag.length - 1; i++) { if (!all && !sampled(i + k, 4)) continue; p.setClub(i); p.setImpact(impact); s.push(look(p)); }
         out.push(s);
       }
       assert.deepEqual(out[0], out[1], `${hole.id} ${start?.id ?? 'tee'}`);

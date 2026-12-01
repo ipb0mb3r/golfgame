@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { applyTune, tuneSummary } from '../core/tune.js';
 import { MAX_FRAME_DT } from '../core/config.js';
 import { HOLES, SETS, resolveHole, getHole, resolveSet, readyHole } from '../holes/sets.js';
-import { BIOMES, resolveBiome } from '../biomes/index.js';
+import { biomeSet, resolveBiome } from '../biomes/index.js';
 import { createRound, isNewBest, toParText, bestId } from '../core/round.js';
 import { resolveDifficulty, DEFAULT_DIFFICULTY } from '../core/rivals.js';
 import { SCENARIOS, resolveScenario } from '../holes/scenarios.js';
@@ -33,6 +33,9 @@ import { greenStyle } from '../core/menu.js';
 import { LIBRARY } from '../biomes/library.js';
 
 const $ = id => document.getElementById(id);
+// G5 (Gate B compat B1): index.html shows "Loading…" on a disabled Tee off until the game's modules have loaded (this
+// line runs only once every static import is in). A start-up error after this still turns it into "Can't start".
+{ const b = $('startBtn'); if (b.hasAttribute('data-boot')) { b.removeAttribute('data-boot'); b.disabled = false; b.textContent = 'Tee off'; } }
 const params = new URLSearchParams(location.search);
 // ?tune= first, before anything reads the tunables (only whitelisted names, numbers, clamped)
 const tune = applyTune(params.get('tune'));
@@ -44,7 +47,11 @@ const settings = loadSettings();
 // artist preview, never in a menu). Matched case-insensitively; an unknown id is ignored with a notice.
 const requestedBiome = params.get('biome');
 const biomeKey = (requestedBiome ?? '').trim().toLowerCase();
-const biomeOverride = biomeKey && Object.hasOwn(BIOMES, biomeKey) ? biomeKey : null;
+// G9: the dev / test sets are not part of the game; a ?biome= link that names no real set loads them first
+if (biomeKey && !biomeSet(biomeKey)) {
+  try { await import('../biomes/dev-index.js'); } catch (e) { console.error('dev biome sets did not load', e); }
+}
+const biomeOverride = biomeKey && biomeSet(biomeKey) ? biomeKey : null;
 
 // What a dev link asks for (the pre-Phase 7 behaviour), and the notices it needs on the first card
 function launchFromUrl() {
@@ -96,6 +103,12 @@ try { renderer = createRenderer(canvas); } catch (e) {
   window.__golfFail?.("Your browser can't show 3D graphics (WebGL is off or not supported), so the game can't start. Try another browser, or turn on hardware acceleration in the browser settings.", e);
   throw e;
 }
+// G4 (Gate B compat B3): a phone can drop the WebGL context (tab in the background, low memory). Say so instead of a
+// black screen: "Graphics stopped, tap to reload". preventDefault lets the browser give it back; Three.js then rebuilds
+// its GPU state and the message goes away. A tap anywhere on the message reloads the page.
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); $('glLost').classList.remove('hidden'); window.__golfContextLost = true; });
+canvas.addEventListener('webglcontextrestored', () => { $('glLost').classList.add('hidden'); window.__golfContextLost = false; });
+$('glLost').addEventListener('click', () => location.reload());
 // AP0: fps, draw calls, triangles and memory against the phone budget (debug overlay, __golf.perf())
 const perf = createPerfMeter(renderer, () => session && { scene: session.scene, camera: session.camera });
 const debug = createDebug($('debug'), perf);

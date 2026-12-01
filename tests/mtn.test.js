@@ -6,7 +6,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HOLES, SETS, MTN } from '../src/holes/sets.js';
 import { validateHole } from '../src/core/validate.js';
-import { createHolePlay } from '../src/core/play.js';
 import { holeLength } from '../src/core/vec.js';
 
 // The plan's difficulty ramp (COURSE_PLAN_MTN.md, HOLE_GUIDELINES §2)
@@ -14,34 +13,7 @@ const DIFF = { 'mtn-01': 1, 'mtn-02': 1, 'mtn-03': 2, 'mtn-04': 2, 'mtn-05': 2, 
 // Playtest 1 (L3): holes about 10% longer; the owner's caps are par 3 ≤ 210, par 4 ≤ 440, par 5 ≤ 550 m
 const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES after playtest 1
 const SHORT_PAR4 = { 'mtn-08': 260 }; // a drivable par 4 may be shorter (PM, 2026-11-18)
-const aimTo = (p, t) => Math.atan2(t.x - p.ball.pos.x, -(t.z - p.ball.pos.z));
-// One scripted shot: { at, club, power ('pin' = the ⚑, or 0..1), pk (× power), acc }. Returns where it ended.
-export function shot(p, o = {}) {
-  if (o.at) p.setAim(aimTo(p, o.at));
-  if (o.club) p.setClub(p.bag.findIndex(c => c.id === o.club));
-  const pw = Math.min((o.power === undefined || o.power === 'pin' ? p.pinPower() : o.power) * (o.pk ?? 1), p.lieOf().maxPower);
-  const club = p.club.id;
-  p.hit(pw, o.acc ?? 0);
-  let ev = null;
-  for (let n = 0; p.ball.moving && n < 200000; n++) { const e = p.step(); if (e && ['stopped', 'holed', 'penalty'].includes(e.type)) ev = e; }
-  const end = { club, ev: ev?.type, surface: p.terrain.surfaceAt(p.ball.pos.x, p.ball.pos.z), toCup: p.distToCup(), x: p.ball.pos.x, z: p.ball.pos.z };
-  p.proceed();
-  return end;
-}
-// A lay-up: aim at `spot` and hit the power that finishes there (straight, no wind), ×pk
-export function layup(p, spot, { club = null, pk = 1, acc = 0 } = {}) {
-  p.setAim(aimTo(p, spot));
-  if (club) p.setClub(p.bag.findIndex(c => c.id === club));
-  const from = { x: p.ball.pos.x, z: p.ball.pos.z }, want = Math.hypot(spot.x - from.x, spot.z - from.z);
-  let lo = 0, hi = 1.2;
-  for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; const r = p.restPoint(p.clubIdx, p.aim, m); if (Math.hypot(r.x - from.x, r.z - from.z) < want) lo = m; else hi = m; }
-  return shot(p, { power: hi, pk, acc });
-}
-export function startAt(hole, ball = null, strokes = 1) {
-  const p = createHolePlay(hole, { seed: 1 });
-  p.reset({ seed: 1, wind: { x: 0, z: 0 }, ...(ball ? { ball, strokes } : {}) });
-  return p;
-}
+import { shot, layup, startAt, aimTo } from './course-shots.js';
 
 test('Mountain 9: every hole validates, has its plan par and a length inside the guide range', () => {
   const plan = { 'mtn-01': [4, 370], 'mtn-02': [4, 330], 'mtn-03': [3, 165], 'mtn-04': [5, 478], 'mtn-05': [4, 395], 'mtn-06': [3, 175], 'mtn-07': [4, 430], 'mtn-08': [4, 300], 'mtn-09': [5, 540] };

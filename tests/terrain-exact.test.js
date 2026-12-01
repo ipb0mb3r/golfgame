@@ -7,6 +7,7 @@
 // Re-record only if a hole's terrain is changed on purpose (a course designer's edit):
 //   RECORD_TERRAIN=1 node --test tests/terrain-exact.test.js
 import { test } from 'node:test';
+import { sampleTest } from './helpers.js';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { HOLES } from '../src/holes/sets.js';
@@ -52,8 +53,9 @@ if (process.env.RECORD_TERRAIN) {
 }
 const REF = JSON.parse(readFileSync(FIXTURE, 'utf8'));
 
-for (const hole of Object.values(HOLES)) {
-  test(`X20: ${hole.id} heightAt gives the recorded heights exactly`, () => {
+// G2: the fast run checks every 3rd hole (a fixed set), FULL=1 every hole
+for (const [i, hole] of Object.values(HOLES).entries()) {
+  test(`X20: ${hole.id} heightAt gives the recorded heights exactly`, sampleTest(i, 3), () => {
     const ref = REF[hole.id];
     assert.ok(ref, `no recorded heights for ${hole.id} (record them with RECORD_TERRAIN=1)`);
     const pts = samplePoints(hole);

@@ -4,6 +4,7 @@ import { CUP_R, BALL_R, HUD, TUNE, FLAG_FX, UI_COLORS, BALL_FX } from '../core/c
 import { rollStep, decayRate, backspinRate, groundBlend } from './ballRoll.js';
 import { flagColour } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
+import { GOLDEN_ANGLE } from '../core/vec.js';
 
 // biome = the hole's biome set (AP5): the flag cloth is the furniture.flag piece's colour (the accent)
 export function createProps(scene, hole, terrain, cup, biome) {
@@ -294,7 +295,7 @@ function ballTexture(look, accent) {
   const dots = (count, rPx) => {
     const t = Math.min(1, Math.max(0, TUNE.BALL_DOT_TINT)), c = Math.round(255 - t * (255 - 0x80));
     const col = `${c},${Math.min(255, c + 4)},${Math.min(255, c + 10)}`;
-    const GA = Math.PI * (3 - Math.sqrt(5));
+    const GA = GOLDEN_ANGLE;
     for (let i = 0; i < count; i++) {
       const y = 1 - (2 * (i + 0.5)) / count, lat = Math.asin(y), lon = ((i * GA) % (Math.PI * 2));
       const x = (lon / (Math.PI * 2)) * w, v = (0.5 - lat / Math.PI) * h;

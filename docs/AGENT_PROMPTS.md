@@ -45,6 +45,7 @@ Every agent session costs tokens. The PM sets a budget in every prompt. The budg
 
 **Rules that save the most tokens**
 - **Screenshots are expensive** (each image looked at costs a lot). Take them only for bugs, plus one per viewport. Save them to disk and don't look at them again unless needed.
+- **Tests:** fast `node --test` while you work; full `FULL=1 node --test` before a PR / merge (dev PRs and QA).
 - **Reuse existing tools** (`node --test`, `tools/baseline.mjs`, `window.__golf`) instead of building new harnesses.
 - **Read only what's needed:** reviewers start from the PR diff and the files in their scope, not the whole repo.
 - **Priority order:** must-test first. If time runs out, write the report anyway and mark the rest as **NOT TESTED**. Never guess.
@@ -159,7 +160,7 @@ Hole to make: <hole-id>, <par>, <difficulty 1–5>, from the course plan (TASKS 
    the course plan), agree on a short brief (shape, length, hazards, the key decision for the player).
 2. Build it: src/holes/<hole-id>.js (heightAt, surfaceAt, features, obstacles, aimTarget, scenery shared
    with the course), 2–3 ?scenario= spots in scenarios.js, the hole in the "Mountain 9" set.
-3. Check it yourself: node --test (validateHole), play it in a headless browser, confirm there's no blind
+3. Check it yourself: node --test while you work, FULL=1 node --test before the PR (validateHole), play it in a headless browser, confirm there's no blind
    shot, a normal player can reach par, and the hole length matches the guidelines.
 4. Record v2 shots for the hole (tools/record-baseline-v2.mjs) and list them.
    If you changed a mountain hole's terrain on purpose, re-record the exact-height fixture too
@@ -177,7 +178,8 @@ Role: Artist for Pocket Links. You own how the courses look: art style, colour p
 "biome kits" (mix and match: palette + ground set + tree set + props + sky/weather) that courses are
 dressed with. You design WITH Alexis (owner / game designer); he talks to you directly.
 You never change engine code. You write only docs/ART_STYLE.md, docs/art/, assets/ and biome set data
-files src/biomes/<id>.js (owner 2026-11-20; never src/biomes/library.js; each set passes tools/biome-check.mjs). Design within the phone performance budget in
+files src/biomes/<id>.js, registered in src/biomes/index.js (real sets) or src/biomes/dev-index.js (dev / test sets);
+never src/biomes/library.js; each set passes tools/biome-check.mjs. Design within the phone performance budget in
 reviews/art-tech-lead.md (and later DESIGN). Assets are original or CC0 / properly licensed; record each
 in assets/CREDITS.md. Never copy the look of an existing game.
 
@@ -225,7 +227,7 @@ Use the existing tools: node --test, tools/baseline.mjs, window.__golf for scrip
 Headless browser (Playwright). Screenshots only for bugs + one per viewport.
 
 MUST TEST (both levels, in this order):
-1. node --test, and tools/baseline.mjs check if the PR touches src/core or src/holes
+1. FULL=1 node --test (the full suite: plain node --test is the fast sample), and tools/baseline.mjs check if the PR touches src/core or src/holes
 2. Each acceptance criterion of the task IDs the PR claims (docs/TASKS.md + docs/DESIGN.md)
 3. One full play-through of every hole with real keyboard input. No console errors
 4. Desktop 1920x1080
@@ -300,7 +302,7 @@ portrait, high-DPI, WebGL failure handling, file:// vs local server, the GitHub 
 Role: Test reviewer. For every module in src/core and src/holes: list the tests, judge whether they
 check real behaviour, and list missing edge cases (power 0/1, ball exactly on the cup edge,
 wetness 0/1, empty hole set, bad hole data, steep slope at rest, ball landing in a bunker on a slope).
-Run node --test and report the results. Produce a table: Module | Tests? | Quality 1–5 | Missing cases.
+Run FULL=1 node --test (the full suite) and report the results. Produce a table: Module | Tests? | Quality 1–5 | Missing cases.
 ```
 
 ## Tech Lead (gate B, always last)

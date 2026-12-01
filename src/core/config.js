@@ -287,6 +287,11 @@ export const TREE_VARIETY = Object.freeze({ seed: 78, canopyLean: 0.06, sceneryL
 //   cells per m, dab cells (m) and dab size (m), and the turn (rad) of its world mapping.
 //   kinds: per drawn ground kind, the recipe's base multiplier (`base`), its soft large patches (`patch`: amount,
 //   scale m), the fine speckle (`speck`) and brush dabs (`dab`) amounts.
+// G4 (Gate B compat B4, DESIGN §8b "Phone performance budget"): the painted course map is one canvas texture of
+// (map size × paint.res) px. Its longer side never goes over min(maxSide, the GPU's MAX_TEXTURE_SIZE): over it, the
+// px per m is lowered for that hole (core/ground.js paintRes). Every hole today fits, so none changes.
+export const PAINT_LIMITS = Object.freeze({ maxSide: 4096 });
+
 export const GROUND_LOOK = Object.freeze({
   seed: 66,
   edge: 0.6, lip: 0.5, bank: 1.4, deep: 6,
@@ -540,6 +545,11 @@ export const HUD = { slopeMinPct: 0.5, elevMinM: 0.5, pinTickMax: 1.02, pinFlagF
   // radius = of its top for a 1 m cone; hover = gap between its tip and the ground (× its size); dotR = the dot on the ground
   // (× its size). Its size (m) = screenK × the camera distance, clamped to [min, max], × AIM_PIN_SIZE.
   aimPin: Object.freeze({ radius: 0.36, hover: 0.45, dotR: 0.32, screenK: 0.016, min: 0.6, max: 4.5 }) }; // pinFlagFlip: above this power the ⚑ flag sits left of its line (H1); atTeeM: "plays N yd" shows while the ball is this close to the tee; minimapFit (S22): px the minimap keeps clear of the bottom panel, and its smallest height; accFrame (S22, owner on PR #53): the accuracy window's edge lines past the bar (px wide, opacity, px above and below); puttMarkerMinPx (S14, PM on PR #61): on a putt bar the marker's centre stays at least this far from the left edge, inside the rounded end
+
+// G3 (Gate B compat B2, Gate A C7): touch safety for the HUD buttons (DESIGN §8 "Touch targets"). Every HUD / aim button
+// takes taps in at least target × target px (the look may stay smaller: index.html .hit44), and a press on the course
+// canvas within guard px of a button's hit area is not a swing (core/touch.js swingAllowedAt).
+export const TOUCH = Object.freeze({ target: 44, guard: 10 });
 
 // --- Camera (Phase V, DESIGN §4 "Camera"; core/views.js) ---
 // The aiming view (V1) is main's camera (owner on PR #63): back m behind the ball, up m above the

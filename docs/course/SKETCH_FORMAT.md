@@ -43,6 +43,13 @@ biome (`biome` above; the roles of a set's pieces: `tools/sketch/sketch-core.js`
 `scenery.bigProps` become markers locked to their piece. The tool writes version 2. The **reach rings are a view aid and
 are not exported.**
 
+**Limits (Gate B GB1).** A sketch file is treated as untrusted data. Import keeps only the `hole` fields above (`hole`,
+`name`, `biome`: text up to 80 characters; `par`: a whole number 1–9; `ob`, `deepBand`: numbers), and caps: 400 shapes,
+4000 points per shape, 2000 markers (a herd up to 200 animals), 400 notes (2000 characters each), 400 slope arrows.
+Over a cap the extra is dropped and the toast says so; a point more than 5000 m from the tee, or a field of the wrong
+type, refuses the file. A `blob` or marker field that is not plain numbers / short text is dropped. Every string is
+shown as text, never as HTML (`SKETCH_LIMITS` in `tools/sketch/sketch-core.js`).
+
 **`shape`** (green, bunkers, ponds, deep roughs, open views) = `{ "pts": [[x, z], …], "blob"?, "fit"?, "from"? }`:
 - `blob`: the hole file's exact blob (`{ cx, cz, rx, rz, rot, wob, seed, blend, lobes, … }`) when the shape came
   from a real hole and was **not edited**: keep it as it is. `pts` are then points sampled on its edge.

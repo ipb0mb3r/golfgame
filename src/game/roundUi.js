@@ -7,9 +7,9 @@ import { SCORECARD_GROUP } from '../core/config.js';
 import { resultText } from '../core/scoring.js';
 import { toParText } from '../core/round.js';
 import { placeText, DIFFICULTIES } from '../core/rivals.js';
+import { esc } from '../core/esc.js';
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // on = { next(), again(), menu() }
 export function createRoundUi(on) {
