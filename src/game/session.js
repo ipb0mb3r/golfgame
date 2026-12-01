@@ -21,6 +21,7 @@ import { paintGround } from './coursePainter.js';
 import { buildScene, disposeScene } from './scene.js';
 import { createProps } from './props.js';
 import { createCameraRig } from './camera.js';
+import { createSlopeGrid } from './slopeGrid.js';
 import { createHud, createMinimap, setupHolePage, fitMinimap, yd } from './hud.js';
 import { greenStyle } from '../core/menu.js';
 import { nextView, pickFlightView, flyoverRoute, flyoverPath } from '../core/views.js';
@@ -36,8 +37,9 @@ const DELAY = { aim: TIMING.afterStop, returnToLast: TIMING.afterPenalty, holed:
 //          puttGrid (Phase 7 setting, core/menu.js PUTT_GRID), links (false: hide the intro card's ?hole= links,
 //          for a hole started from the menu), flyover (V4: play the hole flyover after the card), classicCam (V3
 //          setting: the flight camera always films from behind), flightHistory (V3: the flight views of the game so
-//          far, oldest first; main.js shares one array across a round so the variety rules count over the round) }
-export function createHoleSession(hole, { renderer, input, seed, biome, models = () => null, start = null, info = () => [], round = null, puttGrid = 'hole', links = true, flyover = false, classicCam = false, flightHistory = [] }) {
+//          far, oldest first; main.js shares one array across a round so the variety rules count over the round),
+//          slopes (SG1: { on }, the ▦ Slopes toggle; main.js shares one object so it stays on from hole to hole) }
+export function createHoleSession(hole, { renderer, input, seed, biome, models = () => null, start = null, info = () => [], round = null, puttGrid = 'hole', links = true, flyover = false, classicCam = false, flightHistory = [], slopes = { on: false } }) {
   const play = createHolePlay(hole, { seed });
   const { terrain, cup, tee, ball, wind } = play;
   const meter = createMeter();
@@ -55,6 +57,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   const rig = createCameraRig(camera, terrain.heightAt);
   const hud = createHud(play);
   const drawMinimap = createMinimap(hole, ground.canvas, cup, play.obstacles, biome, shore);
+  const slopeGrid = createSlopeGrid(scene, terrain.heightAt); // SG1: built on first use
 
   // Game state (core/states.js GAME_STATES): intro | flyover | aim | power | grace | nopower | accuracy | flight | roll | wait | holed | result
   let state = 'intro';
@@ -85,7 +88,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   // a hint that wraps to another line, the putt bar) and on a resize (resize()).
   let layoutState = null;
   const updateHud = () => {
-    hud.update(state, meter.power, warn); $view().hidden = state !== 'aim'; showImpact(); document.body.classList.toggle('flyover', state === 'flyover');
+    hud.update(state, meter.power, warn); $view().hidden = state !== 'aim'; showSlopesBtn(); showImpact(); document.body.classList.toggle('flyover', state === 'flyover');
     if (state !== layoutState) { layoutState = state; measureFrame(); }
   };
   const FRAME_PANELS = ['info', 'windBox', 'minimap', 'pauseBtn', 'bottom'];
@@ -155,6 +158,19 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     }
   }
 
+  // SG1: the ▦ Slopes toggle (or H), only while aiming; the grid shows in every aiming state (also while the
+  // meter runs) and is hidden while the ball moves. It stays on for the next shots and holes (slopes is main.js's).
+  function showSlopesBtn() {
+    const b = $slope();
+    b.hidden = state !== 'aim';
+    b.classList.toggle('on', !!slopes.on); b.setAttribute('aria-pressed', String(!!slopes.on));
+  }
+  function onSlopesInput() {
+    if (state !== 'aim') return;
+    slopes.on = !slopes.on;
+    showSlopesBtn();
+  }
+
   // BC5: the ball icon (bottom right, only while aiming a full shot). Core keeps the impact point and
   // play.prepare() puts it back to the centre every shot; the icon only shows it and changes it.
   let impactTapAt = -Infinity, impactDrag = false, shownImpact = '';
@@ -201,6 +217,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     state = 'aim';
     resetMeter(meter);
     props.resetTrail();
+    props.resetSpin(); // X53
     setView(null);
     updateHud();
     if (snapCamera) rig.snap(camView());
@@ -235,6 +252,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     }
     if (shot.label) hud.flash(shot.label); // a putt has no label (S14)
     state = shot.kind === 'putt' ? 'roll' : 'flight';
+    if (shot.kind === 'full') props.launchSpin(play.shotDir, play.club.loft, result.power); // X53c
     shotT = 0; treeFlash = false; pinFlash = false;
     const sd = play.shotDir, carry = land ? dist2D(from, land) : 0;
     flight = pickFlightView(flightWorld, viewRng, flightHistory, {
@@ -300,7 +318,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     if (state === 'flyover') { endFlyover(); return true; } // V4: Space / Enter / ⏩ skip the flyover too
     if (!canSkip()) return false;
     for (const ev of play.skip()) onEvent(ev);
-    props.setBall(ball.pos, false);
+    props.resetSpin(); props.setBall(ball.pos, false); // X53: a skip jumps, no roll
     hud.setDistance(state);
     showSkip(false);
     return true;
@@ -361,7 +379,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       shown.z += (cup.z - shown.z) * Math.min(1, dt * 10);
       shown.y = cup.y - Math.min(0.3, holedT * 1.2);
       props.setBall(shown, true);
-    } else props.setBall(ball.pos, false);
+    } else props.setBall(ball.pos, false, dt);
 
     // Aim guide
     const isAim = isAimingState(state);
@@ -379,6 +397,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       const key = play.aim.toFixed(3) + play.clubIdx;
       if (key !== lastAimKey) { lastAimKey = key; updateHud(); }
     } else { warn = null; marks = null; props.setAimGuide(false); }
+    slopeGrid.update({ on: !!slopes.on && isAim, putt: !!play.club.putter, centre: marks ?? target, ball: ball.pos, cup, nowMs: performance.now() }); // SG1
 
     props.setPin(pinShown(play.club.putter || (play.isPutt && isBallMoving(state)), ball.pos, cup)); // FL1: hidden only near the cup on a putt
     props.animateFlag(t, wind);
@@ -484,7 +503,8 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     clearTimers();
     $holeCard().classList.add('hidden');
     showSkip(false);
-    $view().hidden = true; $view().classList.remove('on'); if ($impact()) $impact().hidden = true; document.body.classList.remove('flyover');
+    $view().hidden = true; $view().classList.remove('on'); $slope().hidden = true;
+    slopeGrid.dispose(); // SG1 if ($impact()) $impact().hidden = true; document.body.classList.remove('flyover');
     hud.dispose();
     disposeScene(scene);
   }
@@ -511,6 +531,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     skip, get canSkip() { return canSkip(); },
     get flight() { return flight && { kind: flight.kind, side: flight.side, dropped: flight.dropped }; }, get flightHistory() { return [...flightHistory]; },
     get flyover() { return fly?.path ? { duration: fly.path.duration, length: fly.path.length } : null; },
+    slopeGrid: () => ({ on: !!slopes.on, ...slopeGrid.stats() }), slopesTap() { onSlopesInput(); return !!slopes.on; }, // SG1 (tools)
     get view() { return view; }, viewTap() { onViewInput(true); onViewInput(false); return view; },
     get camFrame() { return camFrame; }, cameraAt() { return { pos: camera.position.clone(), fov: camera.fov, aspect: camera.aspect }; },
     get warn() { return warn; }, get collidersShown() { return colliderOutlines.visible; },
@@ -527,7 +548,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     canAim: () => state === 'aim',
     get paused() { return paused; },
     get timerCount() { return timers.length; },
-    onSwingInput, onViewInput, onImpactPress, onImpactDrag, onImpactStep, changeClub, skip, frame, resize, debugText, dispose, showColliders, pause, resume,
+    onSwingInput, onViewInput, onSlopesInput, onImpactPress, onImpactDrag, onImpactStep, changeClub, skip, frame, resize, debugText, dispose, showColliders, pause, resume,
     start: teeOff,
     again: () => { if (!round) resetGame(); }, // in a round a hole is never replayed (the result card isn't shown)
   };
@@ -537,5 +558,6 @@ const $intro = () => document.getElementById('intro');
 const $holeCard = () => document.getElementById('holeCard');
 const $skip = () => document.getElementById('skipBtn');
 const $view = () => document.getElementById('viewBtn');
+const $slope = () => document.getElementById('slopeBtn');
 const $impact = () => document.getElementById('impactBox');
 const IMPACT_DOT_TRAVEL = 40; // % of the icon's size from the centre to the dot at the rim (inside the ball's edge)

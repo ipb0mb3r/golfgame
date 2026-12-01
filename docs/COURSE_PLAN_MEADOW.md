@@ -48,19 +48,32 @@
 - **No blind shots:** the uphill holes (4, 8) keep the green in view from the landing areas; the raised tee on 6 shows the whole hole; windmills and props stay out of every shot's line.
 - **Engine features only:** no new mechanic or piece is needed (cows are art, waiting on the artist; the pastures are fences).
 
-## As built, holes 1–6 (map-study style, 2026-11-25, PR #151)
+## As built, holes 1–9 (map-study style, 2026-11-25, PR #151; holes 7–9 2026-11-27/28)
 The holes were rebuilt after the owner's map study (`docs/course/MAP_STUDY.md`, `docs/course/HANDBOOK.md`): a
 clearing in the forest, outlined fairways, a blobby deep-rough layer, bigger bowl bunkers, blob greens. Where the
 table above differs, this is what exists.
 
 | # | Par, length | As built |
 |---|---|---|
-| 1 | 4, 348 m | Fairway leans right, pinches before the green. Landing bunker left + a lone tree right (lay back short = safe, thread = wedge). Big feature bunker back left of the green; cup dead centre. Big deep-rough area on the left. Full tournament tee, flags behind the green, windmill. |
+| 1 | 4, 348 m | Fairway leans right, pinches before the green. A lone tree right of the landing zone (lay back short = safe, past it = wedge); the landing bunker removed (owner, 2026-12-01: keep the opener easy). Big feature bunker back left of the green; cup dead centre. Big deep-rough area on the left. Full tournament tee, flags behind the green, windmill. |
 | 2 | 4, 335 m | Bends left; the inside of the bend is rough with two tree clumps and a bunker in the gap (brave = through the gap, 70 m left). Pinch bunkers outside the corner; big lone tree as the safe aim. Deep rough swells into a big area under the left trees. |
 | 3 | 3, 146 m | Tee clearing opening into a round clearing; fairway blob in front; bean green, cup in the right lobe beside a big feature bunker wrapping the right. |
 | 4 | 5, 481 m | Two fairways split by a gap of rough (no cross bunker, owner); lay-up fairway runs to the pond; neck up to the raised green ("the small hill into the green", owner likes it). Open view to the pasture (4 cows) and windmill, no trees in front (`land.open`). |
 | 5 | 4, 361 m | Dogleg right round a **big lake** (owner: "a lot bigger"). Brave = carry its corner (~35 m of water); a weak carry is wet. Deep rough and trees close the bail-out right of and above the lake; a knoll on the shore; trees round the lake on the grass. |
 | 6 | 3, 188 m | Hilltop tee **~23 m above** a bowl (owner: "much deeper", unlike hole 3). Diagonal kidney green, cup by the water short right; bunkers behind (long back left, pot back right); fairway bail-out short left running under the green. Two windmills behind. Use the ⚑ power (HANDBOOK §4). |
+| 7 | 4, 407 m | Owner's pick A (2026-11-27). The ground falls right the whole way (about 9 %, steeper off the right of the landing zone). Brave: a flat shelf on the high left, past a bunker cut into the bank and a clump of oaks. Safe: the middle; a drive down the right is fed into the long low-side bunker or the rough, and from there the approach carries a bunker at the green's front right. Bean green tilting hard (about 3.8 %, 2.8 % at the cup) to the low front right; cup in the upper back-left lobe; a pot behind it. The showpiece (owner): a fenced pasture with 3 cows on a knoll right behind the green, as close as OB + 5 m allows; no trees between the course and the pasture (owner: "so we can see"). |
+| 8 | 4, 306 m | Owner's pick B (2026-11-28, "round the shoulder"), redone the same day (owner: the shoulder patch of fairway "seems unnatural", "way too easy"; his pick A). A clean dogleg left climbing round a hill to a big, gentle green on its top (about 9 m up). Safe: an iron to the corner on the right (≈ 130 m left), a pitch up. Brave: fly the small wood on the shoulder (10 oaks, a deep-rough band through it: owner's sketch file 2026-11-30) with a full, straight Driver onto the second leg (≈ 80 m left); a little short is rough or the corner bunker (bigger toward the second leg, owner: cutting the corner with a Driver is a real challenge), left is the wood, right or long the bunker on the leg's far edge. A deep bunker by the green's right, a feature bunker behind it. A windmill on a knoll beyond the green. |
+| 9 | 5, 516 m | Owner's pick A (2026-11-28, "lakeside finale"), redone from his sketch the same day ("the sharp left hook is unnatural"), then from two sketch-tool files (2026-11-29). One long fairway up the right, its drive zone set right, away from the lake (the tee box turns a little right to face it), swelling into a big rounded end at the top that wraps across to the green. Rough with trees between the drive zone and the lake; a big deep-rough area left of it (pulled back from the fairway, L20/L22). The lake kisses the fairway's left edge further up. Safe: lay up in the rounded end (≈ 110 m pitch). Brave: after a good drive, a full 3 Wood of ≈ 205 m over the lake reaches in two; a bit short is the long bunker across the green's front (also where the default second shot ends: never wet), 75 % power or less is wet. A lone tree on a ring of rough in the fairway. Six flags in an arc behind and beside the green (owner: the last hole gets more), a windmill across the lake. X63: `layups: [(4, -400)]`, so the default second shot from the fairway aims at the lay-up, not over the lake (60 seeds: 0 water, 60 fairway; then a 9 Iron from about 106 m reaches the green 60/60); going over the lake is the player's choice. |
+
+## Ideas kept for later holes (owner, 2026-11-27: "keep the other ideas, I like them")
+Offered for hole 7 next to the chosen option A (the hillside); the owner wants them used on a later hole (e.g. the back nine).
+- **Two terraces:** the fairway splits into two levels with a steep bank of rough between them. The upper terrace
+  (one side) is narrow and closer to the green; the lower one is wide and safe but plays up the hill. The green sits
+  on the upper level, tilting back toward the bank. Keep it different from mdw-04's split (no gap of rough across
+  the hole: the split runs along it).
+- **Climb across the slope:** the hole curves and climbs diagonally up a hill to a green on a shelf cut into the
+  hillside, tilting hard toward its front. Brave: cut the corner over the rough and bunkers inside the bend. Safe:
+  round the outside, where the slope keeps kicking the ball down and away.
 
 ## Building notes
 - **Phone budget ≤ 300k triangles per hole** (`node tools/perf-check.mjs`); X47: `meadow-day` is heavy on long holes, so check every hole, and on a heavy one (likely 4, 7, 9) use fewer trees, props or fence.

@@ -13,7 +13,9 @@
 - **He merges hole PRs himself.** Open the PR and stop; **don't message the PM**. No QA per hole: one QA pass on the
   whole course at the end. Your own checks stay (§4).
 - **He sketches on minimap screenshots** (a red/orange/blue/yellow shape on our map). Turn the sketch into hole
-  coordinates (§5) and follow it closely: his sketches are the brief.
+  coordinates (§5) and follow its idea closely: his sketches are the brief. Since 2026-11-29 he can also send a
+  sketch-tool file (`docs/course/SKETCH_FORMAT.md`). Either way the shapes **don't have to match exactly** (owner, L22):
+  keep the intent, shape it with the rules, and say where you differ.
 - He often batches comments ("don't change yet, I'll drop comments"): wait for "go", then list what you will do.
 - Rules he gives are **for every hole from then on**: write each one into GENRE_NOTES §6d (next free L-number) in
   the same commit, and add a test when it can be checked (tests/meadow.test.js has examples).
@@ -25,6 +27,7 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 
 | Field | What it does | Notes |
 |---|---|---|
+| `layups: [{ x, z }]` (optional) | **Lay-up aim points** (X63). When the straight line from the ball to the green centre crosses water or OB, the default aim of a full shot is the nearest lay-up point ahead of the ball (closer to the cup, ≥ 30 m away); the auto club reaches it. Going for the green is the player's choice (aim by hand). | Dry ground (validated), where the next shot has a clear line to the green. Not for the tee shot. mdw-09. |
 | `land: { pts }` | The playable **clearing** (closed outline, Chaikin-rounded). Outside it is OB, painted dark, filled with scenery forest. | Keep the OB box (`ob`) around it: props and fences are checked against the box, and the stakes stand on it. |
 | `land.deepBand: { w, wob, seed }` | **Deep rough layer** just inside the clearing's edge (owner L20), width `w`·(1 ± `wob`). | `w: 7–8, wob: 0.75` gives 2–14 m. |
 | `land.deepJoin` | How round (m) the join between the layer and a `deepRoughs` blob is (default 18; L21). | |
@@ -81,6 +84,8 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
   `tools/perf-check.mjs` (serving the repo to Playwright) and `tests/mtn.test.js` (`startAt`, `shot`, `layup`).
 
 ## 6. Sketch → coordinates
+**A sketch file from the owner's sketch tool** (`tools/sketch/`, a `sketch-<hole>.json`): its fields are the hole kit's (raw points, metres, tee at (0, 0)), so copy `land.pts`, `fairwayShapes`, fences and the cup as they are; `markers` (version 2) are generic props by role (landmark, building, animals, tree, tree clump) drawn at real size: a `piece` is a locked library piece, **`null` = "designer picks": choose a piece of that role from the hole's biome** (herd `count`, tree `s`, clump `r`); drawn greens / bunkers / ponds / deep roughs are outlines with a `fit` blob hint to start from; read his `notes` and `arrows` (slopes, drops) for the heights. Format: `docs/course/SKETCH_FORMAT.md`. (CS1c: `hole.par` is his par pick; shapes he traced from a picture are plain outlines; the picture itself is never in the file.)
+
 The minimap keeps the map's proportions. Find the scale from two known points (the tee at (0, 0) and the aim marker
 or the cup), then x = (px − tee_px) / scale, z = −(tee_py − py) / scale. Print the result as text (one character per
 surface every few metres) to check it before rendering a picture.

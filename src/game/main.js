@@ -112,6 +112,9 @@ let session = null, round = null, game = null;
 const flown = new Set();
 // V3 (PM on #63): the flight views of this game, so "not too many in a row" counts across the round
 const flightHistory = [];
+// SG1: the ▦ Slopes toggle (off at the start of the visit). The sessions share this object, so the choice stays for the round
+// (and the rest of the visit); it is not saved in the settings.
+const slopes = { on: false };
 let paused = false;
 const extraInfo = () => [
   ...(round?.mode === 'ai' ? [`vs AI  ${round.difficulty}  ${round.leaderboard().map(r => `${r.posText} ${r.id} ${toParText(r.toPar)}`).join(' · ')}`] : []),
@@ -154,6 +157,7 @@ function buildHole(h, biome, files, opts) {
     puttGrid: settings.puttGrid, links: !game?.fromMenu,
     // V4: the flyover plays the first time a hole starts from its tee in this game (not from a scenario's spot)
     flyover: settings.flyover && !opts.start && !flown.has(h.id), classicCam: settings.flightCam === 'classic', flightHistory,
+    slopes, // SG1: the ▦ Slopes toggle, kept from hole to hole for the visit
   });
   if (!opts.start) flown.add(h.id);
   // AP3: a file that could not load is named on the card (its fallback piece is drawn)
@@ -176,6 +180,7 @@ const input = bindInput(canvas, {
   swing: t => session.onSwingInput(t),
   skip: () => session.skip(),
   view: (down, at) => session.onViewInput(down, at),
+  slopes: () => session.onSlopesInput(), // SG1
   impactPress: (dx, dy, r, at) => session.onImpactPress(dx, dy, r, at), // BC5: the ball icon
   impactDrag: (dx, dy, r) => session.onImpactDrag(dx, dy, r),
   impactStep: (dx, dy) => session.onImpactStep(dx, dy),
@@ -411,12 +416,14 @@ window.__golf = {
   get impact() { return api().play.impact; }, setImpact: pt => api().play.setImpact(pt), get marks() { return api().play.aimMarks(); },
   // Phase V: the view button (V2) and the camera
   get flight() { return api().flight; }, get flightHistory() { return api().flightHistory; }, get flyover() { return api().flyover; },
+  slopeGrid: () => api().slopeGrid(), slopesTap: () => api().slopesTap(), // SG1 (tools): the slope grid's state / the toggle
   get view() { return api().view; }, viewTap: () => api().viewTap(), get camFrame() { return api().camFrame; }, cameraAt: () => api().cameraAt(),
   // A2: unload the current hole and load another one in place (tools/session-check.mjs); renderer
   // memory as Three.js counts it (geometries, textures, shader programs)
   loadHole: (id, seedOverride) => { loadHole(getHole(id), { seed: seedOverride ?? game?.seed }); return id; },
   // AP3: the round's model cache (tools/session-check.mjs): files known, and whether a hole waits for its files
   get assets() { return { files: assets.size, loading: !!loading }; },
+  ballQuat: () => session?.scene.getObjectByName('ball')?.quaternion.toArray() ?? null, // X53c: the drawn ball's turn (tools)
   objectNames: () => session?.scene.children.map(o => o.name) ?? [],
   smallProps: () => api().smallProps(), // AP7c: { scattered, drawn, drawCalls, tris, nearestToBall } or null
   bigProps: () => api().bigProps(), // AP7e: { drawn, skipped, drawCalls, tris, props: [{ id, x, y, z, turn, scale }] }

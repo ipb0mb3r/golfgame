@@ -35,28 +35,28 @@ test('R1/R2: a 9-hole round gives the correct total, including a picked-up hole 
   assert.equal(round.length, 9);
   assert.equal(round.current.number, 1);
   assert.equal(round.current.of, 9);
-  const scores = [3, 6, { ...done(5), penalties: 1 }, 2, { holed: false, pickedUp: true, strokes: 12, penalties: 0 }, 4, 4, 5, 3];
+  const scores = [3, 6, { ...done(5), penalties: 1 }, 2, { holed: false, pickedUp: true, strokes: 10, penalties: 0 }, 4, 4, 5, 3];
   playRound(round, scores);
   assert.equal(round.done, true);
   assert.equal(round.current, null);
   const t = round.totals;
   assert.equal(t.played, 9);
   assert.equal(t.par, 36);
-  assert.equal(t.strokes, 3 + 6 + 5 + 2 + 12 + 4 + 4 + 5 + 3); // 44
-  assert.equal(t.toPar, 8);
+  assert.equal(t.strokes, 3 + 6 + 5 + 2 + 10 + 4 + 4 + 5 + 3); // 42
+  assert.equal(t.toPar, 6);
   assert.equal(t.pickedUp, 1);
   assert.equal(t.penalties, 1);
   const c = round.cards;
   assert.deepEqual(c.map(r => r.result), ['Par', 'Bogey', 'Bogey', 'Birdie!', 'Picked up', 'Par', 'Bogey', 'Par', 'Birdie!']);
   assert.equal(c[4].pickedUp, true);
-  assert.equal(c[4].toPar, 7, 'a picked-up par 5 at the 12-stroke limit counts 12 (+7)');
+  assert.equal(c[4].toPar, 5, 'a picked-up par 5 at the 10-stroke limit counts 10 (+5)');
   assert.deepEqual(c.map(r => r.number), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual(c.map(r => r.holeId), set.holes, 'the same hole id can appear several times');
   // One group of 9 ("Out", PM Phase 7): its subtotal is the total
   const g = round.groups();
   assert.equal(g.length, 1);
   assert.equal(g[0].label, 'Out');
-  assert.equal(g[0].strokes, 44);
+  assert.equal(g[0].strokes, 42);
   assert.equal(g[0].par, 36);
 });
 

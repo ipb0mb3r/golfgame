@@ -9,7 +9,7 @@
 //   - hills, not fields: the land beyond the fairway rises into banks, and the scenery outside OB rolls
 //   - tee and green are smoothed so the first shot is from a flat lie and the cup sits on a gentle slope
 import { ss, ell, meshAxis } from '../core/terrain.js';
-import { GROUND_PLANE_MARGIN, GROUND_CHECK_STEP } from '../core/config.js';
+import { GROUND_PLANE_MARGIN, GROUND_CHECK_STEP, MAX_STROKES } from '../core/config.js';
 import { createRng } from '../core/rng.js';
 import { createHolePlay } from '../core/play.js';
 import { lazyHole } from './lazy.js';
@@ -179,7 +179,7 @@ const SCENERY = {
 
 // ---- the hole builder ----
 // spec fields (all positions in metres, tee at the origin is the convention, holes play toward −z):
-//   id, number, name, par, difficulty, maxStrokes, tee, cup, aimTarget?, teeFacing?, playLine?, windMax?, intro
+//   id, number, name, par, difficulty, maxStrokes, tee, cup, aimTarget?, layups?, teeFacing?, playLine?, windMax?, intro
 //   base(x, z)        overall ground profile (drops and climbs), default flat
 //   hills: [{ x, z, r, h }]        bumps and dips (terrain.bump)
 //   teePad: { h, r }  the tee box sits on a flat pad h metres above the base (raised tee), radius r
@@ -205,9 +205,10 @@ const MTN_HEAVY = ['map', 'features', 'obstacles', 'heightAt', 'surfaceAt', 'sce
 function mtnMeta(spec) {
   return {
     id: spec.id, number: spec.number, name: spec.name, par: spec.par, difficulty: spec.difficulty,
-    maxStrokes: spec.maxStrokes ?? spec.par + 6,
+    maxStrokes: spec.maxStrokes ?? MAX_STROKES,
     tee: spec.tee, cup: spec.cup,
     ...(spec.aimTarget ? { aimTarget: spec.aimTarget } : {}),
+    ...(spec.layups ? { layups: spec.layups } : {}), // X63: lay-up aim points (the default aim when the line to the green is wet)
     ...(spec.teeFacing ? { teeFacing: spec.teeFacing } : {}), // S21: the point a turned tee box faces
     ...(spec.playLine ? { playLine: spec.playLine } : {}),
     bag: spec.bag ?? ['driver', '3w', '5i', '7i', '9i', 'pw', 'sw', 'putter'],

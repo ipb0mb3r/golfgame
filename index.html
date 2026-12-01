@@ -107,12 +107,14 @@
   #skipBtn[hidden] { display: none; }
   /* Phase V (V2): the optional view button while aiming, small, above the meter on the left (⏩ Skip's
      row; the two never show at the same time) */
-  #viewBtn { position: absolute; left: 0; bottom: calc(100% + 8px); font-size: 13px; font-weight: 700; padding: 5px 10px; min-height: 32px;
-    background: rgba(12, 28, 20, .7); border-color: rgba(255,255,255,.45); touch-action: none; }
-  #viewBtn.on { border-color: var(--accent); color: var(--accent); background: rgba(12, 28, 20, .9); }
-  #viewBtn[hidden] { display: none; }
+  /* SG1: the ▦ Slopes toggle sits next to it (#aimTools lines the two up; a toggle shows "on" while pressed) */
+  #aimTools { position: absolute; left: 0; bottom: calc(100% + 8px); display: flex; gap: 6px; pointer-events: none; }
+  #viewBtn, #slopeBtn { font-size: 13px; font-weight: 700; padding: 5px 10px; min-height: 32px; pointer-events: auto;
+    background: rgba(12, 28, 20, .7); border-color: rgba(255,255,255,.45); touch-action: none; white-space: nowrap; }
+  #viewBtn.on, #slopeBtn.on { border-color: var(--accent); color: var(--accent); background: rgba(12, 28, 20, .9); }
+  #viewBtn[hidden], #slopeBtn[hidden] { display: none; }
   /* Phase V (V4, PM on #63): during the flyover only the small "tap to skip" hint shows at the bottom */
-  body.flyover #meterWrap, body.flyover #controls, body.flyover #viewBtn, body.flyover #skipBtn, body.flyover #tuned, body.flyover #biomeBadge { display: none; }
+  body.flyover #meterWrap, body.flyover #controls, body.flyover #aimTools, body.flyover #skipBtn, body.flyover #tuned, body.flyover #biomeBadge { display: none; }
   /* Phase BC (BC5): the ball icon, bottom right in ⏩ Skip's row (it shows only while aiming, Skip only
      while the ball moves). Tap or drag on the ball to place the red impact dot, double tap = centre. */
   #impactBox { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
@@ -429,7 +431,10 @@
 <div id="bottom">
   <button id="skipBtn" hidden title="Skip to where the ball stops (Space or Enter)">⏩ Skip</button>
   <div id="impactBox" hidden><span id="impactCap"></span><div id="impactBall" role="slider" aria-label="Impact point: where the club hits the ball (Shift + arrow keys)" title="Where the club hits the ball. Tap or drag; double tap = centre. Keys: Shift + arrows"><div id="impactRing"></div><div id="impactDot"></div></div></div>
-  <button id="viewBtn" hidden title="Look at the landing area / read the green (V). Tap: stays until you tap again. Hold: back when you let go">🔍 Landing</button>
+  <div id="aimTools">
+    <button id="viewBtn" hidden title="Look at the landing area / read the green (V). Tap: stays until you tap again. Hold: back when you let go">🔍 Landing</button>
+    <button id="slopeBtn" hidden aria-pressed="false" title="Slope grid on the ground: colour = how steep, white pulses run downhill (H)">▦ Slopes</button>
+  </div>
   <div id="tuned" hidden></div>
   <div id="biomeBadge" hidden></div>
   <div id="hint">Click or press Space to start your swing</div>
@@ -595,6 +600,7 @@
         <tr><th>Club</th><td>▲ ▼ or W / S</td></tr>
         <tr><th>Skip</th><td>⏩ Skip, Space or Enter while the ball rolls</td></tr>
         <tr><th>View</th><td>🔍 / 👁 above the meter, or V, while aiming: a look at the landing area, or at the green on a putt (tap: stays, hold: back when you let go)</td></tr>
+        <tr><th>Slopes</th><td>▦ Slopes next to it, or H, while aiming: a see-through grid on the ground round the landing spot (or from the ball to the cup on a putt). Colour = how steep, white pulses run downhill</td></tr>
         <tr><th>Pause</th><td>the II button or Esc</td></tr>
       </table>
     </section>

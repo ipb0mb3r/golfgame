@@ -76,7 +76,7 @@ export function createRound(set, { seed = 1, getHole, mode = 'solo', difficulty 
     if (index >= N) throw new Error('round: the round is already over');
     if (cards.length > index) throw new Error(`round: hole ${index + 1} is already recorded`);
     const hole = holes[index];
-    const strokes = finished.strokes, par = hole.par, pickedUp = !!finished.pickedUp;
+    const strokes = Math.min(finished.strokes, hole.maxStrokes), par = hole.par, pickedUp = !!finished.pickedUp;
     const row = {
       number: index + 1, holeId: hole.id, name: hole.name, par, strokes,
       penalties: finished.penalties ?? 0, pickedUp, toPar: strokes - par,

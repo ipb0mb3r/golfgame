@@ -1,5 +1,6 @@
 // Pocket Links #1: a flat par 3 over a pond, with three bunkers around the green.
 import { ell } from '../core/terrain.js';
+import { MAX_STROKES } from '../core/config.js';
 import { treesFrom } from './trees.js';
 
 const GREEN = { cx: 3, cz: -150, rx: 15, rz: 12 };
@@ -47,7 +48,7 @@ const TREES_IN_PLAY = [
 ];
 
 export default {
-  id: 'pl-01', number: 1, name: 'Pocket Links #1', par: 3, maxStrokes: 10, difficulty: 1,
+  id: 'pl-01', number: 1, name: 'Pocket Links #1', par: 3, maxStrokes: MAX_STROKES, difficulty: 1,
   biome: 'proto-default', // AP5: the biome set (src/biomes/), the look only
   tee: { x: 0, z: 0 }, cup: { x: 4, z: -152 },
   bag: ['3w', '5i', '7i', '9i', 'pw', 'sw', 'putter'],

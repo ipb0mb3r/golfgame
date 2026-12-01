@@ -186,11 +186,11 @@ export const SCENARIOS = {
   // Buttercup Meadows (course designer, docs/COURSE_PLAN_MEADOW.md): the key shot, a recovery spot and a putt per hole.
   'mdw1-drive-right': {
     hole: 'mdw-01', ball: { x: 0, z: 0 }, aimAt: { x: 9, z: -240 }, strokes: 0, seed: 2101, wind: { x: 0, z: 0 }, lie: 'tee',
-    name: 'Meadows 1: thread the gap', text: 'A full Driver between the bunker on the left and the lone tree on the right: it leaves a wedge.',
+    name: 'Meadows 1: past the tree', text: 'A full Driver past the lone tree on the right of the landing zone: it leaves a wedge.',
   },
   'mdw1-bunker': {
-    hole: 'mdw-01', ball: { x: -5, z: -238 }, strokes: 1, seed: 2102, lie: 'sand',
-    name: 'Meadows 1: landing-zone bunker', text: 'In the big bunker in the left of the landing zone, about 115 m out.',
+    hole: 'mdw-01', ball: { x: -25, z: -359 }, strokes: 2, seed: 2102, lie: 'sand',
+    name: 'Meadows 1: the bunker behind the green', text: 'In the big bowl wrapping the back left of the green: a splash out to the flag in the middle, about 30 m.',
   },
   'mdw1-putt': {
     hole: 'mdw-01', ball: { x: -8, z: -341 }, strokes: 2, seed: 2103, wind: { x: 0, z: 0 }, lie: 'green',
@@ -251,6 +251,46 @@ export const SCENARIOS = {
   'mdw6-left-bank': {
     hole: 'mdw-06', ball: { x: -18, z: -170 }, strokes: 1, seed: 2602, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Meadows 6: the bail-out', text: 'On the patch of fairway short left of the green, the safe miss: a chip across the green toward the flag by the water.',
+  },
+  'mdw7-the-shelf': {
+    hole: 'mdw-07', ball: { x: 0, z: 0 }, aimAt: { x: -15, z: -238 }, strokes: 0, seed: 2701, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 7: up to the shelf', text: 'The brave drive, up the high left side to the flat shelf. Short or left is the bunker in the bank, and the trees above it.',
+  },
+  'mdw7-low-side-bunker': {
+    hole: 'mdw-07', ball: { x: 27, z: -242 }, strokes: 1, seed: 2702, lie: 'sand',
+    name: 'Meadows 7: fed into the bunker', text: 'The slope fed the drive right, into the long bunker on the low side: about 170 m uphill to the green, over its front bunker.',
+  },
+  'mdw7-tilted-putt': {
+    hole: 'mdw-07', ball: { x: -30, z: -406 }, strokes: 2, seed: 2703, wind: { x: 0, z: 0 }, lie: 'green',
+    name: 'Meadows 7: across the tilt', text: 'A 13 m putt across the tilting green: straight at the cup misses by about 2 m. Aim high.',
+  },
+  'mdw8-over-the-shoulder': {
+    hole: 'mdw-08', ball: { x: 0, z: 0 }, aimAt: { x: -20, z: -222 }, strokes: 0, seed: 2801, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 8: over the wood', text: 'Over the little wood on the hill\'s shoulder: a full, straight Driver reaches the second leg and leaves about 80 m. Short is in the trees or the bunker at the corner; long finds the bunker beyond.',
+  },
+  'mdw8-under-the-trees': {
+    hole: 'mdw-08', ball: { x: -24, z: -177 }, strokes: 1, seed: 2802, wind: { x: 0, z: 0 }, lie: 'deepRough',
+    name: 'Meadows 8: in the wood', text: 'The brave drive came up short, in the deep rough under the trees on the shoulder: about 110 m to the green, find a way out.',
+  },
+  'mdw8-pitch-up': {
+    hole: 'mdw-08', ball: { x: 10, z: -195 }, strokes: 1, seed: 2803, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 8: up to the hilltop', text: 'The safe drive, at the corner: a pitch of about 120 m up the hill to the green on top, under the windmill.',
+  },
+  'mdw9-over-the-lake': {
+    hole: 'mdw-09', ball: { x: 30, z: -252 }, aimAt: { x: -106, z: -405 }, strokes: 1, seed: 2901, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: over the lake in two', text: 'After a good drive, about 205 m: a full 3 Wood straight over the big lake reaches the green in two. Just short is the bunker in front of the green; well short is wet.',
+  },
+  'mdw9-second-shot': {
+    hole: 'mdw-09', ball: { x: 30, z: -252 }, strokes: 1, seed: 2904, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: the second shot (default aim)', text: 'After a good drive: the default aim is the lay-up point in the big rounded end of the fairway, not the green over the lake (X63). Aim by hand to go for it.',
+  },
+  'mdw9-layup': {
+    hole: 'mdw-09', ball: { x: 4, z: -400 }, strokes: 2, seed: 2902, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 9: the lay-up', text: 'Laid up in the big rounded end of the fairway: a pitch of about 110 m across to the green, the lake and the long bunker on the left.',
+  },
+  'mdw9-apron': {
+    hole: 'mdw-09', ball: { x: -102, z: -393 }, strokes: 2, seed: 2903, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 9: the bunker by the water', text: 'A second shot that only just cleared the lake, in the bunker between the water and the green: about 14 m to the flag.',
   },
 };
 

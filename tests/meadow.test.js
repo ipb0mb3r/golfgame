@@ -6,9 +6,10 @@ import { HOLES, SETS, MDW, checkHoleLooks } from '../src/holes/sets.js';
 import { validateHole } from '../src/core/validate.js';
 import { holeLength } from '../src/core/vec.js';
 import { shot, startAt, layup } from './mtn.test.js';
+import { createHolePlay } from '../src/core/play.js';
 
 // The plan: [par, length m, difficulty]
-const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2] };
+const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 516, 3] };
 const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES §4
 
 test('Buttercup Meadows: every hole validates, is dressed in meadow-day, and has its plan par, length and difficulty', () => {
@@ -85,7 +86,9 @@ test('Buttercup Meadows bunkers are big, deep bowls; the Sand Wedge always gets 
       // a Sand Wedge at the pin from the middle gets out
       const p = startAt(h, { x: b.cx, z: b.cz }, 1);
       const e = shot(p, { club: 'sw', power: near ? 'pin' : 1 });
-      assert.notEqual(e.surface, 'sand', `${h.id}: stuck in the bunker at (${b.cx}, ${b.cz})`);
+      // out = not in the sand, or well away from this bunker (a full wedge may carry into another one, mdw-09)
+      const out = e.surface !== 'sand' || Math.hypot(e.x - b.cx, e.z - b.cz) > 2 * Math.max(b.rx, b.rz) + 5;
+      assert.ok(out, `${h.id}: stuck in the bunker at (${b.cx}, ${b.cz})`);
     }
   }
 });
@@ -153,6 +156,94 @@ test('mdw-06: a big drop (owner); at the flag holds, a push is wet, the bail-out
   assert.equal(layup(startAt(h), { x: -18, z: -170 }, { club: '7i' }).surface, 'fairway');
 });
 
+// Hole 7 (owner's pick A, 2026-11-27): along the side of a big slope, to the first green that tilts hard
+test('mdw-07: the slope falls right and feeds a right drive into the low side; the shelf holds the brave drive; the low side approach carries the front bunker', () => {
+  const h = HOLES['mdw-07'];
+  assert.ok(h.heightAt(-20, -240) - h.heightAt(20, -240) > 3.5, 'the ground falls to the right across the landing zone');
+  const grad = (x, z) => Math.abs(h.heightAt(x - 2, z) - h.heightAt(x + 2, z)) / 4;
+  assert.ok(grad(-15, -238) < 0.5 * grad(12, -245), 'the shelf on the high left is flatter than the low side');
+  const safe = shot(startAt(h));
+  assert.equal(safe.surface, 'fairway');
+  const brave = shot(startAt(h), { at: { x: -15, z: -238 }, club: 'driver', power: 1 });
+  assert.equal(brave.surface, 'fairway');
+  assert.ok(brave.x < -8, `the brave drive stays up on the shelf (x ${brave.x.toFixed(1)})`);
+  // aimed down the right edge, the slope feeds a full drive off the fairway (sand or rough, never a penalty)
+  const right = shot(startAt(h), { at: { x: 16, z: -240 }, club: 'driver', power: 1 });
+  assert.ok(['sand', 'rough'].includes(right.surface), `a drive down the right ends on the ${right.surface}`);
+  assert.ok(right.x > brave.x + 25, 'the slope carried it well right');
+  // a slightly weak approach (92 %) at the flag: from the low right rough it finds the front bunker; from the shelf it runs up the fairway
+  const cup = { x: -42, z: -401 };
+  assert.equal(shot(startAt(h, { x: 22, z: -262 }), { at: cup, power: 'pin', pk: 0.92 }).surface, 'sand');
+  assert.equal(shot(startAt(h, { x: -14, z: -237 }), { at: cup, power: 'pin', pk: 0.92 }).surface, 'fairway');
+});
+
+test('mdw-07: the green tilts hard (about 3–4 %), gentler at the cup; a putt across it straight at the cup misses well', () => {
+  const h = HOLES['mdw-07'];
+  let steep = 0;
+  for (let z = -412; z <= -380; z += 1) for (let x = -56; x <= -18; x += 1) {
+    // the putting surface itself, 1.5 m in from its edge (the bank and the bunkers' bowls are not the tilt)
+    if ([[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([dx, dz]) => h.surfaceAt(x + dx, z + dz) !== 'green')) continue;
+    const g = Math.hypot(h.heightAt(x + 0.5, z) - h.heightAt(x - 0.5, z), h.heightAt(x, z + 0.5) - h.heightAt(x, z - 0.5));
+    steep = Math.max(steep, g);
+  }
+  assert.ok(steep > 0.032 && steep < 0.04, `steepest part of the green: ${(100 * steep).toFixed(1)} % (a stopped ball must still hold)`);
+  const cupG = Math.hypot(h.heightAt(-41.5, -401) - h.heightAt(-42.5, -401), h.heightAt(-42, -400.5) - h.heightAt(-42, -401.5));
+  assert.ok(cupG < 0.03, `the cup sits on a gentler spot (${(100 * cupG).toFixed(1)} %)`);
+  const p = startAt(h, { x: -30, z: -406 }, 2);
+  const e = shot(p, { at: { x: -42, z: -401 }, power: 'pin' });
+  assert.equal(e.surface, 'green');
+  assert.ok(e.toCup > 1.2, `a 13 m putt across the tilt, aimed straight, ends ${e.toCup.toFixed(1)} m away`);
+});
+
+// Hole 8 (owner's pick B, 2026-11-28): round the shoulder of a hill to a hilltop green. Redo (owner, same day: the
+// patch of fairway on the shoulder "seems unnatural" and was "way too easy"; pick A): a clean dogleg, a small wood on
+// the shoulder that the brave drive flies
+test('mdw-08: the green is on the hilltop; only a full, straight Driver over the wood reaches the second leg; the safe drive leaves a longer pitch', () => {
+  const h = HOLES['mdw-08'];
+  assert.ok(h.heightAt(-82, -258) - h.heightAt(10, -180) > 7, 'the green sits well above the corner');
+  const safe = shot(startAt(h));
+  assert.equal(safe.surface, 'fairway');
+  const at = { x: -20, z: -222 };
+  const brave = shot(startAt(h), { at, club: 'driver', power: 1 });
+  assert.equal(brave.surface, 'fairway');
+  assert.ok(brave.toCup < safe.toCup - 40, `brave ${brave.toCup.toFixed(0)} m, safe ${safe.toCup.toFixed(0)} m from the cup`);
+  // not too easy (owner): a little short, left into the wood, or right and long all miss the fairway (never a penalty)
+  for (const o of [{ at, power: 0.94 }, { at: { x: -36, z: -232 }, power: 1 }, { at: { x: -10, z: -215 }, power: 1 }]) {
+    const e = shot(startAt(h), { ...o, club: 'driver' });
+    assert.ok(e.surface !== 'fairway' && e.ev !== 'penalty', `a brave miss ${JSON.stringify(o)} ends on the ${e.surface}`);
+  }
+  // owner (2026-11-28): the corner bunker reaches up toward the second leg: a Driver that cuts the corner short finds it
+  assert.equal(shot(startAt(h), { at: { x: -10, z: -215 }, club: 'driver', power: 0.94 }).surface, 'sand');
+  // the pitch up from the corner holds the hilltop green
+  assert.equal(shot(startAt(h, { x: 10, z: -195 }), { at: { x: -88, z: -264 } }).surface, 'green');
+});
+
+// Hole 9 (owner's pick A, 2026-11-28): the finale, a par 5 curving left round the lake. Redone from the owner's
+// sketch (same day: "the sharp left hook is unnatural"): one long fairway up the right with a big rounded end, a
+// much bigger lake, a bunker between the lake and the green
+test('mdw-09: no water off the tee; after a good drive a full 3 Wood over the lake reaches in two, just short is the bunker, a weak one is wet; the lay-up leaves a pitch', () => {
+  const h = HOLES['mdw-09'], cup = { x: -106, z: -405 };
+  for (const at of [{ x: 35, z: -245 }, { x: 50, z: -250 }]) assert.equal(shot(startAt(h), { at, club: 'driver', power: 1 }).surface, 'fairway');
+  // the owner's sketch files (2026-11-29): the drive zone sits right, away from the lake; a drive down the left ends
+  // in the rough, the trees or the deep rough (never a penalty)
+  const left = shot(startAt(h), { at: { x: -6, z: -245 }, club: 'driver', power: 1 });
+  assert.ok(left.surface !== 'fairway' && left.ev !== 'penalty', `a drive down the left ends on the ${left.surface}`);
+  const good = { x: 30, z: -252 };
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 1 }).surface, 'green');
+  // owner's sketch: the long bunker between the lake and the green catches a brave shot that only just clears the water
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.9 }).surface, 'sand');
+  assert.equal(shot(startAt(h, good), { at: cup, club: '3w', power: 0.75 }).ev, 'penalty', 'a weak brave second shot finds the lake');
+  const safe = startAt(h); shot(safe);
+  const lay = layup(safe, { x: 4, z: -400 });
+  assert.equal(lay.surface, 'fairway');
+  assert.equal(shot(safe, { at: cup }).surface, 'green');
+  // the lake is big, and the green sits by it
+  let water = 0, near = Infinity;
+  for (let z = -250; z > -410; z -= 2) for (let x = -150; x < 0; x += 2) if (h.surfaceAt(x, z) === 'water') { water += 4; near = Math.min(near, Math.hypot(x + 114, z + 412)); }
+  assert.ok(water > 6000, `${water} m² of water`);
+  assert.ok(near < 45, `the water is ${near.toFixed(0)} m from the green's centre`);
+});
+
 // S24 deep rough (owner, 2026-11-24): on mdw-02's left, too far from the fairway is a punch-out; the brave gap stays open
 test('mdw-02: a drive pulled well left of the fairway ends in deep rough; the brave gap and the fairway stay clear of it', () => {
   const h = HOLES['mdw-02'];
@@ -165,7 +256,7 @@ test('mdw-02: a drive pulled well left of the fairway ends in deep rough; the br
 
 // Owner rule L20 (2026-11-25): deep rough is the layer between the rough and OB (holes redone in the map-study style)
 test('Buttercup Meadows (map-study holes): deep rough lies between the rough and OB on both sides, its width varying', () => {
-  for (const id of ['mdw-01', 'mdw-02', 'mdw-03', 'mdw-04', 'mdw-05', 'mdw-06']) {
+  for (const id of ['mdw-01', 'mdw-02', 'mdw-03', 'mdw-04', 'mdw-05', 'mdw-06', 'mdw-07', 'mdw-08', 'mdw-09']) {
     const h = HOLES[id], widths = { left: [], right: [] };
     for (let z = -40; z >= -260; z -= 10) {
       for (const [side, dir] of [['left', -1], ['right', 1]]) {
@@ -193,4 +284,31 @@ test('Buttercup Meadows: no tree stands in the water or within 2 m of it', () =>
       assert.notEqual(h.surfaceAt(o.x + Math.cos(a * Math.PI / 8) * r, o.z + Math.sin(a * Math.PI / 8) * r), 'water', `${h.id}: tree at (${o.x}, ${o.z}) is at the water`);
     }
   }
+});
+
+// X63 (QA N1): mdw-09's default second shot from the fairway goes to the lay-up, not over the lake: 60 seeds with
+// random wind, the default aim at the ⚑ power, never a penalty (before: 27 penalties, 33 sand, 0 green)
+test('mdw-09: the default second shot from the drive landing aims at the lay-up and never ends in water (60 seeds, wind)', () => {
+  const h = HOLES['mdw-09'];
+  assert.ok(h.layups?.length);
+  for (let s = 1; s <= 60; s++) {
+    const a = ((s * 2654435761) % 1000) / 1000 * Math.PI * 2, w = h.windMax * Math.sqrt(((s * 40503) % 997) / 997);
+    const p = createHolePlay(h, { seed: s });
+    p.reset({ seed: s, wind: { x: Math.cos(a) * w, z: Math.sin(a) * w } });
+    const go = () => {
+      p.hit(Math.min(p.pinPower(), p.lieOf().maxPower), 0);
+      let ev = null;
+      for (let n = 0; p.ball.moving && n < 200000; n++) { const e = p.step(); if (e && ['stopped', 'holed', 'penalty'].includes(e.type)) ev = e; }
+      return { ev: ev?.type, surface: p.terrain.surfaceAt(p.ball.pos.x, p.ball.pos.z) };
+    };
+    const drive = go();
+    assert.notEqual(drive.ev, 'penalty', `seed ${s}: the drive`);
+    p.proceed();
+    assert.equal(p.targetKind, 'layup', `seed ${s}`);
+    assert.deepEqual([p.target.x, p.target.z], [h.layups[0].x, h.layups[0].z]);
+    const second = go();
+    assert.notEqual(second.ev, 'penalty', `seed ${s}: the second shot ended in ${second.surface}`);
+  }
+  // from the lay-up the line to the green is dry: the default aim is the green centre again
+  assert.equal(startAt(h, { ...h.layups[0] }, 2).targetKind, 'green');
 });

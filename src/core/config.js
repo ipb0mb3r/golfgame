@@ -5,6 +5,9 @@
 // The names in TUNABLES (at the end) can be overridden for one visit by a ?tune= link (X8), each
 // clamped to its range; code reads them from TUNE. See src/core/tune.js.
 
+// --- Rules ---
+export const MAX_STROKES = 10;      // X59: the stroke limit on every hole (strokes incl. penalties); at this the hole ends as "picked up" and counts 10
+
 // --- World ---
 export const M2Y = 1.09361;          // meters → yards (display only)
 export const G = 9.81;               // gravity, m/s²
@@ -63,6 +66,9 @@ export const PUTT = {
   rangeMax: 36,
   pinTickExtra: 0.3,  // the ⚑ mark aims this far past the cup
 };
+// X63: the default aim's lay-up rule (hole `layups`): a point must be at least `minAhead` m from the ball, and the
+// line to the green centre is sampled every `step` m for a penalty surface
+export const LAYUP_AIM = { minAhead: 30, step: 3 };
 export const LANDING_SIM = {          // aim-ring / reach / ⚑ prediction (no wind, no curve)
   dt: 1 / 60, maxSteps: 900,
   pinMaxPower: 1.5,                  // S12: the ⚑ search looks up to this power (above 1 = out of reach)
@@ -89,6 +95,10 @@ export const SHAPE_PREVIEW = Object.freeze({ every: 12 });
 export const IMPACT_UI = Object.freeze({ keyStep: 0.25, snap: 0.12, doubleTapMs: 320 });
 
 // --- Ball (§4) ---
+// X53 (looks only): the ball's pattern and spin. airMin = m above the ground from which the ball counts as in
+// the air (keeps its last spin); X53c: loftRef = the loft (deg, S Wedge) that spins BALL_AIR_SPIN rev/s, powerMin = the
+// share of that spin at power 0, blend = s after landing to turn the air spin into the ground roll; maxStep = m per frame above which a move is a jump (new shot, drop), not a roll.
+export const BALL_FX = Object.freeze({ airMin: 0.04, maxStep: 4, tex: { w: 512, h: 256 }, dot: '#9aa1ab', ring: '#6b7380', stripe: 0.09, stripeFallback: '#d94a4a', loftRef: 46, powerMin: 0.5, blend: 0.15 });
 export const BALL_R = 0.09;          // drawn a bit bigger than real so you can see it
 export const BOUNCE_TO_ROLL = 1.2;   // a bounce slower than this (m/s, off the ground) becomes a roll
 export const BOUNCE_LIFT = 0.002;    // lift the ball this much after a bounce so it doesn't re-hit the ground
@@ -336,6 +346,38 @@ export const GROUND_LOOK = Object.freeze({
 //   ballClear: [from, to] m: the lines are gone within `from` m of the ball and full beyond `to` m (the ball is white).
 //   renderOrder: drawn first among the see-through things (the aim marks, rings and the ball's shadow come after,
 //   so they read on top); the ball is drawn after the water too (props.js).
+// SG1 (owner 2026-11-30, DESIGN "Slope grid (SG1)"): the see-through slope grid, a viewing aid only (no physics).
+// The size, spacing, margin, thresholds, flow and palette are TUNABLES (SLOPE_GRID_*, ?tune=); the fixed parts are here.
+//   snapSteps: the grid's centre snaps to this many grid steps (it moves with the aim in jumps, never every frame);
+//   rebuildMs: and at most once per this many ms while the aim moves; maxCells: cells per side at most (a long putt);
+//   lift: m above heightAt (plus a polygon offset); ballClear / cupClear: [from, to] m, the lines are gone within
+//   `from` of the ball / cup and full beyond `to` (never hides them); edge: m over which the grid fades at its border;
+//   lodPx: [gone, full] px between two lines on screen: far away the lines fade out instead of turning to noise;
+//   flow: { spacing m between two pulses along a line, dash = a pulse's length (share of the spacing), maxSpeed m/s,
+//   white = the pulses' strength }; renderOrder: after the sky, before the aim marks, rings and the ball (drawn on top).
+// SLOPE_GRID_COLORS: the palettes, flat → gentle → moderate → steep (TUNE.SLOPE_GRID_PALETTE picks one). Each steps up
+// in warmth AND changes lightness, so the bands also read without hue (colour-blind players) and on every grass.
+export const SLOPE_GRID = Object.freeze({
+  snapSteps: 1, rebuildMs: 120, maxCells: 64, lift: 0.05,
+  ballClear: Object.freeze([0.25, 0.6]), cupClear: Object.freeze([0.3, 0.7]), edge: 1.5,
+  lodPx: Object.freeze([4, 9]),
+  flow: Object.freeze({ spacing: 2, dash: 0.22, maxSpeed: 3, white: 0.9 }),
+  renderOrder: -0.2,
+});
+// SLOPE_GRID_HEIGHT_COLORS: the colour ramp of the height modes (TUNE.SLOPE_GRID_COLOR_MODE 1 and 2): low → middle → high.
+// Mode 1 (height vs the ball / landing marker): below = dark blue, the same height = light grey, above = orange (blue vs
+// orange stays apart in red-green colour blindness, and the ends differ in lightness: L* ≈ 38 / 85 / 68). Mode 2 (lowest →
+// highest node of the grid) uses the same ramp, the middle at half way.
+export const SLOPE_GRID_HEIGHT_COLORS = Object.freeze(['#1d4fc4', '#d8d8d8', '#ff8c1a']);
+export const SLOPE_GRID_COLORS = Object.freeze([
+  // 0 "cool → warm": ice → sky blue → orange → raspberry (L* ≈ 96 → 76 → 70 → 47; blue vs orange keeps its contrast with red-green colour blindness; orange, not amber, so it is not the yellow aim dots)
+  Object.freeze({ name: 'cool-warm', colors: Object.freeze(['#eaf6ff', '#6cc4ff', '#ff8c1a', '#d6145a']) }),
+  // 1 "heat": white → yellow → orange → red (lightness falls steadily: L* ≈ 100 → 93 → 72 → 52)
+  Object.freeze({ name: 'heat', colors: Object.freeze(['#ffffff', '#fff06a', '#ff9a2e', '#e8271c']) }),
+  // 2 "mono": white → light grey → dark grey → near black (lightness only)
+  Object.freeze({ name: 'mono', colors: Object.freeze(['#ffffff', '#c8c8c8', '#6e6e6e', '#141414']) }),
+]);
+
 export const WATER_LOOK = Object.freeze({
   step: 1, lift: 0.08, drop: 0.05,
   edge: Object.freeze([0.5, 0.9]), hug: 0.06, bisect: 4,
@@ -585,6 +627,12 @@ export const TUNABLES = Object.freeze({
   CHIP_AIM_RANGE:        { def: 30,   min: 0,     max: 80 },   // m: this close to the cup, the default aim is the cup on any surface (S19)
   CHIP_FLAG_SHORT:       { def: 1.5,  min: 0,     max: 10 },   // m: within CHIP_AIM_RANGE the ⚑ marks a finish this far short of the cup (PM on PR #31: no free chip-ins)
   MINIMAP_SCALE:         { def: 1.2,  min: 0.6,   max: 1.6 },  // S22 (owner on PR #53): the minimap's size × this (1.2 = +44% area); short screens still cap its height
+  BALL_LOOK:             { def: 1,    min: 0,     max: 3 },    // X53: the ball's pattern, so the roll shows: 0 = plain white (as before), 1 = dimple dots, 2 = seam stripe (the set's accent), 3 = ring mark + dots (whole numbers; a fraction is rounded)
+  BALL_DOT_SIZE:         { def: 4,    min: 1,     max: 8 },    // X53b: dimple dot radius in texture px (512 wide). Looks only
+  BALL_DOT_COUNT:        { def: 280,  min: 60,    max: 1200 }, // X53b: about how many dots are on the ball, evenly spread. Looks only
+  BALL_DOT_TINT:         { def: 0.55, min: 0,     max: 1 },    // X53b: how dark the dots are, 0 = white (invisible) .. 1 = mid grey. Looks only
+  BALL_SPIN_DECAY:       { def: 0.8,  min: 0,     max: 5 },    // X53: 1/s, how fast the last spin fades while the ball is in the air (0 = keeps spinning; looks only)
+  BALL_AIR_SPIN:         { def: 2,    min: 0,     max: 12 },   // X53c: backspin of the drawn ball in flight, rev/s for a full S Wedge shot (x loft / 46, x 0.5..1 with power); fades with BALL_SPIN_DECAY, then blends into the roll on landing. 0 = off (as X53). Looks only
   AIM_FLAT_RISE:         { def: 0.5,  min: 0,     max: 5 },    // m: the aim marker's ground reads "Flat" when the landing spot is less than this above or below the ball (S22)
   TEE_AIM_CARRY:         { def: 1,    min: 0.5,   max: 1.2 },  // S21: a tee shot's default aim point is this share of the club's carry straight ahead along the tee's facing
   // AI rivals (Phase T, DESIGN §8 "Rivals", core/rivals.js). A rival's expected score on a hole, in strokes
@@ -662,6 +710,10 @@ export const TUNABLES = Object.freeze({
   COW_PAUSE_MAX:         { def: 5,    min: 0,     max: 20 },
   COW_ANIM_FAR:          { def: 200,  min: 0,     max: 600 },
   COW_SPEED:             { def: 1,    min: 0,     max: 4 },
+  // AP7j (big-props SPEC §9, owner 2026-11-25; looks only, read every frame): the windmill sails' turn, in seconds per
+  // full turn (clockwise from the front, steady). 0 = still; the range is 4–30 (core/windmills.js lifts a value
+  // between 0 and 4 to 4, the clamp here must let 0 through).
+  WINDMILL_TURN:         { def: 14,   min: 0,     max: 30 },
   // X43 (owner 2026-11-23: a stylized caustic web on the see-through water; looks only, read when the hole is built):
   // WATER_LINES = the web's strength (0 = no web, only the soft-edged bed), WATER_CELL = the main cells' size in m,
   // WATER_SPEED = × how fast the web moves (0 = still).
@@ -673,6 +725,27 @@ export const TUNABLES = Object.freeze({
   WATER_LINE_PX:         { def: 1.2,   min: 0.5,   max: 4 },
   WATER_WIDTH:           { def: 0.45,   min: 0.2,   max: 2 },
   WATER_TINT:            { def: 0.05,   min: 0,     max: 0.3 },
+  // SG1 (looks only): the slope grid (DESIGN "Slope grid (SG1)", SLOPE_GRID above). SIZE = m across on a full shot (round the
+  // landing marker), STEP = m between two lines, MARGIN = m round the ball and the cup on a putt; FLAT / GENTLE / STEEP = the
+  // % grade thresholds of the bands (below FLAT: flat, then gentle, moderate from GENTLE, steep from STEEP); FLOW = m/s of the
+  // downhill pulses at 10% grade along a line (0 = no pulses; flat ground has none); PALETTE = SLOPE_GRID_COLORS index;
+  // OPACITY = the lines' alpha; LINE_PX = the lines' width in CSS px
+  SLOPE_GRID_SIZE:       { def: 20,   min: 6,     max: 60 },
+  SLOPE_GRID_STEP:       { def: 1,    min: 0.5,   max: 4 },
+  SLOPE_GRID_MARGIN:     { def: 3,    min: 0,     max: 10 },
+  SLOPE_GRID_FLAT:       { def: 1,    min: 0,     max: 5 },
+  SLOPE_GRID_GENTLE:     { def: 2.5,  min: 0.5,   max: 10 },
+  SLOPE_GRID_STEEP:      { def: 5,    min: 1,     max: 30 },
+  SLOPE_GRID_FLOW:       { def: 1,    min: 0,     max: 5 },
+  SLOPE_GRID_PALETTE:    { def: 0,    min: 0,     max: 2 },
+  SLOPE_GRID_OPACITY:    { def: 0.8,  min: 0.2,   max: 1 },
+  SLOPE_GRID_LINE_PX:    { def: 2,    min: 1,     max: 5 },
+  // COLOR_MODE: 0 = line colour is the steepness (the palette above), 1 = height vs the target (the ball on a putt, the landing
+  // marker on a full shot; HEIGHT_RANGE m = full colour on a putt, HEIGHT_RANGE_FULL on a full shot), 2 = height across the grid
+  // (lowest → highest node). The pulses are the same in every mode.
+  SLOPE_GRID_COLOR_MODE: { def: 1,    min: 0,     max: 2 },
+  SLOPE_GRID_HEIGHT_RANGE:      { def: 0.25, min: 0.1, max: 5 },
+  SLOPE_GRID_HEIGHT_RANGE_FULL: { def: 3,   min: 0.5, max: 20 },
 });
 
 // The live values. Only setTunable() / resetTunables() change them.

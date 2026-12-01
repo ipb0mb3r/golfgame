@@ -83,7 +83,7 @@ The owner wants the windmill sails to turn: **a steady turn for now**. A wind-li
 
 - **What turns:** the `sails` part (the 4 sails, their spars and the hub) spins about the hub's axis. That is the tower's front axis (+z), through the hub centre at 10.7 m (before the piece's size and scale). The tower, the cap and the gallery stay still.
 - **Direction:** clockwise as seen from the front, like most real windmills.
-- **Speed:** slow and calm, **one full turn every ~9 s** (≈ 0.7 rad/s), even and with no easing. Add a `?tune=` value, e.g. `WINDMILL_TURN` in seconds per turn (range 4–30, 0 = still), so the owner can pick it on his phone.
+- **Speed:** slow and calm, **one full turn every ~14 s** (owner, 2026-12-01; was 9) (≈ 0.45 rad/s), even and with no easing. Add a `?tune=` value, e.g. `WINDMILL_TURN` in seconds per turn (range 4–30, 0 = still), so the owner can pick it on his phone.
 - **Variety:** each windmill starts at its own angle (from its index or position), so a pair on a hill never turns in step. It doesn't need its own speed.
 - **Off when not seen:** stop updating when the windmill is off screen (or farther than the fog). From far away it can keep turning, since it is the landmark.
 - **Cost:** no extra triangles and no extra draw calls (the sails are already their own instanced part). It is one instance matrix per windmill per frame, and a hole has 1–2 windmills. It can share the per-frame update the cows use (AP7i).
@@ -91,7 +91,7 @@ The owner wants the windmill sails to turn: **a steady turn for now**. A wind-li
 ### Request for dev
 1. **Turning windmill sails:** the sails part turns about the hub axis as described above.
    - Build the sails part about the hub point and move it into place by the instance matrix, the same way the cow's head turns about the neck.
-   - It turns steadily clockwise, about one turn every 9 s, using a `WINDMILL_TURN` tunable (seconds per turn, 4–30, 0 = still).
+   - It turns steadily clockwise, about one turn every 14 s, using a `WINDMILL_TURN` tunable (seconds per turn, 4–30, 0 = still).
    - Each windmill gets its own start angle.
    - No new triangles; the windmill stays 328.
 2. **Test:** the sails' turn keeps every vertex at the same distance from the hub axis; the tower doesn't move; 0 = still.
