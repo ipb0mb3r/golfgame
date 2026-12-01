@@ -10,6 +10,7 @@ import { createHolePlay } from '../src/core/play.js';
 import { HOLES, MTN } from '../src/holes/sets.js';
 import { SCENARIOS } from '../src/holes/scenarios.js';
 import { dirFromAim } from '../src/core/vec.js';
+import { sampledHole } from './helpers.js';
 
 // The free band as session.js measures it on two phones (390×844 portrait: below the scorecard, above
 // the meter panel; 844×390 landscape: from the top, above the meter panel)
@@ -72,9 +73,11 @@ test('V1: in landscape the camera only tilts down so the ball is above the meter
 });
 
 // Every hole and every scenario: the default aim with every club the bag can reach from there
+// GB2: the fast run checks every 3rd hole (tests/helpers.js sampled); FULL=1 every hole
+const SAMPLED_HOLES = Object.values(HOLES).filter(h => sampledHole(h.id));
 function* spots() {
-  for (const hole of Object.values(HOLES)) yield { label: `${hole.id} tee`, hole, start: null };
-  for (const [id, sc] of Object.entries(SCENARIOS)) yield { label: id, hole: HOLES[sc.hole], start: { id, ...sc } };
+  for (const hole of SAMPLED_HOLES) yield { label: `${hole.id} tee`, hole, start: null };
+  for (const [id, sc] of Object.entries(SCENARIOS)) if (sampledHole(sc.hole)) yield { label: id, hole: HOLES[sc.hole], start: { id, ...sc } };
 }
 test('V1 never blind: on every hole and scenario, with every club, the ball is on screen above the meter panel', () => {
   let checked = 0;
@@ -98,7 +101,7 @@ test('V1 never blind: on every hole and scenario, with every club, the ball is o
 });
 
 test('V2: the landing view shows the marker in the free band, from behind and above it', () => {
-  for (const hole of Object.values(HOLES)) {
+  for (const hole of SAMPLED_HOLES) { // GB2: every 3rd hole in the fast run, all with FULL=1
     const play = createHolePlay(hole, { seed: 1 }); play.reset();
     const m = play.aimMarks(), d = dirFromAim(play.aim), ball = play.ball.pos;
     for (const [name, f] of Object.entries(FRAMES)) {
@@ -253,7 +256,7 @@ const angleDeg = (a, b) => Math.acos(Math.max(-1, Math.min(1, (a.x * b.x + a.y *
 
 // --- V4: the flyover ----------------------------------------------------------------------------
 test('V4: the route is tee → aimTarget → green (par 3: tee → green), never the playLine corner', () => {
-  for (const hole of Object.values(HOLES)) {
+  for (const hole of SAMPLED_HOLES) { // GB2: every 3rd hole in the fast run, all with FULL=1
     const r = flyoverRoute(hole, { x: 1, z: -2 });
     assert.deepEqual(r[0], { x: hole.tee.x, z: hole.tee.z }, hole.id);
     assert.deepEqual(r[r.length - 1], { x: hole.cup.x, z: hole.cup.z }, hole.id);
@@ -265,7 +268,7 @@ test('V4: the route is tee → aimTarget → green (par 3: tee → green), never
 
 test('V4 (owner on #63): the flyover starts behind and above the tee, travels slowly, stops above the green short of the cup (no dive), pauses and orbits, looking at the flag', () => {
   const c = CAM.flyover;
-  for (const hole of Object.values(HOLES)) {
+  for (const hole of SAMPLED_HOLES) { // GB2: every 3rd hole in the fast run, all with FULL=1
     const play = createHolePlay(hole, { seed: 1 }); play.reset();
     const h = play.terrain.heightAt, route = flyoverRoute(hole, play.target), path = flyoverPath(h, route);
     const id = hole.id;
@@ -311,7 +314,7 @@ test('V4 (owner on #63: "it seems to follow a rigid path"): the flyover turns, s
   // eased speed): look up to 64°/s with jerks to 760°/s², heading kinks to 225°/s, height following every bump at 20 m/s.
   // Now: look ≤ 41°/s and ≤ 186°/s², heading ≤ 69°/s (the pl-03 dogleg), height ≤ 6.6 m/s.
   const dt = 1 / 30, limits = { look: 60, lookJerk: 300, heading: 90, vertical: 9 };
-  for (const hole of Object.values(HOLES)) {
+  for (const hole of SAMPLED_HOLES) { // GB2: every 3rd hole in the fast run, all with FULL=1
     const play = createHolePlay(hole, { seed: 1 }); play.reset();
     const path = flyoverPath(play.terrain.heightAt, flyoverRoute(hole, play.target));
     let prevW = null;

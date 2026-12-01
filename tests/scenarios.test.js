@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { SCENARIOS, resolveScenario } from '../src/holes/scenarios.js';
 import { HOLES } from '../src/holes/sets.js';
 import { createHolePlay } from '../src/core/play.js';
+import { sampledHole, fullOnly } from './helpers.js';
 
 const REQUIRED = ['h1-bunker', 'h1-green', 'h1-pond-carry', 'h2-fairway-bunker', 'h2-cross-bunker', 'h2-green-step', 'h2-side-slope'];
 
@@ -11,8 +12,9 @@ test('all the scenarios from the task exist', () => {
   for (const id of REQUIRED) assert.ok(Object.hasOwn(SCENARIOS, id), id);
 });
 
+// GB2: the fast run checks the scenarios on the sampled holes (tests/helpers.js sampledHole), FULL=1 all of them
 for (const [id, sc] of Object.entries(SCENARIOS)) {
-  test(`scenario ${id} starts on ${sc.lie} with a fixed seed`, () => {
+  test(`scenario ${id} starts on ${sc.lie} with a fixed seed`, sampledHole(sc.hole) ? {} : fullOnly, () => {
     assert.ok(Object.hasOwn(HOLES, sc.hole), 'known hole');
     assert.ok(Number.isInteger(sc.seed), 'fixed seed');
     const play = createHolePlay(HOLES[sc.hole], { seed: sc.seed });
@@ -35,7 +37,7 @@ test('resolveScenario: case-insensitive, unknown ids are reported', () => {
 });
 
 test('F1: every retry of a scenario uses the same seed (first load, intro card, Play again)', () => {
-  for (const [id, sc] of Object.entries(SCENARIOS)) {
+  for (const [id, sc] of Object.entries(SCENARIOS).filter(([, s]) => sampledHole(s.hole))) { // GB2: sampled holes in the fast run
     const hole = HOLES[sc.hole];
     // what the page does: one play object, reset at load, again on "Tee off" and on every "Play again"
     const play = createHolePlay(hole, { seed: sc.seed });

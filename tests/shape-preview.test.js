@@ -10,7 +10,7 @@ import { resetAllTunables, applyTune } from '../src/core/tune.js';
 import { HOLES } from '../src/holes/sets.js';
 import { SCENARIOS } from '../src/holes/scenarios.js';
 import { dirFromAim, dist2D } from '../src/core/vec.js';
-import { testHole, sampled, FULL } from './helpers.js';
+import { testHole, sampled, sampledHole, FULL } from './helpers.js';
 
 afterEach(() => resetAllTunables());
 
@@ -25,8 +25,9 @@ const inBand = (v, p, f) => {
 
 // Every hole's tee and every scenario spot, with no wind (the aim line shows a windless shot)
 function* spots() {
-  for (const hole of Object.values(HOLES)) yield { label: `${hole.id} tee`, hole, start: { wind: NO_WIND } };
-  for (const [id, sc] of Object.entries(SCENARIOS)) yield { label: id, hole: HOLES[sc.hole], start: { id, ...sc, wind: NO_WIND } };
+  // GB2: the fast run visits only the sampled holes (tests/helpers.js sampledHole), FULL=1 every hole
+  for (const hole of Object.values(HOLES)) if (sampledHole(hole.id)) yield { label: `${hole.id} tee`, hole, start: { wind: NO_WIND } };
+  for (const [id, sc] of Object.entries(SCENARIOS)) if (sampledHole(sc.hole)) yield { label: id, hole: HOLES[sc.hole], start: { id, ...sc, wind: NO_WIND } };
 }
 // The real shot from here: club i, the default aim, full (capped) power, a perfect timing, this impact.
 // Returns where it first came down, whether it touched an obstacle first, and where it stopped.
@@ -46,7 +47,8 @@ function realShot(hole, start, i, impact) {
 }
 
 test('BC4: a centre hit shows exactly the aim line, marker and warning of before Phase BC (no `shape`)', () => {
-  for (const hole of Object.values(HOLES)) {
+  // GB2: the fast run checks every 3rd hole here (tests/helpers.js sampled); FULL=1 every hole
+  for (const hole of Object.values(HOLES).filter((h, i) => sampled(i, 3))) {
     const p = createHolePlay(hole, { seed: 1 }); p.reset();
     const before = p.aimMarks(), warn = p.shotWarning();
     assert.equal(before.shape, undefined);

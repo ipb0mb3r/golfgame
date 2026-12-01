@@ -8,7 +8,7 @@ import { TUNE, CUP_R, CUP_FLY_IN } from '../src/core/config.js';
 import { applyTune, resetAllTunables } from '../src/core/tune.js';
 import { HOLES } from '../src/holes/sets.js';
 import { SCENARIOS } from '../src/holes/scenarios.js';
-import { testHole, sampled } from './helpers.js';
+import { testHole, sampled, sampledHole, FULL } from './helpers.js';
 
 afterEach(() => resetAllTunables());
 
@@ -113,7 +113,7 @@ test('FL1: the pole is not a tree: the aim line, marker, K4 warning, ⚑ and aut
   // G2: the fast run checks a fixed subset (every hole's tee, every 4th scenario plus h2-green-step, one impact and
   // every 4th club per spot, rotating); FULL=1 checks them all
   const spots = [...Object.values(HOLES).map(h => [h, null]), ...Object.entries(SCENARIOS).map(([id, sc]) => [HOLES[sc.hole], { id, ...sc, wind: { x: 0, z: 0 } }])]
-    .filter(([, start], k) => !start || start.id === 'h2-green-step' || sampled(k, 4));
+    .filter(([hole, start], k) => start?.id === 'h2-green-step' || (sampledHole(hole.id) && (!start || sampled(k, 4)))); // GB2: only the sampled holes' spots
   for (const [k, [hole, start]] of spots.entries()) {
     const all = start?.id === 'h2-green-step';
     for (const [j, impact] of [{ x: 0, y: 0 }, { x: 0, y: 1 }].entries()) {
@@ -130,7 +130,7 @@ test('FL1: the pole is not a tree: the aim line, marker, K4 warning, ⚑ and aut
       checked++;
     }
   }
-  assert.ok(checked > 20);
+  assert.ok(checked > (FULL ? 20 : 5), `checked ${checked}`); // GB2: fewer spots in the fast run
   // and a shot straight through the pole on a hole with a tree elsewhere is never warned
   const hole = flat({ surfaceAt: () => 'fairway', obstacles: [{ type: 'tree', x: 30, z: -500, trunkR: 0.3, trunkH: 5, canopyR: 3, canopyH: 4 }] });
   const p = createHolePlay(hole, { seed: 1 }); p.reset({ ball: { x: 0, z: CUP.z + 20 }, wind: { x: 0, z: 0 } });
