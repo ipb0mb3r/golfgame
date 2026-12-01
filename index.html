@@ -134,6 +134,16 @@
     padding: 3px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
   #impactCap:empty { display: none; }
   body.flyover #impactBox { display: none; }
+  /* G3 (Gate B compat B2, DESIGN §8 "Touch targets"): every HUD / aim button takes taps in at least 44 x 44 px
+     (TOUCH.target). The look stays compact: the tap area is a transparent ::after around the button (it is part of the
+     button for taps). The club arrows grow inward over the club name, so they never reach the Aim buttons. */
+  .hit44::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 46px); height: max(100%, 46px); transform: translate(-50%, -50%); } /* 46: 44 plus a px of rounding each side */
+  .aimBtn, #viewBtn, #slopeBtn, #swingBtn { position: relative; }
+  #club { position: relative; }
+  #club button { position: static; }
+  #clubPrev::after, #clubNext::after { left: auto; right: auto; top: 50%; height: 46px; transform: translateY(-50%); width: 46px; }
+  #clubPrev::after { left: 0; }
+  #clubNext::after { right: 0; }
   #swingBtn { flex: 0 0 auto; font-weight: 900; background: #2f8f46; border-color: #8ef0a5; padding: 8px 18px; }
 
   /* Overlays */
@@ -415,7 +425,7 @@
   <div>Lie: <b id="lieTxt">Tee box</b></div>
   <div>Aim: <b id="aimTxt">-</b></div>
   <div id="slopeRow">Slope: <b id="slopeTxt">Flat</b></div>
-  <button id="pauseBtn" title="Pause (Esc)" aria-label="Pause" hidden>II</button>
+  <button class="hit44" id="pauseBtn" title="Pause (Esc)" aria-label="Pause" hidden>II</button>
 </div>
 
 <div id="side">
@@ -429,11 +439,11 @@
 <div id="msg"></div>
 
 <div id="bottom">
-  <button id="skipBtn" hidden title="Skip to where the ball stops (Space or Enter)">⏩ Skip</button>
+  <button class="hit44" id="skipBtn" hidden title="Skip to where the ball stops (Space or Enter)">⏩ Skip</button>
   <div id="impactBox" hidden><span id="impactCap"></span><div id="impactBall" role="slider" aria-label="Impact point: where the club hits the ball (Shift + arrow keys)" title="Where the club hits the ball. Tap or drag; double tap = centre. Keys: Shift + arrows"><div id="impactRing"></div><div id="impactDot"></div></div></div>
   <div id="aimTools">
-    <button id="viewBtn" hidden title="Look at the landing area / read the green (V). Tap: stays until you tap again. Hold: back when you let go">🔍 Landing</button>
-    <button id="slopeBtn" hidden aria-pressed="false" title="Slope grid on the ground: colour = how steep, white pulses run downhill (H)">▦ Slopes</button>
+    <button class="hit44" id="viewBtn" hidden title="Look at the landing area / read the green (V). Tap: stays until you tap again. Hold: back when you let go">🔍 Landing</button>
+    <button class="hit44" id="slopeBtn" hidden aria-pressed="false" title="Slope grid on the ground: colour = how steep, white pulses run downhill (H)">▦ Slopes</button>
   </div>
   <div id="tuned" hidden></div>
   <div id="biomeBadge" hidden></div>
@@ -452,14 +462,14 @@
     <div id="meterLabels"><span id="accLabel">◀ accuracy</span><span id="powLabel">power ▶</span></div>
   </div>
   <div id="controls">
-    <button class="aimBtn" id="aimL">◀<span> Aim</span></button>
+    <button class="aimBtn hit44" id="aimL">◀<span> Aim</span></button>
     <div id="club" class="panel">
-      <button id="clubPrev" title="Longer club">‹</button>
+      <button class="hit44" id="clubPrev" title="Longer club">‹</button>
       <div class="name"><b id="clubName">-</b><small id="clubDist">-</small></div>
-      <button id="clubNext" title="Shorter club">›</button>
+      <button class="hit44" id="clubNext" title="Shorter club">›</button>
     </div>
-    <button class="aimBtn" id="aimR"><span>Aim </span>▶</button>
-    <button id="swingBtn">SWING</button>
+    <button class="aimBtn hit44" id="aimR"><span>Aim </span>▶</button>
+    <button class="hit44" id="swingBtn">SWING</button>
   </div>
 </div>
 

@@ -49,3 +49,11 @@ function runSwing(clickTimes, { dt = 1 / 1000, maxT = 10, cap = 1, start = 0, pu
   }
   return { result, events, meter };
 }
+
+// Gate B G2 (test T1/T2): the default `node --test` is the fast run; `FULL=1 node --test` runs every sweep in full.
+// A heavy sweep checks a fixed subset in the fast run (never random): sampled(i, every, phase) keeps item i when
+// (i + phase) % every === 0, and every item with FULL=1. Dev PRs and QA run the full suite (AGENTS.md "Commands").
+export const FULL = process.env.FULL === '1';
+export const sampled = (i, every, phase = 0) => FULL || (i + phase) % every === 0;
+// Options for a test that only runs in the full suite (it shows as skipped in the fast run)
+export const fullOnly = FULL ? {} : { skip: 'full suite only: FULL=1 node --test' };

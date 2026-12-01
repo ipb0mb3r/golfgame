@@ -4,13 +4,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { playShot } from './baseline-v2.shots.js';
+import { SHOTS, playShot } from './baseline-v2.shots.js';
+import { pairV2 } from './baseline-lookup.js';
 
+// G6 (Gate B maint M4): each shot is played from its definition in baseline-v2.shots.js (the one place to edit a
+// shot) and compared with the end recorded under the same NAME in the JSON. A name on one side only fails loudly.
 const base = JSON.parse(readFileSync(new URL('./fixtures/baseline-v2.json', import.meta.url), 'utf8'));
+const pairs = pairV2(SHOTS, base.shots);
 
-for (const [i, shot] of base.shots.entries()) {
+test('baseline v2: every defined shot is recorded and every recorded shot is defined (matched by name)', () => {
+  assert.equal(pairs.length, base.shots.length);
+});
+
+for (const [i, { def: shot, end: e }] of pairs.entries()) {
   test(`baseline v2 #${i + 1} ${shot.name}`, () => {
-    const r = playShot(shot), e = shot.end;
+    const r = playShot(shot);
     assert.equal(r.club, e.club, 'auto-picked club');
     assert.equal(r.event, e.event, 'how the shot ended');
     assert.equal(r.reason, e.reason, 'why it stopped (P10)');
