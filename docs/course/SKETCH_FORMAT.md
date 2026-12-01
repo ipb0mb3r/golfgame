@@ -43,7 +43,7 @@ biome (`biome` above; the roles of a set's pieces: `tools/sketch/sketch-core.js`
 `scenery.bigProps` become markers locked to their piece. The tool writes version 2. The **reach rings are a view aid and
 are not exported.**
 
-**Limits (Gate B G1).** A sketch file is treated as untrusted data. Import keeps only the `hole` fields above (`hole`,
+**Limits (Gate B GB1).** A sketch file is treated as untrusted data. Import keeps only the `hole` fields above (`hole`,
 `name`, `biome`: text up to 80 characters; `par`: a whole number 1–9; `ob`, `deepBand`: numbers), and caps: 400 shapes,
 4000 points per shape, 2000 markers (a herd up to 200 animals), 400 notes (2000 characters each), 400 slope arrows.
 Over a cap the extra is dropped and the toast says so; a point more than 5000 m from the tee, or a field of the wrong
