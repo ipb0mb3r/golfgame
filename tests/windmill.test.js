@@ -13,8 +13,8 @@ const turned = (part, a) => {
   return out;
 };
 
-test('WINDMILL_TURN: seconds per turn, default 9, range 4-30, 0 = still', () => {
-  assert.equal(TUNABLES.WINDMILL_TURN.def, 9); assert.equal(TUNE.WINDMILL_TURN, 9);
+test('WINDMILL_TURN: seconds per turn, default 14, range 4-30, 0 = still', () => {
+  assert.equal(TUNABLES.WINDMILL_TURN.def, 14); assert.equal(TUNE.WINDMILL_TURN, 14);
   assert.equal(TUNABLES.WINDMILL_TURN.max, 30);
   assert.equal(turnSeconds(0), null); assert.equal(turnSeconds(9), 9);
   assert.equal(turnSeconds(2), 4); assert.equal(turnSeconds(99), 30);

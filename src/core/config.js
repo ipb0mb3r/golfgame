@@ -713,7 +713,7 @@ export const TUNABLES = Object.freeze({
   // AP7j (big-props SPEC §9, owner 2026-11-25; looks only, read every frame): the windmill sails' turn, in seconds per
   // full turn (clockwise from the front, steady). 0 = still; the range is 4–30 (core/windmills.js lifts a value
   // between 0 and 4 to 4, the clamp here must let 0 through).
-  WINDMILL_TURN:         { def: 9,    min: 0,     max: 30 },
+  WINDMILL_TURN:         { def: 14,   min: 0,     max: 30 },
   // X43 (owner 2026-11-23: a stylized caustic web on the see-through water; looks only, read when the hole is built):
   // WATER_LINES = the web's strength (0 = no web, only the soft-edged bed), WATER_CELL = the main cells' size in m,
   // WATER_SPEED = × how fast the web moves (0 = still).
