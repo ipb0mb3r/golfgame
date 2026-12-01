@@ -9,6 +9,8 @@ import { mixHex } from '../core/backdrop.js';
 import { bigPropsFor, placeBigProps } from '../core/bigProps.js';
 import { bigPropShape } from '../core/bigPropShapes.js';
 import { addCows } from './cows.js';
+import { WINDMILL_ID, WINDMILL_HUB, aboutHub, windmillStart, windmillAngle } from '../core/windmills.js';
+import { TUNE } from '../core/config.js';
 
 // list = the props asked for, biome = the resolved set, look = pieceColours(biome, LIBRARY), toon() = the 3-band ramp.
 // → { drawn, skipped, drawCalls, tris (for tools: window.__golf.bigProps()), update(t, camera) (AP7i: the cows move) }
@@ -17,7 +19,7 @@ export function addBigProps(scene, hole, list, heightAt, biome, look, toon) {
   if (skipped.length) console.info(`Pocket Links: biome set "${biome.id}" has no ${[...new Set(skipped.map(p => p.id))].join(', ')}, so ${skipped.length} big prop(s) of ${hole.id} are not drawn.`);
   const placed = placeBigProps(keep, heightAt), ids = [...new Set(placed.map(p => p.id))];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-  let drawCalls = 0, tris = 0, cows = null;
+  let drawCalls = 0, tris = 0, cows = null, mills = null;
   for (const id of ids) {
     const copies = placed.filter(p => p.id === id), shape = bigPropShape(id), colours = look('bigProps', id);
     if (id === 'cow') { // AP7i: 3 draw calls (body, head, tail) for the whole herd, the head and the tail animated
@@ -25,18 +27,21 @@ export function addBigProps(scene, hole, list, heightAt, biome, look, toon) {
       drawCalls += cows.drawCalls; tris += cows.tris;
       continue;
     }
-    for (const [name, part] of Object.entries(shape.parts)) {
+    for (const [name, part0] of Object.entries(shape.parts)) {
+      const turning = id === WINDMILL_ID && name === 'sails'; // AP7j: built about the hub, placed by the instance matrix
+      const part = turning ? aboutHub(part0) : part0;
       const mat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toon(), side: THREE.DoubleSide });
       mat.flatShading = true; // crisp faces (the face normal per pixel; MeshToonMaterial takes it set, not as an option)
       const mesh = new THREE.InstancedMesh(partGeometry(part, colours), mat, copies.length);
       copies.forEach((p, i) => mesh.setMatrixAt(i, m.compose(v.set(p.x, p.y, p.z), q.setFromAxisAngle(up, p.turn), s.setScalar(p.scale))));
+      if (turning) mills = windmillSails(mesh, copies);
       mesh.computeBoundingSphere();
       mesh.name = `big props: ${id} ${name} (toon, instanced)`;
       scene.add(mesh);
       drawCalls++; tris += part.tris * copies.length;
     }
   }
-  return { drawn: placed, skipped, drawCalls, tris, update: cows ? (t, camera) => cows.update(t, camera) : () => {} };
+  return { drawn: placed, skipped, drawCalls, tris, update: (t, camera) => { cows?.update(t, camera); mills?.update(t, camera); } };
 }
 
 // A core/bigPropShapes.js part → an indexed geometry, each vertex coloured mix(slot lo, slot hi, w) (sRGB) (also the
@@ -49,4 +54,33 @@ export function partGeometry(part, colours) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(part.indices); // no normals: flat shading takes each face's own
   return g;
+}
+
+// AP7j: the windmills' sails, one instanced part for every windmill. Each copy's matrix = the placement (position, turn,
+// scale) × the move to the hub × the sails' own angle about z (core/windmills.js). A windmill off screen holds its last
+// angle; one in view keeps turning however far it is (the landmark, SPEC §9). The sails' bounding sphere is about the
+// hub, so it covers every angle.
+function windmillSails(mesh, copies) {
+  const base = new THREE.Matrix4(), m = new THREE.Matrix4(), r = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const mills = copies.map((p, i) => ({
+    start: windmillStart(i, p),
+    world: new THREE.Matrix4().compose(v.set(p.x, p.y, p.z), q.setFromAxisAngle(up, p.turn), s.setScalar(p.scale)).multiply(base.makeTranslation(...WINDMILL_HUB)),
+    centre: new THREE.Vector3(p.x, p.y + WINDMILL_HUB[1] * p.scale, p.z), radius: 8 * p.scale + 2 * p.scale,
+  }));
+  const place = (i, angle) => mesh.setMatrixAt(i, m.multiplyMatrices(mills[i].world, r.makeRotationZ(angle)));
+  mills.forEach((c, i) => place(i, windmillAngle(0, c.start, TUNE.WINDMILL_TURN)));
+  const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sphere = new THREE.Sphere();
+  return {
+    update(t, camera) {
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      let moved = false;
+      for (const [i, c] of mills.entries()) {
+        if (!frustum.intersectsSphere(sphere.set(c.centre, c.radius))) continue;
+        place(i, windmillAngle(t, c.start, TUNE.WINDMILL_TURN));
+        moved = true;
+      }
+      if (moved) mesh.instanceMatrix.needsUpdate = true;
+    },
+  };
 }

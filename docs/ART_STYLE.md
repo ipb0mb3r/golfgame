@@ -356,7 +356,7 @@ State at the end of the first artist session. — Agent: artist
 - A per-pick slot override, e.g. `{ id: 'roundTree', slots: { canopy: 'leafAlt' } }` (backlog).
 - Small props (owner-approved 2026-11-23): six pieces, grassTuft, flowerPatch, flowerBush, pebbles, flatStone, reeds. Their shapes, slots and per-biome scatter are in `docs/art/small-props/SPEC.md`; the scatter itself is AP7c.
 - Big props (owner-approved 2026-11-23): `windmill` (white smock mill; sails turn slowly, owner 2026-11-25, big-props SPEC §9), `chalet` (+ `chaletTall` later) and `beachHut` (thatched stilt hut), specified in `docs/art/big-props/SPEC.md`. Still to come: hay hut, very tall palm (§6.3–6.5).
-- **Windmill turning sails** (owner 2026-11-25, "steady turn for now"): big-props SPEC §9, #157 merged; the dev task (`WINDMILL_TURN` tunable) is still to be built. A wind-linked speed is a possible later step.
+- **Windmill turning sails** (owner 2026-11-25, "steady turn for now"): big-props SPEC §9, #157 merged; built (AP7j, `WINDMILL_TURN` tunable). A wind-linked speed is a possible later step.
 - AP6 textured ground (speckle, edge line, lip, bank), §1.1.
 
 **How Alexis works (owner)**
