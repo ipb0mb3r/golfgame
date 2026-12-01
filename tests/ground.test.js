@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROUND_LOOK, PERF_BUDGET, TUNABLES } from '../src/core/config.js';
 import { ALL_PALETTE_KEYS, parseColour } from '../src/core/biome.js';
-import { BIOMES } from '../src/biomes/index.js';
+import { BIOMES } from '../src/biomes/dev-index.js';
 import { HOLES } from '../src/holes/sets.js';
 import {
   groundLevel, KINDS, KIND, kindOf, KIND_KEYS, speck, dabs, detailTexture, distanceTo, groundKindsAA, nearestPoints, baseKinds,

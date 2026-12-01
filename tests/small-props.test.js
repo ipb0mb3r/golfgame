@@ -7,7 +7,7 @@ import { propRank, normalizeSmallProps, scatterSmallProps, scatterArea, propHidd
 import { SMALL_PROPS } from '../src/core/config.js';
 import { makeTerrain } from '../src/core/terrain.js';
 import { LIBRARY } from '../src/biomes/library.js';
-import { BIOMES, resolveBiome } from '../src/biomes/index.js';
+import { BIOMES, resolveBiome } from '../src/biomes/dev-index.js';
 import { HOLES } from '../src/holes/sets.js';
 
 import { FIXTURE_MEADOW } from './fixtures/fixture-meadow.js';

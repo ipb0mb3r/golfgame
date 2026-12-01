@@ -5,7 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { MODEL_PATH, MODEL_PICKS, modelPieceError, modelFiles, libraryModelFiles, pickedPieces, toLoad, loadingProgress, missingNotice } from '../src/core/assets.js';
 import { validateBiomeSet } from '../src/core/biome.js';
 import { LIBRARY } from '../src/biomes/library.js';
-import { BIOMES } from '../src/biomes/index.js';
+import { BIOMES } from '../src/biomes/dev-index.js';
 import { FIXTURE_MEADOW } from './fixtures/fixture-meadow.js';
 import { HOLES } from '../src/holes/sets.js';
 

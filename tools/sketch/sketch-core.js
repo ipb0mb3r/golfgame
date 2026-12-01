@@ -13,6 +13,7 @@ import { pickId, fullPalette } from '../../src/core/biome.js';
 import { footprintOf } from '../../src/core/bigProps.js';
 import { TUNABLES, TREE_LOOK, M2Y } from '../../src/core/config.js';
 import { CLUBS, FULL_BAG, lieFor, clubShape } from '../../src/core/clubs.js';
+import { GOLDEN_ANGLE } from '../../src/core/vec.js';
 import { BASE_SURFACES } from '../../src/core/surfaces.js';
 
 export const FORMAT = 'pocket-links-sketch';
@@ -207,7 +208,7 @@ export const HERD_SPACING = 1.6; // centres of a herd are this × one animal's f
 export function herdSpots(count, r1) {
   const out = [];
   for (let i = 0; i < Math.max(1, count); i++) {
-    const d = HERD_SPACING * r1 * Math.sqrt(i), a = i * 2.39996;
+    const d = HERD_SPACING * r1 * Math.sqrt(i), a = i * GOLDEN_ANGLE;
     out.push([d * Math.cos(a), d * Math.sin(a)]);
   }
   return out;

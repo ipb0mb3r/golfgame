@@ -8,7 +8,7 @@ import { checkHoleLooks } from '../src/holes/sets.js';
 import { validateHole } from '../src/core/validate.js';
 import { createRng } from '../src/core/rng.js';
 import { LIBRARY } from '../src/biomes/library.js';
-import { BIOMES, resolveBiome } from '../src/biomes/index.js';
+import { BIOMES, resolveBiome } from '../src/biomes/dev-index.js';
 import { HOLES, SETS } from '../src/holes/sets.js';
 import { PALETTES as ARTIST_R2 } from '../docs/art/style-r2/palettes.js';
 

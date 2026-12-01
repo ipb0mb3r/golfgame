@@ -57,3 +57,5 @@ export const FULL = process.env.FULL === '1';
 export const sampled = (i, every, phase = 0) => FULL || (i + phase) % every === 0;
 // Options for a test that only runs in the full suite (it shows as skipped in the fast run)
 export const fullOnly = FULL ? {} : { skip: 'full suite only: FULL=1 node --test' };
+// Options for the i-th of a list of per-hole tests: runs when sampled(i, every, phase), else full suite only
+export const sampleTest = (i, every, phase = 0) => (sampled(i, every, phase) ? {} : fullOnly);

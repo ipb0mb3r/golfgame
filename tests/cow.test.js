@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIBRARY } from '../src/biomes/library.js';
-import { BIOMES } from '../src/biomes/index.js';
+import { BIOMES } from '../src/biomes/dev-index.js';
 import { FIXTURE_MEADOW } from './fixtures/fixture-meadow.js';
 import { OPTIONAL_PALETTE_KEYS, parseColour, paletteColour, pieceColours, validateBiomeSet } from '../src/core/biome.js';
 import { COW, TUNABLES, TUNE } from '../src/core/config.js';

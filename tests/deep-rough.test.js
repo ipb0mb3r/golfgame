@@ -11,7 +11,7 @@ import { applyTune, resetAllTunables } from '../src/core/tune.js';
 import { validateHole, validateScenario } from '../src/core/validate.js';
 import { KIND, KINDS, KIND_KEYS, kindOf } from '../src/core/ground.js';
 import { paletteColour, fullPalette, validateBiomeSet, delta, checkReadability, READABILITY } from '../src/core/biome.js';
-import { BIOMES } from '../src/biomes/index.js';
+import { BIOMES } from '../src/biomes/dev-index.js';
 import { FIXTURE_MEADOW } from './fixtures/fixture-meadow.js';
 import { LIBRARY } from '../src/biomes/library.js';
 import { HOLES, DEV_HOLES, getHole, checkHoleLooks, SETS } from '../src/holes/sets.js';

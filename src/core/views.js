@@ -8,8 +8,8 @@
 //   fractions of the canvas height (0 = top edge, 1 = bottom edge): below it sits the meter panel.
 import { TUNE, CAM } from './config.js';
 import { firstHit } from './obstacles.js';
+import { clamp } from './vec.js';
 
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const DEG = Math.PI / 180;
 
 // Where p shows on the screen of a camera at `pos` looking at `look`: { x, y } in normalized device

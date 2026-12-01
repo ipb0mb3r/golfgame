@@ -4,7 +4,17 @@
 // sparkle ripples, soft painted shadows under the trees in play. Every colour is a palette key of the hole's biome
 // set; the patterns here are greyscale multipliers. Looks only: the physics surfaces never change.
 // No Three.js, no DOM: the game (src/game/coursePainter.js, scene.js) paints and draws from these.
-import { GROUND_LOOK } from './config.js';
+import { GROUND_LOOK, PAINT_LIMITS } from './config.js';
+
+// G4 (Gate B compat B4): the px per m to paint a hole's course map with: the hole's own `res`, or lower when the map's
+// longer side would go over min(PAINT_LIMITS.maxSide, maxTexture) px (maxTexture = the GPU's MAX_TEXTURE_SIZE; 0 or
+// missing = unknown). → { res, W, H, clamped }.
+export function paintRes(map, res, maxTexture = 0, maxSide = PAINT_LIMITS.maxSide) {
+  const limit = maxTexture > 0 ? Math.min(maxSide, maxTexture) : maxSide;
+  const side = Math.max(map.x1 - map.x0, map.z1 - map.z0);
+  const r = Math.round(side * res) <= limit ? res : Math.floor((limit / side) * 1000) / 1000;
+  return { res: r, W: Math.round((map.x1 - map.x0) * r), H: Math.round((map.z1 - map.z0) * r), clamped: r !== res };
+}
 
 // The ground detail level (?tune=GROUND_DETAIL): 0 = the flat look of before AP6, 1 = low, 2 = full
 export const groundLevel = v => Math.max(0, Math.min(2, Math.round(Number(v) || 0)));

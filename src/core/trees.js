@@ -9,9 +9,9 @@
 // gradient (0 leafLow → 0.5 leaf → 1 leafTop, gradientHex); trunk w = 0 the trunk colour, 1 the bark mark.
 import { TREE_LOOK, TREE_FAR } from './config.js';
 import { mixHex } from './backdrop.js';
+import { clamp01 } from './vec.js';
 
 const TAU = Math.PI * 2;
-const clamp01 = v => Math.min(1, Math.max(0, v));
 
 // A surface of revolution about y. profile = [[r, y, w, wobble?], ...] from top to bottom; r 0 = a pole
 // (one vertex); wobble = the ring's radius waves by ± that fraction (3 lobes). Faces point outward.

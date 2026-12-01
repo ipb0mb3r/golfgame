@@ -110,10 +110,10 @@ test('FL1: the pole is not a tree: the aim line, marker, K4 warning, ⚑ and aut
   const look = p => JSON.stringify({ m: p.aimMarks(), w: p.shotWarning(), pin: p.pinPower(), club: p.clubIdx });
   let checked = 0;
   // every hole's tee and every scenario spot, every club (incl. h2-green-step's Driver, whose full shot hits the pole)
-  // G2: the fast run checks a fixed subset (every hole's tee, every 3rd scenario plus h2-green-step, one impact and
-  // every 3rd club per spot, rotating); FULL=1 checks them all
+  // G2: the fast run checks a fixed subset (every hole's tee, every 4th scenario plus h2-green-step, one impact and
+  // every 4th club per spot, rotating); FULL=1 checks them all
   const spots = [...Object.values(HOLES).map(h => [h, null]), ...Object.entries(SCENARIOS).map(([id, sc]) => [HOLES[sc.hole], { id, ...sc, wind: { x: 0, z: 0 } }])]
-    .filter(([, start], k) => !start || start.id === 'h2-green-step' || sampled(k, 3));
+    .filter(([, start], k) => !start || start.id === 'h2-green-step' || sampled(k, 4));
   for (const [k, [hole, start]] of spots.entries()) {
     const all = start?.id === 'h2-green-step';
     for (const [j, impact] of [{ x: 0, y: 0 }, { x: 0, y: 1 }].entries()) {
@@ -123,7 +123,7 @@ test('FL1: the pole is not a tree: the aim line, marker, K4 warning, ⚑ and aut
         resetAllTunables(); if (tune) applyTune(tune);
         const p = createHolePlay(hole, { seed: 1 }); p.reset(start);
         const s = [look(p)];
-        for (let i = 0; i < p.bag.length - 1; i++) { if (!all && !sampled(i + k, 3)) continue; p.setClub(i); p.setImpact(impact); s.push(look(p)); }
+        for (let i = 0; i < p.bag.length - 1; i++) { if (!all && !sampled(i + k, 4)) continue; p.setClub(i); p.setImpact(impact); s.push(look(p)); }
         out.push(s);
       }
       assert.deepEqual(out[0], out[1], `${hole.id} ${start?.id ?? 'tee'}`);

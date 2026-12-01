@@ -2,7 +2,7 @@
 import { createRng } from '../core/rng.js';
 import { parseColour, sceneLight, fullPalette } from '../core/biome.js';
 import { TUNE, GROUND_LOOK } from '../core/config.js';
-import { groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, shadowColour } from '../core/ground.js';
+import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, shadowColour } from '../core/ground.js';
 
 // AP5: every colour comes from the hole's biome set (DESIGN §8b): surface → palette key.
 // A surface not listed is painted as rough; the ground outside OB is deepRough.
@@ -22,11 +22,12 @@ const GREEN_STYLES = {
 // AP6: the ground (DESIGN §8b "The ground material"). → { canvas, mask, level, stripe, green }:
 // canvas = the painted course map (the terrain's colour and the minimap), mask = the shader's surface mask
 // (level 2, else null; core/ground.js surfaceMask). Level 0 (?tune=GROUND_DETAIL:0) = the flat look of before AP6.
-export function paintGround(hole, surfaceAt, biome, { green: greenOverride = null, level = groundLevel(TUNE.GROUND_DETAIL) } = {}) {
+// G4: maxTexture = the renderer's MAX_TEXTURE_SIZE; the map is painted at fewer px per m when it would not fit (paintRes).
+export function paintGround(hole, surfaceAt, biome, { green: greenOverride = null, level = groundLevel(TUNE.GROUND_DETAIL), maxTexture = 0 } = {}) {
   const green = greenOverride ?? hole.scenery.paint.green, stripe = hole.scenery.paint.stripe;
-  if (level === 0) return { canvas: paintCourse(hole, surfaceAt, biome, { green }), mask: null, level, stripe, green };
-  const { map } = hole, { res, border } = hole.scenery.paint;
-  const W = Math.round((map.x1 - map.x0) * res), H = Math.round((map.z1 - map.z0) * res);
+  if (level === 0) return { canvas: paintCourse(hole, surfaceAt, biome, { green, maxTexture }), mask: null, level, stripe, green };
+  const { map } = hole, { border } = hole.scenery.paint;
+  const { res, W, H } = paintRes(map, hole.scenery.paint.res, maxTexture);
   // the physics kind at a point in map pixels (u, v); the plain border is OB
   const kindAt = (u, v) => (border && (u < 2 || v < 2 || u >= W - 2 || v >= H - 2)) ? KIND.ob : kindOf(surfaceAt(map.x0 + u / res, map.z0 + v / res));
   const base = baseKinds(W, H, kindAt);
@@ -75,10 +76,10 @@ export function paintGround(hole, surfaceAt, biome, { green: greenOverride = nul
 // The flat painted course of before AP6 (GROUND_DETAIL 0), unchanged.
 // biome = the hole's biome set (src/biomes/). `green` (optional) replaces the hole's own green style:
 // the putt-grid setting (M4, core/menu.js greenStyle)
-export function paintCourse(hole, surfaceAt, biome, { green: greenOverride = null } = {}) {
-  const { map } = hole, { res, stripe, border } = hole.scenery.paint;
+export function paintCourse(hole, surfaceAt, biome, { green: greenOverride = null, maxTexture = 0 } = {}) {
+  const { map } = hole, { stripe, border } = hole.scenery.paint;
   const green = greenOverride ?? hole.scenery.paint.green;
-  const W = Math.round((map.x1 - map.x0) * res), H = Math.round((map.z1 - map.z0) * res);
+  const { res, W, H } = paintRes(map, hole.scenery.paint.res, maxTexture);
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');

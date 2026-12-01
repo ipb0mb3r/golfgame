@@ -119,7 +119,7 @@ if (st[0] !== 'aim' || st[1] !== 0) fail(`a timer from the old hole changed the 
 for (const biomeId of ['meadow-day', 'test-small-props', 'test-big-props']) {
   await page.goto(`http://golf.test/index.html?hole=mtn-07&biome=${biomeId}&seed=7&tune=ANTIALIAS:0,DPR_CAP:1`);
   await startHole(); await frames(3);
-  const { BIOMES } = await import('../src/biomes/index.js');
+  const { BIOMES } = await import('../src/biomes/dev-index.js');
   const got = await page.evaluate(() => ({ biome: window.__golf.biome, ground: window.__golf.groundColour, badge: document.getElementById('biomeBadge').textContent }));
   if (got.biome !== biomeId || got.ground !== BIOMES[biomeId].palette.farGround || got.badge !== `BIOME: ${biomeId}`) fail(`?biome=${biomeId}: drawn with ${JSON.stringify(got)}`);
   // AP7c: the small props are drawn (since #124 meadow-day has them too; they are freed with the hole, see the memory checks below)

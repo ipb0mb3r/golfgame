@@ -7,6 +7,7 @@
 //   - no cracks: where two tiles meet, both draw the same edge,
 //   - the background ground plane stays under the lowest drawn point (K13).
 import { test } from 'node:test';
+import { sampleTest } from './helpers.js';
 import assert from 'node:assert/strict';
 import { HOLES } from '../src/holes/sets.js';
 import { makeTerrain, meshAxis } from '../src/core/terrain.js';
@@ -26,15 +27,18 @@ const PLAY = new Set(TERRAIN_LOD.detailSurfaces);
 const built = new Map();
 const meshOf = hole => built.get(hole.id) ?? built.set(hole.id, buildTerrainMesh(hole, makeTerrain(hole))).get(hole.id);
 
-for (const hole of Object.values(HOLES)) {
-  test(`AP1b: ${hole.id} terrain mesh is inside the triangle budget`, () => {
+// G2: the fast run checks every 3rd hole here (a fixed set; tests/perf-estimate.test.js checks every hole's triangles),
+// FULL=1 every hole
+for (const [i, hole] of Object.values(HOLES).entries()) {
+  const opts = sampleTest(i, 3, 1);
+  test(`AP1b: ${hole.id} terrain mesh is inside the triangle budget`, opts, () => {
     const m = meshOf(hole);
     assert.ok(m.triangles <= PERF_BUDGET.terrainTriangles, `${hole.id}: ${m.triangles} terrain triangles > ${PERF_BUDGET.terrainTriangles}`);
     assert.equal(m.index.length, m.triangles * 3);
     assert.ok(m.index.every(k => k < m.positions.length / 3));
   });
 
-  test(`AP1b: ${hole.id} the ball sits on the drawn ground where it can go`, () => {
+  test(`AP1b: ${hole.id} the ball sits on the drawn ground where it can go`, opts, () => {
     // 6000 seeded points in bounds: how far the drawn ground is from heightAt (where the ball sits),
     // with the old full mesh and with the new one, on the play area and on the rest
     const m = meshOf(hole), map = hole.map, r = createRng(77);
@@ -57,7 +61,7 @@ for (const hole of Object.values(HOLES)) {
     }
   });
 
-  test(`AP1b: ${hole.id} terrain tiles meet without cracks, above the ground plane`, () => {
+  test(`AP1b: ${hole.id} terrain tiles meet without cracks, above the ground plane`, opts, () => {
     const m = meshOf(hole);
     const at = new Map(m.tiles.map(t => [t.col + ',' + t.row, t]));
     for (const t of m.tiles) {

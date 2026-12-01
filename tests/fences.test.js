@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FENCES, TUNABLES } from '../src/core/config.js';
 import { LIBRARY } from '../src/biomes/library.js';
-import { BIOMES, resolveBiome } from '../src/biomes/index.js';
+import { BIOMES, resolveBiome } from '../src/biomes/dev-index.js';
 import { FIXTURE_MEADOW } from './fixtures/fixture-meadow.js';
 import { validateBiomeSet, pieceColours, paletteColour, pickId } from '../src/core/biome.js';
 import { validateHole } from '../src/core/validate.js';
