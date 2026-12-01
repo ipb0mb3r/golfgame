@@ -27,11 +27,11 @@ const PLAY = new Set(TERRAIN_LOD.detailSurfaces);
 const built = new Map();
 const meshOf = hole => built.get(hole.id) ?? built.set(hole.id, buildTerrainMesh(hole, makeTerrain(hole))).get(hole.id);
 
-// G2: the triangle budget is checked on every hole; the two slower checks below on every 3rd hole in the fast run
-// (a fixed set), on every hole with FULL=1
+// G2: the fast run checks every 3rd hole here (a fixed set; building a hole's mesh is most of the cost), FULL=1 every
+// hole. tools/perf-check.mjs checks every hole's whole frame in a browser.
 for (const [i, hole] of Object.values(HOLES).entries()) {
   const opts = sampleTest(i, 3, 1);
-  test(`AP1b: ${hole.id} terrain mesh is inside the triangle budget`, () => {
+  test(`AP1b: ${hole.id} terrain mesh is inside the triangle budget`, opts, () => {
     const m = meshOf(hole);
     assert.ok(m.triangles <= PERF_BUDGET.terrainTriangles, `${hole.id}: ${m.triangles} terrain triangles > ${PERF_BUDGET.terrainTriangles}`);
     assert.equal(m.index.length, m.triangles * 3);

@@ -32,7 +32,7 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 | What | Command |
 |---|---|
 | Run locally | `python3 -m http.server 8000`, then open http://localhost:8000 (the main menu, Phase 7), http://localhost:8000/?hole=pl-02 (one hole) or http://localhost:8000/?set=test9 (a round, Phase 6) (ES modules don't load from `file://`) |
-| Run tests (fast) | `node --test` (from the repo root; finds every `tests/*.test.js`). Under a minute: the heavy sweeps check a fixed sample (`tests/helpers.js` `sampled`; skipped tests say "full suite only") |
+| Run tests (fast) | `node --test` (from the repo root; finds every `tests/*.test.js`). About a minute: the heavy sweeps check a fixed sample (`tests/helpers.js` `sampled`; skipped tests say "full suite only") |
 | Run tests (full) | `FULL=1 node --test`: every sweep in full (about 3 min). **Dev PRs and QA run the full suite before a PR / a merge**; the fast run is for while you work |
 | Check the old-pages baseline in a browser | `node tools/baseline.mjs check` (dev/QA only, needs Playwright, see Tools) |
 | Re-record baseline v2 | `node tools/record-baseline-v2.mjs` (only for an intentional feel change, see coding rule 8; `--dry` shows what would move) |

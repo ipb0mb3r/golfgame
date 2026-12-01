@@ -445,7 +445,7 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 
 **Gate B fix pass (G)** (owner approved "all recommended", 2026-12-01; `dev/gateB-fix-pass`)
 - [x] **G1** Sketch tool safety (sec S1, S3, S4/S5, S7): file / autosave / picture strings as text, one shared `esc`, `fromFile` whitelist + caps (`SKETCH_LIMITS`), HUD flash built with DOM calls, own-property lookups tested *(tests/security.test.js)*
-- [x] **G2** Faster tests (test T1, T2): fast default `node --test` (fixed samples), `FULL=1 node --test` for everything *(fast ~55 s here, full ~180 s; before 182 s)*
+- [ ] **G2** Faster tests (test T1, T2): fast default `node --test` (fixed samples), `FULL=1 node --test` for everything *(partly: fast 71 s here, full 146 s, before 182 s; the ~60 s target needs one more cut, see the PR)*
 - [x] **G3** Touch safety (compat B2, Gate A C7): 44 px tap areas on every HUD / aim button, near-miss taps never swing *(core/touch.js, tests/touch.test.js; checked headless at 320 and 390)*
 - [x] **G4** Weak-phone safety (compat B3, B4): "Graphics stopped, tap to reload" on context loss; painted map clamped to the GPU's texture size *(tests/weak-phone.test.js)*
 - [x] **G5** Faster first load (compat B1): modulepreload list (tools/modulepreload.mjs, checked by tests/modulepreload.test.js), "Loading…" on Tee off
