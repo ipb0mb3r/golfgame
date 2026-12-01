@@ -28,7 +28,7 @@ test('every hole paints at its own resolution today (nothing gets blurrier), and
 });
 
 test('the painter uses paintRes with the renderer\'s maxTextureSize', () => {
-  const painter = readFileSync('src/game/coursePainter.js', 'utf8'), session = readFileSync('src/game/session.js', 'utf8');
+  const painter = readFileSync('src/game/coursePainter.js', 'utf8'), session = readFileSync('src/game/sessionScene.js', 'utf8'); // L2: the scene build moved out of session.js
   assert.equal(painter.match(/paintRes\(map, hole\.scenery\.paint\.res, maxTexture\)/g)?.length, 2);
   assert.match(session, /maxTexture: renderer\.capabilities\?\.maxTextureSize/);
 });
