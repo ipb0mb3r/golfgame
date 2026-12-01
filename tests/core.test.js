@@ -1,5 +1,6 @@
 // Surfaces, RNG, clubs, scoring, the fixed-step clock and the "core stays pure" rule.
 import { test } from 'node:test';
+import { sampledHole } from './helpers.js';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { BASE_SURFACES, getEffectiveSurface, makeSurfaceTable } from '../src/core/surfaces.js';
@@ -89,7 +90,8 @@ test('score names', () => {
 test('every hole module is complete and registered', () => {
   assert.ok(HOLES[DEFAULT_HOLE]);
   assert.equal(getHole('nope'), HOLES[DEFAULT_HOLE]);
-  for (const h of Object.values(HOLES)) {
+  // GB2: the sampled holes in the fast run (validate.test.js checks every hole), every hole with FULL=1
+  for (const h of Object.values(HOLES).filter(x => sampledHole(x.id))) {
     for (const k of ['id', 'name', 'par', 'maxStrokes', 'tee', 'cup', 'map', 'heightAt', 'surfaceAt', 'scenery', 'intro']) assert.ok(h[k] !== undefined, `${h.id}.${k}`);
     assert.equal(h.surfaceAt(h.tee.x, h.tee.z), 'tee', `${h.id} tee`);
     assert.equal(h.surfaceAt(h.cup.x, h.cup.z), 'green', `${h.id} cup`);

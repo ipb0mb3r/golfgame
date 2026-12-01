@@ -5,6 +5,7 @@
 //   node tools/perf-check.mjs --hole mtn-07   one hole (repeatable)
 //   node tools/perf-check.mjs --biome test-alpine-look   every hole dressed in that biome set (AP6a, ?biome=)
 //   node tools/perf-check.mjs --breakdown     also list the draw calls by kind of object (for AP1)
+//   node tools/perf-check.mjs --estimate      also print the exact triangles next to the node --test estimate (GB8, core/triEstimate.js)
 //
 // Loads each hole fresh at 390x844 (a phone in portrait) in headless Chromium and reads
 // window.__golf.perf() (src/game/perf.js):
@@ -27,7 +28,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const args = process.argv.slice(2);
-const strict = args.includes('--strict'), showBreakdown = args.includes('--breakdown');
+const strict = args.includes('--strict'), showBreakdown = args.includes('--breakdown'), showEstimate = args.includes('--estimate');
 const only = args.flatMap((a, i) => (a === '--hole' ? [args[i + 1]] : []));
 const biomeArg = args.flatMap((a, i) => (a === '--biome' ? [args[i + 1]] : []))[0];
 const biomeQuery = biomeArg ? `&biome=${encodeURIComponent(biomeArg)}` : '';
@@ -117,6 +118,19 @@ if (showBreakdown) {
   for (const r of rows) {
     console.log(`\n${r.id}: draw calls by kind, most objects first (in the tee view / in the whole scene = flyover worst case; triangles in the tee view; materials)`);
     for (const b of [...r.breakdown].sort((x, y) => y.objects - x.objects).slice(0, 10)) console.log(`  ${String(b.inView).padStart(4)} / ${String(b.objects).padEnd(4)} ${b.kind.padEnd(40)} ${k(b.triangles).padStart(6)} tris  ${b.materials} mat`);
+  }
+}
+if (showEstimate) {
+  // GB8: the measured triangles (exact) against core/triEstimate.js (what node --test checks), per hole
+  const { estimateHole } = await import('../tests/tri-estimate-cache.js');
+  const pct = (e, m) => `${(((e - m) / m) * 100).toFixed(2)} %`.padStart(8);
+  console.log('\nhole    | tee measured | tee estimate |     diff | flyover measured | flyover estimate |     diff');
+  console.log('--------|--------------|--------------|----------|------------------|------------------|---------');
+  for (const r of rows) {
+    if (biomeArg) { console.log(`${r.id}: --estimate skips --biome`); continue; }
+    const e = estimateHole(r.id), f = r.flyover?.peakTriangles;
+    console.log([r.id.padEnd(7), String(r.tee.triangles).padStart(12), String(e.tee).padStart(12), pct(e.tee, r.tee.triangles),
+      String(f ?? 'none').padStart(16), String(e.flyover).padStart(16), f ? pct(e.flyover, f) : '       -'].join(' | '));
   }
 }
 if (strict && anyOver) { console.log('\nOver budget (--strict): exit 1'); process.exit(1); }

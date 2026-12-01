@@ -14,6 +14,7 @@ const DIFF = { 'mtn-01': 1, 'mtn-02': 1, 'mtn-03': 2, 'mtn-04': 2, 'mtn-05': 2, 
 const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES after playtest 1
 const SHORT_PAR4 = { 'mtn-08': 260 }; // a drivable par 4 may be shorter (PM, 2026-11-18)
 import { shot, layup, startAt, aimTo } from './course-shots.js';
+import { sampled } from './helpers.js';
 
 test('Mountain 9: every hole validates, has its plan par and a length inside the guide range', () => {
   const plan = { 'mtn-01': [4, 370], 'mtn-02': [4, 330], 'mtn-03': [3, 165], 'mtn-04': [5, 478], 'mtn-05': [4, 395], 'mtn-06': [3, 175], 'mtn-07': [4, 430], 'mtn-08': [4, 300], 'mtn-09': [5, 540] };
@@ -32,7 +33,8 @@ test('Mountain 9: every hole validates, has its plan par and a length inside the
 });
 
 test('Mountain 9: the default first shot of every hole stays out of trouble (no wind, straight)', () => {
-  for (const h of MTN) {
+  // GB2: the fast run checks every 3rd hole here (tests/helpers.js sampled); FULL=1 every hole
+  for (const h of MTN.filter((x, i) => sampled(i, 3))) {
     const e = shot(startAt(h));
     assert.notEqual(e.ev, 'penalty', h.id);
     assert.ok(['fairway', 'green', 'fringe'].includes(e.surface), `${h.id}: the default tee shot ends on ${e.surface}`);
@@ -42,7 +44,8 @@ test('Mountain 9: the default first shot of every hole stays out of trouble (no 
 // The safe line's lay-ups on the par 5s (the default aim for a second shot is the green, over the water)
 const SAFE_LAYUP = { 'mtn-04': { x: -31, z: -408 }, 'mtn-09': { x: 40, z: -458 } };
 test('Mountain 9: a straight, sensible round of the safe line makes par or better on every hole', () => {
-  for (const h of MTN) {
+  // GB2: the fast run checks every 3rd hole here (tests/helpers.js sampled); FULL=1 every hole
+  for (const h of MTN.filter((x, i) => sampled(i, 3))) {
     const p = startAt(h);
     for (let k = 0; k < 8 && !p.finished; k++) {
       if (k === 1 && SAFE_LAYUP[h.id]) layup(p, SAFE_LAYUP[h.id]);
@@ -194,7 +197,8 @@ test('mtn-09: reachable in two with good, not perfect shots; the safe lay-up lea
 });
 
 test('Mountain 9: the trees behind the greens frame them but never block the normal approach (owner, L11)', () => {
-  for (const h of MTN) {
+  // GB2: the fast run checks every 3rd hole here (tests/helpers.js sampled); FULL=1 every hole
+  for (const h of MTN.filter((x, i) => sampled(i, 3))) {
     if (h.par === 3) continue; // a par 3's tee shot is the approach: checked by validateHole (K8)
     const p = startAt(h);
     shot(p); // the default first shot

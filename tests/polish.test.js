@@ -9,7 +9,7 @@ import { BALL_R, M2Y, GROUND_PLANE_MARGIN } from '../src/core/config.js';
 import { aimAt, holeLength } from '../src/core/vec.js';
 import { meshAxis } from '../src/core/terrain.js';
 import { warnHint } from '../src/game/hud.js';
-import { testHole } from './helpers.js';
+import { testHole, sampled } from './helpers.js';
 
 const TREE = { type: 'tree', x: 0, z: -20, trunkR: 0.4, trunkH: 6, canopyR: 3, canopyH: 6 };
 
@@ -117,7 +117,8 @@ test('K12: the warning hint says to aim around it or change the power', () => {
 });
 
 test('K13: the background ground plane is below the lowest drawn terrain on every hole', () => {
-  for (const hole of Object.values(HOLES)) {
+  // GB2: every 3rd hole in the fast run (validateHole checks K13 on every hole too); FULL=1 every hole
+  for (const hole of Object.values(HOLES).filter((h, i) => sampled(i, 3))) {
     let low = Infinity;
     for (const x of meshAxis(hole.scenery.mesh.xs)) for (const z of meshAxis(hole.scenery.mesh.zs)) low = Math.min(low, hole.heightAt(x, z));
     assert.ok(hole.scenery.ground.y <= low - GROUND_PLANE_MARGIN, `${hole.id}: ground ${hole.scenery.ground.y} vs lowest terrain ${low.toFixed(2)}`);
