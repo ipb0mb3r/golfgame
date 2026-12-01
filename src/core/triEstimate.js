@@ -30,11 +30,11 @@ import { eventPropShape } from './eventPropShapes.js';
 import { aimView, flyoverRoute, flyoverPath } from './views.js';
 
 // Three.js primitive triangle counts (r187 SphereGeometry skips the degenerate pole triangles; CylinderGeometry
-// draws 2 per side segment and 1 per segment on each closed cap; a cone has no top cap; PolyhedronGeometry
+// draws 2 per side segment and 1 per segment on each closed cap; a cone has 1 per side segment (the tip) and its base; PolyhedronGeometry
 // splits each of the 20 faces into (detail + 1)² triangles)
 export const sphereTris = (w, h) => w * (2 * h - 2);
 export const cylinderTris = radial => 4 * radial;
-export const coneTris = radial => 3 * radial;
+export const coneTris = radial => 2 * radial;
 export const icosaTris = detail => 20 * (detail + 1) ** 2;
 // The builders in scene.js, by library piece (their segment counts)
 const PIECE_TRIS = {
@@ -45,15 +45,17 @@ const PIECE_TRIS = {
 };
 const STAKE_TRIS = cylinderTris(6), HILL_TRIS = sphereTris(20, 12), FLAT_PUFF_TRIS = sphereTris(12, 8);
 const DOME_TRIS = sphereTris(32, 16), TOON_PUFF_TRIS = icosaTris(2), FAR_GROUND_TRIS = 2;
-// The ball, its shadow, the flag, pole and cup, and the aim marks in each view (src/game/props.js), measured
-// (perf-check tee / flyover peak minus everything above, the same on every hole)
-export const OVERLAY_TRIS = Object.freeze({ tee: 0, flyover: 0 });
+// The ball, its shadow, the flag, pole and cup, and the aim marks in each view (src/game/props.js), measured:
+// perf-check minus everything above was 1052-1252 in the tee view and -136..536 at the flyover peak on the holes
+// without small props (which marks show depends a little on the hole); the largest is kept
+export const OVERLAY_TRIS = Object.freeze({ tee: 1252, flyover: 536 });
 // A piece drawn from a model file: its procedural fallback
 const procedural = (group, id) => (LIBRARY[group][id].model ? LIBRARY[group][id].fallback : id);
 const nonIndexed = part => part.positions.length / 9;
 const FLYOVER_DT = 0.1; // s between the flyover frames sampled for the small props' peak
 
-// hole = a ready hole (sets.js readyHole), play = createHolePlay(hole) (its terrain, ball and default aim),
+// hole = a ready hole (sets.js readyHole), play = createHolePlay(hole) after play.reset() (its terrain, the ball on
+// the tee and its default aim),
 // biome = the resolved set (core/biome.js resolveBiome). → { tee, flyover, parts: { name: tris }, budget,
 // over: ['tee' | 'flyover'] }
 export function estimateTriangles(hole, play, biome, budget = PERF_BUDGET) {

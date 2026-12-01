@@ -58,8 +58,9 @@ export function keyOf(id) {
 
 // A hole's estimate, worked out now: { tee, flyover, parts, budget, over }
 export function estimateHole(id) {
-  const hole = readyHole(HOLES[id]);
-  return estimateTriangles(hole, createHolePlay(hole, { seed: 7 }), resolveBiome(hole.biome));
+  const hole = readyHole(HOLES[id]), play = createHolePlay(hole, { seed: 7 });
+  play.reset(); // the ball on the tee, the default aim (as the game starts a hole)
+  return estimateTriangles(hole, play, resolveBiome(hole.biome));
 }
 
 export const readCache = () => (existsSync(CACHE_FILE) ? JSON.parse(readFileSync(CACHE_FILE, 'utf8')) : {});
