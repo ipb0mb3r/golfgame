@@ -781,6 +781,7 @@ One flat, see-through surface over **every water area** of a hole (surface `wate
 - **Proof:** dev set `test-models` (Meadow with the tee markers from `assets/models/test-cube.glb`, library `testCubeMarkers`): `?hole=pl-01&biome=test-models`. Every file under `assets/` is listed in `assets/CREDITS.md`.
 
 ### Phone performance budget ✅ (AP0, from `reviews/art-tech-lead-followup.md` + owner decisions 2026-11-19)
+- `node --test` checks every hole's triangles (tee view and flyover peak) with a pure estimate, `src/core/triEstimate.js`, calibrated within 0.4 % of perf-check (GB8); the scenery placement it counts is `src/core/sceneLayout.js`, which the game draws from. A hole over the budget fails the tests (owner rule: the budget is the hard limit).
 Target: a **mid-range phone** (iPhone 12 / Pixel 6 class) at **60 fps**, never below **30 fps** on an XR-class phone; the owner's S25 Ultra checks the high setting. The numbers live in `PERF_BUDGET` (`src/core/config.js`); the debug overlay, `window.__golf.perf()` and `tools/perf-check.mjs` read them from there.
 
 | Item | Budget |

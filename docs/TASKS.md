@@ -195,13 +195,14 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [ ] **QB7** Tech Lead final review ("could this be better?") → PM turns its proposals into new tasks
 
 **Gate B fix pass (GB)** (owner approved "all recommended", 2026-12-01; `dev/gateB-fix-pass`)
-- [ ] **GB2** Faster tests (test T1, T2): fast default `node --test` (fixed samples), `FULL=1 node --test` for everything *(partly: fast 71 s here, full 146 s, before 182 s; the ~60 s target needs one more cut, see the PR)*
-- [ ] **GB8** Phone-limit check in node --test (scal S1/S2) *(not done in this pass, see the PR)*
+- [x] **GB2** Faster tests (test T1, T2): fast default `node --test` (fixed samples, `sampledHole` every 3rd hole), `FULL=1 node --test` for everything *(#196 + #199: fast ~63 s, full ~162 s, was ~182 s)*
+- [x] **GB8** Phone-limit check in node --test (scal S1/S2) *(#199: `src/core/triEstimate.js` + `tests/tri-estimate.test.js`, every hole, tee within +0.35 % / flyover +2.5 % of perf-check, never below; scenery placement in `src/core/sceneLayout.js`; also 🔍 / ▦ 14 px apart, QA #197)*
 - Ticked: GB1, GB3–GB7, GB9, see [TASKS_DONE.md](TASKS_DONE.md) "Review gates".
 
 **Gate B backlog (L)** (owner approved, `reviews/B-decisions.md` "Later: backlog")
 - [x] **L1** Trim DESIGN.md (170 KB) / TASKS.md (100 KB) / AGENTS.md "Current state": a short rules digest + module map, history moved out (saves tokens on every agent start) *(docs: history in `docs/HISTORY.md`, done tasks in `docs/TASKS_DONE.md`)*
 - [ ] **L2** Split `createHoleSession` (session.js ~510 lines), a ctx object for scene helpers, split `config.js` by concern. *When: before the next big system (rain, golfers)*
-- [ ] **L3** One folder + index per course; one surface registry; `mtn-course.js` → a neutral course kit with bounding-box early-outs. *When: before the Alpine / Island courses*
+- [ ] **L3** One folder + index per course; one surface registry; `mtn-course.js` → a neutral course kit with bounding-box early-outs (also speeds up the hole build, the rest of the fast test run, #199 Q3). *When: before the Alpine / Island courses*
+- [ ] **L1b** Move DESIGN §8b's art-engine detail (per-piece triangles, palette slots, shader / animation constants, ~45 KB) to its own reference doc with a short summary per §8b heading (PR #198 note). Cheap docs job.
 - [ ] **L4** Run-time quality ladder (far trees, small props, terrain detail, MSAA / DPR step-down). *When: a hole nears the phone limit again*
 - [ ] **L5** CSP with script hashes, rules for online scores (ignore tuned / scenario / biome sessions), iOS < 16.4 import maps. *When: only with online features*
