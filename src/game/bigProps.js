@@ -14,7 +14,8 @@ import { TUNE } from '../core/config.js';
 
 // list = the props asked for, biome = the resolved set, look = pieceColours(biome, LIBRARY), toon() = the 3-band ramp.
 // → { drawn, skipped, drawCalls, tris (for tools: window.__golf.bigProps()), update(t, camera) (AP7i: the cows move) }
-export function addBigProps(scene, hole, list, heightAt, biome, look, toon) {
+// ctx = scene.js buildScene's scene-building context (scene, hole, biome, look, toon; L2); the props stand on its drawnY
+export function addBigProps({ scene, hole, drawnY: heightAt, biome, look, toon }, list) {
   const { keep, skipped } = bigPropsFor(list, biome.bigProps);
   if (skipped.length) console.info(`Pocket Links: biome set "${biome.id}" has no ${[...new Set(skipped.map(p => p.id))].join(', ')}, so ${skipped.length} big prop(s) of ${hole.id} are not drawn.`);
   const placed = placeBigProps(keep, heightAt), ids = [...new Set(placed.map(p => p.id))];

@@ -13,7 +13,8 @@ import { LIBRARY } from '../biomes/library.js';
 // biome = the resolved set (its smallProps normalized), look = pieceColours(biome, LIBRARY), keep(x, z) = an
 // extra test (the ocean's beach, clear of trunks and stakes), toon() = the scene's 3-band toon ramp.
 // → { update(camera, ballPos), stats(ballPos) } or null when the set scatters nothing.
-export function addSmallProps(scene, hole, terrain, biome, look, keep, toon) {
+// ctx = scene.js buildScene's scene-building context (scene, hole, terrain, biome, look, toon; L2)
+export function addSmallProps({ scene, hole, terrain, biome, look, toon }, keep) {
   const rule = biome.smallProps;
   if (!rule?.pieces.length) return null;
   const scaleOf = id => LIBRARY.smallProps[id].scale;

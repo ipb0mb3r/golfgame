@@ -13,7 +13,8 @@ import { merge } from '../core/bigPropShapes.js';
 import { partGeometry } from './bigProps.js';
 
 // → { drawn, skipped, drawCalls, tris } (tools: window.__golf.eventProps())
-export function addEventProps(scene, hole, scaled, heightAt, biome, look, toon) {
+// ctx = scene.js buildScene's scene-building context (scene, hole, biome, look, toon; L2); the props stand on its drawnY
+export function addEventProps({ scene, hole, drawnY: heightAt, biome, look, toon }, scaled) {
   const { keep, skipped } = bigPropsFor(scaled, biome.eventProps);
   if (skipped.length) console.info(`Pocket Links: biome set "${biome.id}" has no ${[...new Set(skipped.map(p => p.id))].join(', ')}, so ${skipped.length} event prop(s) of ${hole.id} are not drawn.`);
   const placed = placeEventProps(keep, heightAt);

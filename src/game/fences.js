@@ -12,7 +12,8 @@ import { partGeometry } from './bigProps.js';
 // list = the fences asked for, heightAt = the drawn ground, biome = the resolved set, look = pieceColours(biome,
 // LIBRARY), toon() = the 3-band ramp, scale = FENCE_SCALE. → { drawn, skipped, drawCalls, tris, posts } (tools:
 // window.__golf.fences())
-export function addFences(scene, hole, list, heightAt, biome, look, toon, scale) {
+// ctx = scene.js buildScene's scene-building context (scene, hole, biome, look, toon; L2); the fences stand on its drawnY
+export function addFences({ scene, hole, drawnY: heightAt, biome, look, toon }, list, scale) {
   const { keep, skipped } = bigPropsFor(list, biome.fences);
   if (skipped.length) console.info(`Pocket Links: biome set "${biome.id}" has no ${[...new Set(skipped.map(f => f.id))].join(', ')}, so ${skipped.length} fence(s) of ${hole.id} are not drawn.`);
   let drawCalls = 0, tris = 0, posts = 0;
