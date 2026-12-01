@@ -55,7 +55,7 @@ table above differs, this is what exists.
 
 | # | Par, length | As built |
 |---|---|---|
-| 1 | 4, 348 m | Fairway leans right, pinches before the green. Landing bunker left + a lone tree right (lay back short = safe, thread = wedge). Big feature bunker back left of the green; cup dead centre. Big deep-rough area on the left. Full tournament tee, flags behind the green, windmill. |
+| 1 | 4, 348 m | Fairway leans right, pinches before the green. A lone tree right of the landing zone (lay back short = safe, past it = wedge); the landing bunker removed (owner, 2026-12-01: keep the opener easy). Big feature bunker back left of the green; cup dead centre. Big deep-rough area on the left. Full tournament tee, flags behind the green, windmill. |
 | 2 | 4, 335 m | Bends left; the inside of the bend is rough with two tree clumps and a bunker in the gap (brave = through the gap, 70 m left). Pinch bunkers outside the corner; big lone tree as the safe aim. Deep rough swells into a big area under the left trees. |
 | 3 | 3, 146 m | Tee clearing opening into a round clearing; fairway blob in front; bean green, cup in the right lobe beside a big feature bunker wrapping the right. |
 | 4 | 5, 481 m | Two fairways split by a gap of rough (no cross bunker, owner); lay-up fairway runs to the pond; neck up to the raised green ("the small hill into the green", owner likes it). Open view to the pasture (4 cows) and windmill, no trees in front (`land.open`). |
