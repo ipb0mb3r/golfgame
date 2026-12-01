@@ -159,7 +159,7 @@ Hole to make: <hole-id>, <par>, <difficulty 1–5>, from the course plan (TASKS 
    the course plan), agree on a short brief (shape, length, hazards, the key decision for the player).
 2. Build it: src/holes/<hole-id>.js (heightAt, surfaceAt, features, obstacles, aimTarget, scenery shared
    with the course), 2–3 ?scenario= spots in scenarios.js, the hole in the "Mountain 9" set.
-3. Check it yourself: node --test (validateHole), play it in a headless browser, confirm there's no blind
+3. Check it yourself: node --test while you work, FULL=1 node --test before the PR (validateHole), play it in a headless browser, confirm there's no blind
    shot, a normal player can reach par, and the hole length matches the guidelines.
 4. Record v2 shots for the hole (tools/record-baseline-v2.mjs) and list them.
    If you changed a mountain hole's terrain on purpose, re-record the exact-height fixture too
@@ -225,7 +225,7 @@ Use the existing tools: node --test, tools/baseline.mjs, window.__golf for scrip
 Headless browser (Playwright). Screenshots only for bugs + one per viewport.
 
 MUST TEST (both levels, in this order):
-1. node --test, and tools/baseline.mjs check if the PR touches src/core or src/holes
+1. FULL=1 node --test (the full suite: plain node --test is the fast sample), and tools/baseline.mjs check if the PR touches src/core or src/holes
 2. Each acceptance criterion of the task IDs the PR claims (docs/TASKS.md + docs/DESIGN.md)
 3. One full play-through of every hole with real keyboard input. No console errors
 4. Desktop 1920x1080
@@ -300,7 +300,7 @@ portrait, high-DPI, WebGL failure handling, file:// vs local server, the GitHub 
 Role: Test reviewer. For every module in src/core and src/holes: list the tests, judge whether they
 check real behaviour, and list missing edge cases (power 0/1, ball exactly on the cup edge,
 wetness 0/1, empty hole set, bad hole data, steep slope at rest, ball landing in a bunker on a slope).
-Run node --test and report the results. Produce a table: Module | Tests? | Quality 1–5 | Missing cases.
+Run FULL=1 node --test (the full suite) and report the results. Produce a table: Module | Tests? | Quality 1–5 | Missing cases.
 ```
 
 ## Tech Lead (gate B, always last)

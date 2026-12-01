@@ -10,7 +10,7 @@ import { resetAllTunables, applyTune } from '../src/core/tune.js';
 import { HOLES } from '../src/holes/sets.js';
 import { SCENARIOS } from '../src/holes/scenarios.js';
 import { dirFromAim, dist2D } from '../src/core/vec.js';
-import { testHole } from './helpers.js';
+import { testHole, sampled, FULL } from './helpers.js';
 
 afterEach(() => resetAllTunables());
 
@@ -62,13 +62,17 @@ test('BC4: a centre hit shows exactly the aim line, marker and warning of before
 
 test('BC4 never blind: on every hole and scenario, every club, a shaped default shot lands at the marker, stops at the shown end, or is warned', () => {
   let checked = 0, warned = 0;
+  // G2: the fast run checks every spot with a fixed, rotating quarter of its club x impact pairs; FULL=1 checks all
+  let k = 0;
   for (const { label, hole, start } of spots()) {
+    k++;
     const p = createHolePlay(hole, { seed: 1 });
     p.reset(start);
     for (let i = 0; i < p.bag.length; i++) {
       if (p.bag[i].putter) continue;
       p.setClub(i);
-      for (const impact of IMPACTS) {
+      for (const [j, impact] of IMPACTS.entries()) {
+        if (!sampled(k + i + j, 4)) continue;
         p.setImpact(impact);
         const m = p.aimMarks(), warn = p.shotWarning(), why = `${label} ${p.club.name} (${impact.x}, ${impact.y})`;
         const real = realShot(hole, start, i, impact);
@@ -98,7 +102,7 @@ test('BC4 never blind: on every hole and scenario, every club, a shaped default 
       }
     }
   }
-  assert.ok(checked > 300, `checked ${checked}`);
+  assert.ok(checked > (FULL ? 300 : 100), `checked ${checked}`);
   assert.ok(warned > 0, 'some shaped shots hit trees (the warning is exercised)');
 });
 

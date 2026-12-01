@@ -3,7 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sweep } from './rest-sweep.js';
-import { rollFrom, testHole } from './helpers.js';
+import { rollFrom, testHole, FULL } from './helpers.js';
+// G2: the fast run sweeps a grid twice as coarse (a quarter of the spots); FULL=1 sweeps the full grid
+const G = FULL ? 1 : 2;
 import { BASE_SURFACES } from '../src/core/surfaces.js';
 import { ROLL_TIMEOUT, STOP_SPEED, STOP_TIME, CRAWL_TIME, CREEP } from '../src/core/config.js';
 
@@ -14,14 +16,14 @@ const where = s => `${s.kind} from (${s.x}, ${s.z}) power ${s.power}`;
 
 for (const hole of ['pl-01', 'pl-02', 'pl-03']) { // K7: hole 3 has trees, boulders and rock
   test(`P10 sweep ${hole}: putts on the green (2 m grid, 3 powers) never end by the timeout`, () => {
-    const shots = sweep(hole, { step: 2, puttPowers: [0.2, 0.5, 0.9], fullPowers: [] }).filter(s => s.kind === 'putt');
-    assert.ok(shots.length > 50, `${shots.length} putts`);
+    const shots = sweep(hole, { step: 2 * G, puttPowers: [0.2, 0.5, 0.9], fullPowers: [] }).filter(s => s.kind === 'putt');
+    assert.ok(shots.length > 50 / G ** 2, `${shots.length} putts`);
     assert.deepEqual(timeouts(shots).map(where), []);
     for (const s of shots) assert.ok(s.rollT < LONGEST, `${where(s)} rolled ${s.rollT.toFixed(1)} s`);
   });
   test(`P10 sweep ${hole}: full shots from the fairway and rough (8 m grid) never end by the timeout`, () => {
-    const shots = sweep(hole, { step: 8, puttPowers: [], fullPowers: [0.6, 1] }).filter(s => s.kind === 'full');
-    assert.ok(shots.length > 100, `${shots.length} shots`);
+    const shots = sweep(hole, { step: 8 * G, puttPowers: [], fullPowers: [0.6, 1] }).filter(s => s.kind === 'full');
+    assert.ok(shots.length > 100 / G ** 2, `${shots.length} shots`);
     assert.deepEqual(timeouts(shots).map(where), []);
     for (const s of shots) assert.ok(s.rollT < LONGEST, `${where(s)} rolled ${s.rollT.toFixed(1)} s`);
   });

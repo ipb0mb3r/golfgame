@@ -5,7 +5,13 @@
 //          view(down, atMs) (Phase V: the view button pressed / released), slopes() (SG1: the ▦ Slopes toggle, or H),
 //          impactPress(dx, dy, r, atMs) / impactDrag(dx, dy, r) (BC5: the ball icon, px from its centre, r = its radius),
 //          impactStep(dx, dy) (BC5: Shift + arrows) }
+import { swingAllowedAt } from '../core/touch.js';
+
 const $ = id => document.getElementById(id);
+// G3 (Gate B compat B2): the HUD / aim buttons. A course press on or near one of them is a missed button tap, not a
+// swing (core/touch.js); their tap areas are at least TOUCH.target px (index.html .hit44).
+const HUD_BUTTONS = ['clubPrev', 'clubNext', 'viewBtn', 'slopeBtn', 'skipBtn', 'pauseBtn', 'aimL', 'aimR', 'swingBtn', 'impactBall'];
+const shownBoxes = () => HUD_BUTTONS.map(id => $(id)).filter(el => el && !el.hidden && el.offsetParent !== null).map(el => el.getBoundingClientRect());
 
 // Gate A C7: only a primary press swings. A mouse needs its main (left) button: a right or middle
 // click does nothing. Every finger counts on a touch screen (button 0), so two-thumb play works:
@@ -22,7 +28,12 @@ export function bindInput(canvas, on) {
   let aimHold = 0;
   const keysDown = new Set();
   const swingPress = e => { e.preventDefault(); if (isSwingPress(e) && on.active()) on.swing(eventSeconds(e)); };
-  canvas.addEventListener('pointerdown', swingPress);
+  canvas.addEventListener('pointerdown', e => {
+    if (!swingAllowedAt(e.clientX, e.clientY, shownBoxes())) { e.preventDefault(); return; } // G3: a near miss of a button
+    swingPress(e);
+  });
+  // G3: a press on the HUD never travels on to anything behind it
+  for (const id of ['bottom', 'info', 'side']) $(id)?.addEventListener('pointerdown', e => e.stopPropagation());
   canvas.addEventListener('contextmenu', e => e.preventDefault()); // a right click on the course opens no menu
   $('swingBtn').addEventListener('pointerdown', swingPress);
   $('clubPrev').addEventListener('click', () => { if (on.active()) on.club(-1); });

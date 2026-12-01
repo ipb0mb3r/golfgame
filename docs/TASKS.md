@@ -442,3 +442,14 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [ ] **QB1** Security · **QB2** Scalability · **QB3** Maintainability · **QB4** Compatibility · **QB5** Testing
 - [ ] **QB6** 🅿️ Owner approval → dev fix pass
 - [ ] **QB7** Tech Lead final review ("could this be better?") → PM turns its proposals into new tasks
+
+**Gate B fix pass (G)** (owner approved "all recommended", 2026-12-01; `dev/gateB-fix-pass`)
+- [x] **G1** Sketch tool safety (sec S1, S3, S4/S5, S7): file / autosave / picture strings as text, one shared `esc`, `fromFile` whitelist + caps (`SKETCH_LIMITS`), HUD flash built with DOM calls, own-property lookups tested *(tests/security.test.js)*
+- [ ] **G2** Faster tests (test T1, T2): fast default `node --test` (fixed samples), `FULL=1 node --test` for everything *(partly: fast 71 s here, full 146 s, before 182 s; the ~60 s target needs one more cut, see the PR)*
+- [x] **G3** Touch safety (compat B2, Gate A C7): 44 px tap areas on every HUD / aim button, near-miss taps never swing *(core/touch.js, tests/touch.test.js; checked headless at 320 and 390)*
+- [x] **G4** Weak-phone safety (compat B3, B4): "Graphics stopped, tap to reload" on context loss; painted map clamped to the GPU's texture size *(tests/weak-phone.test.js)*
+- [x] **G5** Faster first load (compat B1): modulepreload list (tools/modulepreload.mjs, checked by tests/modulepreload.test.js), "Loading…" on Tee off
+- [x] **G6** One source for recorded shots (maint M4): v2 definitions from baseline-v2.shots.js, ends from the JSON by name; v1 exceptions looked up by name *(tests/baseline-lookup.js; the owner may re-key baseline-exceptions.js by name, see the PR)*
+- [x] **G7** Edge-case tests (test T4, T5, T6): cup edge ±1 mm (roll and fly-in), power 0 / 1 / 1.01 on a full shot and a putt, a minimal biome set resolves every piece, bad `layups` *(tests/edge-cases.test.js)*
+- [ ] **G8** Phone-limit check in node --test (scal S1/S2) *(not done in this pass, see the PR)*
+- [x] **G9** Small clean-ups (maint M8, M9; scal S7): `clamp` / `clamp01` / `GOLDEN_ANGLE` in vec.js, dev biome sets out of the game

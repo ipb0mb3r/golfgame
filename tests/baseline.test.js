@@ -24,7 +24,9 @@ const base = JSON.parse(readFileSync(new URL('./fixtures/baseline.json', import.
 
 // Intentional physics changes (AGENTS.md rule 9): per-shot exceptions with the task and the expected
 // new spot, in tests/baseline-exceptions.js (shared with tools/baseline.mjs check).
-import { EXCEPTIONS } from './baseline-exceptions.js';
+// G6: looked up by the shot's unique name (scenario #stroke), never by position (tests/baseline-lookup.js).
+import { exceptionsByName, v1Name } from './baseline-lookup.js';
+const EXCEPTIONS_BY_NAME = exceptionsByName(base.shots);
 
 export function replay(shot) {
   const play = createHolePlay(getHole(shot.hole), { seed: 1 });
@@ -53,9 +55,8 @@ for (const [i, shot] of base.shots.entries()) {
     assert.ok(Math.abs(r.aim - shot.start.aim) < 1e-3, 'auto aim at the pin');
     const off = e => Math.hypot(r.end.x - e.x, r.end.z - e.z);
     const d = off(shot.end);
-    const ex = EXCEPTIONS[i + 1];
+    const ex = EXCEPTIONS_BY_NAME.get(v1Name(shot));
     if (ex) {
-      assert.equal(ex.name, shot.scenario, 'the exception is for this shot');
       const dn = off(ex.end);
       assert.ok(dn <= base.tolerance, `${ex.task}: expected the new spot (${ex.end.x}, ${ex.end.z}), off by ${dn.toFixed(3)} m (now ${r.end.x.toFixed(3)}, ${r.end.z.toFixed(3)})`);
       t.diagnostic(`${ex.task} exception: ${d.toFixed(2)} m from the old page, as expected (${ex.why})`);

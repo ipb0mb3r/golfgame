@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WATER_LOOK, TUNABLES } from '../src/core/config.js';
 import { lab } from '../src/core/biome.js';
-import { BIOMES } from '../src/biomes/index.js';
+import { BIOMES } from '../src/biomes/dev-index.js';
 import { HOLES } from '../src/holes/sets.js';
 import { waterSurface, waterColours, shoreFade } from '../src/core/water.js';
 

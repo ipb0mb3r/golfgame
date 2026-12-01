@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { EXCEPTIONS } from '../tests/baseline-exceptions.js';
+import { exceptionsByName, v1Name } from '../tests/baseline-lookup.js'; // G6: exceptions by shot name
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURE = join(ROOT, 'tests/fixtures/baseline.json');
@@ -220,8 +220,8 @@ if (mode === 'record') {
     const took = r.end.strokes - r.start.strokes, tookOld = b.end.strokes - b.start.strokes;
     let note = '';
     let close = d <= base.tolerance;
-    const ex = EXCEPTIONS[i + 1];
-    if (ex && ex.name === b.scenario) {
+    const ex = exceptionsByName(base.shots).get(v1Name(b));
+    if (ex) {
       // An intentional physics change (AGENTS.md rule 9): compare with the expected new spot
       const dn = off(ex.end);
       close = dn <= base.tolerance;

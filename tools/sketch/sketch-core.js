@@ -13,6 +13,7 @@ import { pickId, fullPalette } from '../../src/core/biome.js';
 import { footprintOf } from '../../src/core/bigProps.js';
 import { TUNABLES, TREE_LOOK, M2Y } from '../../src/core/config.js';
 import { CLUBS, FULL_BAG, lieFor, clubShape } from '../../src/core/clubs.js';
+import { GOLDEN_ANGLE } from '../../src/core/vec.js';
 import { BASE_SURFACES } from '../../src/core/surfaces.js';
 
 export const FORMAT = 'pocket-links-sketch';
@@ -207,7 +208,7 @@ export const HERD_SPACING = 1.6; // centres of a herd are this × one animal's f
 export function herdSpots(count, r1) {
   const out = [];
   for (let i = 0; i < Math.max(1, count); i++) {
-    const d = HERD_SPACING * r1 * Math.sqrt(i), a = i * 2.39996;
+    const d = HERD_SPACING * r1 * Math.sqrt(i), a = i * GOLDEN_ANGLE;
     out.push([d * Math.cos(a), d * Math.sin(a)]);
   }
   return out;
@@ -381,38 +382,152 @@ export function toFile(sk) {
   f.arrows = sk.arrows.map(a => ({ from: xz(a.from), to: xz(a.to), ...(a.drop != null ? { drop: a.drop } : {}) }));
   return f;
 }
+// G1 (Gate B sec S1/S3): a sketch file is untrusted (it is the planned way to share holes). Limits on what fromFile
+// accepts: counts over a cap are trimmed (with a warning), a coordinate outside ±coord m or a wrong type is refused.
+export const SKETCH_LIMITS = {
+  coord: 5000, // m from the tee: any real hole is well inside (the longest is ~600 m)
+  shapes: 400, // all shapes together (fairways, bunkers, water, deep rough, open views, fences, …)
+  points: 4000, // per shape (a traced outline is a few hundred)
+  markers: 2000, notes: 400, arrows: 400,
+  text: 2000, // characters in a note
+  str: 80, // characters in a name, id or piece id
+  lobes: 32, // lobes in one blob
+  herd: 200, // animals in one herd marker
+};
+const LIM = SKETCH_LIMITS;
+const inRange = v => Number.isFinite(v) && Math.abs(v) <= LIM.coord;
 const isPt = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
-// The file → a sketch. Throws a plain-English error when the file is not a sketch.
-export function fromFile(f) {
-  if (!f || f.format !== FORMAT) throw new Error('This is not a Pocket Links sketch file (format is missing).');
-  if (!(f.version >= 1 && f.version <= VERSION)) throw new Error(`This sketch was saved by a newer tool (version ${f.version}).`);
-  const sk = newSketch();
-  sk.meta = { ...(f.hole ?? {}) };
-  sk.tee = isPt(f.tee) ? [...f.tee] : [0, 0];
-  sk.cup = isPt(f.cup) ? [...f.cup] : null;
-  const pts = (list, where) => {
-    if (!Array.isArray(list) || !list.every(isPt)) throw new Error(`${where}: points must be [x, z] pairs.`);
-    return list.map(p => [p[0], p[1]]);
-  };
-  const shapeIn = (kind, o, where) => ({ kind, pts: pts(o.pts, where), ...(o.blob ? { blob: clone(o.blob) } : {}), ...(o.from ? { from: o.from } : {}) });
-  if (f.land?.pts?.length) sk.shapes.push({ kind: 'land', pts: pts(f.land.pts, 'land') });
-  (f.land?.open ?? []).forEach((o, i) => sk.shapes.push(shapeIn('open', o, `land.open[${i}]`)));
-  for (const [k, out] of GROUPS) (f[out] ?? []).forEach((o, i) => sk.shapes.push(shapeIn(k, o, `${out}[${i}]`)));
-  if (f.green) sk.shapes.push(shapeIn('green', f.green, 'green'));
-  (f.scenery?.fences ?? []).forEach((o, i) => sk.shapes.push({ kind: 'fence', id: o.id ?? null, pts: pts(o.points, `fences[${i}]`) }));
-  if (f.playLine?.length) sk.shapes.push({ kind: 'play', pts: pts(f.playLine, 'playLine') });
-  if (f.version >= 2) {
-    const list = f.markers ?? [];
-    if (!Array.isArray(list)) throw new Error('markers must be a list.');
-    sk.markers = list.map((m, i) => {
-      if (!ROLES[m?.role] || !Number.isFinite(m.x) || !Number.isFinite(m.z)) throw new Error(`markers[${i}]: needs a known role and x, z.`);
-      return clone(m);
-    });
-  } else sk.markers = v1Markers(f); // a CS1 file: oaks and pines → Tree markers, big props → markers locked to their piece
-  sk.notes = (f.notes ?? []).map(n => ({ x: n.x, z: n.z, text: String(n.text ?? '') }));
-  sk.arrows = (f.arrows ?? []).map(a => ({ from: [...a.from], to: [...a.to], ...(a.drop != null ? { drop: a.drop } : {}) }));
-  return sk;
+const plain = o => o != null && typeof o === 'object' && !Array.isArray(o);
+const BAD_KEYS = ['__proto__', 'constructor', 'prototype'];
+const scalar = v => (typeof v === 'number' && Number.isFinite(v)) || typeof v === 'boolean' || (typeof v === 'string' && v.length <= LIM.str);
+// Data copied through as the hole kit wrote it (a blob, a marker's extra fields): finite numbers, booleans, short
+// strings, and (depth > 0) small lists / objects of those. Anything else → null (the caller drops it with a warning).
+function cleanData(v, depth = 3) {
+  if (scalar(v)) return v;
+  if (depth <= 0) return null;
+  if (Array.isArray(v)) {
+    if (v.length > LIM.lobes) return null;
+    const out = v.map(x => cleanData(x, depth - 1));
+    return out.includes(null) ? null : out;
+  }
+  if (!plain(v)) return null;
+  const keys = Object.keys(v);
+  if (keys.length > LIM.lobes || keys.some(k => BAD_KEYS.includes(k))) return null;
+  const out = {};
+  for (const k of keys) { const c = cleanData(v[k], depth - 1); if (c === null) return null; out[k] = c; }
+  return out;
 }
+// A blob { cx, cz, rx, rz, rot?, wob?, seed?, blend?, lobes?, … }: an object of kit data
+const cleanBlob = b => (plain(b) ? cleanData(b) : null);
+const META_STR = ['hole', 'name', 'biome'];
+const META_KEYS = [...META_STR, 'par', 'ob', 'deepBand'];
+function cleanMeta(h, warn) {
+  if (h == null) return {};
+  if (!plain(h)) throw new Error('hole must be an object.');
+  const m = {};
+  for (const k of META_STR) {
+    if (h[k] == null) continue;
+    if (typeof h[k] !== 'string') throw new Error(`hole.${k} must be text.`);
+    if (h[k].length > LIM.str) warn(`hole.${k} cut to ${LIM.str} characters`);
+    m[k] = h[k].slice(0, LIM.str);
+  }
+  if (h.par != null) {
+    if (Number.isInteger(h.par) && h.par >= 1 && h.par <= 9) m.par = h.par;
+    else warn('hole.par ignored (not a whole number 1–9)');
+  }
+  if (h.ob != null) {
+    if (plain(h.ob) && ['x0', 'x1', 'z0', 'z1'].every(k => inRange(h.ob[k]))) m.ob = { x0: h.ob.x0, x1: h.ob.x1, z0: h.ob.z0, z1: h.ob.z1 };
+    else warn('hole.ob ignored (needs x0, x1, z0, z1 in metres)');
+  }
+  if (h.deepBand != null) {
+    const d = cleanBlob(h.deepBand);
+    if (d && !d.lobes) m.deepBand = d; else warn('hole.deepBand ignored (numbers only)');
+  }
+  const extra = Object.keys(h).filter(k => !META_KEYS.includes(k));
+  if (extra.length) warn(`hole: ignored ${extra.slice(0, 5).join(', ')}${extra.length > 5 ? ', …' : ''}`);
+  return m;
+}
+const shortStr = v => (typeof v === 'string' && v.length <= LIM.str ? v : null);
+const MARKER_NUM = ['s', 'r', 'scale', 'turn'];
+function cleanMarker(m, i, warn) {
+  if (!plain(m) || !Object.hasOwn(ROLES, m.role) || !inRange(m.x) || !inRange(m.z)) throw new Error(`markers[${i}]: needs a known role and x, z.`);
+  if (m.piece != null && shortStr(m.piece) == null) throw new Error(`markers[${i}]: piece must be a short id.`);
+  const o = {};
+  for (const k of Object.keys(m)) { // in the file's order, so a round trip is exact
+    const v = m[k];
+    if (k === 'piece') o.piece = v ?? null;
+    else if (k === 'count') {
+      if (!Number.isFinite(v)) throw new Error(`markers[${i}].count must be a number.`);
+      o.count = Math.min(LIM.herd, Math.max(1, Math.round(v)));
+      if (o.count !== v) warn(`markers[${i}]: count set to ${o.count}`);
+    } else if (MARKER_NUM.includes(k) && v != null && !Number.isFinite(v)) throw new Error(`markers[${i}].${k} must be a number.`);
+    else if (k === 'role' || k === 'x' || k === 'z' || scalar(v)) o[k] = v;
+    else if (v != null) warn(`markers[${i}]: ignored ${String(k).slice(0, LIM.str)}`);
+  }
+  if (!('piece' in o)) o.piece = null;
+  return o;
+}
+// The file → { sketch, warnings }. Throws a plain-English error when the file is not a sketch or breaks a hard limit;
+// counts over SKETCH_LIMITS are trimmed and listed in `warnings` (the tool shows them in a toast).
+export function readSketchFile(f) {
+  if (!plain(f) || f.format !== FORMAT) throw new Error('This is not a Pocket Links sketch file (format is missing).');
+  if (!(f.version >= 1 && f.version <= VERSION)) throw new Error(`This sketch was saved by a newer tool (version ${String(f.version).slice(0, 20)}).`);
+  const warnings = [];
+  const warn = w => { if (!warnings.includes(w)) warnings.push(w); };
+  const cap = (list, n, what) => {
+    if (list == null) return [];
+    if (!Array.isArray(list)) throw new Error(`${what} must be a list.`);
+    if (list.length > n) { warn(`${what}: kept the first ${n} of ${list.length}`); return list.slice(0, n); }
+    return list;
+  };
+  const pt = (p, where) => {
+    if (!isPt(p)) throw new Error(`${where}: points must be [x, z] pairs.`);
+    if (!p.every(inRange)) throw new Error(`${where}: a point is more than ${LIM.coord} m from the tee.`);
+    return [p[0], p[1]];
+  };
+  const sk = newSketch();
+  sk.meta = cleanMeta(f.hole, warn);
+  sk.tee = isPt(f.tee) ? pt(f.tee, 'tee') : [0, 0];
+  sk.cup = isPt(f.cup) ? pt(f.cup, 'cup') : null;
+  const pts = (list, where) => {
+    if (!Array.isArray(list)) throw new Error(`${where}: points must be [x, z] pairs.`);
+    return cap(list, LIM.points, `${where} points`).map(p => pt(p, where));
+  };
+  const shapeIn = (kind, o, where) => {
+    if (!plain(o)) throw new Error(`${where}: must be a shape.`);
+    const s = { kind, pts: pts(o.pts, where) };
+    if (o.blob != null) { const b = cleanBlob(o.blob); if (b) s.blob = b; else warn(`${where}: blob ignored (numbers only)`); }
+    if (o.from != null) { if (shortStr(o.from)) s.from = o.from; else warn(`${where}: from ignored`); }
+    return s;
+  };
+  const land = plain(f.land) ? f.land : {};
+  if (land.pts?.length) sk.shapes.push({ kind: 'land', pts: pts(land.pts, 'land') });
+  cap(land.open, LIM.shapes, 'land.open').forEach((o, i) => sk.shapes.push(shapeIn('open', o, `land.open[${i}]`)));
+  for (const [k, out] of GROUPS) cap(f[out], LIM.shapes, out).forEach((o, i) => sk.shapes.push(shapeIn(k, o, `${out}[${i}]`)));
+  if (f.green) sk.shapes.push(shapeIn('green', f.green, 'green'));
+  cap(plain(f.scenery) ? f.scenery.fences : null, LIM.shapes, 'fences').forEach((o, i) => {
+    if (!plain(o)) throw new Error(`fences[${i}]: must be a fence.`);
+    sk.shapes.push({ kind: 'fence', id: shortStr(o.id), pts: pts(o.points, `fences[${i}]`) });
+  });
+  if (f.playLine?.length) sk.shapes.push({ kind: 'play', pts: pts(f.playLine, 'playLine') });
+  if (sk.shapes.length > LIM.shapes) { warn(`shapes: kept the first ${LIM.shapes} of ${sk.shapes.length}`); sk.shapes.length = LIM.shapes; }
+  if (f.version >= 2) sk.markers = cap(f.markers, LIM.markers, 'markers').map((m, i) => cleanMarker(m, i, warn));
+  else sk.markers = cap(v1Markers(f), LIM.markers, 'trees and props').map((m, i) => cleanMarker(m, i, warn)); // a CS1 file: oaks and pines → Tree markers, big props → markers locked to their piece
+  sk.notes = cap(f.notes, LIM.notes, 'notes').map((n, i) => {
+    if (!plain(n) || !inRange(n.x) || !inRange(n.z)) throw new Error(`notes[${i}]: needs x, z.`);
+    const text = String(n.text ?? '');
+    if (text.length > LIM.text) warn(`notes[${i}]: text cut to ${LIM.text} characters`);
+    return { x: n.x, z: n.z, text: text.slice(0, LIM.text) };
+  });
+  sk.arrows = cap(f.arrows, LIM.arrows, 'arrows').map((a, i) => {
+    if (!plain(a)) throw new Error(`arrows[${i}]: needs from and to.`);
+    const o = { from: pt(a.from, `arrows[${i}].from`), to: pt(a.to, `arrows[${i}].to`) };
+    if (a.drop != null) { if (!Number.isFinite(a.drop)) throw new Error(`arrows[${i}].drop must be a number.`); o.drop = a.drop; }
+    return o;
+  });
+  return { sketch: sk, warnings };
+}
+export const fromFile = f => readSketchFile(f).sketch;
 // Shapes in the order the file lists them, so a sketch → file → sketch round trip is exact
 export function canonical(sk) {
   return fromFile(toFile(sk));
@@ -479,7 +594,7 @@ export function cleanPicture(p) {
   if (!p || typeof p !== 'object') return null;
   const n = k => (Number.isFinite(p[k]) ? p[k] : null);
   if ([n('w'), n('h'), n('x'), n('z'), n('scale')].includes(null) || !(p.w > 0 && p.h > 0 && p.scale > 0)) return null;
-  return { name: String(p.name ?? ''), w: p.w, h: p.h, x: p.x, z: p.z, scale: p.scale, rot: n('rot') ?? 0, opacity: Math.min(1, Math.max(0, n('opacity') ?? PIC_DEFAULT_OPACITY)), locked: !!p.locked };
+  return { name: String(p.name ?? '').slice(0, 200), w: p.w, h: p.h, x: p.x, z: p.z, scale: p.scale, rot: n('rot') ?? 0, opacity: Math.min(1, Math.max(0, n('opacity') ?? PIC_DEFAULT_OPACITY)), locked: !!p.locked };
 }
 // The autosave / undo form of a sketch → a sketch. canonical() alone would drop `picture` (it is not in the file).
 export function restoreSketch(raw) {

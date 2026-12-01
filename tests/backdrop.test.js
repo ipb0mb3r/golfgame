@@ -5,7 +5,7 @@ import { skyMix, skyColour, skyFogMix, cloudPuffs, hornPeak, hornRange, ridgeLay
 import { SKY_LOOK, HORN_PEAKS_LOOK, HAZE_HILLS_LOOK, OCEAN_LOOK, BACKDROP_FIT, RIDGE } from '../src/core/config.js';
 import { validateBiomeSet, PICKS } from '../src/core/biome.js';
 import { LIBRARY } from '../src/biomes/library.js';
-import { BIOMES } from '../src/biomes/index.js';
+import { BIOMES } from '../src/biomes/dev-index.js';
 import { HOLES } from '../src/holes/sets.js';
 import { validateHole } from '../src/core/validate.js';
 import { makeTerrain } from '../src/core/terrain.js';

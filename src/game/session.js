@@ -51,7 +51,8 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   const compact = !!round && round.number > 1;
   $intro().classList.toggle('hidden', compact);
   $holeCard().classList.toggle('hidden', !compact);
-  const ground = paintGround(hole, terrain.surfaceAt, biome, { green }); // AP6: the course map + the shader's surface mask
+  // AP6: the course map + the shader's surface mask; G4: never larger than the GPU's texture limit
+  const ground = paintGround(hole, terrain.surfaceAt, biome, { green, maxTexture: renderer.capabilities?.maxTextureSize ?? 0 });
   const { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, eventProps, water } = buildScene(renderer, hole, terrain, ground, play.obstacles, biome, models);
   const props = createProps(scene, hole, terrain, cup, biome);
   const rig = createCameraRig(camera, terrain.heightAt);

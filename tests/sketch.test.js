@@ -12,7 +12,7 @@ import {
   ROLES, PIECE_ROLE, realBiomes, rolePieces, roleOfPiece, markerInfo, treeCanopy, bigPropRadius, herdSpots, defaultTreeCanopy, upgradeSketch,
   lieAt, reachFor, chainClick, aimAngle, moveShape, outlineDistance, BAG, ROLL_BAND, NO_PIECE_RADIUS,
 } from '../tools/sketch/sketch-core.js';
-import { BIOMES } from '../src/biomes/index.js';
+import { BIOMES } from '../src/biomes/dev-index.js';
 import { LIBRARY } from '../src/biomes/library.js';
 import { CLUBS, lieFor } from '../src/core/clubs.js';
 import { BASE_SURFACES } from '../src/core/surfaces.js';

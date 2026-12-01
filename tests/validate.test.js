@@ -79,7 +79,7 @@ test('AP7b: a palm look needs a wide, flat canopy collider (half-height ≤ 0.8 
 // AP7b: every real hole whose own biome set may draw a tree as a palm passes the palm rule (none today;
 // this guards the artist's later island-day palms)
 test('AP7b: no real hole draws a palm on a tall collider', async () => {
-  const { BIOMES } = await import('../src/biomes/index.js');
+  const { BIOMES } = await import('../src/biomes/dev-index.js');
   const { palmColliderError } = await import('../src/core/trees.js');
   for (const h of Object.values(HOLES)) {
     const on = BIOMES[h.biome]?.onTrees ?? [];

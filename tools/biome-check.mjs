@@ -5,7 +5,7 @@
 // the accent / subAccent rules again on a flag or tee markers drawn in another key by a slot override.
 import { checkReadability, checkMinimap, checkPickReadability } from '../src/core/biome.js';
 import { LIBRARY } from '../src/biomes/library.js';
-import { BIOMES } from '../src/biomes/index.js';
+import { BIOMES } from '../src/biomes/dev-index.js';
 
 const args = process.argv.slice(2);
 const ids = args.includes('--all') || !args.length ? Object.keys(BIOMES) : args;
