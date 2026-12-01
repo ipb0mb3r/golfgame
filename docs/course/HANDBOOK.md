@@ -54,7 +54,7 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 - **Show the showpieces**: open views to pastures and windmills (`land.open`); trees on water's edge stand on grass.
 
 ## 4. Checks before every PR (and their traps)
-1. `node --test` (all must pass). After a hole's terrain changes: `RECORD_TERRAIN=1 node --test tests/terrain-exact.test.js`
+1. `FULL=1 node --test` before the PR (all must pass; plain `node --test` is the fast sample, fine while you work). After a hole's terrain changes: `RECORD_TERRAIN=1 node --test tests/terrain-exact.test.js`
    (check only your holes changed) and `node tools/record-baseline-v2.mjs` (check only your shots moved).
 2. `node tools/perf-check.mjs --hole <id>` ≤ 300k triangles (Meadow holes 1–6: 137k–251k).
 3. A headless look: the minimap, and one game view when the hole has a view or a drop worth checking.

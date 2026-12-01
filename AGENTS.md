@@ -24,7 +24,7 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 - **Language:** plain JavaScript (ES modules). **No build step, no bundler, no framework.**
 - **3D:** Three.js 0.187.0 (r187, since AP2), committed in the repo in `vendor/three-0.187.0/` (`three.module.js`, which imports `three.core.js`) and loaded through the import map in `index.html` (no CDN, works offline). **Add-ons** (from the same release, `examples/jsm/` in the npm package) are in `vendor/three-0.187.0/addons/` and imported as `three/addons/...`: `loaders/GLTFLoader.js` (+ `utils/BufferGeometryUtils.js`, `utils/SkeletonUtils.js`) and `libs/meshopt_decoder.module.js`. The asset loader (`src/game/assets.js`, AP3) imports GLTFLoader and the Meshopt decoder on first use. Never edit these files: an upgrade swaps the folder (steps in its README), and `tests/vendor.test.js` checks every file's sha256. The frame clock is `THREE.Timer` (Clock is deprecated since r183).
 - **Hosting:** GitHub Pages serves the `main` branch root → https://ipb0mb3r.github.io/golfgame/
-- **Tests:** Node's built-in test runner (`node --test`, Node 20+). No npm install is needed. Test files are `tests/*.test.js`.
+- **Tests:** Node's built-in test runner (`node --test`, Node 20+). No npm install is needed. Test files are `tests/*.test.js`. `node --test` is the fast run, `FULL=1 node --test` the full one (Commands).
 - **Units:** meters and seconds internally. Yards are only for display (`M2Y = 1.09361`).
 - **Axes:** x = right, y = up, z = toward the tee (holes play toward −z).
 
@@ -32,7 +32,8 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 | What | Command |
 |---|---|
 | Run locally | `python3 -m http.server 8000`, then open http://localhost:8000 (the main menu, Phase 7), http://localhost:8000/?hole=pl-02 (one hole) or http://localhost:8000/?set=test9 (a round, Phase 6) (ES modules don't load from `file://`) |
-| Run tests | `node --test` (from the repo root; finds every `tests/*.test.js`) |
+| Run tests (fast) | `node --test` (from the repo root; finds every `tests/*.test.js`). Under a minute: the heavy sweeps check a fixed sample (`tests/helpers.js` `sampled`; skipped tests say "full suite only") |
+| Run tests (full) | `FULL=1 node --test`: every sweep in full (about 3 min). **Dev PRs and QA run the full suite before a PR / a merge**; the fast run is for while you work |
 | Check the old-pages baseline in a browser | `node tools/baseline.mjs check` (dev/QA only, needs Playwright, see Tools) |
 | Re-record baseline v2 | `node tools/record-baseline-v2.mjs` (only for an intentional feel change, see coding rule 8; `--dry` shows what would move) |
 | Check hole load/unload | `node tools/session-check.mjs` (dev/QA only, needs Playwright) |
@@ -82,9 +83,9 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 2. **No magic numbers in logic.** Tunables go in `src/core/config.js`, clubs in `clubs.js`, surfaces in `surfaces.js`, and hole layout in `src/holes/`.
 3. **Deterministic physics:** fixed timestep, and randomness only through the seeded RNG (`src/core/rng.js`).
 4. **Adding a hole = adding a file in `src/holes/`.** It must never require copying engine code.
-5. Run all tests before and after your change. Don't open a PR with failing tests.
+5. Run all tests before and after your change (the full suite, `FULL=1 node --test`, before a PR). Don't open a PR with failing tests.
 6. Stay within your task. List any unrelated problems you find at the end of the PR instead of fixing them.
 7. If the code and `docs/DESIGN.md` disagree, ask in the PR. Don't silently change either one.
-8. **Baselines.** `tests/fixtures/baseline.json` (old pages → engine, 0.5 m tolerance) is frozen. **v1 checks physics only** (flight, bounce, roll, slopes): it replays with the old swing mapping (`tee/fairway/green.sweetScale:1,CURVE_SHAPE:1` via the tune system), and **v2 checks swing feel**. `tests/fixtures/baseline-v2.json` is recorded from the engine itself and must replay within **0.01 m**. A PR that intentionally changes the feel re-records v2 (`node tools/record-baseline-v2.mjs`) and explains in the PR description what changed and why. A PR that isn't meant to change the feel must pass v2 untouched.
-9. **Changing physics on purpose** (Gate A T4). Physics means flight, bounce, roll, rest, cup or slopes. v1 is frozen and can't be re-recorded, so: (a) say in the PR which v1 shots move and why, (b) add the exception to `tests/baseline.test.js` **per shot, with a comment** naming the task ID and the expected new result, never a wider tolerance for all shots, (c) re-record v2 and explain it, (d) the PM approves the exceptions in the PR review.
+8. **Baselines.** `tests/fixtures/baseline.json` (old pages → engine, 0.5 m tolerance) is frozen. **v1 checks physics only** (flight, bounce, roll, slopes): it replays with the old swing mapping (`tee/fairway/green.sweetScale:1,CURVE_SHAPE:1` via the tune system), and **v2 checks swing feel**. `tests/fixtures/baseline-v2.json` is recorded from the engine itself and must replay within **0.01 m**. Since Gate B G6 a v2 shot is **defined only in `tests/baseline-v2.shots.js`** (the test plays that definition) and the JSON gives only its recorded end, matched by shot **name**: a name on one side only fails loudly, so adding, renaming or changing a shot = edit `baseline-v2.shots.js` + re-record. A PR that intentionally changes the feel re-records v2 (`node tools/record-baseline-v2.mjs`) and explains in the PR description what changed and why. A PR that isn't meant to change the feel must pass v2 untouched.
+9. **Changing physics on purpose** (Gate A T4). Physics means flight, bounce, roll, rest, cup or slopes. v1 is frozen and can't be re-recorded, so: (a) say in the PR which v1 shots move and why, (b) add the exception to `tests/baseline-exceptions.js` **per shot, keyed by the shot's unique name** (`'<scenario> #<stroke>'`, e.g. `'h1 hook #1'`; old entries keyed by shot number still work and are checked by name, `tests/baseline-lookup.js`), **with a comment** naming the task ID and the expected new result, never a wider tolerance for all shots, (c) re-record v2 and explain it, (d) the PM approves the exceptions in the PR review.
 
