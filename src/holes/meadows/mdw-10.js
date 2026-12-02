@@ -43,8 +43,9 @@ export default makeMdwHole({
   land: { pts: [[-1.2, 13], [-12.4, 7.4], [-14.2, -17.3], [-4.3, -80.5], [-16.7, -115.8], [1.2, -177.1], [-5, -201.9], [0, -236.5], [-14.2, -294.7], [-34.7, -369], [-29.7, -409.9], [0, -428.5], [27.9, -422.9], [46.4, -389.5], [44.6, -361], [49.5, -297.8], [71.2, -227.9], [70, -157.3], [44.6, -88.5], [26.6, -45.8], [19, -2], [11.8, 11.1]],
     deepBand: { w: 8, wob: 0.75, seed: 101 },
     // the view (owner): no tree between the tee and the pasture with its cows
-    // (a corridor from the tee out to the pasture)
-    open: [{ cx: -14, cz: -45, rx: 16, rz: 28, wob: 0.06, seed: 10 }, { cx: -32, cz: -98, rx: 22, rz: 34, wob: 0.06, seed: 11 },
+    // (a corridor from the tee out to the pasture; owner, PR #208: it starts right by the tee, so the first pine on
+    // the left is gone)
+    open: [{ cx: -12, cz: -38, rx: 16, rz: 32, wob: 0.06, seed: 10 }, { cx: -32, cz: -98, rx: 22, rz: 34, wob: 0.06, seed: 11 },
       { cx: -58, cz: -160, rx: 32, rz: 44, wob: 0.06, seed: 12 }] },
   // the sketch's fairway: a fat landing zone on the right, then back left and up to the green
   fairwayShapes: [{ pts: [[17.3, -383.9], [28.5, -357.3], [27.9, -335.6], [35.3, -316.4], [34.1, -290.4], [52.6, -234.7], [52.6, -210.5], [44, -172.8], [39, -162.2], [28.5, -156], [18.6, -157.3], [11.1, -164.7], [12.4, -177.7], [28.5, -209.3], [29.7, -229.7], [24.8, -243.3], [1.9, -264.4], [8.7, -300.3], [-8, -322], [6.2, -346.1], [0.6, -380.2], [11.1, -378.9]] }],
