@@ -1,4 +1,4 @@
-# Course plan: Buttercup Meadows, front nine (holes 1–9 of 18)
+# Course plan: Buttercup Meadows (front nine planned; back nine from the owner's sketches)
 
 > Proposed by the course designer, **approved by Alexis (owner) on 2026-11-24** (text-only talk, kept cheap on purpose). Biome set: `meadow-day`. Built from `docs/HOLE_GUIDELINES.md` and `docs/GENRE_NOTES.md`. Hole ids `mdw-01` … `mdw-09`. Details (exact shapes, hazards, green slopes) are settled in each hole's PR; Alexis plays and comments on each one. The back nine (holes 10–18) gets its own plan later.
 
@@ -64,6 +64,20 @@ table above differs, this is what exists.
 | 7 | 4, 407 m | Owner's pick A (2026-11-27). The ground falls right the whole way (about 9 %, steeper off the right of the landing zone). Brave: a flat shelf on the high left, past a bunker cut into the bank and a clump of oaks. Safe: the middle; a drive down the right is fed into the long low-side bunker or the rough, and from there the approach carries a bunker at the green's front right. Bean green tilting hard (about 3.8 %, 2.8 % at the cup) to the low front right; cup in the upper back-left lobe; a pot behind it. The showpiece (owner): a fenced pasture with 3 cows on a knoll right behind the green, as close as OB + 5 m allows; no trees between the course and the pasture (owner: "so we can see"). |
 | 8 | 4, 306 m | Owner's pick B (2026-11-28, "round the shoulder"), redone the same day (owner: the shoulder patch of fairway "seems unnatural", "way too easy"; his pick A). A clean dogleg left climbing round a hill to a big, gentle green on its top (about 9 m up). Safe: an iron to the corner on the right (≈ 130 m left), a pitch up. Brave: fly the small wood on the shoulder (10 oaks, a deep-rough band through it: owner's sketch file 2026-11-30) with a full, straight Driver onto the second leg (≈ 80 m left); a little short is rough or the corner bunker (bigger toward the second leg, owner: cutting the corner with a Driver is a real challenge), left is the wood, right or long the bunker on the leg's far edge. A deep bunker by the green's right, a feature bunker behind it. A windmill on a knoll beyond the green. |
 | 9 | 5, 516 m | Owner's pick A (2026-11-28, "lakeside finale"), redone from his sketch the same day ("the sharp left hook is unnatural"), then from two sketch-tool files (2026-11-29). One long fairway up the right, its drive zone set right, away from the lake (the tee box turns a little right to face it), swelling into a big rounded end at the top that wraps across to the green. Rough with trees between the drive zone and the lake; a big deep-rough area left of it (pulled back from the fairway, L20/L22). The lake kisses the fairway's left edge further up. Safe: lay up in the rounded end (≈ 110 m pitch). Brave: after a good drive, a full 3 Wood of ≈ 205 m over the lake reaches in two; a bit short is the long bunker across the green's front (also where the default second shot ends: never wet), 75 % power or less is wet. A lone tree on a ring of rough in the fairway. Six flags in an arc behind and beside the green (owner: the last hole gets more), a windmill across the lake. X63: `layups: [(4, -400)]`, so the default second shot from the fairway aims at the lay-up, not over the lake (60 seeds: 0 water, 60 fairway; then a 9 Iron from about 106 m reaches the green 60/60); going over the lake is the player's choice. |
+
+## Back nine (holes 10–18)
+- **Owner (2026-12-02):** "slightly harder while keeping it easy as a first course". The owner sketches the holes
+  in the sketch tool (10, 11 and 12 drawn so far); the owner's sketches are the brief, one hole per PR.
+- **Proposed by the course designer (the owner went straight to his sketches; change freely):** difficulty 2–3, never
+  higher; harder through slightly narrower landing areas, greens that tilt more often, water on about 3 holes and a
+  few more bunkers guarding the short way in. Still: a dry way round every hazard, no forced carries or blind shots,
+  the default shot never wet or OB. Par 36 again (two par 3s, five par 4s, two par 5s; no par 3 at 10 or 18). Hole 10
+  an easy restart, a breather mid-way, 17–18 build to the finish; the "two terraces" and "climb across the slope"
+  ideas below; hole 18 gets the full tournament dressing.
+
+| # | Par, length | As built |
+|---|---|---|
+| 10 | 4, 405 m, diff. 2 | Owner's sketch file (2026-12-02). Drive out to the right to a fat landing zone starting about 160 m out, two bunkers on its left edge; the fairway swings back left and wiggles up to a bean green, a big bunker short left by the cup in the left lobe. The landing zone sits in a shallow dip, the second leg rises to a low crest and falls into a swale short of the green (owner's arrows, kept gentle so the green stays in view). Tournament tee (tent, two flags, bench). Owner: cows close to the tee on the left on a small hill, not hidden by trees: a fenced pasture with 3 cows about 55 m left of the tee line (cows must stay outside the OB box + 5 m, and the box keeps 40 m round the green), no trees in between (`land.open`). |
 
 ## Ideas kept for later holes (owner, 2026-11-27: "keep the other ideas, I like them")
 Offered for hole 7 next to the chosen option A (the hillside); the owner wants them used on a later hole (e.g. the back nine).

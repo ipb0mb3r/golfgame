@@ -10,6 +10,7 @@ import mdw06 from './mdw-06.js';
 import mdw07 from './mdw-07.js';
 import mdw08 from './mdw-08.js';
 import mdw09 from './mdw-09.js';
+import mdw10 from './mdw-10.js';
 
 // dir = this folder's name under src/holes/ (the sketch tool opens a hole's file from it)
-export default { id: 'meadows', name: 'Buttercup Meadows', dir: 'meadows', holes: [mdw01, mdw02, mdw03, mdw04, mdw05, mdw06, mdw07, mdw08, mdw09] };
+export default { id: 'meadows', name: 'Buttercup Meadows', dir: 'meadows', holes: [mdw01, mdw02, mdw03, mdw04, mdw05, mdw06, mdw07, mdw08, mdw09, mdw10] };
