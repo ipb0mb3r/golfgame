@@ -72,7 +72,7 @@ export default makeMdwHole({
     ],
   },
   intro: mdwIntro({
-    par: 4, prev: 'mdw-09',
+    par: 4, prev: 'mdw-09', next: 'mdw-11',
     tagline: 'The back nine opens: a par 4 out to the right, then back up to the green.',
     steps: [
       'Drive out to the right: the fairway is wide there. Two bunkers guard its left edge.',
