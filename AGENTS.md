@@ -87,7 +87,7 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 
 ## Coding rules
 1. **`src/core/` must never import Three.js or touch the DOM.** It has to run in Node tests.
-2. **No magic numbers in logic.** Tunables go in `src/core/config.js`, clubs in `clubs.js`, surfaces in `surfaces.js`, and hole layout in `src/holes/`.
+2. **No magic numbers in logic.** Tunables go in `src/core/config/` (the file for their concern; import them only through `src/core/config.js`), clubs in `clubs.js`, surfaces in `surfaces.js`, and hole layout in `src/holes/`.
 3. **Deterministic physics:** fixed timestep, and randomness only through the seeded RNG (`src/core/rng.js`).
 4. **Adding a hole = adding a file in `src/holes/`.** It must never require copying engine code.
 5. Run all tests before and after your change (the full suite, `FULL=1 node --test`, before a PR). Don't open a PR with failing tests.

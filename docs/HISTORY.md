@@ -74,7 +74,7 @@
 
 ## §9 Architecture
 - Gate A: C1 (Three.js committed, 0.160.0 first; upgraded to r187 in AP2 / X6), C2 start-up message, C4 quality tunables, C5 `?debug=1`, C7 primary press, A2 hole sessions, A5 tunables, T7 validation. X12 (load time): lazy holes, checks only what the page plays. X10 / X11 debug overlay placement. AP1 instancing.
-- **GB1** (was G1) untrusted text; **GB9** (was G9) dev biome sets in `dev-index.js`. Code comments still say "G1", "G3", "G4", "G5", "G9" for these.
+- **GB1** (was G1) untrusted text; **GB9** (was G9) dev biome sets in `dev-index.js`. Code comments say GB1–GB9 since L2 (#202); two test titles in tests/modulepreload.test.js still start "G5:" / "G9:".
 
 ## §11 Decisions log (full, dated)
 | Date | Decision | Why | Revisit when |
