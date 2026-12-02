@@ -49,7 +49,7 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 
 ## What exists (short; details in DESIGN, history in `docs/HISTORY.md`)
 - **The game:** `index.html` opens on the main menu (Solo, vs AI with 5 rivals, Practice, Settings, How to Play) and plays rounds of any length (never assume 9 holes). `hole2.html` only forwards old links to `index.html?hole=pl-02`.
-- **Layers** (DESIGN §9 has the full module map): rules in `src/core/` (pure, tested in Node); holes, courses, sets and test spots as data in `src/holes/`; biome sets as data in `src/biomes/`; Three.js and the page in `src/game/`.
+- **Layers** (DESIGN §9 has the full module map): rules in `src/core/` (pure, tested in Node); holes as data in one folder per course under `src/holes/` (built with the course kit `src/holes/kit/`), sets and test spots in `src/holes/`; biome sets as data in `src/biomes/`; Three.js and the page in `src/game/`.
 - **App and sessions:** `src/game/main.js` is the long-lived app; each hole is a disposable session (`src/game/session.js`). The hole flow is decided in core (`play.swing` / `play.next` / `play.proceed`).
 - **Courses:** prototype holes pl-01..03, Mountain 9 (`mtn-01..09`), Buttercup Meadows (`mdw-01..09`, meadow-day). Test sets `prototype3`, `test9`.
 - **Looks:** every hole names a biome set (`biome: '<id>'`, DESIGN §8b); real sets in `src/biomes/index.js`, dev / test sets in `src/biomes/dev-index.js`. Ground material, see-through water, gradient trees, sky / backdrops, small and big props, fences, event props, cows, model pieces with fallbacks.
@@ -89,7 +89,7 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 1. **`src/core/` must never import Three.js or touch the DOM.** It has to run in Node tests.
 2. **No magic numbers in logic.** Tunables go in `src/core/config/` (the file for their concern; import them only through `src/core/config.js`), clubs in `clubs.js`, surfaces in `surfaces.js`, and hole layout in `src/holes/`.
 3. **Deterministic physics:** fixed timestep, and randomness only through the seeded RNG (`src/core/rng.js`).
-4. **Adding a hole = adding a file in `src/holes/`.** It must never require copying engine code.
+4. **Adding a hole = a file in its course folder (`src/holes/<course>/`) + one line in that folder's `index.js`.** A new course = a new folder (`course.js` naming its biome, holes, `index.js`) + one entry in `COURSES` (`src/holes/sets.js`). It must never require copying engine code; shared hole helpers live in the course kit `src/holes/kit/`.
 5. Run all tests before and after your change (the full suite, `FULL=1 node --test`, before a PR). Don't open a PR with failing tests.
 6. Stay within your task. List any unrelated problems you find at the end of the PR instead of fixing them.
 7. If the code and `docs/DESIGN.md` disagree, ask in the PR. Don't silently change either one.

@@ -21,9 +21,9 @@
   the same commit, and add a test when it can be checked (tests/meadow.test.js has examples).
 - Several holes per PR is fine when he asks (holes 1–3, then 4–6); give him a link **per hole** and a round link.
 
-## 2. The hole kit (`src/holes/mtn-course.js`, `makeMtnHole`; Meadow wraps it in `mdw-course.js`)
+## 2. The hole kit (`src/holes/kit/`, `makeCourseHole`; Meadow wraps it as `makeMdwHole` in `src/holes/meadows/course.js`)
 Everything is hole data: no engine change. A field left out keeps the old behaviour, so Mountain 9 stays bit-exact
-(`tests/terrain-exact.test.js`). Copy any Buttercup hole (`src/holes/mdw-0N.js`) as a starting point.
+(`tests/terrain-exact.test.js`). Copy any Buttercup hole (`src/holes/meadows/mdw-0N.js`) as a starting point. **A new hole = its file in the course folder + one line in that folder's `index.js`** (holes in playing order; since L3 `sets.js` imports courses only). A new course = a new folder with `course.js` (names its biome: the kit has no default), its holes and an `index.js`, + one entry in `COURSES` in `src/holes/sets.js`.
 
 | Field | What it does | Notes |
 |---|---|---|
@@ -38,8 +38,8 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 | `green.lobes / wob / rot / blend` | **Blob greens** (beans, kidneys). | Cup in the middle of a lobe (L18) or dead centre sometimes. |
 | `blend` on any blob | Lobes melt into **one smooth shape** (L17, L21). | 0.5 for bunkers/greens; 0.8–1.0 for big ponds. |
 | `forest: { edgeGap, inset, clump, back: false }` | With `land`: trees in **clumps of 1–3 along the clearing's edge**. | `clear: [{ pts, w }]` keeps a corridor (the brave line) free. |
-| `oak(x, z, s)` (`mdw-course.js`) | A round tree in play. | Must stand on rough / deep rough, ≥ 2 m from water (a test checks). |
-| `TEE_DRESS` (`mdw-course.js`) | Validated tournament-tee spots (tent, flags, bench) for a tee at (0, 0). | |
+| `oak(x, z, s)` (`meadows/course.js`, from the kit) | A round tree in play. | Must stand on rough / deep rough, ≥ 2 m from water (a test checks). |
+| `TEE_DRESS` (`meadows/course.js`) | Validated tournament-tee spots (tent, flags, bench) for a tee at (0, 0). | |
 
 ## 3. Design lessons in one place (details: MAP_STUDY, GENRE_NOTES L12–L21)
 - A hole is a **place**: a clearing with an irregular edge, rough, a blobby deep-rough layer, then OB forest.
