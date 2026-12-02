@@ -52,7 +52,7 @@ export default makeMdwHole({
     eventProps: [TEE_DRESS.bench],
   },
   intro: mdwIntro({
-    par: 3, prev: 'mdw-10',
+    par: 3, prev: 'mdw-10', next: 'mdw-12',
     tagline: 'A long par 3: over the deep rough to a green guarded by two big bunkers.',
     steps: [
       'The green is about 228 m away, up on a rise behind two big bunkers with a narrow gap between them.',

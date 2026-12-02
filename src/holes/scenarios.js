@@ -316,6 +316,18 @@ export const SCENARIOS = {
     hole: 'mdw-11', ball: { x: 10.6, z: -236.7 }, strokes: 1, seed: 3103, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 11: the pot bunker', text: 'A big tee shot that ran long and right: in the pot bunker behind the green, a short splash back toward the cup.',
   },
+  'mdw12-driver-over': {
+    hole: 'mdw-12', ball: { x: 0, z: 0 }, aimAt: { x: -80, z: -290 }, strokes: 0, seed: 3201, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 12: Driver over the lake', text: 'The brave drive: a full Driver from the high tee carries the whole lake onto the second fairway. A bit less is wet.',
+  },
+  'mdw12-over-the-water': {
+    hole: 'mdw-12', ball: { x: -55, z: -165 }, strokes: 1, seed: 3202, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 12: over the lake', text: 'The safe drive on the first fairway: carry about 25 m of water onto the long second fairway (the default aim is the lay-up).',
+  },
+  'mdw12-approach': {
+    hole: 'mdw-12', ball: { x: -60, z: -360 }, strokes: 2, seed: 3203, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 12: the approach', text: 'Laid up on the second fairway: about 170 m up to the green, the trees on the right and a bunker either side.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.
