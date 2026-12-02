@@ -88,7 +88,7 @@ export default makeMdwHole({
     bigProps: [{ id: 'windmill', x: -205, z: -330, turn: 1.3, scale: 1.1 }],
   },
   intro: mdwIntro({
-    par: 5, prev: 'mdw-08',
+    par: 5, prev: 'mdw-08', next: 'mdw-10',
     tagline: 'The finale: a long curve left round the lake, to a green by the water.',
     steps: [
       'The fairway sweeps left round a big lake. The drive has no water in play, but deep rough and trees wait on the left.',

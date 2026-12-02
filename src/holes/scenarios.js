@@ -292,6 +292,18 @@ export const SCENARIOS = {
     hole: 'mdw-09', ball: { x: -102, z: -393 }, strokes: 2, seed: 2903, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 9: the bunker by the water', text: 'A second shot that only just cleared the lake, in the bunker between the water and the green: about 14 m to the flag.',
   },
+  'mdw10-approach': {
+    hole: 'mdw-10', ball: { x: 32, z: -200 }, strokes: 1, seed: 3001, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 10: the long approach', text: 'A good drive in the landing zone on the right: about 205 m over the low crest to the green, the big bunker short left by the cup.',
+  },
+  'mdw10-fairway-bunker': {
+    hole: 'mdw-10', ball: { x: 14, z: -210 }, strokes: 1, seed: 3002, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 10: the landing-zone bunker', text: 'A drive pulled left, into the bunkers on the left edge of the landing zone: get it back to the fairway, or go for the green.',
+  },
+  'mdw10-greenside': {
+    hole: 'mdw-10', ball: { x: -11, z: -380 }, strokes: 2, seed: 3003, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 10: short left of the green', text: 'In the big bunker short left of the green, the cup just over its lip in the left lobe.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.
