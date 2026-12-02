@@ -308,7 +308,7 @@ The power cap and accuracy window per surface (`maxPower`, `sweetScale`) are in 
 | Deep rough ✅ (S24) | .08 | .12 | 9 | thick, long grass: almost no bounce, stops quickly (a landing runs out less than half as far as in the rough). Lie cap 0.30, window ×0.25, shape 0.1. Drawn darker and denser than the rough (palette `roughDeep`, §8b); "Deep rough" on the lie line. Tunable (`deepRough.rest`, `.keep`, `.decel`, `.maxPower`, `.sweetScale`, `.shape`), per hole in `surfaceOverrides.deepRough` |
 | Water / OB | | | | penalty |
 
-**Painting deep rough in hole data (S24).** Holes built with `makeMtnHole` (`src/holes/mtn-course.js`: every Mountain 9 and Buttercup Meadows hole) take an optional `deepRoughs` list. Each entry is either:
+**Painting deep rough in hole data (S24).** Holes built with the course kit (`makeCourseHole`, `src/holes/kit/`; wrapped as `makeMtnHole` / `makeMdwHole`: every Mountain 9 and Buttercup Meadows hole) take an optional `deepRoughs` list. Each entry is either:
 - a **blob** (the same shape as `bunkers` / `roughs`: `{ cx, cz, rx, rz, rot?, wob?, seed?, blend?, lobes? }`), or
 - a **strip** along a line (`{ pts: [{ x, z }, ...], w }`, `w` = half-width in m, default 4, like `paths`).
 
@@ -354,7 +354,7 @@ Trees planted by `forest` may stand in deep rough (like rough); small props stan
   - Putts never warn. The **⚑ and the auto-pick ignore obstacles** (the warning is the information). Because it checks the full-power arc, a weaker swing on a "clear" line can still be caught: that is the cut-the-corner risk.
   - `play.treeCheck()` ("pin" / "full" / "both") stays in core for the mountain course's tree thinning and the K8 "default tee shot is never blocked" test.
 - **Drawing (K5):** `scene.js` draws each trunk, leaf ellipsoid and boulder from the colliders. With the debug overlay open, wireframe outlines of the colliders show on top (trunks red, leaves yellow, boulders cyan). The minimap draws the leaves and boulders in the biome set's colours (§8b "The minimap").
-- **K8: every tree inside the OB line is a real tree.** Holes 1–2's in-bounds trees are obstacles with fixed positions in the hole data (`src/holes/trees.js` `inPlayTree`). `scene.js` draws decoration trees only out of bounds.
+- **K8: every tree inside the OB line is a real tree.** Holes 1–2's in-bounds trees are obstacles with fixed positions in the hole data (`src/holes/prototype/trees.js` `inPlayTree`). `scene.js` draws decoration trees only out of bounds.
   - **Fairness guards** in `validateHole`: an obstacle must be in bounds; never on the tee, fringe or green; never on the fairway unless the data says `onFairway: true` (hole 3's lone tree).
   - ✅ **The default tee shot** (straight along the tee's facing, default club, no wind, straight hit, at the power that finishes at the default aim point) may finish in the rough, a bunker or under trees, or run into a tree (the K4 warning shows it), but **never in a penalty** (water, OB): `validateHole` refuses the hole and names the power and the surface. (A full swing may still run long into trouble, e.g. mtn-06 where long is wet.)
 - **K9:** a scenario may set `aimAt: { x, z }`: the first shot aims there (target kind `'spot'`, "test spot target" on the HUD) and the ⚑ and auto-pick use it. `h3-rock-bounce` uses it to land a normal shot on the rock.
@@ -372,7 +372,7 @@ Trees planted by `forest` may stand in deep rough (like rough); small props stan
   - The fine area is cut into 8 m tiles (`TERRAIN_LOD` in config.js), each with one cell size: **1 m** on the play area (fairway, green, fringe, tee, sand) and one tile around it; **0.5 m** on the green band and where 1 m cells would miss `heightAt` by more than 5 cm (12 cm away from the play area: creek banks, bunker faces, rock edges); otherwise the coarsest of 8 / 4 / 2 m that stays within **1 cm** of `heightAt` on every 1 m point. The far ring has 10 m points.
   - Where a fine tile meets a coarser one, its edge points are put on the coarse edge (no cracks). Normals come from `heightAt` (central differences), so shading is continuous.
   - `tests/terrain-mesh.test.js` checks the triangle budget, that the ball sits on the drawn ground, no cracks, and the ground plane (K13).
-- **Mountain `heightAt` speed (X20):** the course kit (`holes/mtn-course.js`) skips only terms that add exactly nothing, so heights are bit-identical; `tests/terrain-exact.test.js` compares them with recorded heights. A course designer who changes a hole's terrain on purpose re-records them (`RECORD_TERRAIN=1`, see the test).
+- **Mountain `heightAt` speed (X20):** the course kit (`src/holes/kit/terrain.js`; since L3 every feature has a precomputed bounding box) skips only terms that add exactly nothing, so heights are bit-identical; `tests/terrain-exact.test.js` compares them with recorded heights. A course designer who changes a hole's terrain on purpose re-records them (`RECORD_TERRAIN=1`, see the test).
 
 ### Acceptance
 - [x] From the same landing speed, an uphill roll is shorter than a downhill roll. *(tests)*
@@ -648,7 +648,7 @@ One signature building per biome, placed **by hand** beyond OB, **looks only**: 
 - **Drawing:** flat-shaded toon (crisp faces, the scene's 3-band ramp, both sides), fogged, vertex colours mix(slot lo, slot hi, w); one instanced draw call **per piece part per hole** (the windmill: body + sails), so at most 5 draw calls (all four buildings: 1,250 triangles). No far version.
 - **Turning sails** ✅ (AP7j, SPEC §9; `src/core/windmills.js`, tests/windmill.test.js): the `sails` part is built about the hub centre (0, 10.7, 2.0 m before size and scale) and turns about the tower's front axis (+z) by its instance matrix, clockwise seen from the front, steady, one turn per `WINDMILL_TURN` s (`?tune=`, default 14, 4–30, 0 = still). Each windmill starts at its own angle (hash of its list place and position). Off screen the sails hold their angle; in view they turn at any distance. Tower, cap and gallery never move. No extra triangles or draw call (matrices updated with the cows', `bigProps.update`).
 - **Scenery trees step aside** (only on a hole with props, after all spots are drawn so the other trees keep their places): none within `BIG_PROPS.treeClear` (3 m) of a footprint, nor in its **sight corridor** toward the tee (as wide as the footprint). Trees **in play** never move (the course designer picks open spots).
-- **Dev proof:** set `test-big-props` (= meadow-day + all big props) with the overlay `src/holes/dev-big-props.js`, used **only** with that set: `?hole=mtn-07&biome=test-big-props` adds one of each beyond mtn-07's open right rough (aim right ▶ from the tee). `window.__golf.bigProps()` gives `{ drawn, skipped, drawCalls, tris, props }`.
+- **Dev proof:** set `test-big-props` (= meadow-day + all big props) with the overlay `src/holes/dev/dev-big-props.js`, used **only** with that set: `?hole=mtn-07&biome=test-big-props` adds one of each beyond mtn-07's open right rough (aim right ▶ from the tee). `window.__golf.bigProps()` gives `{ drawn, skipped, drawCalls, tris, props }`.
 
 #### The cow ✅ (AP7i; the artist's owner-approved spec `docs/art/cow/SPEC.md`, PR #147)
 A big prop like the others (placement, OB + 5 m, the set's `bigProps` list, no collider, no physics, tree clearing), with a pose, a patch layout and a little animation. Shape `src/core/cowShape.js`, rules and motion `src/core/cows.js` (tests/cow.test.js), numbers `config.js` (`COW`, tunables `COW_*`), drawing `src/game/cows.js`.
@@ -675,7 +675,7 @@ A fence is a **line**, looks only (no collider, no physics; beyond OB). Shapes `
 - **Checks:** `validateHole` fails fewer than 2 points, a leg < **1 m**, any leg within **OB + 2 m** of the stakes' box (+ the look's half thickness × the default `FENCE_SCALE`), more than **600 m** of fence per hole. `checkHoleLooks` fails a look the hole's set doesn't offer (a `?biome=` set without it skips it with a console note).
 - **`FENCE_SCALE`** (`?tune=`, default **1.5**, 0.5–2.5): the size **and** the post spacing (rail 800 / rope ~1,620 triangles per 100 m at 1.5). Not re-checked against OB at run time (2 m of margin).
 - **Drawing:** all fences of one look merged into **one static mesh** per hole (1 draw call per look), flat-shaded toon, fogged. Scenery trees stand **1.5 m** off every leg, and none inside a closed fence (a pasture); small props may stay.
-- **Dev proof:** set `test-fences` + overlay `src/holes/dev-fences.js` (`?hole=mtn-07&biome=test-fences`: fences beyond both OB lines incl. a sloped run). `window.__golf.fences()`.
+- **Dev proof:** set `test-fences` + overlay `src/holes/dev/dev-fences.js` (`?hole=mtn-07&biome=test-fences`: fences beyond both OB lines incl. a sloped run). `window.__golf.fences()`.
 
 ### Event props ✅ (AP7g the engine; the artist's owner-approved spec `docs/art/tee-props/SPEC.md`, PR #136)
 Pieces that make a hole feel like **tournament day**, placed by hand at the tee, along the course and behind the green; looks only (no collider, no physics). Shapes `src/core/eventPropShapes.js` (the spec's F1 and T1), rules `src/core/eventProps.js` (tests/event-props.test.js), numbers `config.js` `EVENT_PROPS`, drawing `src/game/eventProps.js`.
@@ -694,7 +694,7 @@ Pieces that make a hole feel like **tournament day**, placed by hand at the tee,
   - `checkHoleLooks`: the set offers the piece.
 - **`EVENT_PROP_SCALE`** (`?tune=`, default **1.3**, 0.5–2): the drawn size; the checks use the default.
 - **Drawing:** one instanced draw call per piece per hole, flat-shaded toon, double-sided, fogged. Scenery trees keep `BIG_PROPS.treeClear` off each footprint and out of its sight corridor to the tee; no small prop under one.
-- **Dev proof:** set `test-event-props` + overlay `src/holes/dev-event-props.js` (`?hole=pl-01&biome=test-event-props`, incl. a bench on pl-01's tee). `window.__golf.eventProps()`.
+- **Dev proof:** set `test-event-props` + overlay `src/holes/dev/dev-event-props.js` (`?hole=pl-01&biome=test-event-props`, incl. a bench on pl-01's tee). `window.__golf.eventProps()`.
 
 ### Sky and backdrop pieces ✅ (AP6a, the artist's notes `docs/art/ap6a-artist-notes.md`)
 Procedural library pieces (no model files). Shapes and colours `src/core/backdrop.js` (tests/backdrop.test.js), numbers `config.js` (`SKY_LOOK`, `HORN_PEAKS_LOOK`, `HAZE_HILLS_LOOK`, `OCEAN_LOOK`, `RIDGE`), builders `src/game/scene.js`. A set picks them like any piece (`sky:`, `backdrop:`); `flatSky` + `roundHills` remain available.
@@ -825,7 +825,7 @@ src/
     esc.js                 ✅ the one HTML escape for strings put into innerHTML
     perf.js                ✅ phone budget check: rate(numbers) → ok / over per item against PERF_BUDGET
     clubs.js               ✅ club table, bag, lieFor (cap + window), pickClub (auto-pick)
-    surfaces.js            ✅ base surface table + getEffectiveSurface(id, hole, weather) + the lie-tune layer
+    surfaces.js            ✅ SURFACE_REGISTRY (L3: each surface's physics + look: ground kind, palette key, striped, minimap ring; BASE_SURFACES, ground.js KINDS and the painter's keys derive from it) + getEffectiveSurface(id, hole, weather) + the lie-tune layer
     terrain.js             ✅ ss, ell, bump, makeTerrain(hole) → { heightAt, gradAt, normalAt, surfaceAt }
     terrainMesh.js         ✅ the terrain mesh with detail by distance (8 m tiles, far ring, crack-free edges, normals)
     swing.js               ✅ meter state machine (incl. missed-click phases) + resolveShot
@@ -862,16 +862,18 @@ src/
     mtn-default.js, proto-default.js, meadow-day.js, alpine-day.js, island-day.js ✅ the real sets
     test-*.js              ✅ dev only: test-models, test-small-props, test-big-props, test-fences, test-event-props, test-alpine-look, test-island-look, test-meadow-look, test-trees, test-island-trees
   holes/
-    hole1.js, hole2.js, hole3.js ✅ the prototype holes pl-01..03
-    trees.js               ✅ inPlayTree (holes 1–2's in-bounds trees)
-    mtn-course.js          ✅ the shared hole builder makeMtnHole(spec) → a lazy hole (Mountain 9 and Buttercup Meadows)
-    mtn-01.js … mtn-09.js  ✅ Mountain 9
-    mdw-course.js          ✅ Buttercup Meadows course kit (meadow-day); mdw-01.js … mdw-09.js its holes
-    sets.js                ✅ HOLES registry (builds nothing at import), DEV_HOLES, SETS (playlists of any length), resolveHole, resolveSet, readyHole
-    lazy.js                ✅ lazyHole(meta, heavy, build): heavy fields built on first read; menus, rounds and rivals read only the light ones
+    kit/                   ✅ the neutral course kit (L3), one import point kit/index.js (the sketch tool imports only it)
+      build.js             ✅ makeCourseHole(spec) → a lazy hole (a biome is required); COURSE_HEAVY
+      terrain.js           ✅ courseTerrain: heightAt / surfaceAt with per-feature bounding-box early-outs (bit-identical)
+      geom.js              ✅ blobs, lines, outlines + the feature boxes (blobBox, ellBox, lineBox, outsideBox)
+      pieces.js, forest.js, intro.js ✅ pine / oak / boulder, the edge clumps + scenery forest, courseIntro
+      lazy.js              ✅ lazyHole(meta, heavy, build): heavy fields built on first read; menus, rounds and rivals read only the light ones
+    meadows/               ✅ Buttercup Meadows: course.js (makeMdwHole, meadow-day, TEE_DRESS), mdw-01.js … mdw-09.js, index.js { id, name, dir, holes }
+    mountain/              ✅ Mountain 9: course.js (makeMtnHole, mtn-default), mtn-01.js … mtn-09.js, index.js
+    prototype/             ✅ pl-01..03 (hole1–3.js), trees.js inPlayTree (holes 1–2's in-bounds trees), index.js
+    dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough) and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set
+    sets.js                ✅ COURSES (one entry per course folder's index), HOLES registry (builds nothing at import), DEV_HOLES, SETS (playlists of any length), resolveHole, resolveSet, readyHole
     scenarios.js           ✅ designer test spots for ?scenario= (each checked when first resolved), DEV_SCENARIOS
-    dev-deep-rough.js      ✅ dev only: fairway / rough / deep rough side by side (?hole=dev-deep-rough)
-    dev-big-props.js, dev-fences.js, dev-event-props.js ✅ dev only: hole-data overlays used only with their test-* set
   game/                    ← Three.js + DOM only. Reads core state, never owns rules.
     main.js                ✅ the app, for the whole visit: renderer, input, debug overlay, menus, pause, frame loop, context-loss notice; starts and ends games, loads hole sessions
     session.js             ✅ one disposable hole (createHoleSession): shot flow, frame, tee off, flyover, pause, dispose() frees everything; its parts share one plain { state, view, warn, marks, shotT } (L2)
