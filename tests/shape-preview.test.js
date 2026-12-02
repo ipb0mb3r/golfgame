@@ -64,7 +64,7 @@ test('BC4: a centre hit shows exactly the aim line, marker and warning of before
 
 test('BC4 never blind: on every hole and scenario, every club, a shaped default shot lands at the marker, stops at the shown end, or is warned', () => {
   let checked = 0, warned = 0;
-  // G2: the fast run checks every spot with a fixed, rotating quarter of its club x impact pairs; FULL=1 checks all
+  // GB2: the fast run checks every spot with a fixed, rotating quarter of its club x impact pairs; FULL=1 checks all
   let k = 0;
   for (const { label, hole, start } of spots()) {
     k++;

@@ -7,7 +7,7 @@ import protoDefault from './proto-default.js';
 import meadowDay from './meadow-day.js';
 import alpineDay from './alpine-day.js';
 import islandDay from './island-day.js';
-// G9 (Gate B scal S7): only the real sets ship with the game. The dev / test sets (?biome=test-…) live in dev-index.js,
+// GB9 (Gate B scal S7): only the real sets ship with the game. The dev / test sets (?biome=test-…) live in dev-index.js,
 // which main.js imports only for a ?biome= link and the tests / tools import directly; it registers them here.
 export const BIOMES = Object.fromEntries([mtnDefault, protoDefault, meadowDay, alpineDay, islandDay].map(b => [b.id, b]));
 const DEV = {};

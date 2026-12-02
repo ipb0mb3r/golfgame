@@ -1,4 +1,4 @@
-// AP7i: the cow (DESIGN §8b "Big props: the cow", the artist's owner-approved spec docs/art/cow/SPEC.md, PR #147).
+// AP7i: the cow (DESIGN §8b "Big props" › "The cow", the artist's owner-approved spec docs/art/cow/SPEC.md, PR #147).
 // Pure (no Three.js, no DOM), tested in tests/cow.test.js. The numbers are the artist's reference geometry
 // (docs/art/cow/pieces.js, look C: the big-head cow with a red strap and a yellow bell), tidied: the same vertices,
 // the same triangles (624: body 240, head 352, tail 32), the same three patch layouts.

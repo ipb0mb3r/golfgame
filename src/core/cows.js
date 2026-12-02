@@ -1,4 +1,4 @@
-// AP7i: the cow's placement rules and its little animation (DESIGN §8b "Big props: the cow", docs/art/cow/SPEC.md
+// AP7i: the cow's placement rules and its little animation (DESIGN §8b "Big props" › "The cow", docs/art/cow/SPEC.md
 // §4 / §5). Pure (no Three.js, no DOM, no Math.random), tested in tests/cow.test.js. A cow is a big prop
 // (`{ id: 'cow', x, z, turn, scale, pose, pattern }` in scenery.bigProps): every big-prop rule holds (core/bigProps.js),
 // plus the ones here. Looks only: no collider, no physics.

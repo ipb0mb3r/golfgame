@@ -1,0 +1,89 @@
+// src/core/config/props.js: Small props, big props, the cow, fences and event props.
+// Part of the tunables, split by concern (L2); src/core/config.js re-exports every file, so import from there.
+// Looks only: no physics, swing or aim code reads these, so a change here never moves the shot baselines.
+
+// AP7c: small props scattered by a biome set's rule (DESIGN §8b "Small props", core/smallProps.js). Looks only:
+// no physics, no effect on the aim line or the warnings. Every number of the scatter and the drawing is here.
+//   surfaces: the ONLY surfaces a prop may stand on, whatever the set's `on` says (never tee, fairway, fringe,
+//     green, sand, water, rock / paths); validateBiomeSet rejects any other id in `on`.
+//   maxPerHa / maxProps: the most a set may ask for (props per hectare) / the most one hole scatters.
+//   cluster: the limits of a pick's `cluster` ({ count, radius }).
+//   margin: m the scatter area reaches beyond the OB box (for props `on: ['ob']`), clipped to the hole's map.
+//   edgeClear: m a prop keeps from any surface it may not stand on (4 samples around it).
+//   teeClear: m around the tee; cupClear: m around the cup (the putting area); greenClear: m from the green and
+//     fringe, checked within greenReach m of the cup (6 samples), so a big green keeps its apron clear.
+//   ballClear: m around the ball (3D) where every prop is hidden (owner: no blind shots; live value
+//     ?tune=PROP_BALL_CLEAR); lineClear: m around the line from the ball to the camera where props are hidden too.
+//   drawDist: m from the camera beyond which no prop is drawn; maxTris: the most small-prop triangles drawn in one
+//     frame (the nearest first), so a dense set never pushes a hole over PERF_BUDGET; moveStep: m the camera or
+//     the ball must move before the drawn props are picked again; turnStep: the camera turn (1 − cos of the angle)
+//     that picks them again; behind: m behind the camera beyond which none is drawn (the cap is spent on what is seen).
+//   scale: per-copy size [from, spread] (seeded, the scatter's own stream; each copy also gets a random turn).
+export const SMALL_PROPS = Object.freeze({
+  seed: 61,
+  surfaces: Object.freeze(['rough', 'ob', 'deepRough']), // the ground a prop may stand on (a pick's `on`; S24: deep rough too)
+  waterEdge: 'waterEdge',                      // AP7d: the extra `on` name of a shore pick (reeds): land beside water (below)
+  maxPerHa: 4000, maxProps: 20000, maxPerTenM: 20,
+  cluster: Object.freeze({ maxCount: 30, maxRadius: 8 }),
+  margin: 30, edgeClear: 0.5, teeClear: 8, cupClear: 14, greenClear: 2.5, greenReach: 45,
+  ballClear: 1.2, lineClear: 0.5,
+  drawDist: 60, maxTris: 10000, moveStep: 0.5, behind: 2, turnStep: 0.05,
+  scale: Object.freeze([0.8, 0.45]),           // a piece without its own range: from, spread (× 0.8–1.25)
+  areaStep: 2,                                 // m, the grid that measures a pick's surfaces (per-pick perHa)
+  // AP7d: the water-edge surface. A shore patch's centre stands on land `reach` m or less outside the water's
+  // edge; `step` m is the grid that finds the shoreline (each boundary point stands for `step` m of it).
+  shore: Object.freeze({ reach: 1, step: 0.5, coarse: 2, land: Object.freeze(['rough', 'ob', 'deepRough']) }),
+  trunkClear: 1,                               // AP7d: m from a tree trunk's edge or an OB stake (nothing stands closer)
+  stakeR: 0.05, sceneryTrunkR: 0.3,            // m: an OB stake's radius; a scenery tree's trunk (its real radius is not stored)
+});
+// AP7e: the big props placed by hand in a hole's scenery.bigProps (DESIGN §8b "Big props", core/bigProps.js). Looks only.
+//   obClear: m a prop's footprint (its piece's radius × scale) must stay outside the OB stakes' box (validation).
+//   drop: the prop stands at the lowest ground under its footprint (never floats; a sunk foot is fine): heightAt is
+//     read at the centre and on rings at these fractions of the footprint radius, `perRing` points each.
+//   maxTris: one piece's triangles (ART_STYLE §5: a big prop ≤ 1,500; tests/big-props.test.js).
+//   treeClear: m beyond a prop's footprint where no scenery tree stands (so none pokes through a roof; only on a hole
+//     with props: the other trees keep their places). Small props keep SMALL_PROPS.trunkClear from the footprint.
+export const BIG_PROPS = Object.freeze({
+  obClear: 5, treeClear: 3,
+  drop: Object.freeze({ rings: Object.freeze([0.5, 1]), perRing: 12 }),
+  maxTris: 1500,
+});
+// AP7i: the cow, a big prop with a pose, a patch layout and a little animation (DESIGN §8b "Big props" › "The cow",
+// docs/art/cow/SPEC.md; core/cowShape.js, core/cows.js). Looks only.
+//   poses / patterns: what a scenery.bigProps cow may say (pose default 'stand', pattern 0..patterns-1, default 0).
+//   maxPerHole: cows on one hole. fenceClear: m a cow's scaled footprint stays from every fence leg (no cow pokes
+//   through a rail). stand / graze: the head's neck pivot (cow space, m) and pitch (rad, + = nose down) per pose
+//   (grazing: the muzzle just above the grass); tailTip: the tail's lean back (rad about x).
+//   Every cow holds still when it is off screen or farther than COW_ANIM_FAR m from the camera.
+//   The speeds and sizes of the moves are tunables (COW_* in TUNABLES).
+export const COW = Object.freeze({
+  poses: Object.freeze(['stand', 'graze']), patterns: 3,
+  maxPerHole: 6, fenceClear: 3,
+  stand: Object.freeze({ pivot: Object.freeze([0, 1.1, 0.6]) }),
+  // grazing: the neck drops 0.22 m (the reference's 0.42 put the muzzle 0.17 m into the grass; 0.22 leaves it 0.026 m
+  // above at the deepest munch, tested) and reaches 0.12 m forward; the head tips down 1.15 rad
+  // On a slope the head is raised (liftStep rad at a time, at most maxLift) until every point of the head lower than
+  // lowBand m (cow space) is `clear` m above the ground under it (core/cows.js cowRestPitch).
+  graze: Object.freeze({ pivot: Object.freeze([0, 1.1 - 0.22, 0.6 + 0.12]), pitch: 1.15, lowBand: 0.3, clear: 0.02, liftStep: 0.02, maxLift: 0.6 }),
+  tailTip: -0.12,
+  liftEase: 0.6,                               // s: the grazing head's sine rise / fall when it lifts
+});
+// AP7f: fences, a line of posts and rails laid along a hole's scenery.fences (DESIGN §8b "Fences", core/fences.js,
+// the artist's owner-approved docs/art/fence/SPEC.md). Looks only: no collider, no physics.
+//   obClear: m every leg (+ the look's scaled half thickness) stays outside the OB stakes' box. minLeg: m, the
+//   shortest leg. maxLength: m of fence per hole (all entries). sink: m each post (and its rails) sits below the
+//   ground at its spot. treeClear: m from a leg where no scenery tree stands. maxTris: one segment (post + span).
+export const FENCES = Object.freeze({ obClear: 2, minLeg: 1, maxLength: 600, sink: 0.1, treeClear: 1.5, maxTris: 100 });
+// AP7g: event props (featherFlag, popupTent), placed by hand near the tee, along the course and behind the green
+// (DESIGN §8b "Event props", core/eventProps.js, docs/art/tee-props/SPEC.md §4 / §6.3). Looks only. All in m;
+// a footprint = the piece's radius × EVENT_PROP_SCALE (default) × the prop's scale, sampled every `step` m
+// (`stepFar` past `farFrom` m of search radius).
+//   teeBox: the footprint stays this far from the tee box. camHalf / camBehind: the tee camera's clear zone, ±camHalf
+//   from the tee's aim line, from camBehind behind the tee to the tee. ahead / teeZone: nothing more than `ahead`
+//   in front of the tee while within `teeZone` of it (and the tee zone for the tent rule). greenClear: from the
+//   green's edge. tentGreen: no tent this close to the green. tentPlay: a tent beyond the tee zone keeps this far
+//   from every in-play surface. scale: the [min, max] a hole may give a prop. maxTris: one piece.
+export const EVENT_PROPS = Object.freeze({
+  teeBox: 1.5, camHalf: 4, camBehind: 12, ahead: 4, teeZone: 15, greenClear: 8, tentGreen: 25, tentPlay: 5,
+  scale: Object.freeze([0.9, 1.15]), step: 0.5, stepFar: 1, farFrom: 10, maxTris: 300,
+});

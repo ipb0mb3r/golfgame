@@ -1,4 +1,4 @@
-// Scripted shots for the course tests (mtn.test.js, meadow.test.js). Moved out of mtn.test.js in Gate B G2: importing a
+// Scripted shots for the course tests (mtn.test.js, meadow.test.js). Moved out of mtn.test.js in Gate B GB2: importing a
 // test file runs its tests too, so meadow.test.js used to run every Mountain 9 test a second time.
 import { createHolePlay } from '../src/core/play.js';
 

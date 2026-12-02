@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sweep } from './rest-sweep.js';
 import { rollFrom, testHole, FULL } from './helpers.js';
-// G2: the fast run sweeps a grid twice as coarse (a quarter of the spots); FULL=1 sweeps the full grid
+// GB2: the fast run sweeps a grid twice as coarse (a quarter of the spots); FULL=1 sweeps the full grid
 const G = FULL ? 1 : 2;
 import { BASE_SURFACES } from '../src/core/surfaces.js';
 import { ROLL_TIMEOUT, STOP_SPEED, STOP_TIME, CRAWL_TIME, CREEP } from '../src/core/config.js';

@@ -1,4 +1,4 @@
-// G3 (Gate B compat B2, Gate A C7): a press on the course canvas that lands on or near a HUD button is a missed
+// GB3 (Gate B compat B2, Gate A C7): a press on the course canvas that lands on or near a HUD button is a missed
 // button tap, not a swing. Pure (no DOM): input.js passes the buttons' boxes (getBoundingClientRect, CSS px).
 import { TOUCH } from './config.js';
 

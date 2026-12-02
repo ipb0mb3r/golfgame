@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { exceptionsByName, v1Name } from '../tests/baseline-lookup.js'; // G6: exceptions by shot name
+import { exceptionsByName, v1Name } from '../tests/baseline-lookup.js'; // GB6: exceptions by shot name
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURE = join(ROOT, 'tests/fixtures/baseline.json');

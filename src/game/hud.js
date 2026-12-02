@@ -49,7 +49,7 @@ export function setupHolePage(hole, round = null, { links = true, green = hole.s
   document.title = round ? `Pocket Links: Hole ${num} of ${round.of}` : `Pocket Links: Hole ${num}`;
   $('holeTitle').textContent = round ? `HOLE ${num}/${round.of} · PAR ${hole.par}` : `HOLE ${num} · PAR ${hole.par}`;
   const it = hole.intro;
-  // G1: the intro texts are the hole file's own markup (code, like the hole itself: <b>, <kbd>, <i>); the values put
+  // GB1: the intro texts are the hole file's own markup (code, like the hole itself: <b>, <kbd>, <i>); the values put
   // into them are escaped
   $('introSub').innerHTML = esc(round ? `Hole ${num} of ${round.of} · ` : `Hole ${num} · `) + it.subtitle.replace('{yards}', esc(yards));
   const gridLine = green === 'grid' ? (it.grid ?? '') : '';
@@ -170,7 +170,7 @@ export function createHud(play) {
 
   function flash(text, sub = '') {
     const m = $('msg');
-    m.textContent = text; // G1: built as text, never HTML (a hole or rival name may reach it one day)
+    m.textContent = text; // GB1: built as text, never HTML (a hole or rival name may reach it one day)
     if (sub) m.append(Object.assign(document.createElement('small'), { textContent: sub }));
     fitFlash(m);
     m.classList.add('show');

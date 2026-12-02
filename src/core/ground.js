@@ -6,7 +6,7 @@
 // No Three.js, no DOM: the game (src/game/coursePainter.js, scene.js) paints and draws from these.
 import { GROUND_LOOK, PAINT_LIMITS } from './config.js';
 
-// G4 (Gate B compat B4): the px per m to paint a hole's course map with: the hole's own `res`, or lower when the map's
+// GB4 (Gate B compat B4): the px per m to paint a hole's course map with: the hole's own `res`, or lower when the map's
 // longer side would go over min(PAINT_LIMITS.maxSide, maxTexture) px (maxTexture = the GPU's MAX_TEXTURE_SIZE; 0 or
 // missing = unknown). → { res, W, H, clamped }.
 export function paintRes(map, res, maxTexture = 0, maxSide = PAINT_LIMITS.maxSide) {

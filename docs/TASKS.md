@@ -201,7 +201,7 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 
 **Gate B backlog (L)** (owner approved, `reviews/B-decisions.md` "Later: backlog")
 - [x] **L1** Trim DESIGN.md (170 KB) / TASKS.md (100 KB) / AGENTS.md "Current state": a short rules digest + module map, history moved out (saves tokens on every agent start) *(docs: history in `docs/HISTORY.md`, done tasks in `docs/TASKS_DONE.md`)*
-- [ ] **L2** Split `createHoleSession` (session.js ~510 lines), a ctx object for scene helpers, split `config.js` by concern. *When: before the next big system (rain, golfers)*
+- [x] **L2** Split `createHoleSession` (session.js ~510 lines), a ctx object for scene helpers, split `config.js` by concern. *When: before the next big system (rain, golfers)* *(Dev: session.js → session.js + sessionScene / sessionCamera / sessionHud / sessionTimers / sessionDebug; scene ctx; src/core/config/ with config.js as the barrel)*
 - [ ] **L3** One folder + index per course; one surface registry; `mtn-course.js` → a neutral course kit with bounding-box early-outs (also speeds up the hole build, the rest of the fast test run, #199 Q3). *When: before the Alpine / Island courses*
 - [ ] **L1b** Move DESIGN §8b's art-engine detail (per-piece triangles, palette slots, shader / animation constants, ~45 KB) to its own reference doc with a short summary per §8b heading (PR #198 note). Cheap docs job.
 - [ ] **L4** Run-time quality ladder (far trees, small props, terrain detail, MSAA / DPR step-down). *When: a hole nears the phone limit again*

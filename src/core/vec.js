@@ -14,7 +14,7 @@ export const dirFromAim = a => v3(Math.sin(a), 0, -Math.cos(a));
 export const rightFromAim = a => v3(Math.cos(a), 0, Math.sin(a));
 export const aimAt = (from, to) => Math.atan2(to.x - from.x, -(to.z - from.z));
 export const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-export const clamp01 = v => clamp(v, 0, 1); // G9 (Gate B maint M8): the one copy (views, trees, backdrop used their own)
-// G9 (maint M9): the golden angle (rad), for sunflower spirals (props.js big-prop rings, the sketch tool's herds)
+export const clamp01 = v => clamp(v, 0, 1); // GB9 (Gate B maint M8): the one copy (views, trees, backdrop used their own)
+// GB9 (maint M9): the golden angle (rad), for sunflower spirals (props.js big-prop rings, the sketch tool's herds)
 export const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 export const degToRad = d => d * (Math.PI / 180); // same rounding as THREE.MathUtils.degToRad

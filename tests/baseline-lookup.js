@@ -1,4 +1,4 @@
-// Gate B G6 (maint M4): match baseline data by shot NAME, never by position, so inserting or reordering a shot can't
+// Gate B GB6 (maint M4): match baseline data by shot NAME, never by position, so inserting or reordering a shot can't
 // shift a recorded result or an exception onto the wrong shot. Shared by tests/baseline*.test.js and tools/baseline.mjs.
 // Not a test file itself.
 import { EXCEPTIONS } from './baseline-exceptions.js';

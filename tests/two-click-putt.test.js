@@ -1,5 +1,5 @@
 // S14 (owner, 2026-11-18): putting is 2 clicks (start, power), with no accuracy phase, and a putt
-// is always struck straight. Full shots and chips keep 3 clicks. DESIGN §3 "Putting: 2 clicks".
+// is always struck straight. Full shots and chips keep 3 clicks. DESIGN §6 "Putting".
 // scriptedSwing runs at METER_SPEED 1: the meter reaches 1 at t = 1 s, the grace window ends at
 // 1 + POWER_GRACE and the marker is back at 0 at t = 2 s (where a putt meter ends).
 import { test } from 'node:test';
