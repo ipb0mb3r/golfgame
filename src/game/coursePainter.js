@@ -2,12 +2,14 @@
 import { createRng } from '../core/rng.js';
 import { parseColour, sceneLight, fullPalette } from '../core/biome.js';
 import { TUNE, GROUND_LOOK } from '../core/config.js';
+import { SURFACE_LOOKS } from '../core/surfaces.js';
 import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, shadowColour } from '../core/ground.js';
 
-// AP5: every colour comes from the hole's biome set (DESIGN §8b): surface → palette key.
+// AP5: every colour comes from the hole's biome set (DESIGN §8b): surface → palette key (L3: from the surface registry,
+// core/surfaces.js look.paint; fairway and green are striped, painted by their own rule below).
 // A surface not listed is painted as rough; the ground outside OB is deepRough.
 // S24: the deepRough SURFACE is the optional key roughDeep (its fallback: the rough, darker), not the OB ground's key.
-const SURFACE_KEYS = { tee: 'tee', fringe: 'fringe', sand: 'sand', water: 'water', ob: 'deepRough', rough: 'rough', rock: 'rock', deepRough: 'roughDeep' };
+export const SURFACE_KEYS = Object.fromEntries(Object.entries(SURFACE_LOOKS).filter(([, l]) => !l.striped).map(([s, l]) => [s, l.paint]));
 // p = the palette as [r, g, b] 0..255 per key
 const GREEN_STYLES = {
   // Diagonal stripes (hole 1): the green's two shades

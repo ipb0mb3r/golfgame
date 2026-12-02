@@ -7,21 +7,37 @@
 // These base values are hole 1's. A hole changes them through `surfaceOverrides`.
 // Frozen: nothing changes the base table at run time (Gate A A5). A hole changes values through
 // `surfaceOverrides`, a ?tune= link through the lie-tune layer below.
-export const BASE_SURFACES = deepFreeze({
-  tee:     { name: 'Tee box', rest: .30, keep: .40, decel: 2.4, maxPower: 1,    sweetScale: 1.2, shape: 1 },
-  fairway: { name: 'Fairway', rest: .30, keep: .42, decel: 2.4, maxPower: 1,    sweetScale: 1,   shape: 1 },
-  fringe:  { name: 'Fringe',  rest: .25, keep: .36, decel: 3.2, maxPower: .95,  sweetScale: 1,   shape: 1 },
-  green:   { name: 'Green',   rest: .22, keep: .32, decel: 0.7, maxPower: 1,    sweetScale: 1.5, shape: 1 }, // S17: faster green, decel 1.1 → 0.7
-  rough:   { name: 'Rough',   rest: .15, keep: .22, decel: 5.5, maxPower: .85,  sweetScale: .7,  shape: .5 },
-  sand:    { name: 'Bunker',  rest: .02, keep: .06, decel: 18,  maxPower: .5,   sweetScale: .4,  shape: .3 },  // S17: harder, .6/.5 → .5/.4
+//
+// L3 (S5): the ONE surface registry. A row is a surface's physics (the values above) plus its `look`; every other
+// per-surface table derives from it (tests/surface-registry.test.js checks each one lists every surface):
+//   look.kind    its drawn ground kind's index (core/ground.js KINDS; the shader's surface mask stores it: never
+//                renumber a kind, a new surface takes the next free index after the drawn-only bands)
+//   look.paint   the palette key it is painted with (core/ground.js KIND_KEYS, game/coursePainter.js SURFACE_KEYS)
+//   look.striped true = painted with its own pattern (fairway mowing stripes, the green's style), `paint` is its main shade
+//   look.ring    the minimap: a tree's or boulder's dot on this surface gets a ring in this palette key (game/hud.js)
+// Adding a surface (snow, mud, ...) = one row here, its palette key in the biome sets (core/biome.js PALETTE_KEYS or
+// OPTIONAL_PALETTE_KEYS) and its ground recipe (config/ground.js GROUND_LOOK.kinds).
+export const SURFACE_REGISTRY = deepFreeze({
+  tee:     { name: 'Tee box', rest: .30, keep: .40, decel: 2.4, maxPower: 1,    sweetScale: 1.2, shape: 1, look: { kind: 3, paint: 'tee' } },
+  fairway: { name: 'Fairway', rest: .30, keep: .42, decel: 2.4, maxPower: 1,    sweetScale: 1,   shape: 1, look: { kind: 2, paint: 'fairwayA', striped: true } },
+  fringe:  { name: 'Fringe',  rest: .25, keep: .36, decel: 3.2, maxPower: .95,  sweetScale: 1,   shape: 1, look: { kind: 4, paint: 'fringe' } },
+  green:   { name: 'Green',   rest: .22, keep: .32, decel: 0.7, maxPower: 1,    sweetScale: 1.5, shape: 1, look: { kind: 5, paint: 'greenA', striped: true } }, // S17: faster green, decel 1.1 → 0.7
+  rough:   { name: 'Rough',   rest: .15, keep: .22, decel: 5.5, maxPower: .85,  sweetScale: .7,  shape: .5, look: { kind: 1, paint: 'rough' } },
+  sand:    { name: 'Bunker',  rest: .02, keep: .06, decel: 18,  maxPower: .5,   sweetScale: .4,  shape: .3, look: { kind: 6, paint: 'sand' } },  // S17: harder, .6/.5 → .5/.4
   // K1: hard ground (a rock outcrop, scree or a cart path): big bounce and a long roll, and a "thin" lie
-  rock:    { name: 'Rock',    rest: .55, keep: .75, decel: 1.8, maxPower: .9,  sweetScale: .8,  shape: .7 },
+  rock:    { name: 'Rock',    rest: .55, keep: .75, decel: 1.8, maxPower: .9,  sweetScale: .8,  shape: .7, look: { kind: 8, paint: 'rock' } },
   // S24 (owner 2026-11-24: "really hard for accuracy and does not go really far with power"): thick, long grass.
   // Owner picked option C (2026-11-24: "player should not land in deep rough"): a punch-out lie; tune with ?tune=deepRough.maxPower:0.35. No club override (the sand wedge's is bunker only).
-  deepRough: { name: 'Deep rough', rest: .08, keep: .12, decel: 9, maxPower: .30, sweetScale: .25, shape: .1 },
-  water:   { name: 'Water', penalty: true },
-  ob:      { name: 'Out of bounds', penalty: true },
+  // Its paint is the optional key roughDeep (palette `deepRough` is the ground beyond OB, an older name); on the
+  // minimap a dot on it is ringed in the rough's colour (X26: minimapTree/rough, minimapRock/rough keep them apart)
+  deepRough: { name: 'Deep rough', rest: .08, keep: .12, decel: 9, maxPower: .30, sweetScale: .25, shape: .1, look: { kind: 12, paint: 'roughDeep', ring: 'rough' } },
+  water:   { name: 'Water', penalty: true, look: { kind: 7, paint: 'water' } },
+  ob:      { name: 'Out of bounds', penalty: true, look: { kind: 0, paint: 'deepRough' } },
 });
+// The physics table: the registry without the looks (the same values, in the same order, as before L3)
+export const BASE_SURFACES = deepFreeze(Object.fromEntries(Object.entries(SURFACE_REGISTRY).map(([id, { look, ...physics }]) => [id, { ...physics }])));
+// The looks alone, by surface id
+export const SURFACE_LOOKS = deepFreeze(Object.fromEntries(Object.entries(SURFACE_REGISTRY).map(([id, r]) => [id, { ...r.look }])));
 
 // The one place that decides a surface's values for a hole and weather.
 // Phase 5 (rain) adds the wetness rules here; with no weather it is base + hole overrides.
