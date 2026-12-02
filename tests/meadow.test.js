@@ -10,8 +10,8 @@ import { sampled } from './helpers.js';
 import { createHolePlay } from '../src/core/play.js';
 
 // The plan: [par, length m, difficulty]
-const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 516, 3], 'mdw-10': [4, 405, 2] };
-const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES §4
+const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 516, 3], 'mdw-10': [4, 405, 2], 'mdw-11': [3, 228, 2] };
+const LENGTH = { 3: [130, 230], 4: [300, 470], 5: [480, 590] }; // HOLE_GUIDELINES §4 (owner rule L24, 2026-12-02)
 
 test('Buttercup Meadows: every hole validates, is dressed in meadow-day, and has its plan par, length and difficulty', () => {
   for (const h of MDW) {
@@ -258,7 +258,7 @@ test('mdw-02: a drive pulled well left of the fairway ends in deep rough; the br
 
 // Owner rule L20 (2026-11-25): deep rough is the layer between the rough and OB (holes redone in the map-study style)
 test('Buttercup Meadows (map-study holes): deep rough lies between the rough and OB on both sides, its width varying', () => {
-  for (const id of ['mdw-01', 'mdw-02', 'mdw-03', 'mdw-04', 'mdw-05', 'mdw-06', 'mdw-07', 'mdw-08', 'mdw-09', 'mdw-10']) {
+  for (const id of ['mdw-01', 'mdw-02', 'mdw-03', 'mdw-04', 'mdw-05', 'mdw-06', 'mdw-07', 'mdw-08', 'mdw-09', 'mdw-10', 'mdw-11']) {
     const h = HOLES[id], widths = { left: [], right: [] };
     for (let z = -40; z >= -260; z -= 10) {
       for (const [side, dir] of [['left', -1], ['right', 1]]) {

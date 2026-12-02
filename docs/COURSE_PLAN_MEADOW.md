@@ -40,7 +40,7 @@
 
 ## Checks against the guidelines
 - **Par 36:** 2 par 3s (3, 6), 5 par 4s (1, 2, 5, 7, 8), 2 par 5s (4, 9). No par 3 at hole 1 or 9.
-- **Lengths** inside the ranges (par 3 120–210 m, par 4 285–440 m, par 5 460–550 m). Par 5s are reachable in two only on the hero line.
+- **Lengths** inside the ranges (par 3 120–210 m, par 4 285–440 m, par 5 460–550 m; raised for the back nine by owner rule L24: par 3 130–230, par 4 300–470, par 5 480–590). Par 5s are reachable in two only on the hero line.
 - **Pacing:** 1–3 gentle and fairly flat (diff. 1), 4–6 introduce hills and water (2), 7 the first test (3), 8 a breather (2), 9 the front-nine finale (3). No two jumps in a row.
 - **Shapes:** straight (1), curve left (2, 9), dogleg right (5), uphill short par 4 (8), side-slope hole (7). Directions rotate N, E, S, W.
 - **Water** only from hole 4, always on the hero side with a dry way around (4, 5, 6, 9). No forced carries.
@@ -78,6 +78,7 @@ table above differs, this is what exists.
 | # | Par, length | As built |
 |---|---|---|
 | 10 | 4, 405 m, diff. 2 | Owner's sketch file (2026-12-02). Drive out to the right to a fat landing zone starting about 160 m out, two bunkers on its left edge; the fairway swings back left and wiggles up to a bean green, a big bunker short left by the cup in the left lobe. The landing zone sits in a shallow dip, the second leg rises to a low crest and falls into a swale short of the green (owner's arrows, kept gentle so the green stays in view). Tournament tee (tent, two flags, bench). Owner: cows close to the tee on the left on a small hill, not hidden by trees: a fenced pasture with 3 cows on a small hill about 58 m left of the line and 165 m out (cows must stay outside the OB box + 5 m, and the box keeps 40 m round the green; owner, PR #208: moved forward so they are almost in the tee view, about 29° off the aim), no trees in between (`land.open`). |
+| 11 | 3, 228 m, diff. 2 | Owner's sketch file (2026-12-02), at its full length (owner rule L24 raised the par 3 limit to 230 m; a first build squeezed it to 205 m). A carry over a strip of deep rough in front of the tee, a fairway short of the green, two big bunkers across the green's front with a narrow gap, a pot bunker back right, a bean green up on a gentle rise (about 2 m) with a back lobe, three oaks. Owner: "players can get to the green on the first shot, but barely": a full 3 Wood stops on the front fringe, a Driver needs about 90 % power or more; less finishes in the front sand. Safe: lay up on the fairway, pitch up over the sand. A bench at the tee. |
 
 ## Ideas kept for later holes (owner, 2026-11-27: "keep the other ideas, I like them")
 Offered for hole 7 next to the chosen option A (the hillside); the owner wants them used on a later hole (e.g. the back nine).

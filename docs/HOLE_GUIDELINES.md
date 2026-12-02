@@ -37,9 +37,10 @@ Follow a hard hole with a breather. Never put two big difficulty jumps in a row.
 - **Two routes on every hole**, both visible from the tee: a safe line (longer, forgiving) and a hero line (shorter or a better angle, risky). On holes 1–2 the hero line can be simple.
 - **Proportional punishment:** a small miss costs a little; water and OB sit mainly on the hero line, never in the middle of the safe line. A missed hero shot leaves a recovery shot more often than a penalty drop. No hazard every player must cross unless the carry is short; island greens or forced carries at most once per course.
 - **No holes that are too long.** Guide lengths (tee to cup, along the playing line), about 10% longer since playtest 1 (owner, 2026-11-18: "a little bit longer overall, not too much"):
-  - par 3: 120–210 m
-  - par 4: 285–440 m (a short, drivable par 4 may go down to 260 m)
-  - par 5: 460–550 m
+  - par 3: 130–230 m
+  - par 4: 300–470 m (a short, drivable par 4 may go down to 270 m)
+  - par 5: 480–590 m
+  - Raised on 2026-12-02 (owner rule L24, GENRE_NOTES §6d: "hitting full power is fairly easy in our game"; was par 3 120–210, par 4 285–440 / 260, par 5 460–550). In the game a full 3 Wood goes about 212 m and a full Driver about 275 m with its roll.
   - A normal player must be able to reach par with good, not perfect, shots.
 - **The default tee shot never ends in a penalty** (S21): it aims straight along the tee's facing (down −z, or toward `teeFacing` when the tee box is turned) at the club's carry, and may end in the rough, a bunker or under trees, but never in water or OB (`validateHole` checks the shot that finishes at the aim point; a full swing may run long into trouble). Where straight down −z finds a penalty, set `teeFacing` (mtn-07). `aimTarget` (optional) sits out of penalty surfaces.
 - **A ball must never get stuck.** No pockets it can't be played out of; a deep bunker can always be escaped with the sand wedge; check rest spots on steep slopes, cliffs and against rocks.
