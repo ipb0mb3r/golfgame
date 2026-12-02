@@ -8,7 +8,9 @@
 // Back nine (owner, 2026-12-02): slightly harder than the front nine, still easy as a first course.
 // Props (owner): tournament tee dressing; a fenced pasture with 3 cows on a small hill left of the tee, with no trees
 // in front of it. Cows must stand outside the OB box grown by 5 m (and the box keeps 40 m around the green), so the
-// pasture sits about 55 m left of the tee line instead of the sketch's 20 m.
+// pasture sits about 58 m left of the tee line instead of the sketch's 20 m. Owner (PR #208): "bring the cows a bit
+// more forward so that we can almost see them from the tee box": moved up the hole to about 165 m out, so they are
+// about 29° off the tee's aim instead of about 48° (in view in landscape, a small turn left in portrait).
 import { makeMdwHole, mdwIntro, TEE_DRESS } from './course.js';
 
 const TEE = { x: 0, z: 0 };
@@ -28,7 +30,7 @@ export default makeMdwHole({
   hills: [
     { x: 36, z: -208, r: 34, h: -0.4 },  // the landing zone sits in a shallow dip (owner's arrow: falls back toward it; deeper breaks BC4)
     { x: 22, z: -305, r: 30, h: 0.6 },   // the low crest of the second leg (owner's arrows: falls both ways)
-    { x: -70, z: -92, r: 24, h: 5 },     // the pasture's small hill left of the tee, beyond OB
+    { x: -68, z: -168, r: 24, h: 5 },    // the pasture's small hill left of the drive, beyond OB
     { x: 100, z: -200, r: 30, h: 3 },    // a bank beyond the right rough
     { x: 10, z: -366, r: 14, h: -0.8 },  // a soft swale short of the green: the ground falls into it from the crest (owner's arrow)
   ],
@@ -41,7 +43,9 @@ export default makeMdwHole({
   land: { pts: [[-1.2, 13], [-12.4, 7.4], [-14.2, -17.3], [-4.3, -80.5], [-16.7, -115.8], [1.2, -177.1], [-5, -201.9], [0, -236.5], [-14.2, -294.7], [-34.7, -369], [-29.7, -409.9], [0, -428.5], [27.9, -422.9], [46.4, -389.5], [44.6, -361], [49.5, -297.8], [71.2, -227.9], [70, -157.3], [44.6, -88.5], [26.6, -45.8], [19, -2], [11.8, 11.1]],
     deepBand: { w: 8, wob: 0.75, seed: 101 },
     // the view (owner): no tree between the tee and the pasture with its cows
-    open: [{ cx: -38, cz: -78, rx: 40, rz: 42, wob: 0.06, seed: 10 }] },
+    // (a corridor from the tee out to the pasture)
+    open: [{ cx: -14, cz: -45, rx: 16, rz: 28, wob: 0.06, seed: 10 }, { cx: -32, cz: -98, rx: 22, rz: 34, wob: 0.06, seed: 11 },
+      { cx: -58, cz: -160, rx: 32, rz: 44, wob: 0.06, seed: 12 }] },
   // the sketch's fairway: a fat landing zone on the right, then back left and up to the green
   fairwayShapes: [{ pts: [[17.3, -383.9], [28.5, -357.3], [27.9, -335.6], [35.3, -316.4], [34.1, -290.4], [52.6, -234.7], [52.6, -210.5], [44, -172.8], [39, -162.2], [28.5, -156], [18.6, -157.3], [11.1, -164.7], [12.4, -177.7], [28.5, -209.3], [29.7, -229.7], [24.8, -243.3], [1.9, -264.4], [8.7, -300.3], [-8, -322], [6.2, -346.1], [0.6, -380.2], [11.1, -378.9]] }],
   bunkers: [
@@ -58,12 +62,12 @@ export default makeMdwHole({
     // tournament tee (owner): the tent, two feather flags and a bench (the right-front flag would stand in front of the
     // tee, which faces right here, so the back flag instead)
     eventProps: [TEE_DRESS.tent, TEE_DRESS.flagL, TEE_DRESS.flagBack, TEE_DRESS.bench],
-    // the pasture on its small hill left of the tee (a closed fence = a pasture); 3 cows (phone budget)
-    fences: [{ id: 'railFence', points: [[-54, -66], [-54, -112], [-78, -122], [-94, -96], [-82, -66], [-54, -66]] }],
+    // the pasture on its small hill left of the drive (a closed fence = a pasture); 3 cows (phone budget)
+    fences: [{ id: 'railFence', points: [[-51, -140], [-51, -195], [-75, -202], [-88, -175], [-78, -140], [-51, -140]] }],
     bigProps: [
-      { id: 'cow', x: -63, z: -80, turn: 0.9, pose: 'graze', pattern: 0 },
-      { id: 'cow', x: -72, z: -100, turn: 1.6, pose: 'stand', pattern: 1 },
-      { id: 'cow', x: -80, z: -84, turn: 0.4, pose: 'graze', pattern: 2, scale: 0.95 },
+      { id: 'cow', x: -58, z: -158, turn: 0.9, pose: 'graze', pattern: 0 },
+      { id: 'cow', x: -64, z: -180, turn: 1.6, pose: 'stand', pattern: 1 },
+      { id: 'cow', x: -73, z: -166, turn: 0.4, pose: 'graze', pattern: 2, scale: 0.95 },
     ],
   },
   intro: mdwIntro({
