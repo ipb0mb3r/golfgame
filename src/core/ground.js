@@ -5,6 +5,7 @@
 // set; the patterns here are greyscale multipliers. Looks only: the physics surfaces never change.
 // No Three.js, no DOM: the game (src/game/coursePainter.js, scene.js) paints and draws from these.
 import { GROUND_LOOK, PAINT_LIMITS } from './config.js';
+import { SURFACE_LOOKS } from './surfaces.js';
 
 // GB4 (Gate B compat B4): the px per m to paint a hole's course map with: the hole's own `res`, or lower when the map's
 // longer side would go over min(PAINT_LIMITS.maxSide, maxTexture) px (maxTexture = the GPU's MAX_TEXTURE_SIZE; 0 or
@@ -19,15 +20,19 @@ export function paintRes(map, res, maxTexture = 0, maxSide = PAINT_LIMITS.maxSid
 // The ground detail level (?tune=GROUND_DETAIL): 0 = the flat look of before AP6, 1 = low, 2 = full
 export const groundLevel = v => Math.max(0, Math.min(2, Math.round(Number(v) || 0)));
 
-// The drawn ground kinds: the physics surfaces (`ob` = beyond the stakes) plus the drawn-only bands.
+// The drawn ground kinds: the physics surfaces (`ob` = beyond the stakes) plus the drawn-only bands, each at the
+// index the surface registry gives it (core/surfaces.js SURFACE_REGISTRY look.kind; the shader's mask stores it).
 // S24: deepRough is added last, so every older kind keeps its index.
-export const KINDS = Object.freeze(['ob', 'rough', 'fairway', 'tee', 'fringe', 'green', 'sand', 'water', 'rock', 'edge', 'lip', 'bank', 'deepRough']);
+// The drawn-only bands (no physics surface): their kind index and palette key
+export const BANDS = Object.freeze({ edge: Object.freeze({ kind: 9, paint: 'edge' }), lip: Object.freeze({ kind: 10, paint: 'lip' }), bank: Object.freeze({ kind: 11, paint: 'bank' }) });
+const DRAWN = { ...SURFACE_LOOKS, ...BANDS };
+export const KINDS = Object.freeze(Object.keys(DRAWN).sort((a, b) => DRAWN[a].kind - DRAWN[b].kind));
+KINDS.forEach((k, i) => { if (DRAWN[k].kind !== i) throw new Error(`ground kinds: "${k}" has index ${DRAWN[k].kind}, expected ${i} (indices are 0..${KINDS.length - 1}, each once)`); });
 export const KIND = Object.freeze(Object.fromEntries(KINDS.map((k, i) => [k, i])));
 // physics surface → drawn kind (any other surface is drawn as rough, as before AP6)
 export const kindOf = s => KIND[s] ?? KIND.rough;
 // drawn kind → palette key (fairway / green take their stripe or grid colours apart)
-export const KIND_KEYS = Object.freeze({ ob: 'deepRough', rough: 'rough', fairway: 'fairwayA', tee: 'tee', fringe: 'fringe', green: 'greenA',
-  sand: 'sand', water: 'water', rock: 'rock', edge: 'edge', lip: 'lip', bank: 'bank', deepRough: 'roughDeep' }); // S24: the surface's own key (palette `deepRough` is the ground beyond OB)
+export const KIND_KEYS = Object.freeze(Object.fromEntries(KINDS.map(k => [k, DRAWN[k].paint])));
 
 // ---- noise (the recipe's, deterministic; `seed` shifts the hash) ----
 const fract = v => v - Math.floor(v);

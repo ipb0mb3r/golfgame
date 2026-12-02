@@ -8,6 +8,7 @@ import { flagColour, minimapColours, holeTreeLooks } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
 import { shoreMapColour } from '../core/backdrop.js';
 import { esc } from '../core/esc.js';
+import { SURFACE_LOOKS } from '../core/surfaces.js';
 
 const $ = id => document.getElementById(id);
 export const yd = m => Math.round(m * M2Y);
@@ -320,8 +321,10 @@ export function createMinimap(hole, courseCanvas, cup, obstacles, biome, shore =
     bctx.fillStyle = o.type === 'tree' ? colours.trees[looks.get(o)] : colours.rock;
     bctx.beginPath(); bctx.arc(px, pz, r, 0, 7); bctx.fill();
     // S24: on deep rough (darker than the rough) a tree's or boulder's dot gets a thin ring in the rough's colour,
-    // which the minimap rules already keep apart from it (X26: minimapTree/rough, minimapRock/rough)
-    if (hole.surfaceAt?.(o.x, o.z) === 'deepRough') { bctx.strokeStyle = biome.palette.rough; bctx.lineWidth = 1.5; bctx.stroke(); }
+    // which the minimap rules already keep apart from it (X26: minimapTree/rough, minimapRock/rough). L3: the ring's
+    // palette key is the surface registry's look.ring (core/surfaces.js)
+    const ring = hole.surfaceAt ? SURFACE_LOOKS[hole.surfaceAt(o.x, o.z)]?.ring : undefined;
+    if (ring) { bctx.strokeStyle = biome.palette[ring]; bctx.lineWidth = 1.5; bctx.stroke(); }
   }
   // marks = play.aimMarks() (S22): for a full shot the line ends in a triangle, with ticks at 25/50/75%
   return function draw(ball, target, warn = null, marks = null) {

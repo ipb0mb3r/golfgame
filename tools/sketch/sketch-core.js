@@ -5,8 +5,8 @@
 //   marker = { role, piece (a library piece id, or null = "designer picks"), x, z, turn?, scale?, s? (tree), count? (animals), r? (clump) }
 //   file (exported)      = docs/course/SKETCH_FORMAT.md, field names as in the hole kit (docs/course/HANDBOOK.md §2)
 // Axes as in the game: x right, z toward the tee, holes play toward −z, metres.
-import { smoothClosed, blobR, pine } from '../../src/holes/mtn-course.js';
-import { oak } from '../../src/holes/mdw-course.js';
+// L3 (M5): the course kit's one stable import point (tests/sketch.test.js checks this file imports no course file)
+import { smoothClosed, blobR, pine, oak } from '../../src/holes/kit/index.js';
 import { BIOMES } from '../../src/biomes/index.js';
 import { LIBRARY } from '../../src/biomes/library.js';
 import { pickId, fullPalette } from '../../src/core/biome.js';
@@ -18,7 +18,7 @@ import { BASE_SURFACES } from '../../src/core/surfaces.js';
 
 export const FORMAT = 'pocket-links-sketch';
 export const VERSION = 2; // CS1b: v2 = generic markers by role (v1 = trees + the Meadow big props); fromFile still reads v1
-// Chaikin rounds the hole kit uses for land and fairwayShapes (smoothClosed's default, mtn-course.js)
+// Chaikin rounds the hole kit uses for land and fairwayShapes (smoothClosed's default, src/holes/kit/geom.js)
 export const ROUNDS = 4;
 
 // The pens. closed = an outline (rounded like the game), else an open polyline. single = one per hole.
@@ -534,24 +534,23 @@ export function canonical(sk) {
 }
 
 // ---- reading a hole file's source definition (used by hole-load.js in the browser and by the tests) ----
-// A hole file is `export default makeMdwHole({ ...spec })`. To get the spec itself (the built hole forgets land and
-// fairwayShapes), its imports are pointed at absolute URLs and the course kit at a shim whose make*Hole returns
-// the spec. Only import specifiers change; the file is not otherwise touched.
-export const KIT_FILES = ['mtn-course.js', 'mdw-course.js'];
-export function rewriteHoleSource(src, holeUrl, shims) {
+// A hole file is `export default makeMdwHole({ ...spec })` (src/holes/<course>/<id>.js), and its course file
+// (src/holes/<course>/course.js) wraps the kit's makeCourseHole with the course's biome. To get the spec itself (the
+// built hole forgets land and fairwayShapes), the hole's and the course file's imports are pointed at absolute URLs
+// and the kit (src/holes/kit/index.js) at a shim whose makeCourseHole returns the spec. Any course folder works the
+// same way. Only import specifiers change; the files are not otherwise touched.
+export const KIT_INDEX = 'kit/index.js'; // relative to src/holes/
+// shims: { absolute URL of a module → the URL to import instead }
+export function rewriteHoleSource(src, fileUrl, shims) {
   return src.replace(/(\bfrom\s*)(['"])(\.{1,2}\/[^'"]+)\2/g, (m, pre, q, spec) => {
-    const abs = new URL(spec, holeUrl).href;
-    const file = abs.split('/').pop();
-    return `${pre}${JSON.stringify(shims[file] ?? abs)}`;
+    const abs = new URL(spec, fileUrl).href;
+    return `${pre}${JSON.stringify(shims[abs] ?? abs)}`;
   });
 }
-// The shim modules' source: the real kit, with make*Hole returning { __sketchSpec: spec }
-export function kitShimSource(file, realUrl) {
+// The kit shim's source: the real kit, with makeCourseHole returning { __sketchSpec: spec }
+export function kitShimSource(realUrl) {
   const u = JSON.stringify(realUrl);
-  if (file === 'mdw-course.js') {
-    return `export * from ${u};\nimport { MDW_BIOME } from ${u};\nexport const makeMdwHole = spec => ({ __sketchSpec: { biome: MDW_BIOME, ...spec } });\n`;
-  }
-  return `export * from ${u};\nexport const makeMtnHole = spec => ({ __sketchSpec: spec });\n`;
+  return `export * from ${u};\nexport const makeCourseHole = spec => ({ __sketchSpec: spec });\n`;
 }
 
 // ---- CS1c: the background picture (placement only; the image itself never leaves the browser tab) ----

@@ -13,7 +13,7 @@ import { fenceShape, FENCE_PIECES } from '../src/core/fenceShapes.js';
 import { fencesFormatError, fencesError, fencesSetError, fenceLength, postSpots, layFence, fencesClear, segmentToBox } from '../src/core/fences.js';
 import { parseTune } from '../src/core/tune.js';
 import { HOLES, readyHole, checkHoleLooks } from '../src/holes/sets.js';
-import { DEV_FENCES, DEV_FENCES_SET, holeFences } from '../src/holes/dev-fences.js';
+import { DEV_FENCES, DEV_FENCES_SET, holeFences } from '../src/holes/dev/dev-fences.js';
 import { FENCES as REF } from '../docs/art/fence/pieces.js';
 
 const mtn07 = readyHole(HOLES['mtn-07']);

@@ -4,7 +4,7 @@
 // `lie` is what the ball should sit on; tests/scenarios.test.js checks it, so a hole edit that
 // moves a bunker can't silently break a scenario.
 import { HOLES, DEV_HOLES } from './sets.js';
-import { DEV_DEEP_ROUGH_ID, DEV_DEEP_ROUGH_SPOTS } from './dev-deep-rough.js';
+import { DEV_DEEP_ROUGH_ID, DEV_DEEP_ROUGH_SPOTS } from './dev/dev-deep-rough.js';
 import { validateScenario } from '../core/validate.js';
 
 export const SCENARIOS = {

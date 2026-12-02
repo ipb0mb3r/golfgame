@@ -1,5 +1,5 @@
 // AP7f: the fences of a hole (DESIGN §8b "Fences"). The list is the hole's scenery.fences (plus the dev overlay with
-// ?biome=test-fences, src/holes/dev-fences.js); only the looks the drawn set offers are drawn (a ?biome= override to
+// ?biome=test-fences, src/holes/dev/dev-fences.js); only the looks the drawn set offers are drawn (a ?biome= override to
 // a set without one skips it, with a console note). Each fence is laid on the drawn ground at FENCE_SCALE
 // (core/fences.js layFence: posts sunk, rails sheared to the slope); all fences of one look are merged into ONE static
 // mesh (one draw call per look per hole). Flat-shaded toon, fogged. Looks only: no collider, no physics. Everything is

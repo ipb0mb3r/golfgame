@@ -5,11 +5,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HOLES, SETS, MTN, resolveSet, getHole, readyHole } from '../src/holes/sets.js';
 import { SCENARIOS, resolveScenario } from '../src/holes/scenarios.js';
-import { lazyHole, isBuilt, buildHole } from '../src/holes/lazy.js';
+import { lazyHole, isBuilt, buildHole } from '../src/holes/kit/lazy.js';
 import { soloCourses, aiCourses, practiceItems } from '../src/core/menu.js';
 import { createRound } from '../src/core/round.js';
 import { validateHole } from '../src/core/validate.js';
-import { makeMtnHole } from '../src/holes/mtn-course.js';
+import { makeMtnHole } from '../src/holes/mountain/course.js';
 
 const built = () => MTN.filter(isBuilt).map(h => h.id);
 

@@ -1,5 +1,5 @@
 // AP7e: the hand-placed big props of a hole (DESIGN §8b "Big props"): windmill, chalets, beach hut, beyond OB only.
-// The list is the hole's scenery.bigProps (plus the dev overlay with ?biome=test-big-props, src/holes/dev-big-props.js);
+// The list is the hole's scenery.bigProps (plus the dev overlay with ?biome=test-big-props, src/holes/dev/dev-big-props.js);
 // only the pieces the drawn set offers are drawn (a ?biome= override to a set without one skips it, with a console
 // note). Each stands at the lowest ground under its footprint (core/bigProps.js placeBigProps). Flat-shaded toon,
 // fogged, one instanced draw call per piece part (the windmill's sails are their own part). Looks only: no collider,

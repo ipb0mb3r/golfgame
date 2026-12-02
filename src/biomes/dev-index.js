@@ -13,7 +13,7 @@ import testTrees from './test-trees.js';
 import testIslandTrees from './test-island-trees.js';
 // AP7c: dev only, the small-prop scatter (?biome=test-small-props)
 import testSmallProps from './test-small-props.js';
-// AP7e: dev only, the four big props (?hole=mtn-07&biome=test-big-props, with the overlay src/holes/dev-big-props.js)
+// AP7e: dev only, the four big props (?hole=mtn-07&biome=test-big-props, with the overlay src/holes/dev/dev-big-props.js)
 import testBigProps from './test-big-props.js';
 // AP7f / AP7g: dev only, fences (?hole=mtn-07&biome=test-fences) and event props (?hole=pl-01&biome=test-event-props)
 import testFences from './test-fences.js';

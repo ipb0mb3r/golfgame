@@ -112,7 +112,7 @@ test('Buttercup Meadows bunkers touch play: each one borders the fairway, the fr
 
 // Owner (2026-11-24): bunkers and rough patches can overlap a lot of things, but never the green.
 test('Buttercup Meadows: no bunker or rough patch covers any part of the green', async () => {
-  const { blobR } = await import('../src/holes/mtn-course.js');
+  const { blobR } = await import('../src/holes/mountain/course.js');
   for (const h of MDW) {
     const G = h.features.green;
     for (const b of [...h.features.bunkers, ...(h.features.roughs ?? [])]) {

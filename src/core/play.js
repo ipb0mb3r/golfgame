@@ -286,7 +286,7 @@ export function createHolePlay(hole, { seed = 1, handed = TUNE.BC_LEFTY >= 0.5 ?
     return full && { ...full, at: 'full' };
   }
   // The K4 check of BOTH the full-power arc and the ⚑ arc (PM on PR #33; the player's warning until
-  // X14). Not shown to the player any more; the mountain course's tree thinning (holes/mtn-course.js)
+  // X14). Not shown to the player any more; the mountain course's tree thinning (holes/kit/forest.js)
   // still builds its holes with it, so their trees stay where they are. Returns null, or the nearer hit
   // with `at`: 'pin' (only the ⚑ shot hits), 'full' (only the full-power shot) or 'both'.
   function treeCheck(i = p.clubIdx, a = p.aim) {

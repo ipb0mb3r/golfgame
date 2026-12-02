@@ -16,7 +16,7 @@ import { eventPropsFormatError } from '../src/core/eventProps.js';
 import { fencesClear, fencesError } from '../src/core/fences.js';
 import { validateHole } from '../src/core/validate.js';
 import { HOLES, checkHoleLooks } from '../src/holes/sets.js';
-import { DEV_BIG_PROPS, DEV_BIG_PROPS_FENCES, DEV_BIG_PROPS_SET, devBigPropsFences } from '../src/holes/dev-big-props.js';
+import { DEV_BIG_PROPS, DEV_BIG_PROPS_FENCES, DEV_BIG_PROPS_SET, devBigPropsFences } from '../src/holes/dev/dev-big-props.js';
 
 const ys = p => p.positions.filter((_, i) => i % 3 === 1);
 const refGroup = (parts, g) => parts.filter(p => p.group === g);

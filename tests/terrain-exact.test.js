@@ -1,4 +1,6 @@
 // X20: the faster Mountain 9 heightAt must give exactly the heights it gave before (DESIGN §5).
+// L3: and surfaceAt the same surfaces (`surf`: a hash of the surface name on the same dense grid, recorded on main
+// a03b18b before the course kit's bounding-box early-outs).
 // tests/fixtures/terrain-heights.json was recorded from the old heightAt (main 29ebbf3, before X20):
 //   - `pts`: the exact height at 500 seeded points per hole (the map, the scenery around it, and
 //     the bunkers, ponds, rocks, creek, green and tee, where the speed-ups skip work), and
@@ -42,9 +44,20 @@ function denseHash(hole) {
   for (let z = m.z0 - 360; z <= m.z1 + 200; z += 7.3) for (let x = m.x0 - 300; x <= m.x1 + 300; x += 7.3) mix(hole.heightAt(x, z));
   return { hash: (h >>> 0).toString(16), n };
 }
+// L3: the same for surfaceAt (FNV-1a over the characters of each surface name, on the dense map grid)
+function surfaceHash(hole) {
+  const m = hole.map;
+  let h = 0x811c9dc5;
+  for (let z = m.z0; z <= m.z1; z += 0.613) for (let x = m.x0; x <= m.x1; x += 0.613) {
+    const s = hole.surfaceAt(x, z);
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+    h = Math.imul(h ^ 124, 0x01000193); // a separator
+  }
+  return (h >>> 0).toString(16);
+}
 
 const record = () => Object.fromEntries(Object.values(HOLES).map(h => [h.id, {
-  pts: samplePoints(h).map(([x, z]) => h.heightAt(x, z)), ...denseHash(h),
+  pts: samplePoints(h).map(([x, z]) => h.heightAt(x, z)), ...denseHash(h), surf: surfaceHash(h),
 }]));
 
 if (process.env.RECORD_TERRAIN) {
@@ -68,5 +81,6 @@ for (const [i, hole] of Object.values(HOLES).entries()) {
     assert.ok(worst <= 1e-9, `${hole.id}: up to ${worst} m off at ${at}`);
     assert.equal(diff, 0, `${hole.id}: ${diff} of ${pts.length} points differ (largest ${worst} m)`);
     assert.deepEqual(denseHash(hole), { hash: ref.hash, n: ref.n }, `${hole.id}: the dense grid of heights changed`);
+    assert.equal(surfaceHash(hole), ref.surf, `${hole.id}: the dense grid of surfaces changed`);
   });
 }

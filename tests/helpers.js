@@ -59,7 +59,7 @@ export const sampled = (i, every, phase = 0) => FULL || (i + phase) % every === 
 export const fullOnly = FULL ? {} : { skip: 'full suite only: FULL=1 node --test' };
 // Options for the i-th of a list of per-hole tests: runs when sampled(i, every, phase), else full suite only
 export const sampleTest = (i, every, phase = 0) => (sampled(i, every, phase) ? {} : fullOnly);
-// GB2: building a hole's data (its first heavy read, src/holes/lazy.js) costs ~0.2-0.5 s, once per test file, so a
+// GB2: building a hole's data (its first heavy read, src/holes/kit/lazy.js) costs ~0.2-0.5 s, once per test file, so a
 // fast-run sweep that only visits some holes saves that time. sampledHole(id) keeps every 3rd hole of HOLES (in the
 // sets.js order: pl-01, mtn-01, mtn-04, mtn-07, mdw-01, mdw-04, mdw-07) and every hole with FULL=1; a sweep over
 // scenarios keeps those whose hole is kept, so the fast run builds only those holes.

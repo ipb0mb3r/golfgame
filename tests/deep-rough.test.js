@@ -16,8 +16,8 @@ import { FIXTURE_MEADOW } from './fixtures/fixture-meadow.js';
 import { LIBRARY } from '../src/biomes/library.js';
 import { HOLES, DEV_HOLES, getHole, checkHoleLooks, SETS } from '../src/holes/sets.js';
 import { SCENARIOS, DEV_SCENARIOS, resolveScenario } from '../src/holes/scenarios.js';
-import { makeMtnHole } from '../src/holes/mtn-course.js';
-import { DEV_DEEP_ROUGH_ID } from '../src/holes/dev-deep-rough.js';
+import { makeMtnHole } from '../src/holes/mountain/course.js';
+import { DEV_DEEP_ROUGH_ID } from '../src/holes/dev/dev-deep-rough.js';
 
 afterEach(() => resetAllTunables());
 const near = (a, b, tol) => Math.abs(a - b) <= tol;

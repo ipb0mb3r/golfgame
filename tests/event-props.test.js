@@ -13,7 +13,7 @@ import { eventPropShape, EVENT_PROP_PIECES } from '../src/core/eventPropShapes.j
 import { eventPropsFormatError, eventPropsError, eventPropsSetError, eventFootprint, fromTee, teeAim, scaleEventProps, placeEventProps, eventPropsClear, surfaceNear } from '../src/core/eventProps.js';
 import { parseTune } from '../src/core/tune.js';
 import { HOLES, readyHole, checkHoleLooks } from '../src/holes/sets.js';
-import { DEV_EVENT_PROPS, DEV_EVENT_PROPS_SET, holeEventProps } from '../src/holes/dev-event-props.js';
+import { DEV_EVENT_PROPS, DEV_EVENT_PROPS_SET, holeEventProps } from '../src/holes/dev/dev-event-props.js';
 import { PIECES as REF } from '../docs/art/tee-props/pieces.js';
 
 // pl-01: tee (0, 0), tee box |x| < 3.5, |z| < 4, plays toward −z, rough to OB at |x| > 55, fairway z −22…−136,

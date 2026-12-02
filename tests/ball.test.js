@@ -4,8 +4,8 @@ import { testHole, rollFrom } from './helpers.js';
 import { createHolePlay } from '../src/core/play.js';
 import { BASE_SURFACES } from '../src/core/surfaces.js';
 import { STATIC, ROLL_G, CUP_R } from '../src/core/config.js';
-import hole1 from '../src/holes/hole1.js';
-import hole2 from '../src/holes/hole2.js';
+import hole1 from '../src/holes/prototype/hole1.js';
+import hole2 from '../src/holes/prototype/hole2.js';
 
 const ROLLING = ['tee', 'fairway', 'fringe', 'green', 'rough', 'sand'];
 
