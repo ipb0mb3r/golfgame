@@ -2,7 +2,7 @@
 // engine's terrain helpers. Data only: surfaces are named here, how they play is the engine's (core/surfaces.js).
 // The spec fields are listed in build.js. `spec.ob` is the final OB box (build.js grows it around the green).
 import { ss, ell } from '../../core/terrain.js';
-import { polyDist, smin, blobR, blobBeyond, smoothLine, meander, smoothClosed, outlineGap, isBlobGreen, grownBlob } from './geom.js';
+import { polyDist, smin, blobR, blobBeyond, smoothLine, meander, smoothClosed, outlineGap, isBlobGreen, grownBlob, blobBox, ellBox, lineBox, outsideBox } from './geom.js';
 
 // S24: a deep-rough strip's default half-width (m)
 export const DEEP_ROUGH_W = 4;
@@ -24,7 +24,10 @@ export function courseTerrain(spec) {
   // a blob green (owner, 2026-11-24: greens are often blobs, beans, lobes) when it has lobes or a wobble;
   // otherwise the plain ellipse, exactly as before (the Mountain 9 greens)
   const gBlob = isBlobGreen(G), GF = gBlob ? grownBlob(G, fringeW) : null;
-  const gE = gBlob ? (x, z) => blobR(x, z, G) : (x, z) => Math.sqrt(ell(x, z, G));
+  // L3: beyond GE_EDGE the green's "radius" only feeds smoothsteps that are surely at their end (the bank's 2.4 and
+  // the green's own 1 + bank), so outside its box it reads as Infinity: the same heights, no blob maths
+  const GE_EDGE = Math.max(2.4, 1 + (G.bank ?? 0.9)), GE_BOX = gBlob ? blobBox(G, GE_EDGE) : ellBox(G, GE_EDGE);
+  const gE = gBlob ? (x, z) => (outsideBox(GE_BOX, x, z) ? Infinity : blobR(x, z, G)) : (x, z) => (outsideBox(GE_BOX, x, z) ? Infinity : Math.sqrt(ell(x, z, G)));
   const roughs = spec.roughs ?? [];
   const deepRoughs = spec.deepRoughs ?? []; // S24
   deepRoughs.forEach((d, i) => {
@@ -33,7 +36,9 @@ export function courseTerrain(spec) {
       : ['cx', 'cz', 'rx', 'rz'].every(k => num(d[k])) && d.rx > 0 && d.rz > 0);
     if (!ok) throw new Error(`hole "${spec.id}": deepRoughs[${i}] must be a blob { cx, cz, rx, rz, rot?, wob?, seed?, lobes? } or a strip { pts: [{ x, z }, ...], w? }`);
   });
-  const inDeepRough = (x, z) => deepRoughs.some(d => (d.pts ? polyDist(x, z, d.pts).d < (d.w ?? DEEP_ROUGH_W) : blobR(x, z, d) < 1));
+  // L3: every feature's box, worked out once (geom.js blobBox / ellBox / lineBox): outside it the feature is not there
+  const DR = deepRoughs.map(d => (d.pts ? { d, box: lineBox(d.pts, d.w ?? DEEP_ROUGH_W) } : { d, box: blobBox(d, 1) }));
+  const inDeepRough = (x, z) => DR.some(({ d, box }) => !outsideBox(box, x, z) && (d.pts ? polyDist(x, z, d.pts).d < (d.w ?? DEEP_ROUGH_W) : blobR(x, z, d) < 1));
   const blend = spec.blend ?? 12; // m: how round the joints between fairway legs are
   // Signed distance to the fairway edge (< 0 = on the fairway). Every segment of every fairway is a
   // rounded strip; they are joined with a smooth minimum so legs flow into each other (L4), and the
@@ -130,8 +135,15 @@ export function courseTerrain(spec) {
       CD[j * GW + i] = Math.sqrt(bd); CW[j * GW + i] = bw;
     }
   }
+  // L3: the creek's box: beyond it the cached distance (within 2 cells' reach of the true one) is surely past the
+  // water, its lip and its banks, so the creek adds nothing there
+  let creekBox = null;
+  if (creek) {
+    const wMax = Math.max(0, ...creek.pts.map(p => p.w ?? 0));
+    creekBox = lineBox(creek.pts, wMax + Math.max(0, creek.bank ?? 3, creek.lipW ?? 2.5) + 2 * GS);
+  }
   const creekAt = (x, z) => {
-    if (!creek) return null;
+    if (!creek || outsideBox(creekBox, x, z)) return null;
     gridCell(x, z);
     return { d: bilerp(CD) + gOut, w: bilerp(CW) };
   };
@@ -146,6 +158,13 @@ export function courseTerrain(spec) {
   //   - a rock, bunker or pond whose smoothstep is surely at its end (1 - 1 = 0 is added).
   const HILL_NEAR = 40, HILL_TAIL_NEAR = 4.3e-18, HILL_FAR = 60, HILL_TAIL_FAR = 1e-26, HALF_ULP = 2 ** -55;
   const ROCK_EDGE2 = 1.25 * 1.25 * (1 + 1e-9);
+  // L3: the boxes (beyond them a term adds exactly nothing): a rock's raised ground ends at 1.25 radii, a bunker's
+  // hollow at 1.12, a pond's bowl at 1.15; a rock surface at 1, a bunker's sand at 1, a pond with its lip at 1 + lipW
+  const ROCK_H = rocks.map(r => ellBox(r, 1.25 * (1 + 1e-6))), ROCK_S = rocks.map(r => ellBox(r, 1));
+  const BUNKER_H = bunkers.map(b => blobBox(b, 1.12)), BUNKER_S = bunkers.map(b => blobBox(b, 1));
+  const POND_H = ponds.map(p => blobBox(p, 1.15)), POND_S = ponds.map(p => blobBox(p, Math.max(1, 1 + (p.lipW ?? 2.5) / Math.min(p.rx, p.rz))));
+  const PATH_S = paths.map(p => lineBox(p.pts, p.w ?? 1.4)), ROUGH_S = roughs.map(r => blobBox(r, 1));
+  const GREEN_S = gBlob ? blobBox(GF, 1) : ellBox(G, 1, fringeW);
   function rawHeight(x, z, ge) {
     let h = base(x, z);
     for (const b of hills) {
@@ -157,7 +176,9 @@ export function courseTerrain(spec) {
     const gap = fairwayGap(x, z);
     if (gap > 8) h += banks * (gap - 8) * ss(1.4, 2.4, ge);
     // rock outcrops
-    for (const r of rocks) {
+    for (let i = 0; i < rocks.length; i++) {
+      const r = rocks[i];
+      if (outsideBox(ROCK_H[i], x, z)) continue;
       const e = ell(x, z, r);
       if (e > ROCK_EDGE2) continue;
       h += r.h * (1 - ss(0.4, 1.25, Math.sqrt(e)));
@@ -179,11 +200,17 @@ export function courseTerrain(spec) {
     const tw = 1 - ss(pad.r, pad.r + 9, td);
     if (tw > 0) h = h * (1 - tw) + teeY * tw;
     // bunkers are hollows of their own depth, with a sloped face
-    for (const b of bunkers) if (!blobBeyond(x, z, b, 1.12)) h -= (b.depth ?? 0.6) * (1 - ss(0.25, 1.12, blobR(x, z, b)));
+    for (let i = 0; i < bunkers.length; i++) {
+      const b = bunkers[i];
+      if (!outsideBox(BUNKER_H[i], x, z) && !blobBeyond(x, z, b, 1.12)) h -= (b.depth ?? 0.6) * (1 - ss(0.25, 1.12, blobR(x, z, b)));
+    }
     // ponds and lakes sit in a bowl
-    for (const p of ponds) if (!blobBeyond(x, z, p, 1.15)) h -= (p.depth ?? 2.2) * (1 - ss(0.55, 1.15, blobR(x, z, p)));
+    for (let i = 0; i < ponds.length; i++) {
+      const p = ponds[i];
+      if (!outsideBox(POND_H[i], x, z) && !blobBeyond(x, z, p, 1.15)) h -= (p.depth ?? 2.2) * (1 - ss(0.55, 1.15, blobR(x, z, p)));
+    }
     // the creek runs in a channel: water at the bottom, sloped banks (the lip) on each side
-    if (creek) {
+    if (creek && !outsideBox(creekBox, x, z)) {
       gridCell(x, z);
       const cw = bilerp(CW), cd = bilerp(CD) + gOut;
       h -= creekDepth * (1 - ss(cw, cw + creekBank, cd));
@@ -199,6 +226,7 @@ export function courseTerrain(spec) {
     const c = creek ? creekAt(x, z) : null;
     let lip = null;
     for (let i = 0; i < ponds.length; i++) {
+      if (outsideBox(POND_S[i], x, z)) continue;
       const e = blobR(x, z, ponds[i]);
       if (e < 1) return 'water';
       if (!lip && e < 1 + (ponds[i].lipW ?? 2.5) / Math.min(ponds[i].rx, ponds[i].rz)) lip = ponds[i].lip ?? 'rough';
@@ -206,18 +234,21 @@ export function courseTerrain(spec) {
     if (c && c.d < c.w) return 'water';
     if (c && c.d < c.w + (creek.lipW ?? 2.5)) return creek.lip ?? 'rough';
     if (lip) return lip;
-    for (const b of bunkers) if (blobR(x, z, b) < 1) return 'sand';
-    if (gBlob) {
+    for (let i = 0; i < bunkers.length; i++) if (!outsideBox(BUNKER_S[i], x, z) && blobR(x, z, bunkers[i]) < 1) return 'sand';
+    if (outsideBox(GREEN_S, x, z)) { /* beyond the fringe */ } else if (gBlob) {
       if (blobR(x, z, G) < 1) return 'green';
       if (blobR(x, z, GF) < 1) return 'fringe';
     } else {
       if (ell(x, z, G) < 1) return 'green';
       if (ell(x, z, G, fringeW) < 1) return 'fringe';
     }
-    for (const r of rocks) if (ell(x, z, r) < 1) return 'rock';
-    for (const p of paths) { const d = polyDist(x, z, p.pts); if (d.d < (p.w ?? 1.4)) return 'rock'; }
+    for (let i = 0; i < rocks.length; i++) if (!outsideBox(ROCK_S[i], x, z) && ell(x, z, rocks[i]) < 1) return 'rock';
+    for (let i = 0; i < paths.length; i++) {
+      if (outsideBox(PATH_S[i], x, z)) continue;
+      const d = polyDist(x, z, paths[i].pts); if (d.d < (paths[i].w ?? 1.4)) return 'rock';
+    }
     if (deepRoughs.length && inDeepRough(x, z)) return 'deepRough'; // S24
-    for (const r of roughs) if (blobR(x, z, r) < 1) return 'rough'; // L6: rough that bites into the fairway
+    for (let i = 0; i < roughs.length; i++) if (!outsideBox(ROUGH_S[i], x, z) && blobR(x, z, roughs[i]) < 1) return 'rough'; // L6: rough that bites into the fairway
     if (fairwayGap(x, z) < 0) return 'fairway';
     // owner's option B (2026-11-25): a band of deep rough just inside the clearing's edge, between the rough and OB
     if (dbW > 0) {

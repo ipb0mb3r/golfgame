@@ -72,6 +72,43 @@ export function blobBeyond(x, z, b, edge) {
   }
   return true;
 }
+// ---- L3: bounding boxes (the course kit's early-outs) ----
+// An axis-aligned box { x0, x1, z0, z1 }: a point outside it is surely outside the feature, so heightAt and
+// surfaceAt skip the feature with no maths at all and give exactly the values they gave without the box (the
+// skip only happens where the full test would have added nothing / said no; tests/terrain-exact.test.js).
+// The 1e-9 margins are far above the rounding of the sums involved. EVERYWHERE = a box nothing is outside of.
+export const EVERYWHERE = Object.freeze({ x0: -Infinity, x1: Infinity, z0: -Infinity, z1: Infinity });
+export const outsideBox = (q, x, z) => x < q.x0 || x > q.x1 || z < q.z0 || z > q.z1;
+const pad = r => r * (1 + 1e-9) + 1e-9;
+// Outside it, blobBeyond(x, z, b, edge) is true (so blobR(x, z, b) >= edge): the box around blobBeyond's discs
+export function blobBox(b, edge) {
+  const wob = b.wob ?? 0;
+  if (!(wob < 0.9)) return EVERYWHERE;
+  const q = b._q ?? blobPrep(b);
+  const k = (edge + 0.25 * q.k * q.lobes.length) * (1 + 1e-6) / (1 - wob); // blobBeyond's own k
+  if (!(k > 0)) return EVERYWHERE;
+  const box = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
+  for (const c of [{ cx: b.cx, cz: b.cz, M2: q.M2 }, ...q.lobes]) {
+    const r = pad(k * Math.sqrt(c.M2));
+    box.x0 = Math.min(box.x0, c.cx - r); box.x1 = Math.max(box.x1, c.cx + r);
+    box.z0 = Math.min(box.z0, c.cz - r); box.z1 = Math.max(box.z1, c.cz + r);
+  }
+  return box;
+}
+// Outside it, ell(x, z, e, grow) >= s * s (an ellipse scaled by s, grown by grow)
+export function ellBox(e, s = 1, grow = 0) {
+  const rx = pad((e.rx + grow) * s), rz = pad((e.rz + grow) * s);
+  return { x0: e.cx - rx, x1: e.cx + rx, z0: e.cz - rz, z1: e.cz + rz };
+}
+// Outside it, the distance to the polyline pts ({ x, z }) is more than w (the line lies inside its points' box)
+export function lineBox(pts, w) {
+  const box = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity }, r = pad(w);
+  for (const p of pts) {
+    box.x0 = Math.min(box.x0, p.x - r); box.x1 = Math.max(box.x1, p.x + r);
+    box.z0 = Math.min(box.z0, p.z - r); box.z1 = Math.max(box.z1, p.z + r);
+  }
+  return box;
+}
 // Per-blob constants, worked out once (not enumerable, so the hole data looks the same)
 function blobPrep(b) {
   let R = Math.hypot(b.rx, b.rz);

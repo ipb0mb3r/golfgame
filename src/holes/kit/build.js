@@ -44,7 +44,7 @@ const SCENERY = {
 //   ob: { x0, x1, z0, z1 }   out-of-bounds box; map = the box + margin
 //   banks: k  how fast the rough rises away from the fairway (m per m beyond 8 m), default 0.03
 //   obstacles: [...]  trees and boulders
-// X12: a hole is built on first use (src/holes/lazy.js). The light fields below are all the menus,
+// X12: a hole is built on first use (src/holes/kit/lazy.js). The light fields below are all the menus,
 // rounds and rivals read; the first read of anything else (heightAt, surfaceAt, map, obstacles, ...)
 // builds the grids and plants the forest, once.
 export const COURSE_HEAVY = ['map', 'features', 'obstacles', 'heightAt', 'surfaceAt', 'scenery'];
