@@ -305,15 +305,15 @@ export const SCENARIOS = {
     name: 'Meadows 10: short left of the green', text: 'In the big bunker short left of the green, the cup just over its lip in the left lobe.',
   },
   'mdw11-front-bunker': {
-    hole: 'mdw-11', ball: { x: -18, z: -176 }, strokes: 1, seed: 3101, wind: { x: 0, z: 0 }, lie: 'sand',
+    hole: 'mdw-11', ball: { x: -18, z: -195.5 }, strokes: 1, seed: 3101, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 11: in the front bunker', text: 'A tee shot that came up just short: in the big bunker front left, about 30 m to the flag over the green\'s bank.',
   },
   'mdw11-layup': {
-    hole: 'mdw-11', ball: { x: 0, z: -140 }, strokes: 1, seed: 3102, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Meadows 11: the safe lay-up', text: 'Laid up on the fairway short of the bunkers: a pitch of about 65 m over the sand to the green.',
+    hole: 'mdw-11', ball: { x: 0, z: -155 }, strokes: 1, seed: 3102, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 11: the safe lay-up', text: 'Laid up on the fairway short of the bunkers: a pitch of about 75 m over the sand to the green.',
   },
   'mdw11-back-pot': {
-    hole: 'mdw-11', ball: { x: 10.6, z: -213 }, strokes: 1, seed: 3103, wind: { x: 0, z: 0 }, lie: 'sand',
+    hole: 'mdw-11', ball: { x: 10.6, z: -236.7 }, strokes: 1, seed: 3103, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 11: the pot bunker', text: 'A big tee shot that ran long and right: in the pot bunker behind the green, a short splash back toward the cup.',
   },
 };
