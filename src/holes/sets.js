@@ -1,30 +1,11 @@
 // Every hole, by id, and the hole sets (ordered lists of holes played as one round).
-// Adding a hole = add a file next to this one and one line in HOLES.
-import hole1 from './hole1.js';
-import hole2 from './hole2.js';
-import hole3 from './hole3.js';
-// Mountain 9 prototype (Phase C, course designer): docs/COURSE_PLAN_MTN.md
-import mtn01 from './mtn-01.js';
-import mtn02 from './mtn-02.js';
-import mtn03 from './mtn-03.js';
-import mtn04 from './mtn-04.js';
-import mtn05 from './mtn-05.js';
-import mtn06 from './mtn-06.js';
-import mtn07 from './mtn-07.js';
-import mtn08 from './mtn-08.js';
-import mtn09 from './mtn-09.js';
-// Buttercup Meadows (the first real course, meadow-day): docs/COURSE_PLAN_MEADOW.md. Holes are added as they are built.
-import mdw01 from './mdw-01.js';
-import mdw02 from './mdw-02.js';
-import mdw03 from './mdw-03.js';
-import mdw04 from './mdw-04.js';
-import mdw05 from './mdw-05.js';
-import mdw06 from './mdw-06.js';
-import mdw07 from './mdw-07.js';
-import mdw08 from './mdw-08.js';
-import mdw09 from './mdw-09.js';
+// L3: a course is a folder with an index (src/holes/<course>/index.js: { id, name, tag?, dir, holes }); this file
+// imports courses only. Adding a hole = a file in its course's folder and one line in that folder's index.js.
+import { PROTOTYPE_HOLES } from './prototype/index.js';
+import MOUNTAIN from './mountain/index.js';
+import MEADOWS from './meadows/index.js';
 // S24: dev only, the deep-rough practice spot (in no set or menu)
-import devDeepRough from './dev-deep-rough.js';
+import { DEV_HOLE_LIST } from './dev/index.js';
 import { validateHole } from '../core/validate.js';
 import { resolveBiome } from '../biomes/index.js';
 import { LIBRARY } from '../biomes/library.js';
@@ -32,27 +13,29 @@ import { bigPropsError } from '../core/bigProps.js';
 import { fencesSetError } from '../core/fences.js';
 import { eventPropsSetError } from '../core/eventProps.js';
 
-export const MTN = [mtn01, mtn02, mtn03, mtn04, mtn05, mtn06, mtn07, mtn08, mtn09];
-export const MDW = [mdw01, mdw02, mdw03, mdw04, mdw05, mdw06, mdw07, mdw08, mdw09];
+// The real courses, in menu order (each becomes a set below)
+export const COURSES = [MEADOWS, MOUNTAIN];
+export const MTN = MOUNTAIN.holes;
+export const MDW = MEADOWS.holes;
 // X12: the registry builds nothing. A Mountain 9 hole builds its grids and forest on first use
-// (src/holes/lazy.js), and a hole is checked (Gate A T7) when the page first plays it (readyHole), so
+// (src/holes/kit/lazy.js), and a hole is checked (Gate A T7) when the page first plays it (readyHole), so
 // a page only pays for the holes it plays. node --test checks every hole in full (tests/validate.test.js).
-export const HOLES = Object.fromEntries([hole1, hole2, hole3, ...MTN, ...MDW].map(h => [h.id, h]));
-export const DEFAULT_HOLE = hole1.id;
+export const HOLES = Object.fromEntries([...PROTOTYPE_HOLES, ...MTN, ...MDW].map(h => [h.id, h]));
+export const DEFAULT_HOLE = PROTOTYPE_HOLES[0].id;
 // S24: dev-only holes, played by ?hole=<id> or a dev test spot only: not in HOLES, so no set, menu or
 // every-hole check lists them (tests/deep-rough.test.js checks them).
-export const DEV_HOLES = Object.fromEntries([devDeepRough].map(h => [h.id, h]));
+export const DEV_HOLES = Object.fromEntries(DEV_HOLE_LIST.map(h => [h.id, h]));
 
 // A set (course) is a playlist of hole ids of ANY length, and the same hole may appear in several
 // sets or several times in one (owner rule, DESIGN §8). ?set=<id> plays it as a round (Phase 6).
 // Menus (Phase 7, core/menu.js): every set is a course on the Solo menu, in this order, unless
 // `menu` says otherwise: 'practice' = its holes are the Practice menu's holes, 'hidden' = only
 // reachable with ?set=. `tag` is shown next to the name on the menu.
+// A course's set: its id, name, tag and hole ids (its index's `dir` is for the tools only)
+const courseSet = c => ({ id: c.id, name: c.name, ...(c.tag ? { tag: c.tag } : {}), holes: c.holes.map(h => h.id) });
 export const SETS = [
-  // Buttercup Meadows, the first real course (18 holes planned; holes are added as they are built)
-  { id: 'meadows', name: 'Buttercup Meadows', holes: MDW.map(h => h.id) },
-  // Phase C: the Mountain 9 prototype course (holes are added as they are built)
-  { id: 'mountain9', name: 'Mountain 9', tag: 'Prototype', holes: MTN.map(h => h.id) },
+  // the real courses: Buttercup Meadows (18 holes planned), then the Mountain 9 prototype (Phase C)
+  ...COURSES.map(courseSet),
   // Temporary round test sets (R6), only until the real course exists (Phase C)
   { id: 'prototype3', name: 'Prototype 3', tag: 'Prototype', holes: ['pl-01', 'pl-02', 'pl-03'] },
   { id: 'test9', name: 'Test 9', tag: 'Prototype', holes: ['pl-01', 'pl-02', 'pl-03', 'pl-01', 'pl-02', 'pl-03', 'pl-01', 'pl-02', 'pl-03'] },

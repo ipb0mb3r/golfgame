@@ -11,7 +11,7 @@ import { bigPropShape, BIG_PROP_PIECES } from '../src/core/bigPropShapes.js';
 import { bigPropsFormatError, bigPropsError, bigPropsFor, placeBigProps, bigPropsClear, footprintOf, obBoxOf, scaleBigProps } from '../src/core/bigProps.js';
 import { validateHole } from '../src/core/validate.js';
 import { HOLES, checkHoleLooks } from '../src/holes/sets.js';
-import { DEV_BIG_PROPS, DEV_BIG_PROPS_SET, DEV_BIG_PROPS_FENCES, holeBigProps } from '../src/holes/dev-big-props.js';
+import { DEV_BIG_PROPS, DEV_BIG_PROPS_SET, DEV_BIG_PROPS_FENCES, holeBigProps } from '../src/holes/dev/dev-big-props.js';
 
 // the spec's numbers (SPEC §1): triangles per piece
 const SPEC_TRIS = { windmill: 328, chalet: 404, chaletTall: 404, beachHut: 114, cow: 624 }; // AP7i: + the cow (docs/art/cow/SPEC.md)

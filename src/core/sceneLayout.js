@@ -6,9 +6,9 @@ import { TUNE, SMALL_PROPS, BIG_PROPS, FENCES, OCEAN_LOOK, TREE_LOOK, TREE_VARIE
 import { LIBRARY } from '../biomes/library.js';
 import { oceanShore, parseSeaSide } from './backdrop.js';
 import { isFarTree } from './trees.js';
-import { holeBigProps, devBigPropsFences } from '../holes/dev-big-props.js';
-import { holeFences } from '../holes/dev-fences.js';
-import { holeEventProps } from '../holes/dev-event-props.js';
+import { holeBigProps, devBigPropsFences } from '../holes/dev/dev-big-props.js';
+import { holeFences } from '../holes/dev/dev-fences.js';
+import { holeEventProps } from '../holes/dev/dev-event-props.js';
 import { bigPropsFor, bigPropsClear, footprintOf, scaleBigProps } from './bigProps.js';
 import { fencesClear } from './fences.js';
 import { scaleEventProps, eventPropsClear } from './eventProps.js';

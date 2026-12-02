@@ -9,8 +9,8 @@ import { makeBag, lieFor, CLUBS } from '../src/core/clubs.js';
 import { resultName, resultText } from '../src/core/scoring.js';
 import { createHolePlay } from '../src/core/play.js';
 import { HOLES, SETS, getHole, DEFAULT_HOLE } from '../src/holes/sets.js';
-import hole1 from '../src/holes/hole1.js';
-import hole2 from '../src/holes/hole2.js';
+import hole1 from '../src/holes/prototype/hole1.js';
+import hole2 from '../src/holes/prototype/hole2.js';
 
 test('surface overrides change only what the hole says', () => {
   assert.deepEqual(makeSurfaceTable(hole1).green, { id: 'green', ...BASE_SURFACES.green });

@@ -1,5 +1,5 @@
 // AP7g: the event props of a hole (DESIGN §8b "Event props"): feather flags and pop-up tents. The list is the hole's
-// scenery.eventProps (plus the dev overlay with ?biome=test-event-props, src/holes/dev-event-props.js), already scaled
+// scenery.eventProps (plus the dev overlay with ?biome=test-event-props, src/holes/dev/dev-event-props.js), already scaled
 // by EVENT_PROP_SCALE (core/eventProps.js scaleEventProps); only the pieces the drawn set offers are drawn (a ?biome=
 // override to a set without one skips it, with a console note). Each stands at the lowest ground under its footprint.
 // Flat-shaded toon, fogged, double-sided (the banner and the roof are single sheets); the piece's parts (the banner

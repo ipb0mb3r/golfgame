@@ -16,13 +16,14 @@ import { BIOMES } from '../src/biomes/dev-index.js';
 import { LIBRARY } from '../src/biomes/library.js';
 import { CLUBS, lieFor } from '../src/core/clubs.js';
 import { BASE_SURFACES } from '../src/core/surfaces.js';
-import { oak, pine } from '../src/holes/mdw-course.js';
-import { smoothClosed, blobR, outlineGap } from '../src/holes/mtn-course.js';
-import { MDW, MTN, HOLES } from '../src/holes/sets.js';
+import { oak, pine, smoothClosed, blobR, outlineGap } from '../src/holes/kit/index.js';
+import { MDW, MTN, HOLES, COURSES } from '../src/holes/sets.js';
+import { holeFile } from '../tools/sketch/hole-load.js';
+import { staticImports } from '../tools/modulepreload.mjs';
 
 const HOLES_URL = new URL('../src/holes/', import.meta.url).href;
 const io = { readText: u => readFile(new URL(u), 'utf8'), moduleUrl: src => 'data:text/javascript,' + encodeURIComponent(src) };
-const REAL = [...MDW, ...MTN].map(h => h.id);
+const REAL = COURSES.flatMap(c => c.holes.map(h => h.id));
 const specs = {};
 const spec = async id => (specs[id] ??= await loadHoleSpec(id, HOLES_URL, io));
 const xz = p => (Array.isArray(p) ? p : [p.x, p.z]);
@@ -133,9 +134,32 @@ test('readouts: lengths, areas, nearest edge, ellipse fit', () => {
 });
 
 test('reading a hole file only re-points its imports', () => {
-  const src = "import { a } from './mdw-course.js';\nimport { ss } from \"../core/terrain.js\";\nconst s = 'from ./x.js';";
-  const out = rewriteHoleSource(src, 'http://h.test/src/holes/mdw-09.js', { 'mdw-course.js': 'blob:shim' });
+  const src = "import { a } from './course.js';\nimport { ss } from \"../../core/terrain.js\";\nconst s = 'from ./x.js';";
+  const out = rewriteHoleSource(src, 'http://h.test/src/holes/meadows/mdw-09.js', { 'http://h.test/src/holes/meadows/course.js': 'blob:shim' });
   assert.equal(out, "import { a } from \"blob:shim\";\nimport { ss } from \"http://h.test/src/core/terrain.js\";\nconst s = 'from ./x.js';");
+});
+
+// L3 (M5): the sketch tool reaches the course kit through one stable import point, and finds every course hole's file
+test('the sketch tool imports the course kit only through src/holes/kit/index.js, and every course hole has its file', async () => {
+  for (const f of ['sketch-core.js', 'hole-load.js', 'app.js', 'trace.js']) {
+    const src = await readFile(new URL(`../tools/sketch/${f}`, import.meta.url), 'utf8');
+    for (const spec of staticImports(src).filter(p => p.includes('/src/holes/'))) {
+      assert.ok(['../../src/holes/kit/index.js', '../../src/holes/sets.js'].includes(spec), `tools/sketch/${f} imports ${spec}: use src/holes/kit/index.js (or sets.js)`);
+    }
+  }
+  // the kit's pieces are what the sketch draws (a hole file's oak / pine is this one)
+  assert.equal(oak(0, 0).look, 'roundCanopy');
+  assert.equal(pine(0, 0).type, 'tree');
+  assert.equal(REAL.length, MDW.length + MTN.length);
+  for (const c of COURSES) {
+    await readFile(new URL(`../src/holes/${c.dir}/course.js`, import.meta.url), 'utf8');
+    for (const h of c.holes) {
+      assert.deepEqual(holeFile(h.id), { course: `${c.dir}/course.js`, hole: `${c.dir}/${h.id}.js` });
+      await readFile(new URL(`../src/holes/${holeFile(h.id).hole}`, import.meta.url), 'utf8');
+    }
+  }
+  assert.equal(holeFile('pl-01'), null);
+  await assert.rejects(loadHoleSpec('pl-01', HOLES_URL, io), /in no course folder/);
 });
 
 // ---- CS1b ----
