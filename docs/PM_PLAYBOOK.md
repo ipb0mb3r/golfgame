@@ -53,7 +53,15 @@ Things this environment **can't** do (as of 2026-11-17): delete branches from a 
 
 ## 4. Current status (update on every merge)
 
-### ▶ START HERE: sixth PM session handoff (2026-11-26 → 12-01)
+### ▶ START HERE: seventh PM session (2026-12-01 → )
+**State:** main a03b18b (+ this docs PR), `FULL=1 node --test` 893 pass (~2 min 13 s), fast `node --test` 791 pass / 102 skipped (~55 s).
+- **L2 merged (owner, 2026-12-02): #202** (strong dev, ~75 min + 10 min fix, ~256k tokens): `createHoleSession` split into `src/game/session.js` + `sessionScene / sessionCamera / sessionHud / sessionTimers / sessionDebug.js` (flat files, PM pick: matches tests/security.test.js); one `ctx` object for every scene `add*` helper; `src/core/config.js` = re-export barrel over 14 files in `src/core/config/` (**import only from the barrel**, PM pick); comment fixes (§8b "Big props" › "The cow", DESIGN §6 "Putting", G → GB). Only behaviour change: `dispose()` now really hides the ball-impact icon and removes the body `flyover` class (the two lines sat inside a comment on main). No shot, look or menu change. **QA Light #203 passed** (~43k tokens, 75 min on software GL; byte-identical seeded shots + mdw-09 32 draws / 295,486 tris vs main; menu-check 445/445; keyboard play holes 1–2 only). QA observation (not a bug, unchecked on main): right after a hole ends, the next hole's `intro` state can briefly still carry the `flyover` body class.
+- PM docs for L2: DESIGN §9 module map (config/, session*.js, scene ctx), AGENTS rule 2, HISTORY GB line.
+- Small leftovers: two test titles in tests/modulepreload.test.js still start "G5:" / "G9:" (strings, cosmetic).
+**Next:** **L3** (course folders + surface registry + neutral course kit; **pause hole work**) → **L4** quality ladder → **tech lead**. Then the back nine of Buttercup Meadows.
+**Lesson:** subagents share the PM's checkout: after an agent works, run `git status` and switch back to the PM branch before editing docs (the L2 dev's first edit landed on the PM branch and was reverted).
+
+### Sixth PM session handoff (2026-11-26 → 12-01)
 **State:** main b43687f (+ this docs PR), `FULL=1 node --test` 893 pass (~162 s), fast `node --test` ~63 s. No dev PR open, no agent running.
 **Done this session (details in the bullets below):** X60 rule-based set tests; course sketch tool CS1 → CS1c (owner bookmark https://ipb0mb3r.github.io/golfgame/tools/sketch/); X53 rolling ball (dimple dots D) + X53c air backspin (low, 2); X59 10-stroke limit + X62 exact 10; SG1 slope grid (height colours, mode 1, 0.25 m on putts); **Buttercup Meadows front nine done** (QA Full #185; X63 layup aim on mdw-09, 9 Iron third shot); AP7j windmill sails (14 s); **Gate B**: reviews #191–#195, decisions `reviews/B-decisions.md`, fix pass GB1–GB9 (#196, #199), L1 docs trim (#198: DESIGN rules + `docs/HISTORY.md`, done tasks in `docs/TASKS_DONE.md`).
 **Next (owner's order "L1 to L4", one at a time, no overlapping refactors, no shot may move):**

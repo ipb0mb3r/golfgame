@@ -266,7 +266,7 @@ Where the camera stands is pure math in core (`src/core/views.js`, tests/views.t
 
 **V1 aiming view**
 - Full shots: 7 m behind the ball on the aim line, looking at the ground 30 m ahead (`CAM.aim`), height 2.6 m × `CAM_AIM_HEIGHT` (default 1, `?tune=`). Putts: 3.5 m back, 1.6 m up, looking 5 m ahead (`CAM.putt`).
-- One correction: when the ball would show below the **free band** (from the lowest top panel over the screen's centre down to the top of the meter panel, `session.js measureFrame`), the camera tilts down (same spot) so the ball sits at `CAM.ballMax` (97%) of the band.
+- One correction: when the ball would show below the **free band** (from the lowest top panel over the screen's centre down to the top of the meter panel, `sessionHud.js measureFrame`), the camera tilts down (same spot) so the ball sits at `CAM.ballMax` (97%) of the band.
 - The marker may be off screen (the 🔍 Landing button shows it). Test: on every hole, scenario and club, portrait and landscape, the ball is in the band.
 
 **V2 view button** (small, above the meter on the left, only while aiming before click 1; ⏩ Skip uses the right side of that row while the ball moves). Optional: nothing needs it.
@@ -815,7 +815,8 @@ vendor/three-0.187.0/      ✅ Three.js r187, unmodified npm files + LICENSE, sh
 assets/                    ✅ files the game loads (§8b "Model pieces"): models/test-cube.glb; CREDITS.md lists every file and its licence
 src/
   core/                    ← PURE JS. No Three.js, no DOM. Tested in Node.
-    config.js              ✅ every tunable; TUNABLES = one entry per ?tune= name { def, min, max }, live values in TUNE
+    config.js              ✅ every tunable, one import point (a re-export barrel; import only from here); TUNABLES = one entry per ?tune= name { def, min, max }, live values in TUNE
+    config/                ✅ the tunables by concern (L2). Can move the baselines: world, swing, shots, physics, tunables. Looks / game layer only: perf, ui, camera, backdrop, trees, ground, water, slopeGrid, props
     tune.js                ✅ parses and applies ?tune= overrides (lie / surface values go to a layer, the tables stay frozen)
     states.js              ✅ meter phases, game states and the predicates everyone uses
     validate.js            ✅ validateHole / validateScenario (the page skips the shot simulations: `shots: false`)
@@ -873,8 +874,13 @@ src/
     dev-big-props.js, dev-fences.js, dev-event-props.js ✅ dev only: hole-data overlays used only with their test-* set
   game/                    ← Three.js + DOM only. Reads core state, never owns rules.
     main.js                ✅ the app, for the whole visit: renderer, input, debug overlay, menus, pause, frame loop, context-loss notice; starts and ends games, loads hole sessions
-    session.js             ✅ one disposable hole: scene, props, camera, HUD bindings, timers; dispose() frees them
-    scene.js               ✅ renderer (DPR cap + antialias), lights, sky, terrain mesh, obstacles + collider outlines, water surface, ground shader, the builder of each library piece, disposeScene
+    session.js             ✅ one disposable hole (createHoleSession): shot flow, frame, tee off, flyover, pause, dispose() frees everything; its parts share one plain { state, view, warn, marks, shotT } (L2)
+    sessionScene.js        ✅ builds the hole's scene, props, camera rig, HUD, minimap and slope grid
+    sessionCamera.js       ✅ aiming / button views, each shot's flight view, the flyover path
+    sessionHud.js          ✅ HUD refresh, the free band (measureFrame), view / Slopes / ball icon / Skip buttons, the aim label
+    sessionTimers.js       ✅ the hole's timers (pause keeps their time left)
+    sessionDebug.js        ✅ the debug overlay text and the window.__golf test hooks
+    scene.js               ✅ renderer (DPR cap + antialias), lights, sky, terrain mesh, obstacles + collider outlines, water surface, ground shader, the builder of each library piece, disposeScene; buildScene makes one ctx object that every add* helper takes first (L2)
     coursePainter.js       ✅ painted course texture + minimap image in the set's palette; paintGround (map + surface mask)
     props.js               ✅ flag, cup, trees, ball mesh, trail, aim dots and marker
     ballRoll.js            ✅ the drawn ball's roll and backspin (looks only)
