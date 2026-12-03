@@ -34,9 +34,9 @@ export default makeMdwHole({
   fairwayShapes: [{ pts: [[-6, -40], [6, -40], [16, -110], [26, -160], [31, -195], [25, -225], [7, -244], [-20, -258], [-46, -266], [-70, -268], [-92, -268], [-93, -257], [-70, -246], [-50, -238], [-30, -228], [-15, -216], [-8, -200], [-10, -160], [-10, -120]] }],
   bunkers: [
     // under the clump, at the inside of the corner: a drive that only half cuts it
-    { cx: -15.5, cz: -209, rx: 6.5, rz: 8, rot: 0.3, wob: 0.12, seed: 132, depth: 1.1, blend: 0.5 },
+    { cx: -22, cz: -205, rx: 6.5, rz: 8, rot: 0.3, wob: 0.12, seed: 132, depth: 1.1, blend: 0.5 },
     // beyond the corner: the safe drive that runs through
-    { cx: 33, cz: -208, rx: 6, rz: 11, rot: -0.2, wob: 0.12, seed: 133, depth: 1.1 },
+    { cx: 36, cz: -208, rx: 6, rz: 11, rot: -0.2, wob: 0.12, seed: 133, depth: 1.1 },
     // short right of the green, off the end of the fairway
     { cx: -92, cz: -285, rx: 7.5, rz: 5.5, rot: 0.4, wob: 0.1, seed: 134, depth: 1.4 },
     // the feature bunker behind the green on the left
