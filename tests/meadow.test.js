@@ -95,17 +95,20 @@ test('Buttercup Meadows bunkers are big, deep bowls; the Sand Wedge always gets 
   }
 });
 
-// Owner (2026-11-24): a bunker touches play. It may stick out into the rough, but it overlaps the fairway (or sits
-// in it), or hugs the green. Never a lone bunker in the rough.
-test('Buttercup Meadows bunkers touch play: each one borders the fairway, the fringe or the green', () => {
+// Owner (2026-11-24, L13): a bunker is by play: it overlaps the fairway (or sits in it), or hugs the green. Owner
+// (2026-12-03, L25): it doesn't have to touch exactly, it just needs to be close; a bit of rough between is fine. So:
+// some of its sand lies within NEAR m of the fairway, the fringe or the green. Never a lone bunker out in the rough.
+test('Buttercup Meadows bunkers are by play: each one lies close to the fairway, the fringe or the green', () => {
+  const NEAR = 5, PLAY = ['fairway', 'fringe', 'green'];
+  const dirs = Array.from({ length: 16 }, (_, k) => [Math.cos(k * Math.PI / 8), Math.sin(k * Math.PI / 8)]);
   for (const h of MDW) {
     for (const b of h.features.bunkers) {
-      let play = 0;
-      for (let z = b.cz - 25; z < b.cz + 25; z += 0.5) for (let x = b.cx - 25; x < b.cx + 25; x += 0.5) {
+      let near = 0;
+      for (let z = b.cz - 25; z < b.cz + 25; z += 1) for (let x = b.cx - 25; x < b.cx + 25; x += 1) {
         if (h.surfaceAt(x, z) !== 'sand') continue;
-        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (['fairway', 'fringe', 'green'].includes(h.surfaceAt(x + dx, z + dz))) play++;
+        if (dirs.some(([dx, dz]) => [1, 2.5, NEAR].some(d => PLAY.includes(h.surfaceAt(x + dx * d, z + dz * d))))) near++;
       }
-      assert.ok(play >= 20, `${h.id} bunker at (${b.cx}, ${b.cz}) barely touches play (${play})`);
+      assert.ok(near >= 10, `${h.id} bunker at (${b.cx}, ${b.cz}) is not near play (${near} m² of its sand within ${NEAR} m of the fairway, fringe or green)`);
     }
   }
 });
