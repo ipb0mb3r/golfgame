@@ -5,7 +5,7 @@
 // to the green's level (a flat lie and a straight look in); a bank in the middle of the fairway drops about 4 m to the
 // low right side, so a drive landing on it is kicked down to the right, and the approach from there plays uphill. The
 // green sits on the high level and tilts toward the bank, so an approach from below has to stop on a slope running away.
-import { makeMdwHole, mdwIntro } from './course.js';
+import { makeMdwHole, mdwIntro, oak } from './course.js';
 
 const TEE = { x: 0, z: 0 };
 const LOW = { x: 20, z: -230 };    // the low right side: the safe landing zone
@@ -38,20 +38,24 @@ export default makeMdwHole({
   land: { pts: [[-13, 18], [13, 18], [30, -40], [52, -120], [62, -200], [62, -300], [50, -360], [30, -400], [12, -430], [-15, -445], [-45, -440], [-60, -410], [-58, -340], [-56, -260], [-50, -180], [-38, -100], [-22, -45], [-15, -10]],
     deepBand: { w: 8, wob: 0.75, seed: 141 } },
   // one wide fairway over both levels (owner, PR #212), the bank inside it; it narrows up the high left side to the green
-  fairwayShapes: [{ pts: [[10, -130], [30, -128], [46, -170], [50, -230], [46, -290], [36, -330], [18, -348], [0, -362], [-12, -376], [-13, -392], [-30, -394], [-34, -350], [-34, -300], [-33, -230], [-31, -175], [-22, -155], [-6, -138]] }],
+  // owner's sketch file (2026-12-04): the fairway's high-shelf side pulled in near the tee, a notch on the low side for
+  // its bunker; the slope (the two levels) is unchanged (owner: "the slope where it was")
+  fairwayShapes: [{ pts: [[10, -130], [30, -128], [46, -170], [50, -230], [48.5, -262.5], [31.5, -278], [30, -312], [36, -330], [20.5, -349], [6.5, -376], [-7, -378], [-18.5, -391], [-36.5, -396], [-44, -349.5], [-34, -300], [-30, -240.5], [-19, -220.5], [-10, -175.5], [-2.5, -153]] }],
   bunkers: [
     // the shelf's left side at the landing: it narrows the brave line
-    { cx: -40, cz: -250, rx: 6, rz: 10, rot: 0.05, wob: 0.12, seed: 142, depth: 1.1 },
-    // the low side's right edge: a drive pushed right
-    { cx: 50, cz: -262, rx: 5.5, rz: 10, rot: -0.1, wob: 0.12, seed: 143, depth: 1.1 },
-    // on the shelf short right of the green, at the top of the bank: an approach from below that comes up short
-    { cx: -3.5, cz: -389, rx: 5, rz: 8, rot: 0.1, wob: 0.1, seed: 144, depth: 1.9 },
+    { cx: -39, cz: -250, rx: 6, rz: 10, rot: 0.05, wob: 0.12, seed: 142, depth: 1.1 },
+    // the low side's right edge, in the fairway's notch (sketch, 2026-12-04): a drive pushed right, or one run long
+    { cx: 42.4, cz: -290.8, rx: 18.3, rz: 7, rot: 1.38, wob: 0.1, seed: 143, depth: 1.1 },
+    // on the shelf short right of the green, at the top of the bank (sketch: bigger): an approach from below that
+    // comes up short
+    { cx: -3.7, cz: -391.5, rx: 9.5, rz: 5.5, rot: 1.95, wob: 0.1, seed: 144, depth: 2.1 },
     // the feature bunker behind the green
     { cx: -30, cz: -431, rx: 11, rz: 5.5, rot: -0.2, wob: 0.1, seed: 145, depth: 1.5, blend: 0.5, lobes: [{ cx: -20, cz: -428, rx: 5, rz: 4.5 }] },
   ],
   ob: { x0: -62, x1: 66, z0: -450, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 140, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
-  obstacles: [],
+  // an oak on the rough left of the fairway, by the start of the shelf (sketch, 2026-12-04)
+  obstacles: [oak(-19.5, -191.5, 1)],
   scenery: {
     // the aim point: a windmill on the knoll beyond the green
     bigProps: [{ id: 'windmill', x: -20, z: -495, turn: 0.2, scale: 1 }],
