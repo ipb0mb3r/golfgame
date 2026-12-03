@@ -64,7 +64,7 @@ export default makeMdwHole({
     ],
   },
   intro: mdwIntro({
-    par: 5, prev: 'mdw-11',
+    par: 5, prev: 'mdw-11', next: 'mdw-13',
     tagline: 'A par 5 across the lake: down from a high tee, over the water, up to the green.',
     steps: [
       'Drive down the hill to the fairway on the left. Too long is in the lake.',

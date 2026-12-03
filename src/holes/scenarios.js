@@ -328,6 +328,18 @@ export const SCENARIOS = {
     hole: 'mdw-12', ball: { x: -60, z: -360 }, strokes: 2, seed: 3203, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Meadows 12: the approach', text: 'Laid up on the second fairway: about 170 m up to the green, the trees on the right and a bunker either side.',
   },
+  'mdw13-cut-the-corner': {
+    hole: 'mdw-13', ball: { x: 0, z: 0 }, aimAt: { x: -25, z: -235 }, strokes: 0, seed: 3301, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 13: cut the corner', text: 'The brave drive: a full Driver over the corner, past the clump, onto the second leg (about 95 m left). A bit less finds the bunker under the corner.',
+  },
+  'mdw13-from-the-corner': {
+    hole: 'mdw-13', ball: { x: 10, z: -195 }, strokes: 1, seed: 3302, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 13: from the corner', text: 'The safe drive, at the corner: a short iron of about 135 m left to the big green.',
+  },
+  'mdw13-corner-bunker': {
+    hole: 'mdw-13', ball: { x: -16, z: -209 }, strokes: 1, seed: 3303, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 13: in the corner bunker', text: 'A drive that only half cut the corner: in the bunker under the clump, about 110 m to the green.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.
