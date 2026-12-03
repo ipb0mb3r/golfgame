@@ -61,7 +61,7 @@ export default makeMdwHole({
     bigProps: [{ id: 'windmill', x: -20, z: -495, turn: 0.2, scale: 1 }],
   },
   intro: mdwIntro({
-    par: 4, prev: 'mdw-13',
+    par: 4, prev: 'mdw-13', next: 'mdw-15',
     tagline: 'A wide fairway on two levels: a high shelf on the left, a bank down to the low right side.',
     steps: [
       'The fairway runs over two levels, a bank between them. The green is on the high level.',

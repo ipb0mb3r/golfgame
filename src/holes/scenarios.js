@@ -352,6 +352,18 @@ export const SCENARIOS = {
     hole: 'mdw-14', ball: { x: -3.5, z: -389 }, strokes: 2, seed: 3403, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 14: in the bank bunker', text: 'An approach from below that came up short and right: in the bunker on the shelf at the top of the bank, short right of the green.',
   },
+  'mdw15-at-the-pin': {
+    hole: 'mdw-15', ball: { x: 0, z: 0 }, aimAt: { x: -10, z: -175 }, strokes: 0, seed: 3501, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 15: at the pin', text: 'The brave tee shot: straight at the pin in the back-left lobe, the pond on two sides. A little short or left is wet.',
+  },
+  'mdw15-bail-out': {
+    hole: 'mdw-15', ball: { x: 12, z: -135 }, strokes: 1, seed: 3502, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 15: from the bail-out', text: 'The safe miss, on the fairway short right: a chip of about 45 m across the green to the pin by the water.',
+  },
+  'mdw15-right-bunker': {
+    hole: 'mdw-15', ball: { x: 20, z: -173 }, strokes: 1, seed: 3503, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 15: right of the green', text: 'A bail-out that went too far: in the bunker right of the green, splashing out toward the water.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.
