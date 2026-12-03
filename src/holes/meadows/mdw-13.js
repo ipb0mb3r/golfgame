@@ -4,6 +4,10 @@
 // right, a short iron in. Brave: cut the corner over the clump of oaks inside the bend onto the second leg, a wedge in;
 // short is in the trees, a half cut finds the bunker under them. A bunker beyond the corner stops drives that run
 // through; a feature bunker behind the green on the left, a smaller one short right of it.
+// Owner's sketch file (2026-12-04, PR #213): a new fairway outline (a wider first leg, the outside of the corner pulled
+// in, the second leg running along the green's front), a bigger diagonal bunker inside the corner, a long strip of
+// bunker along the outside of the corner (instead of the one beyond it), a deep-rough area under the clump, and four
+// more oaks (right of the first leg, beyond the second leg, inside it by the green, behind the green).
 import { makeMdwHole, mdwIntro, oak } from './course.js';
 
 const TEE = { x: 0, z: 0 };
@@ -31,21 +35,26 @@ export default makeMdwHole({
   land: { pts: [[-13, 18], [13, 18], [22, -40], [34, -120], [44, -180], [46, -215], [32, -250], [8, -272], [-30, -292], [-70, -305], [-110, -306], [-142, -290], [-150, -258], [-130, -232], [-100, -215], [-78, -180], [-62, -130], [-40, -90], [-22, -45], [-15, -10]],
     deepBand: { w: 8, wob: 0.75, seed: 131 } },
   // narrow off the tee, a fat landing zone at the corner, then a second leg turning left into the green's front
-  fairwayShapes: [{ pts: [[-6, -40], [6, -40], [16, -110], [26, -160], [31, -195], [25, -225], [7, -244], [-20, -258], [-46, -266], [-70, -268], [-92, -268], [-93, -257], [-70, -246], [-50, -238], [-30, -228], [-15, -216], [-8, -200], [-10, -160], [-10, -120]] }],
+  fairwayShapes: [{ pts: [[-6, -40], [6, -40], [21.5, -90], [27.5, -135], [26, -160], [31, -195], [21.5, -219], [-1.5, -239.5], [-20, -258], [-46, -266], [-77, -286], [-82, -277], [-91.5, -275.5], [-90, -262.5], [-102, -257], [-110.5, -249], [-70, -246], [-50, -238], [-30, -228], [-15, -216], [-8, -200], [-10, -160], [-10, -120]] }],
   bunkers: [
-    // under the clump, at the inside of the corner: a drive that only half cuts it
-    { cx: -22, cz: -205, rx: 6.5, rz: 8, rot: 0.3, wob: 0.12, seed: 132, depth: 1.1, blend: 0.5 },
-    // beyond the corner: the safe drive that runs through
-    { cx: 36, cz: -208, rx: 6, rz: 11, rot: -0.2, wob: 0.12, seed: 133, depth: 1.1 },
+    // inside the corner, below the clump: a long diagonal bowl (sketch, 2026-12-04), wide at the top: a drive that only
+    // half cuts the corner
+    { cx: -20, cz: -201, rx: 14, rz: 6, rot: 1.17, wob: 0.1, seed: 132, depth: 1.1, blend: 0.5, lobes: [{ cx: -19, cz: -192, rx: 7, rz: 6.5 }, { cx: -29, cz: -214, rx: 5, rz: 5 }] },
+    // a long strip along the outside of the corner (sketch): the safe drive that runs through
+    { cx: 21.5, cz: -230.5, rx: 17, rz: 5, rot: 0.78, wob: 0.1, seed: 133, depth: 1.1 },
     // short right of the green, off the end of the fairway
     { cx: -92, cz: -285, rx: 7.5, rz: 5.5, rot: 0.4, wob: 0.1, seed: 134, depth: 1.4 },
     // the feature bunker behind the green on the left
     { cx: -134, cz: -270, rx: 6, rz: 11, rot: 0.2, wob: 0.1, seed: 135, depth: 1.5, blend: 0.5, lobes: [{ cx: -134, cz: -284, rx: 5, rz: 5 }] },
   ],
+  // deep rough under the clump inside the bend (sketch): a brave drive that comes up short or left
+  deepRoughs: [{ cx: -47, cz: -178, rx: 26, rz: 18, rot: 1.27, wob: 0.08, seed: 136, blend: 0.8, lobes: [{ cx: -64, cz: -192, rx: 10, rz: 8 }] }],
   ob: { x0: -155, x1: 52, z0: -315, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 130, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
-  // the clump inside the bend (kept low, s ≤ 1, so the second leg shows over it from the tee)
-  obstacles: [oak(-38, -165, 0.95), oak(-50, -158, 0.9), oak(-56, -175, 1.0), oak(-44, -182, 0.85), oak(-62, -192, 0.9), oak(-52, -196, 0.85)],
+  // the clump inside the bend (kept low, s ≤ 1, so the second leg shows over it from the tee), then the sketch's four
+  // more: right of the first leg, beyond the second leg, inside it by the green, behind the green
+  obstacles: [oak(-38, -165, 0.95), oak(-50, -158, 0.9), oak(-54, -182.5, 1.0), oak(-35.5, -179.5, 0.85), oak(-62, -192, 0.9), oak(-36.5, -195.5, 0.85),
+    oak(33, -159, 1), oak(-19.5, -269, 1), oak(-79.5, -241, 1), oak(-107, -296.5, 1)],
   intro: mdwIntro({
     par: 4, prev: 'mdw-12', next: 'mdw-14',
     tagline: 'A gentle dogleg left round a clump of trees: the breather after the lake.',
