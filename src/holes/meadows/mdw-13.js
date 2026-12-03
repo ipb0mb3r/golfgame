@@ -47,7 +47,7 @@ export default makeMdwHole({
   // the clump inside the bend (kept low, s ≤ 1, so the second leg shows over it from the tee)
   obstacles: [oak(-38, -165, 0.95), oak(-50, -158, 0.9), oak(-56, -175, 1.0), oak(-44, -182, 0.85), oak(-62, -192, 0.9), oak(-52, -196, 0.85)],
   intro: mdwIntro({
-    par: 4, prev: 'mdw-12',
+    par: 4, prev: 'mdw-12', next: 'mdw-14',
     tagline: 'A gentle dogleg left round a clump of trees: the breather after the lake.',
     steps: [
       'Drive to the wide corner on the right, then a short iron left to the big green.',
