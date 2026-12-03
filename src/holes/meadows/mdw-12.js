@@ -49,8 +49,8 @@ export default makeMdwHole({
     lobes: [{ cx: -108, cz: -224, rx: 13, rz: 12 }, { cx: -36, cz: -210, rx: 11, rz: 10 }] }],
   bunkers: [
     // either side of the green (the sketch's outlines)
-    { cx: -12.5, cz: -521.5, rx: 11.7, rz: 5.9, rot: 2.02, wob: 0.1, seed: 123, depth: 1.4, blend: 0.5 },
-    { cx: 20.5, cz: -514.1, rx: 13.7, rz: 4.4, rot: 1.45, wob: 0.1, seed: 124, depth: 1.4, blend: 0.5 },
+    { cx: -16.5, cz: -523.2, rx: 11.7, rz: 5.9, rot: 2.02, wob: 0.1, seed: 123, depth: 1.4, blend: 0.5 },
+    { cx: 23.1, cz: -514.1, rx: 13.7, rz: 4.4, rot: 1.45, wob: 0.1, seed: 124, depth: 1.4, blend: 0.5 },
   ],
   ob: { x0: -145, x1: 60, z0: -565, z1: 38 },
   forest: { size: [1.0, 1.6], seed: 120, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
@@ -64,7 +64,7 @@ export default makeMdwHole({
     ],
   },
   intro: mdwIntro({
-    par: 5, prev: 'mdw-11',
+    par: 5, prev: 'mdw-11', next: 'mdw-13',
     tagline: 'A par 5 across the lake: down from a high tee, over the water, up to the green.',
     steps: [
       'Drive down the hill to the fairway on the left. Too long is in the lake.',

@@ -36,10 +36,10 @@ export default makeMdwHole({
   fairwayShapes: [{ pts: [[-13.5, -186], [-9.8, -186], [4.9, -177.4], [18.2, -178.6], [20.7, -177.4], [23.1, -173.7], [23.1, -160.3], [22, -159.2], [11, -146], [7.2, -123.8], [6, -118.9], [1.3, -114.5], [-8.5, -114.5], [-11, -115.9], [-15.9, -120], [-20.7, -129.9], [-33.5, -157], [-22, -175], [-19.5, -181]] }],
   bunkers: [
     // across the green's front, left and right, a narrow gap between them: the tee shot must carry them
-    { cx: -17.6, cz: -195.1, rx: 12.2, rz: 8.4, rot: 3.11, wob: 0.1, seed: 112, depth: 1.4, blend: 0.5, lobes: [{ cx: -15, cz: -187, rx: 5.5, rz: 5.5 }] },
-    { cx: 10.2, cz: -192.6, rx: 13.6, rz: 9, rot: 2.96, wob: 0.1, seed: 113, depth: 1.4, blend: 0.5 },
+    { cx: -17.6, cz: -195.1, rx: 12.2, rz: 9.1, rot: 3.11, wob: 0.1, seed: 112, depth: 1.4, blend: 0.5 },
+    { cx: 10.2, cz: -192.6, rx: 13.6, rz: 10, rot: 2.96, wob: 0.1, seed: 113, depth: 1.4, blend: 0.5 },
     // the pot back right of the green: long and right
-    { cx: 10.6, cz: -236.7, rx: 8.6, rz: 4.8, rot: 0.85, wob: 0.1, seed: 114, depth: 1.5 },
+    { cx: 12.6, cz: -238.4, rx: 8.6, rz: 4.8, rot: 0.85, wob: 0.1, seed: 114, depth: 1.5 },
   ],
   // the strip of deep rough in front of the tee: the tee shot carries it (a topped ball stays in it, never a penalty)
   deepRoughs: [{ cx: -0.6, cz: -56, rx: 19, rz: 39, wob: 0.1, seed: 115, blend: 0.8 }],

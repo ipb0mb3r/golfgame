@@ -313,7 +313,7 @@ export const SCENARIOS = {
     name: 'Meadows 11: the safe lay-up', text: 'Laid up on the fairway short of the bunkers: a pitch of about 75 m over the sand to the green.',
   },
   'mdw11-back-pot': {
-    hole: 'mdw-11', ball: { x: 10.6, z: -236.7 }, strokes: 1, seed: 3103, wind: { x: 0, z: 0 }, lie: 'sand',
+    hole: 'mdw-11', ball: { x: 12.6, z: -238.4 }, strokes: 1, seed: 3103, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 11: the pot bunker', text: 'A big tee shot that ran long and right: in the pot bunker behind the green, a short splash back toward the cup.',
   },
   'mdw12-driver-over': {
@@ -327,6 +327,18 @@ export const SCENARIOS = {
   'mdw12-approach': {
     hole: 'mdw-12', ball: { x: -60, z: -360 }, strokes: 2, seed: 3203, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Meadows 12: the approach', text: 'Laid up on the second fairway: about 170 m up to the green, the trees on the right and a bunker either side.',
+  },
+  'mdw13-cut-the-corner': {
+    hole: 'mdw-13', ball: { x: 0, z: 0 }, aimAt: { x: -25, z: -235 }, strokes: 0, seed: 3301, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 13: cut the corner', text: 'The brave drive: a full Driver over the corner, past the clump, onto the second leg (about 95 m left). A bit less finds the bunker under the corner.',
+  },
+  'mdw13-from-the-corner': {
+    hole: 'mdw-13', ball: { x: 10, z: -195 }, strokes: 1, seed: 3302, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 13: from the corner', text: 'The safe drive, at the corner: a short iron of about 135 m left to the big green.',
+  },
+  'mdw13-corner-bunker': {
+    hole: 'mdw-13', ball: { x: -22, z: -205 }, strokes: 1, seed: 3303, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 13: in the corner bunker', text: 'A drive that only half cut the corner: in the bunker under the clump, about 110 m to the green.',
   },
 };
 

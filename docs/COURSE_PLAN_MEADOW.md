@@ -74,12 +74,26 @@ table above differs, this is what exists.
   the default shot never wet or OB. Par 36 again (two par 3s, five par 4s, two par 5s; no par 3 at 10 or 18). Hole 10
   an easy restart, a breather mid-way, 17–18 build to the finish; the "two terraces" and "climb across the slope"
   ideas below; hole 18 gets the full tournament dressing.
+- **Plan for holes 13–18** (course designer, 2026-12-03; the owner said "do the 13", so it stands until changed):
+
+| # | Par, length | Idea | Diff. |
+|---|---|---|---|
+| 13 | 4, ~335 m | The breather after the lake: a gentle dogleg left round a clump of trees, a wide corner, a big flat green; brave cuts the corner past the clump | 2 |
+| 14 | 4, ~420 m | The "two terraces" idea: a narrow upper terrace (closer, better angle) and a wide lower one (safe, uphill approach); green on the upper level | 3 |
+| 15 | 3, ~170 m | Water par 3, the postcard: flat, the green on a point in a pond on the left, a dry bail-out right; two windmills behind | 2 |
+| 16 | 5, ~530 m | The "climb across the slope" idea: curves right and climbs to a green on a shelf; brave cuts the corner over bunkers to reach in two; a pasture with cows | 3 |
+| 17 | 4, ~285 m | Short risk/reward: drivable with a big Driver, water guarding the green's front right; safe = iron + wedge | 3 |
+| 18 | 4, ~440 m | The finale: long, slight dogleg right, bunkers at the landing, big green; full tournament dressing, 5–6 flags behind the green (L23), a windmill | 3 |
+
+Back nine par 36 (par 3s: 11, 15; par 5s: 12, 16); difficulty 2, 2, 3, 2, 3, 2, 3, 3, 3; water on 12, 15 and 17, the only
+forced carry on 12; all lengths in the L24 ranges (about 3,360 m in all).
 
 | # | Par, length | As built |
 |---|---|---|
 | 10 | 4, 405 m, diff. 2 | Owner's sketch file (2026-12-02). Drive out to the right to a fat landing zone starting about 160 m out, two bunkers on its left edge; the fairway swings back left and wiggles up to a bean green, a big bunker short left by the cup in the left lobe. The landing zone sits in a shallow dip, the second leg rises to a low crest and falls into a swale short of the green (owner's arrows, kept gentle so the green stays in view). Tournament tee (tent, two flags, bench). Owner: cows close to the tee on the left on a small hill, not hidden by trees: a fenced pasture with 3 cows on a small hill about 58 m left of the line and 165 m out (cows must stay outside the OB box + 5 m, and the box keeps 40 m round the green; owner, PR #208: moved forward so they are almost in the tee view, about 29° off the aim), no trees in between (`land.open`). |
 | 11 | 3, 228 m, diff. 2 | Owner's sketch file (2026-12-02), at its full length (owner rule L24 raised the par 3 limit to 230 m; a first build squeezed it to 205 m). A carry over a strip of deep rough in front of the tee, a fairway short of the green, two big bunkers across the green's front with a narrow gap, a pot bunker back right, a bean green up on a gentle rise (about 2 m) with a back lobe, three oaks. Owner: "players can get to the green on the first shot, but barely": a full 3 Wood stops on the front fringe, a Driver needs about 90 % power or more; less finishes in the front sand. Safe: lay up on the fairway, pitch up over the sand. A bench at the tee. |
 | 12 | 5, 540 m, diff. 3 | Owner's sketch file (2026-12-02). A high tee (about 7 m up, owner's arrow); the drive goes down and left to a first fairway that ends at a lake running right across the clearing. Safe: lay up off the tee (the default is a 7 Iron), carry about 25 m of water with the second shot onto the long second fairway (X63 lay-up), then up to the green. Brave: a full Driver from the high tee carries the whole lake (a Driver at 85 % or a full 3 Wood is wet). The second fairway swings back right to the green past a row of six oaks on its right; bunkers either side of the green. Two windmills on hills beyond the left OB. The course's one forced carry (short). |
+| 13 | 4, 335 m, diff. 2 | From the plan (no sketch; owner: "do the 13"). The breather: narrow off the tee, a fat landing zone at the corner on the right, then the fairway turns left to a big, fairly flat bean green. Inside the bend a low knoll with a clump of six oaks. Safe: drive to the corner (≈ 135 m left), a short iron in. Brave: a full Driver over the corner past the clump onto the second leg (≈ 95 m left); 90 % finds the bunker under the corner, further left is the clump. A bunker beyond the corner, one short right of the green, a feature bunker behind it on the left. No props. |
 
 ## Ideas kept for later holes (owner, 2026-11-27: "keep the other ideas, I like them")
 Offered for hole 7 next to the chosen option A (the hillside); the owner wants them used on a later hole (e.g. the back nine).

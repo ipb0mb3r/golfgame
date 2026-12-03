@@ -10,7 +10,7 @@ import { sampled } from './helpers.js';
 import { createHolePlay } from '../src/core/play.js';
 
 // The plan: [par, length m, difficulty]
-const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 516, 3], 'mdw-10': [4, 405, 2], 'mdw-11': [3, 228, 2], 'mdw-12': [5, 540, 3] };
+const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 1], 'mdw-03': [3, 146, 1], 'mdw-04': [5, 481, 2], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 2], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 2], 'mdw-09': [5, 516, 3], 'mdw-10': [4, 405, 2], 'mdw-11': [3, 228, 2], 'mdw-12': [5, 540, 3], 'mdw-13': [4, 335, 2] };
 const LENGTH = { 3: [130, 230], 4: [300, 470], 5: [480, 590] }; // HOLE_GUIDELINES §4 (owner rule L24, 2026-12-02)
 
 test('Buttercup Meadows: every hole validates, is dressed in meadow-day, and has its plan par, length and difficulty', () => {
@@ -95,17 +95,20 @@ test('Buttercup Meadows bunkers are big, deep bowls; the Sand Wedge always gets 
   }
 });
 
-// Owner (2026-11-24): a bunker touches play. It may stick out into the rough, but it overlaps the fairway (or sits
-// in it), or hugs the green. Never a lone bunker in the rough.
-test('Buttercup Meadows bunkers touch play: each one borders the fairway, the fringe or the green', () => {
+// Owner (2026-11-24, L13): a bunker is by play: it overlaps the fairway (or sits in it), or hugs the green. Owner
+// (2026-12-03, L25): it doesn't have to touch exactly, it just needs to be close; a bit of rough between is fine. So:
+// some of its sand lies within NEAR m of the fairway, the fringe or the green. Never a lone bunker out in the rough.
+test('Buttercup Meadows bunkers are by play: each one lies close to the fairway, the fringe or the green', () => {
+  const NEAR = 5, PLAY = ['fairway', 'fringe', 'green'];
+  const dirs = Array.from({ length: 16 }, (_, k) => [Math.cos(k * Math.PI / 8), Math.sin(k * Math.PI / 8)]);
   for (const h of MDW) {
     for (const b of h.features.bunkers) {
-      let play = 0;
-      for (let z = b.cz - 25; z < b.cz + 25; z += 0.5) for (let x = b.cx - 25; x < b.cx + 25; x += 0.5) {
+      let near = 0;
+      for (let z = b.cz - 25; z < b.cz + 25; z += 1) for (let x = b.cx - 25; x < b.cx + 25; x += 1) {
         if (h.surfaceAt(x, z) !== 'sand') continue;
-        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (['fairway', 'fringe', 'green'].includes(h.surfaceAt(x + dx, z + dz))) play++;
+        if (dirs.some(([dx, dz]) => [1, 2.5, NEAR].some(d => PLAY.includes(h.surfaceAt(x + dx * d, z + dz * d))))) near++;
       }
-      assert.ok(play >= 20, `${h.id} bunker at (${b.cx}, ${b.cz}) barely touches play (${play})`);
+      assert.ok(near >= 10, `${h.id} bunker at (${b.cx}, ${b.cz}) is not near play (${near} m² of its sand within ${NEAR} m of the fairway, fringe or green)`);
     }
   }
 });
@@ -258,7 +261,7 @@ test('mdw-02: a drive pulled well left of the fairway ends in deep rough; the br
 
 // Owner rule L20 (2026-11-25): deep rough is the layer between the rough and OB (holes redone in the map-study style)
 test('Buttercup Meadows (map-study holes): deep rough lies between the rough and OB on both sides, its width varying', () => {
-  for (const id of ['mdw-01', 'mdw-02', 'mdw-03', 'mdw-04', 'mdw-05', 'mdw-06', 'mdw-07', 'mdw-08', 'mdw-09', 'mdw-10', 'mdw-11', 'mdw-12']) {
+  for (const id of ['mdw-01', 'mdw-02', 'mdw-03', 'mdw-04', 'mdw-05', 'mdw-06', 'mdw-07', 'mdw-08', 'mdw-09', 'mdw-10', 'mdw-11', 'mdw-12', 'mdw-13']) {
     const h = HOLES[id], widths = { left: [], right: [] };
     // scan sideways from the play line (mdw-12 heads far left of x = 0; the older holes start where they did, near 0)
     const line = h.playLine ?? [h.tee, h.cup];

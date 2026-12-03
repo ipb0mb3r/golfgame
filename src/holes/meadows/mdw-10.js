@@ -51,10 +51,10 @@ export default makeMdwHole({
   fairwayShapes: [{ pts: [[17.3, -383.9], [28.5, -357.3], [27.9, -335.6], [35.3, -316.4], [34.1, -290.4], [52.6, -234.7], [52.6, -210.5], [44, -172.8], [39, -162.2], [28.5, -156], [18.6, -157.3], [11.1, -164.7], [12.4, -177.7], [28.5, -209.3], [29.7, -229.7], [24.8, -243.3], [1.9, -264.4], [8.7, -300.3], [-8, -322], [6.2, -346.1], [0.6, -380.2], [11.1, -378.9]] }],
   bunkers: [
     // short left of the green, beside the cup's lobe (the sketch's outline: a long diagonal bowl)
-    { cx: -7.4, cz: -379.2, rx: 11, rz: 6.5, rot: 1.0, wob: 0.1, seed: 102, depth: 1.4, blend: 0.5, lobes: [{ cx: -11.5, cz: -386.5, rx: 5.5, rz: 5.5 }, { cx: -1.5, cz: -375, rx: 5, rz: 5 }] },
+    { cx: -10.4, cz: -379.2, rx: 11, rz: 6.5, rot: 1.0, wob: 0.1, seed: 102, depth: 1.4, blend: 0.5, lobes: [{ cx: -15, cz: -386, rx: 5.5, rz: 5.5 }, { cx: -5, cz: -373, rx: 5, rz: 5 }] },
     // the left edge of the landing zone: a drive pulled left, or a brave one cutting toward the green
-    { cx: 18, cz: -208, rx: 13, rz: 6.5, rot: 1.98, wob: 0.12, seed: 103, depth: 1.1, blend: 0.5, lobes: [{ cx: 21.5, cz: -213, rx: 6.5, rz: 6.5 }, { cx: 13, cz: -197, rx: 5, rz: 5 }] },
-    { cx: 21.5, cz: -228.5, rx: 7.4, rz: 5.8, rot: 0.4, wob: 0.12, seed: 104, depth: 1.1 },
+    { cx: 15, cz: -208, rx: 13, rz: 6.5, rot: 1.98, wob: 0.12, seed: 103, depth: 1.1, blend: 0.5, lobes: [{ cx: 18, cz: -213, rx: 6.5, rz: 6.5 }, { cx: 10, cz: -197, rx: 5, rz: 5 }] },
+    { cx: 15.5, cz: -228.1, rx: 7.4, rz: 5.8, rot: 0.4, wob: 0.12, seed: 104, depth: 1.1 },
   ],
   ob: { x0: -45, x1: 81, z0: -438, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 110, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
