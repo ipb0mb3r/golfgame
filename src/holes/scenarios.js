@@ -340,6 +340,18 @@ export const SCENARIOS = {
     hole: 'mdw-13', ball: { x: -22, z: -205 }, strokes: 1, seed: 3303, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 13: in the corner bunker', text: 'A drive that only half cut the corner: in the bunker under the clump, about 110 m to the green.',
   },
+  'mdw14-high-shelf': {
+    hole: 'mdw-14', ball: { x: 0, z: 0 }, aimAt: { x: -22, z: -250 }, strokes: 0, seed: 3401, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 14: the high shelf', text: 'The brave drive: onto the high shelf on the left of the fairway, for a flat lie and a straight look at the green. Land on the bank and the ball rolls down to the right.',
+  },
+  'mdw14-from-below': {
+    hole: 'mdw-14', ball: { x: 22, z: -240 }, strokes: 1, seed: 3402, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 14: up from the low side', text: 'The safe drive, on the low right side of the fairway: about 180 m uphill over the bank to a green that tilts away from you.',
+  },
+  'mdw14-bank-bunker': {
+    hole: 'mdw-14', ball: { x: -3.5, z: -389 }, strokes: 2, seed: 3403, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 14: in the bank bunker', text: 'An approach from below that came up short and right: in the bunker on the shelf at the top of the bank, short right of the green.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.
