@@ -1,9 +1,10 @@
 // L2: a hole session's debug overlay text and its window.__golf test hooks, split out of session.js.
 // Both only read the session (and call what it hands them); neither owns any state.
-import { MPS_TO_MPH, TUNE } from '../core/config.js';
+import { MPS_TO_MPH, TUNE, QUALITY_RUNGS } from '../core/config.js';
 
-// s = { hole, round, seed, start, renderer, play, meter, colliderOutlines, info () → extra lines, st (the shared state) }
-export function sessionDebugText({ hole, round, seed, start, renderer, play, meter, colliderOutlines, info, st }) {
+// s = { hole, round, seed, start, renderer, play, meter, colliderOutlines, info () → extra lines, st (the shared state),
+//       quality (L4: the hole's quality rung, sessionScene.js) }
+export function sessionDebugText({ hole, round, seed, start, renderer, play, meter, colliderOutlines, info, st, quality }) {
   const { terrain, ball, wind } = play, warn = st.warn;
   const p = ball.pos, v = ball.vel, g = terrain.gradAt(p.x, p.z), s = play.slope();
   const f = (n, k = 2) => n.toFixed(k);
@@ -19,7 +20,8 @@ export function sessionDebugText({ hole, round, seed, start, renderer, play, met
     `wet    ${hole.weather?.wetness ?? 0} (${hole.weather?.type ?? 'clear'})`,
     ...(play.obstacles.length ? [`obst   ${play.obstacles.length}  warn ${warn ? `${warn.kind} #${warn.index} at ${f(warn.dist, 0)} m` : 'none'}${colliderOutlines.visible ? '  (outlines on)' : ''}`] : []),
     `meter  ${meter.phase}  value ${f(meter.value, 3)}  power ${f(meter.power, 3)}`,
-    `render dpr ${f(renderer.getPixelRatio(), 2)} (cap ${TUNE.DPR_CAP})  aa ${TUNE.ANTIALIAS >= 0.5 ? 'on' : 'off'}`,
+    `render dpr ${f(renderer.getPixelRatio(), 2)} (cap ${TUNE.DPR_CAP})  aa ${renderer.getContext().getContextAttributes()?.antialias ? 'on' : 'off'}`,
+    `quality rung ${quality.rung} ${QUALITY_RUNGS[quality.rung].name} (${quality.choice}${quality.floor ? `, fps floor ${quality.floor}` : ''})${quality.estimate ? `  est ${Math.round(Math.max(quality.estimate.tee, quality.estimate.flyover) / 1000)}k${quality.fits ? '' : ' OVER'}` : ''}`,
     ...info(),
     // AP0: fps and the budget lines follow (src/game/perf.js)
   ].join('\n');

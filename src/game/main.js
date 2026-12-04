@@ -10,7 +10,8 @@
 // plays the ?set= round (or the first Solo course) vs AI.
 import * as THREE from 'three';
 import { applyTune, tuneSummary } from '../core/tune.js';
-import { MAX_FRAME_DT } from '../core/config.js';
+import { MAX_FRAME_DT, TUNE, QUALITY } from '../core/config.js';
+import { parseQuality, qualityChoice, msaaAt, msaaRung, dprCapAt, tooSlow, TOP_RUNG } from '../core/quality.js';
 import { HOLES, SETS, resolveHole, getHole, resolveSet, readyHole } from '../holes/sets.js';
 import { biomeSet, resolveBiome } from '../biomes/index.js';
 import { createRound, isNewBest, toParText, bestId } from '../core/round.js';
@@ -52,6 +53,12 @@ if (biomeKey && !biomeSet(biomeKey)) {
   try { await import('../biomes/dev-index.js'); } catch (e) { console.error('dev biome sets did not load', e); }
 }
 const biomeOverride = biomeKey && biomeSet(biomeKey) ? biomeKey : null;
+// L4: ?quality=auto|0|1|2|3 overrides the Graphics setting for this visit (the owner's compare links: 0 = today's
+// look, 3 = the lightest); an unknown value is ignored with a notice. qualityFloor = the fps safety net's lowest rung
+// (Auto / Medium: a hole that ran below PERF_BUDGET.fpsFloor makes the next one start a rung lower, never back up).
+const qualityParam = parseQuality(params.get('quality'));
+const qualityPick = () => qualityParam ?? settings.graphics;
+let qualityFloor = 0, fpsNet = null; // fpsNet = { frames, t, done }: the frame times of this hole's first seconds of play
 
 // What a dev link asks for (the pre-Phase 7 behaviour), and the notices it needs on the first card
 function launchFromUrl() {
@@ -86,6 +93,7 @@ function launchFromUrl() {
     console.warn(`Pocket Links: unknown biome set "${requestedBiome}".`);
     notices.push(`There is no biome set "${requestedBiome}", so the hole keeps its own look.`);
   }
+  if (params.has('quality') && qualityParam == null) notices.push(`There is no quality "${params.get('quality')}" (auto, 0, 1, 2 or 3), so the Graphics setting is used.`);
   if (tune.rejected.length) {
     console.warn('Pocket Links: ignored tune values', tune.rejected);
     notices.push(`Ignored in ?tune=: ${tune.rejected.map(r => `"${r.text}" (${r.why})`).join(', ')}.`);
@@ -99,7 +107,7 @@ if (biomeOverride) { const b = $('biomeBadge'); b.textContent = `BIOME: ${biomeO
 // Gate A C2: no WebGL → a plain message on the intro card instead of a dead Tee off button
 const canvas = $('game');
 let renderer;
-try { renderer = createRenderer(canvas); } catch (e) {
+try { renderer = createRenderer(canvas, msaaAt(msaaRung(qualityPick()), TUNE)); } catch (e) {
   window.__golfFail?.("Your browser can't show 3D graphics (WebGL is off or not supported), so the game can't start. Try another browser, or turn on hardware acceleration in the browser settings.", e);
   throw e;
 }
@@ -171,7 +179,11 @@ function buildHole(h, biome, files, opts) {
     // V4: the flyover plays the first time a hole starts from its tee in this game (not from a scenario's spot)
     flyover: settings.flyover && !opts.start && !flown.has(h.id), classicCam: settings.flightCam === 'classic', flightHistory,
     slopes, // SG1: the ▦ Slopes toggle, kept from hole to hole for the visit
+    quality: { choice: qualityPick(), floor: qualityFloor }, // L4: the hole's quality rung (core/quality.js pickRung)
   });
+  // L4: the rung's pixel-ratio cap (rung 0: ?tune=DPR_CAP as before); resize() below applies it
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, dprCapAt(session.quality.rung, TUNE)));
+  fpsNet = { frames: [], t: 0, done: false };
   if (!opts.start) flown.add(h.id);
   // AP3: a file that could not load is named on the card (its fallback piece is drawn)
   showAssetNotice(missingNotice(assets.failed(files)));
@@ -394,6 +406,7 @@ function frame() {
   // Paused (M3): nothing moves, the hole is still drawn under the pause menu. In the menus: no hole at all.
   if (session) {
     if (!paused) session.frame(dt, nowSeconds());
+    watchFps(rawDt);
     debug.frame(rawDt, session.debugText);
     const showPause = canPause() && session.state !== 'intro';
     if ($('pauseBtn').hidden === showPause) $('pauseBtn').hidden = !showPause;
@@ -401,6 +414,18 @@ function frame() {
     perf.frame(rawDt);
   }
   requestAnimationFrame(frame);
+}
+// L4: the fps safety net (QUALITY.fpsNet, ?tune=FPS_NET:0 = off). Auto / Medium only: the frame times of the first
+// fpsNet.seconds s of play on a hole (not under its card, the flyover, the result, a menu or the pause menu); when
+// they were too slow (core/quality.js tooSlow), the next hole starts one rung lower. Never mid-hole, never back up.
+function watchFps(dt) {
+  const q = session.quality;
+  if (!fpsNet || fpsNet.done || TUNE.FPS_NET < 0.5 || qualityChoice(q.choice).exact) return;
+  if (paused || menus.visible || document.hidden || ['intro', 'flyover', 'result'].includes(session.state)) return;
+  fpsNet.frames.push(dt); fpsNet.t += dt;
+  if (fpsNet.t < QUALITY.fpsNet.seconds) return;
+  fpsNet.done = true;
+  if (tooSlow(fpsNet.frames) && q.rung < TOP_RUNG) qualityFloor = Math.max(qualityFloor, q.rung + 1);
 }
 // (tools/baseline.mjs replaces this one line to skip drawing)
 const renderSession = () => { renderer.render(session.scene, session.camera); };
@@ -453,6 +478,8 @@ window.__golf = {
   // AP0 (tools/perf-check.mjs): fps, draw calls, triangles, memory and their rating against
   // PERF_BUDGET; perfBreakdown() = draw calls by kind of object in the current view (for AP1)
   perf: () => perf.numbers(), perfBreakdown: () => perf.breakdown(), perfResetPeak: () => perf.resetPeak(),
+  // L4: the hole's quality rung { rung, fits, estimate: { tee, flyover } | null, choice, floor } and the fps net's floor
+  quality: () => session && { ...session.quality, netFloor: qualityFloor },
   // Phase 7 (M6, tools/menu-check.mjs): the menus and the pause menu
   app: {
     get menu() { return menus.visible ? menus.screen : null; },

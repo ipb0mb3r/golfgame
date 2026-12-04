@@ -18,24 +18,25 @@ import { TERRAIN_LOD } from './config.js';
 import { meshAxis } from './terrain.js';
 
 // The fine area and the far step of one axis of scenery.mesh: { lo, hi, step, bandLo, bandHi, bandStep, outLo, outHi, farStep }
-function axisPlan(parts) {
-  const fine = parts.filter(p => p[2] <= TERRAIN_LOD.fineStep + 1e-9);
+function axisPlan(parts, L) {
+  const fine = parts.filter(p => p[2] <= L.fineStep + 1e-9);
   if (!fine.length) return null;
-  const band = fine.filter(p => p[2] < TERRAIN_LOD.fineStep - 1e-9);
-  const far = parts.filter(p => p[2] > TERRAIN_LOD.fineStep + 1e-9);
+  const band = fine.filter(p => p[2] < L.fineStep - 1e-9);
+  const far = parts.filter(p => p[2] > L.fineStep + 1e-9);
   return {
     lo: Math.min(...fine.map(p => p[0])), hi: Math.max(...fine.map(p => p[1])),
     band: band.length ? [Math.min(...band.map(p => p[0])), Math.max(...band.map(p => p[1])), Math.min(...band.map(p => p[2]))] : null,
     outLo: parts[0][0], outHi: parts[parts.length - 1][1],
-    farStep: far.length ? Math.max(...far.map(p => p[2])) : TERRAIN_LOD.tile,
+    // L4: a quality rung may draw the far ring with coarser cells (farScale × the hole's far step)
+    farStep: (far.length ? Math.max(...far.map(p => p[2])) : L.tile) * (L.farScale ?? 1),
   };
 }
 
 // Tile edges along one axis: [outLo, lo] (far), then lo + k·tile up to hi, then [hi, outHi] (far)
-function cuts(P) {
+function cuts(P, L) {
   const c = [];
   if (P.outLo < P.lo - 1e-6) c.push({ a: P.outLo, b: P.lo, far: true });
-  for (let v = P.lo; v < P.hi - 1e-6; v += TERRAIN_LOD.tile) c.push({ a: v, b: Math.min(v + TERRAIN_LOD.tile, P.hi), far: false });
+  for (let v = P.lo; v < P.hi - 1e-6; v += L.tile) c.push({ a: v, b: Math.min(v + L.tile, P.hi), far: false });
   if (P.outHi > P.hi + 1e-6) c.push({ a: P.hi, b: P.outHi, far: true });
   return c;
 }
@@ -61,18 +62,19 @@ function findCell(axis, v) {
 }
 
 // Build the mesh of a hole: { positions, normals, uvs, index, tiles, triangles, heightOnMesh(x, z) }.
-// terrain = makeTerrain(hole) (heightAt, surfaceAt).
-export function buildTerrainMesh(hole, terrain) {
+// terrain = makeTerrain(hole) (heightAt, surfaceAt). lod (L4) = TERRAIN_LOD, or a quality rung's version of it
+// (core/quality.js terrainLod: looser tol / roughTol, a coarser far ring); the play area's cells never change.
+export function buildTerrainMesh(hole, terrain, lod = TERRAIN_LOD) {
   const { surfaceAt } = terrain;
   const sc = hole.scenery, map = hole.map;
-  const PX = axisPlan(sc.mesh.xs), PZ = axisPlan(sc.mesh.zs);
+  const PX = axisPlan(sc.mesh.xs, lod), PZ = axisPlan(sc.mesh.zs, lod);
   const heightAt = PX && PZ ? latticeCache(PX, PZ, terrain.heightAt) : terrain.heightAt;
   let tiles;
   if (!PX || !PZ) {
     // no fine area (a flat hole drawn as one quad): one tile on the hole's own axes
     tiles = [{ col: 0, row: 0, xs: meshAxis(sc.mesh.xs), zs: meshAxis(sc.mesh.zs) }];
   } else {
-    tiles = planTiles(PX, PZ, heightAt, surfaceAt);
+    tiles = planTiles(PX, PZ, heightAt, surfaceAt, lod);
   }
   return assemble(tiles, map, heightAt, PX, PZ);
 }
@@ -92,8 +94,8 @@ function latticeCache(PX, PZ, heightAt) {
   };
 }
 
-function planTiles(PX, PZ, heightAt, surfaceAt) {
-  const L = TERRAIN_LOD, CX = cuts(PX), CZ = cuts(PZ), nC = CX.length, nR = CZ.length;
+function planTiles(PX, PZ, heightAt, surfaceAt, L) {
+  const CX = cuts(PX, L), CZ = cuts(PZ, L), nC = CX.length, nR = CZ.length;
   const step = new Float64Array(nC * nR), detail = new Uint8Array(nC * nR), inBand = new Uint8Array(nC * nR);
   const detailSet = new Set(L.detailSurfaces);
   for (let r = 0; r < nR; r++) for (let c = 0; c < nC; c++) {
@@ -114,10 +116,10 @@ function planTiles(PX, PZ, heightAt, surfaceAt) {
       const rr = r + dr, cc = c + dc;
       if (rr >= 0 && rr < nR && cc >= 0 && cc < nC && detail[rr * nC + cc]) { near = true; break; }
     }
-    step[k] = near ? L.fineStep : coarsest(X, Z, heightAt);
+    step[k] = near ? L.fineStep : coarsest(X, Z, heightAt, L);
     // steep spots (creek banks, bunker faces, rock edges): 0.5 m cells where 1 m cells would miss
     // heightAt in the middle of a cell by more than fineTol (play area) or roughTol (elsewhere)
-    if (step[k] === L.fineStep && needsFiner(X, Z, heightAt, near ? L.fineTol : L.roughTol)) step[k] = L.finerStep;
+    if (step[k] === L.fineStep && needsFiner(X, Z, heightAt, near ? L.fineTol : L.roughTol, L)) step[k] = L.finerStep;
   }
   const tiles = [];
   for (let r = 0; r < nR; r++) for (let c = 0; c < nC; c++) {
@@ -132,8 +134,8 @@ function planTiles(PX, PZ, heightAt, surfaceAt) {
 
 // True when a 1 m cell of the tile misses heightAt by more than tol at its centre (the middle of
 // its diagonal, where a cell's two triangles are furthest from a curved ground)
-function needsFiner(X, Z, heightAt, tol) {
-  const L = TERRAIN_LOD, xs = meshAxis([[X.a, X.b, L.fineStep]]), zs = meshAxis([[Z.a, Z.b, L.fineStep]]);
+function needsFiner(X, Z, heightAt, tol, L) {
+  const xs = meshAxis([[X.a, X.b, L.fineStep]]), zs = meshAxis([[Z.a, Z.b, L.fineStep]]);
   for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
     const mid = (heightAt(xs[i + 1], zs[j]) + heightAt(xs[i], zs[j + 1])) / 2;
     if (Math.abs(mid - heightAt((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2)) > tol) return true;
@@ -143,8 +145,7 @@ function needsFiner(X, Z, heightAt, tol) {
 
 // The coarsest step (from TERRAIN_LOD.steps, largest first) whose surface stays within tol of the
 // true heights on every 1 m point of the tile
-function coarsest(X, Z, heightAt) {
-  const L = TERRAIN_LOD;
+function coarsest(X, Z, heightAt, L) {
   const fx = meshAxis([[X.a, X.b, L.fineStep]]), fz = meshAxis([[Z.a, Z.b, L.fineStep]]);
   const H = new Float64Array(fx.length * fz.length);
   fz.forEach((z, j) => fx.forEach((x, i) => { H[j * fx.length + i] = heightAt(x, z); }));

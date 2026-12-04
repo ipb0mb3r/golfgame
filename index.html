@@ -420,6 +420,7 @@
 <link rel="modulepreload" href="vendor/three-0.187.0/three.module.js">
 <link rel="modulepreload" href="src/core/tune.js">
 <link rel="modulepreload" href="src/core/config.js">
+<link rel="modulepreload" href="src/core/quality.js">
 <link rel="modulepreload" href="src/holes/sets.js">
 <link rel="modulepreload" href="src/biomes/index.js">
 <link rel="modulepreload" href="src/core/round.js">
@@ -448,6 +449,7 @@
 <link rel="modulepreload" href="src/core/config/physics.js">
 <link rel="modulepreload" href="src/core/config/tunables.js">
 <link rel="modulepreload" href="src/core/config/perf.js">
+<link rel="modulepreload" href="src/core/config/quality.js">
 <link rel="modulepreload" href="src/core/config/ui.js">
 <link rel="modulepreload" href="src/core/config/camera.js">
 <link rel="modulepreload" href="src/core/config/backdrop.js">
@@ -541,6 +543,7 @@
 <link rel="modulepreload" href="src/game/props.js">
 <link rel="modulepreload" href="src/game/camera.js">
 <link rel="modulepreload" href="src/game/slopeGrid.js">
+<link rel="modulepreload" href="src/core/triEstimate.js">
 <link rel="modulepreload" href="src/core/views.js">
 <link rel="modulepreload" href="src/holes/prototype/trees.js">
 <link rel="modulepreload" href="src/holes/mountain/course.js">
@@ -779,6 +782,10 @@
       <div class="setRow stack">
         <div><b>Flight camera</b><small>Varied: some shots are filmed from the side or from where the ball lands. Classic: always from behind.</small></div>
         <div class="seg" id="setCam"></div>
+      </div>
+      <div class="setRow stack">
+        <div><b>Graphics</b><small>Auto lowers the detail only on holes that need it. Medium and Low run faster on older phones.</small></div>
+        <div class="seg" id="setGraphics"></div>
       </div>
       <div class="setRow">
         <div><b>Hole flyover</b><small>A short flight over each hole the first time you play it. Tap to skip.</small></div>

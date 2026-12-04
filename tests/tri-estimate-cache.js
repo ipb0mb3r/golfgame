@@ -14,6 +14,8 @@ import { HOLES, readyHole } from '../src/holes/sets.js';
 import { resolveBiome } from '../src/biomes/index.js';
 import { createHolePlay } from '../src/core/play.js';
 import { estimateTriangles } from '../src/core/triEstimate.js';
+import { pickRung } from '../src/core/quality.js';
+import { PERF_BUDGET } from '../src/core/config.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CACHE_FILE = join(ROOT, 'tests/fixtures/tri-estimate.json');
@@ -56,11 +58,17 @@ export function keyOf(id) {
   return `${engineKey}:${hashFiles(closure([holeFile(id)]))}`;
 }
 
-// A hole's estimate, worked out now: { tee, flyover, parts, budget, over }
-export function estimateHole(id) {
+// A hole's estimate, worked out now: { tee, flyover, parts, budget, over } (rung = L4's quality rung, default 0)
+export function estimateHole(id, rung = 0) {
   const hole = readyHole(HOLES[id]), play = createHolePlay(hole, { seed: 7 });
   play.reset(); // the ball on the tee, the default aim (as the game starts a hole)
-  return estimateTriangles(hole, play, resolveBiome(hole.biome));
+  return estimateTriangles(hole, play, resolveBiome(hole.biome), PERF_BUDGET, { rung });
+}
+// L4: the rung Auto picks for a hole (core/quality.js pickRung) given its rung-0 estimate e:
+// { rung, fits, tee, flyover } (the picked rung's estimate)
+export function pickedRung(id, e = estimateHole(id)) {
+  const p = pickRung(r => (r === 0 ? e : estimateHole(id, r)));
+  return { rung: p.rung, fits: p.fits, tee: p.estimate.tee, flyover: p.estimate.flyover };
 }
 
 export const readCache = () => (existsSync(CACHE_FILE) ? JSON.parse(readFileSync(CACHE_FILE, 'utf8')) : {});
@@ -73,4 +81,5 @@ export function writeCache(entries) {
   writeFileSync(CACHE_FILE, `${JSON.stringify(entries, null, 1)}\n`);
 }
 // The entry stored for a hole
-export const entryOf = (id, e) => ({ key: keyOf(id), tee: e.tee, flyover: e.flyover, parts: e.parts });
+// (picked = pickedRung: the rung Auto draws it at and that rung's estimate)
+export const entryOf = (id, e, picked = pickedRung(id, e)) => ({ key: keyOf(id), tee: e.tee, flyover: e.flyover, parts: e.parts, picked });

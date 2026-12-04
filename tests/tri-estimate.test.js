@@ -8,21 +8,26 @@ import assert from 'node:assert/strict';
 import { HOLES } from '../src/holes/sets.js';
 import { PERF_BUDGET } from '../src/core/config.js';
 import { FULL } from './helpers.js';
-import { estimateHole, cached, readCache, keyOf } from './tri-estimate-cache.js';
+import { estimateHole, pickedRung, cached, readCache, keyOf } from './tri-estimate-cache.js';
 import { sphereTris, cylinderTris, coneTris, icosaTris } from '../src/core/triEstimate.js';
 
 const cache = readCache();
 const pct = v => `${(((PERF_BUDGET.triangles - v) / PERF_BUDGET.triangles) * 100).toFixed(1)} %`;
 
+// L4: a hole over the budget at rung 0 no longer fails: the game draws it at the lowest quality rung that fits
+// (core/quality.js pickRung, Auto). It fails only when even the lightest rung is over. Each test reports its rung.
 for (const id of Object.keys(HOLES)) {
-  test(`GB8: ${id} draws at most PERF_BUDGET.triangles (tee view and flyover peak, core estimate)`, () => {
+  test(`GB8 + L4: ${id} draws at most PERF_BUDGET.triangles at its quality rung (tee view and flyover peak, core estimate)`, t => {
     const hit = cached(id, cache);
     const e = FULL || !hit ? estimateHole(id) : hit;
-    if (FULL && hit) assert.deepEqual({ tee: e.tee, flyover: e.flyover, parts: e.parts }, { tee: hit.tee, flyover: hit.flyover, parts: hit.parts },
+    const picked = FULL || !hit?.picked ? pickedRung(id, e) : hit.picked;
+    if (FULL && hit) assert.deepEqual({ tee: e.tee, flyover: e.flyover, parts: e.parts, picked }, { tee: hit.tee, flyover: hit.flyover, parts: hit.parts, picked: hit.picked },
       `${id}: the cached estimate (key ${keyOf(id)}) differs from the code: a file it depends on is missing from its key (tests/tri-estimate-cache.js)`);
-    for (const [view, v] of [['tee view', e.tee], ['flyover peak', e.flyover]]) {
-      assert.ok(v <= PERF_BUDGET.triangles, `${id}: ${view} ≈ ${v} triangles, over the ${PERF_BUDGET.triangles} budget (margin ${pct(v)}; the estimate is within ~1 % of perf-check). Parts: ${JSON.stringify(e.parts)}`);
+    t.diagnostic(`${id}: rung ${picked.rung} (rung 0: tee ${e.tee}, flyover ${e.flyover}, margin ${pct(Math.max(e.tee, e.flyover))}${picked.rung ? `; rung ${picked.rung}: ${Math.max(picked.tee, picked.flyover)}` : ''})`);
+    for (const [view, v] of [['tee view', picked.tee], ['flyover peak', picked.flyover]]) {
+      assert.ok(v <= PERF_BUDGET.triangles, `${id}: ${view} ≈ ${v} triangles at rung ${picked.rung} (the lightest the ladder has), over the ${PERF_BUDGET.triangles} budget (margin ${pct(v)}; the estimate is within ~1 % of perf-check). Rung 0 parts: ${JSON.stringify(e.parts)}`);
     }
+    if (picked.rung === 0) assert.deepEqual([picked.tee, picked.flyover], [e.tee, e.flyover]);
   });
 }
 
