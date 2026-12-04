@@ -47,7 +47,7 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 - **Every hazard asks a question.** Combos (a bunker plus a tree where you'd dodge it, map 6); "hit it shorter" is a
   real safe line; the inside of a dogleg is hazard (trees, bunkers, water), never empty grass; close the free
   bail-outs (mdw-05's deep rough right of the lake).
-- **Bunkers:** big, deep bowls (L12), touching play (L13), never on the green (L19); one feature bunker by the green,
+- **Bunkers:** big, deep bowls (L12), close to play (L13, L25: touching or a few metres off with rough between), never on the green (L19); one feature bunker by the green,
   even on easy holes. **Greens:** big blobs (L16). **Everything round** (L21).
 - **Make neighbouring holes different** (owner: mdw-03 and mdw-06 were too alike): a different drop, green shape and
   bunker places.

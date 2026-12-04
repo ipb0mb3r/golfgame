@@ -292,6 +292,78 @@ export const SCENARIOS = {
     hole: 'mdw-09', ball: { x: -102, z: -393 }, strokes: 2, seed: 2903, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 9: the bunker by the water', text: 'A second shot that only just cleared the lake, in the bunker between the water and the green: about 14 m to the flag.',
   },
+  'mdw10-approach': {
+    hole: 'mdw-10', ball: { x: 32, z: -200 }, strokes: 1, seed: 3001, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 10: the long approach', text: 'A good drive in the landing zone on the right: about 205 m over the low crest to the green, the big bunker short left by the cup.',
+  },
+  'mdw10-fairway-bunker': {
+    hole: 'mdw-10', ball: { x: 14, z: -210 }, strokes: 1, seed: 3002, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 10: the landing-zone bunker', text: 'A drive pulled left, into the bunkers on the left edge of the landing zone: get it back to the fairway, or go for the green.',
+  },
+  'mdw10-greenside': {
+    hole: 'mdw-10', ball: { x: -11, z: -380 }, strokes: 2, seed: 3003, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 10: short left of the green', text: 'In the big bunker short left of the green, the cup just over its lip in the left lobe.',
+  },
+  'mdw11-front-bunker': {
+    hole: 'mdw-11', ball: { x: -18, z: -195.5 }, strokes: 1, seed: 3101, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 11: in the front bunker', text: 'A tee shot that came up just short: in the big bunker front left, about 30 m to the flag over the green\'s bank.',
+  },
+  'mdw11-layup': {
+    hole: 'mdw-11', ball: { x: 0, z: -155 }, strokes: 1, seed: 3102, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 11: the safe lay-up', text: 'Laid up on the fairway short of the bunkers: a pitch of about 75 m over the sand to the green.',
+  },
+  'mdw11-back-pot': {
+    hole: 'mdw-11', ball: { x: 12.6, z: -238.4 }, strokes: 1, seed: 3103, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 11: the pot bunker', text: 'A big tee shot that ran long and right: in the pot bunker behind the green, a short splash back toward the cup.',
+  },
+  'mdw12-driver-over': {
+    hole: 'mdw-12', ball: { x: 0, z: 0 }, aimAt: { x: -80, z: -290 }, strokes: 0, seed: 3201, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 12: Driver over the lake', text: 'The brave drive: a full Driver from the high tee carries the whole lake onto the second fairway. A bit less is wet.',
+  },
+  'mdw12-over-the-water': {
+    hole: 'mdw-12', ball: { x: -55, z: -165 }, strokes: 1, seed: 3202, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 12: over the lake', text: 'The safe drive on the first fairway: carry about 25 m of water onto the long second fairway (the default aim is the lay-up).',
+  },
+  'mdw12-approach': {
+    hole: 'mdw-12', ball: { x: -60, z: -360 }, strokes: 2, seed: 3203, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 12: the approach', text: 'Laid up on the second fairway: about 170 m up to the green, the trees on the right and a bunker either side.',
+  },
+  'mdw13-cut-the-corner': {
+    hole: 'mdw-13', ball: { x: 0, z: 0 }, aimAt: { x: -25, z: -235 }, strokes: 0, seed: 3301, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 13: cut the corner', text: 'The brave drive: a full Driver over the corner, past the clump, onto the second leg (about 95 m left). A bit less finds the bunker under the corner.',
+  },
+  'mdw13-from-the-corner': {
+    hole: 'mdw-13', ball: { x: 10, z: -195 }, strokes: 1, seed: 3302, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 13: from the corner', text: 'The safe drive, at the corner: a short iron of about 135 m left to the big green.',
+  },
+  'mdw13-corner-bunker': {
+    hole: 'mdw-13', ball: { x: -22, z: -205 }, strokes: 1, seed: 3303, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 13: in the corner bunker', text: 'A drive that only half cut the corner: in the bunker under the clump, about 110 m to the green.',
+  },
+  'mdw14-high-shelf': {
+    hole: 'mdw-14', ball: { x: 0, z: 0 }, aimAt: { x: -22, z: -250 }, strokes: 0, seed: 3401, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 14: the high shelf', text: 'The brave drive: onto the high shelf on the left of the fairway, for a flat lie and a straight look at the green. Land on the bank and the ball rolls down to the right.',
+  },
+  'mdw14-from-below': {
+    hole: 'mdw-14', ball: { x: 22, z: -240 }, strokes: 1, seed: 3402, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 14: up from the low side', text: 'The safe drive, on the low right side of the fairway: about 180 m uphill over the bank to a green that tilts away from you.',
+  },
+  'mdw14-bank-bunker': {
+    hole: 'mdw-14', ball: { x: -3.5, z: -389 }, strokes: 2, seed: 3403, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 14: in the bank bunker', text: 'An approach from below that came up short and right: in the bunker on the shelf at the top of the bank, short right of the green.',
+  },
+  'mdw15-at-the-pin': {
+    hole: 'mdw-15', ball: { x: 0, z: 0 }, aimAt: { x: -10, z: -175 }, strokes: 0, seed: 3501, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 15: at the pin', text: 'The brave tee shot: straight at the pin in the back-left lobe, the pond on two sides. A little short or left is wet.',
+  },
+  'mdw15-bail-out': {
+    hole: 'mdw-15', ball: { x: 12, z: -135 }, strokes: 1, seed: 3502, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 15: from the bail-out', text: 'The safe miss, on the fairway short right: a chip of about 45 m across the green to the pin by the water.',
+  },
+  'mdw15-right-bunker': {
+    hole: 'mdw-15', ball: { x: 20, z: -173 }, strokes: 1, seed: 3503, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 15: right of the green', text: 'A bail-out that went too far: in the bunker right of the green, splashing out toward the water.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.
