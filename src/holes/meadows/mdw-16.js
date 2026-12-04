@@ -1,16 +1,18 @@
-// Buttercup Meadows, hole 16: par 5, about 525 m, the climb across the slope. Difficulty 3.
+// Buttercup Meadows, hole 16: par 5, about 510 m, the climb across the slope. Difficulty 3.
 // Back-nine plan (docs/COURSE_PLAN_MEADOW.md; the owner's "climb across the slope" idea kept from hole 7; owner: "do
 // the 16"): the drive goes up a flat first leg; then the hole curves right and climbs a hillside to a green on a shelf
 // cut into it, about 8 m up, tilting hard toward its front. Safe: round the outside of the bend, where the hillside
-// keeps kicking the ball left, down and away from the green, then an iron up (≈ 135 m). Brave: from the drive zone,
+// keeps kicking the ball left, down and away from the green, then an iron up (≈ 120 m). Brave: from the drive zone,
 // straight at the green over the shoulder inside the bend, onto a pocket of fairway high on the shoulder (a pitch of
 // ≈ 55 m left); it takes a full 3 Wood or Driver up the climb, and a little short is the bunker below it. A fenced pasture with three cows
 // left of the drive zone, beyond OB, in full view.
+// Owner (PR, 2026-12-04): "less like a boomerang, rounder, with a bit less bunkers in places the ball will never get":
+// the fairway is now one smooth arc curving right the whole way, and only the bunkers shots reach are kept.
 import { makeMdwHole, mdwIntro, oak } from './course.js';
 
 const TEE = { x: 0, z: 0 };
 const DRIVE = { x: 0, z: -255 };   // the drive zone, at the top of the first leg
-const LAYUP = { x: 10, z: -390 };  // the safe lay-up, round the outside of the bend
+const LAYUP = { x: 25, z: -385 };  // the safe lay-up, round the outside of the bend
 const CUP = { x: 132, z: -443 };   // in the green's back-right lobe
 const ss = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 
@@ -32,7 +34,7 @@ export default makeMdwHole({
     lobes: [{ cx: 119, cz: -451, rx: 8, rz: 8 }, { cx: 132, cz: -443, rx: 8, rz: 8 }],
     contour: (x, z) => 0.025 * (0.9 * (x - 125) - 0.43 * (z + 447)) },
   // the clearing: up the first leg, then round the bend and up the hillside; the inside of the bend is in play
-  land: { pts: [[-13, 18], [13, 18], [22, -40], [28, -120], [34, -200], [60, -260], [100, -310], [140, -380], [160, -430], [155, -470], [125, -482], [90, -478], [50, -462], [10, -448], [-25, -425], [-42, -380], [-46, -300], [-44, -220], [-34, -130], [-22, -50], [-15, -10]],
+  land: { pts: [[-13, 18], [13, 18], [22, -40], [28, -120], [34, -200], [52, -262], [82, -312], [120, -352], [152, -395], [162, -435], [155, -470], [125, -482], [90, -478], [50, -462], [10, -448], [-25, -425], [-42, -380], [-46, -300], [-44, -220], [-34, -130], [-22, -50], [-15, -10]],
     deepBand: { w: 8, wob: 0.75, seed: 161 },
     // the view (owner): no tree between the course and the pasture with its cows
     open: [{ cx: -46, cz: -238, rx: 22, rz: 62, wob: 0.06, seed: 16 }] },
@@ -40,16 +42,12 @@ export default makeMdwHole({
   fairwayShapes: [
     // the brave pocket high on the shoulder, inside the bend
     { pts: [[90, -389], [104, -387], [113, -397], [109, -410], [95, -412], [86, -402]] },
-    { pts: [[-6, -60], [-14, -140], [-22, -230], [-26, -300], [-24, -360], [-12, -402], [15, -422], [50, -434], [85, -442], [108, -448], [110, -432], [85, -420], [50, -407], [25, -392], [14, -365], [12, -320], [18, -270], [20, -200], [12, -120], [6, -60]] },
+    // one smooth arc curving right from the tee to the green (owner: rounder, not a boomerang)
+    { pts: [[-9, -54.2], [-19, -119], [-27, -189.5], [-29, -250.9], [-21.7, -313.2], [-5.8, -366.3], [19.3, -409.7], [54, -439.5], [87.8, -452.2], [105.6, -454.6], [110.4, -439.4], [96.2, -431.8], [70, -416.5], [44.7, -390.3], [25.8, -353.7], [13.7, -306.8], [9, -249.1], [7, -190.5], [7, -121], [9, -55.8]] },
   ],
   bunkers: [
     // just below the brave pocket: a brave second shot that comes up a little short
-    { cx: 86, cz: -379, rx: 8, rz: 5.5, rot: 0.6, wob: 0.1, seed: 167, depth: 1.2 },
-    // on the shoulder inside the bend, by the second leg
-    { cx: 29, cz: -380, rx: 8, rz: 6, rot: 0.5, wob: 0.12, seed: 162, depth: 1.1 },
-    { cx: 78, cz: -405, rx: 9, rz: 5, rot: 0.3, wob: 0.12, seed: 163, depth: 1.1 },
-    // the outside of the bend, left: where the hillside kicks a lay-up
-    { cx: -34, cz: -340, rx: 6, rz: 11, rot: 0.1, wob: 0.12, seed: 164, depth: 1.1 },
+    { cx: 91, cz: -383, rx: 8, rz: 5.5, rot: 0.6, wob: 0.1, seed: 167, depth: 1.2 },
     // short left of the green, below it: an approach that doesn't stay up
     { cx: 104, cz: -460, rx: 7.5, rz: 5.5, rot: 0.4, wob: 0.1, seed: 165, depth: 1.4 },
     // the feature bunker above the green, on the uphill side

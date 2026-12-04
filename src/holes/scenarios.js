@@ -369,8 +369,8 @@ export const SCENARIOS = {
     name: 'Meadows 16: over the shoulder', text: 'The brave second shot: a full 3 Wood straight at the green, up over the shoulder inside the bend, onto the pocket of fairway (about 45 m left). A little short is the bunker below it.',
   },
   'mdw16-round-the-outside': {
-    hole: 'mdw-16', ball: { x: 10, z: -390 }, strokes: 2, seed: 3602, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Meadows 16: from the lay-up', text: 'Laid up round the outside of the bend: about 135 m up the hillside to the green on its shelf, which tilts hard toward you.',
+    hole: 'mdw-16', ball: { x: 25, z: -385 }, strokes: 2, seed: 3602, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 16: from the lay-up', text: 'Laid up round the outside of the bend: about 120 m up the hillside to the green on its shelf, which tilts hard toward you.',
   },
   'mdw16-the-pocket': {
     hole: 'mdw-16', ball: { x: 100, z: -400 }, strokes: 2, seed: 3603, wind: { x: 0, z: 0 }, lie: 'fairway',
