@@ -42,19 +42,24 @@ const hashFiles = files => {
 
 let engineKey = null;
 const holeFiles = new Map();
-// The hole's own file in src/holes/ (the one that names its id), else every hole (sets.js)
+// The hole's own file: the one that names its id, in src/holes/ or a course folder src/holes/<course>/ (not the kit
+// or dev overlays, not a course's index.js / course.js); else every hole (sets.js). Its key then covers that file's
+// import closure only, so editing one hole re-works only that hole.
 function holeFile(id) {
   if (!holeFiles.size) {
-    const dir = join(ROOT, 'src/holes');
-    for (const f of readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const root = join(ROOT, 'src/holes'), skipDirs = new Set(['kit', 'dev']), skipFiles = new Set(['index.js', 'course.js', 'sets.js', 'scenarios.js']);
+    const dirs = [root, ...readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory() && !skipDirs.has(d.name)).map(d => join(root, d.name))];
+    for (const dir of dirs) for (const f of readdirSync(dir).filter(n => n.endsWith('.js') && !skipFiles.has(n)).sort()) {
       for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/\bid:\s*'([^']+)'/g)) if (!holeFiles.has(m[1])) holeFiles.set(m[1], join(dir, f));
     }
   }
   return holeFiles.get(id) ?? join(ROOT, 'src/holes/sets.js');
 }
+
 // The cache key of a hole's estimate
 export function keyOf(id) {
-  engineKey ??= hashFiles(closure(ENGINE_ENTRIES));
+  // the engine: everything the estimate and sets.js reach, except the holes' own files (each in its own hole's key)
+  if (!engineKey) { holeFile(id); const own = new Set(holeFiles.values()); engineKey = hashFiles(closure(ENGINE_ENTRIES).filter(f => !own.has(f))); }
   return `${engineKey}:${hashFiles(closure([holeFile(id)]))}`;
 }
 
