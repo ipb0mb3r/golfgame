@@ -46,7 +46,7 @@ Follow a hard hole with a breather. Never put two big difficulty jumps in a row.
 - **A ball must never get stuck.** No pockets it can't be played out of; a deep bunker can always be escaped with the sand wedge; check rest spots on steep slopes, cliffs and against rocks.
 
 ## 5. Building a hole (technical)
-- One file: `src/holes/<hole-id>.js` (ids `mtn-01` … `mtn-09`), following the hole contract in DESIGN §9. Shared mountain scenery lives in one course file, not copied per hole.
+- One file per hole in its **course folder**: `src/holes/<course>/<hole-id>.js` (e.g. `src/holes/meadows/mdw-10.js`), plus one line in that folder's `index.js` (holes in playing order). Built with the shared course kit `src/holes/kit/` through the course's `course.js` (which names the biome set); never copy kit code into a hole. A new course = a new folder (`course.js`, holes, `index.js`) + one entry in `COURSES` (`src/holes/sets.js`). Details: `docs/course/HANDBOOK.md` §2.
 - Use the existing surfaces (tee, fairway, fringe, green, rough, sand, rock, water, ob) and obstacles (trees, boulders). A natural cliff is terrain (a steep `heightAt` slope + rock), not a new obstacle. A cart path is a strip of rock, never in the main landing zone. **Never change engine code.** If a hole needs a new mechanic, stop and tell Alexis and the PM (the engine wishlist is in TASKS, D2–D7).
 - One tee per hole and one cup per hole (owner).
 - Required data: `par`, `difficulty`, `maxStrokes`, `tee`, `cup`, `features.green`, optional `aimTarget` (par 4/5: the landing area, sets the tee auto-pick) and `teeFacing` (S21: when the tee box is not square to −z), `obstacles`, `map`, `intro` text.

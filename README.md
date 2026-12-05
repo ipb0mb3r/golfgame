@@ -11,7 +11,7 @@ An original, simple 3D arcade golf game that runs in the browser, with a three-c
   - **vs AI**: the same, against five rivals (Easy / Normal / Hard), with a leaderboard.
   - **Practice**: one hole, or a test spot.
 - **How to Play**: the swing, the wind and the keys.
-- **Settings** (saved on your device): debug overlay, putt grid, flight camera (Varied / Classic), hole flyover (On / Off).
+- **Settings** (saved on your device): debug overlay, graphics (Auto / High / Medium / Low: Auto lowers far-away detail by itself on a hole that would be too heavy for a phone), putt grid, flight camera (Varied / Classic), hole flyover (On / Off).
 - While you play, the **II** button (or Esc) pauses: Resume, Restart hole, Quit to menu.
 
 ### Courses
@@ -22,7 +22,7 @@ An original, simple 3D arcade golf game that runs in the browser, with a three-c
 | Mountain 9 | 9, par 36 | [`?set=mountain9`](https://ipb0mb3r.github.io/golfgame/?set=mountain9) | Prototype course used to test the level-design workflow |
 | Prototype 3 | 3 | [`?set=prototype3`](https://ipb0mb3r.github.io/golfgame/?set=prototype3) | The first three test holes (pl-01 to pl-03) |
 
-One hole straight away: `?hole=mdw-01` … `mdw-09`, `mtn-01` … `mtn-09`, `pl-01` … `pl-03`. Add `&seed=42` to replay the same wind every time. Old links to `hole2.html` still work (they forward to `?hole=pl-02`).
+Compare the graphics levels with `&quality=0` … `3` (0 = full detail). One hole straight away: `?hole=mdw-01` … `mdw-09`, `mtn-01` … `mtn-09`, `pl-01` … `pl-03`. Add `&seed=42` to replay the same wind every time. Old links to `hole2.html` still work (they forward to `?hole=pl-02`).
 
 ## How to play
 
