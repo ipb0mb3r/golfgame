@@ -14,6 +14,8 @@ import { HOLES, readyHole } from '../src/holes/sets.js';
 import { resolveBiome } from '../src/biomes/index.js';
 import { createHolePlay } from '../src/core/play.js';
 import { estimateTriangles } from '../src/core/triEstimate.js';
+import { pickRung } from '../src/core/quality.js';
+import { PERF_BUDGET } from '../src/core/config.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CACHE_FILE = join(ROOT, 'tests/fixtures/tri-estimate.json');
@@ -40,27 +42,38 @@ const hashFiles = files => {
 
 let engineKey = null;
 const holeFiles = new Map();
-// The hole's own file in src/holes/ (the one that names its id), else every hole (sets.js)
+// The hole's own file: the one that names its id, in src/holes/ or a course folder src/holes/<course>/ (not the kit
+// or dev overlays, not a course's index.js / course.js); else every hole (sets.js). Its key then covers that file's
+// import closure only, so editing one hole re-works only that hole.
 function holeFile(id) {
   if (!holeFiles.size) {
-    const dir = join(ROOT, 'src/holes');
-    for (const f of readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const root = join(ROOT, 'src/holes'), skipDirs = new Set(['kit', 'dev']), skipFiles = new Set(['index.js', 'course.js', 'sets.js', 'scenarios.js']);
+    const dirs = [root, ...readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory() && !skipDirs.has(d.name)).map(d => join(root, d.name))];
+    for (const dir of dirs) for (const f of readdirSync(dir).filter(n => n.endsWith('.js') && !skipFiles.has(n)).sort()) {
       for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/\bid:\s*'([^']+)'/g)) if (!holeFiles.has(m[1])) holeFiles.set(m[1], join(dir, f));
     }
   }
   return holeFiles.get(id) ?? join(ROOT, 'src/holes/sets.js');
 }
+
 // The cache key of a hole's estimate
 export function keyOf(id) {
-  engineKey ??= hashFiles(closure(ENGINE_ENTRIES));
+  // the engine: everything the estimate and sets.js reach, except the holes' own files (each in its own hole's key)
+  if (!engineKey) { holeFile(id); const own = new Set(holeFiles.values()); engineKey = hashFiles(closure(ENGINE_ENTRIES).filter(f => !own.has(f))); }
   return `${engineKey}:${hashFiles(closure([holeFile(id)]))}`;
 }
 
-// A hole's estimate, worked out now: { tee, flyover, parts, budget, over }
-export function estimateHole(id) {
+// A hole's estimate, worked out now: { tee, flyover, parts, budget, over } (rung = L4's quality rung, default 0)
+export function estimateHole(id, rung = 0) {
   const hole = readyHole(HOLES[id]), play = createHolePlay(hole, { seed: 7 });
   play.reset(); // the ball on the tee, the default aim (as the game starts a hole)
-  return estimateTriangles(hole, play, resolveBiome(hole.biome));
+  return estimateTriangles(hole, play, resolveBiome(hole.biome), PERF_BUDGET, { rung });
+}
+// L4: the rung Auto picks for a hole (core/quality.js pickRung) given its rung-0 estimate e:
+// { rung, fits, tee, flyover } (the picked rung's estimate)
+export function pickedRung(id, e = estimateHole(id)) {
+  const p = pickRung(r => (r === 0 ? e : estimateHole(id, r)));
+  return { rung: p.rung, fits: p.fits, tee: p.estimate.tee, flyover: p.estimate.flyover };
 }
 
 export const readCache = () => (existsSync(CACHE_FILE) ? JSON.parse(readFileSync(CACHE_FILE, 'utf8')) : {});
@@ -73,4 +86,5 @@ export function writeCache(entries) {
   writeFileSync(CACHE_FILE, `${JSON.stringify(entries, null, 1)}\n`);
 }
 // The entry stored for a hole
-export const entryOf = (id, e) => ({ key: keyOf(id), tee: e.tee, flyover: e.flyover, parts: e.parts });
+// (picked = pickedRung: the rung Auto draws it at and that rung's estimate)
+export const entryOf = (id, e, picked = pickedRung(id, e)) => ({ key: keyOf(id), tee: e.tee, flyover: e.flyover, parts: e.parts, picked });

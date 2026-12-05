@@ -6,6 +6,8 @@
 //   node tools/perf-check.mjs --biome test-alpine-look   every hole dressed in that biome set (AP6a, ?biome=)
 //   node tools/perf-check.mjs --breakdown     also list the draw calls by kind of object (for AP1)
 //   node tools/perf-check.mjs --estimate      also print the exact triangles next to the node --test estimate (GB8, core/triEstimate.js)
+//   node tools/perf-check.mjs --quality 2     L4: every hole at that quality rung (?quality=auto|0|1|2|3; default: the
+//                                             Graphics default, Auto). The "rung" column is the rung each hole was drawn at.
 //
 // Loads each hole fresh at 390x844 (a phone in portrait) in headless Chromium and reads
 // window.__golf.perf() (src/game/perf.js):
@@ -32,6 +34,8 @@ const strict = args.includes('--strict'), showBreakdown = args.includes('--break
 const only = args.flatMap((a, i) => (a === '--hole' ? [args[i + 1]] : []));
 const biomeArg = args.flatMap((a, i) => (a === '--biome' ? [args[i + 1]] : []))[0];
 const biomeQuery = biomeArg ? `&biome=${encodeURIComponent(biomeArg)}` : '';
+const qualityArg = args.flatMap((a, i) => (a === '--quality' ? [args[i + 1]] : []))[0];
+const qualityQuery = qualityArg ? `&quality=${encodeURIComponent(qualityArg)}` : '';
 const ids = only.length ? only : Object.keys(HOLES);
 // Not rated here: headless fps is not a phone's. (The painted course map, one big canvas per hole of
 // ~1500-2048 px that AP6 replaces by small tiling textures, is not in "max tex px" any more: it has its
@@ -58,7 +62,7 @@ async function measure(id) {
   page.on('pageerror', e => errors.push(e.message));
   const t0 = Date.now();
   // Antialias / DPR as on a phone don't change draw calls or triangles; the defaults are kept.
-  await page.goto(`http://golf.test/index.html?hole=${id}&seed=7${biomeQuery}`);
+  await page.goto(`http://golf.test/index.html?hole=${id}&seed=7${biomeQuery}${qualityQuery}`);
   await page.waitForFunction(() => window.__golf?.state === 'intro' && !document.getElementById('startBtn')?.disabled, null, { timeout: 60000 });
   const teeOffMs = Date.now() - t0;
   await page.evaluate(() => { window.__golf.perfResetPeak(); document.getElementById('startBtn').click(); });
@@ -80,8 +84,9 @@ async function measure(id) {
   await frames(page, 5);
   const tee = await page.evaluate(() => window.__golf.perf());
   const breakdown = showBreakdown ? await page.evaluate(() => window.__golf.perfBreakdown()) : null;
+  const quality = await page.evaluate(() => window.__golf.quality()); // L4: { rung, fits, estimate, choice }
   await page.close();
-  return { id, teeOffMs, tee, flyover, breakdown, errors };
+  return { id, teeOffMs, tee, flyover, breakdown, errors, quality };
 }
 
 const rows = [];
@@ -91,8 +96,8 @@ await browser.close();
 const B = PERF_BUDGET, mark = (v, lim) => (v > lim ? '!' : ' ');
 const k = n => `${(n / 1000).toFixed(0)}k`;
 console.log(`Budget (PERF_BUDGET): draw calls ≤ ${B.drawCalls}, triangles ≤ ${k(B.triangles)}, graphics memory ≤ ${B.gpuMB} MB, textures ≤ ${B.textureSize} px. "!" = over.`);
-console.log('hole    | tee off | tee draws | tee tris | flyover peak draws | flyover peak tris | geo | tex | max tex px | map (AP6) px | gpu MB (geo+tex) | screen MB | headless fps | over budget');
-console.log('--------|---------|-----------|----------|--------------------|-------------------|-----|-----|------------|--------------|------------------|-----------|--------------|------------');
+console.log('hole    | rung | tee off | tee draws | tee tris | flyover peak draws | flyover peak tris | geo | tex | max tex px | map (AP6) px | gpu MB (geo+tex) | screen MB | headless fps | over budget');
+console.log('--------|------|---------|-----------|----------|--------------------|-------------------|-----|-----|------------|--------------|------------------|-----------|--------------|------------');
 let anyOver = false;
 for (const r of rows) {
   const t = r.tee, f = r.flyover;
@@ -102,7 +107,7 @@ for (const r of rows) {
   ])];
   if (over.length || r.errors.length) anyOver = true;
   console.log([
-    r.id.padEnd(7), `${(r.teeOffMs / 1000).toFixed(1)} s`.padStart(7),
+    r.id.padEnd(7), `${r.quality.rung}${r.quality.fits === false ? '!' : ' '}`.padStart(4), `${(r.teeOffMs / 1000).toFixed(1)} s`.padStart(7),
     `${t.drawCalls}${mark(t.drawCalls, B.drawCalls)}`.padStart(9), `${k(t.triangles)}${mark(t.triangles, B.triangles)}`.padStart(8),
     (f ? `${f.peakDrawCalls}${mark(f.peakDrawCalls, B.drawCalls)}` : 'none').padStart(18), (f ? `${k(f.peakTriangles)}${mark(f.peakTriangles, B.triangles)}` : 'none').padStart(17),
     String(t.geometries).padStart(3), String(t.textures).padStart(3), `${t.textureSize}${mark(t.textureSize, B.textureSize)}`.padStart(10),
@@ -128,7 +133,7 @@ if (showEstimate) {
   console.log('--------|--------------|--------------|----------|------------------|------------------|---------');
   for (const r of rows) {
     if (biomeArg) { console.log(`${r.id}: --estimate skips --biome`); continue; }
-    const e = estimateHole(r.id), f = r.flyover?.peakTriangles;
+    const e = estimateHole(r.id, r.quality.rung), f = r.flyover?.peakTriangles; // L4: at the rung it was drawn at
     console.log([r.id.padEnd(7), String(r.tee.triangles).padStart(12), String(e.tee).padStart(12), pct(e.tee, r.tee.triangles),
       String(f ?? 'none').padStart(16), String(e.flyover).padStart(16), f ? pct(e.flyover, f) : '       -'].join(' | '));
   }

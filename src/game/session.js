@@ -44,8 +44,9 @@ const DELAY = { aim: TIMING.afterStop, returnToLast: TIMING.afterPenalty, holed:
 //          for a hole started from the menu), flyover (V4: play the hole flyover after the card), classicCam (V3
 //          setting: the flight camera always films from behind), flightHistory (V3: the flight views of the game so
 //          far, oldest first; main.js shares one array across a round so the variety rules count over the round),
-//          slopes (SG1: { on }, the ▦ Slopes toggle; main.js shares one object so it stays on from hole to hole) }
-export function createHoleSession(hole, { renderer, input, seed, biome, models = () => null, start = null, info = () => [], round = null, puttGrid = 'hole', links = true, flyover = false, classicCam = false, flightHistory = [], slopes = { on: false } }) {
+//          slopes (SG1: { on }, the ▦ Slopes toggle; main.js shares one object so it stays on from hole to hole),
+//          quality (L4: { choice, floor }: the Graphics setting or ?quality=, and the fps safety net's lowest rung; core/quality.js) }
+export function createHoleSession(hole, { renderer, input, seed, biome, models = () => null, start = null, info = () => [], round = null, puttGrid = 'hole', links = true, flyover = false, classicCam = false, flightHistory = [], slopes = { on: false }, quality = { choice: 'auto', floor: 0 } }) {
   const play = createHolePlay(hole, { seed });
   const { terrain, cup, ball, wind } = play;
   const meter = createMeter();
@@ -57,7 +58,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   const compact = !!round && round.number > 1;
   $intro().classList.toggle('hidden', compact);
   $holeCard().classList.toggle('hidden', !compact);
-  const view = buildHoleScene(hole, play, { renderer, biome, models, green });
+  const view = buildHoleScene(hole, play, { renderer, biome, models, green, quality });
   const { scene, camera, colliderOutlines, smallProps, bigProps, water, props, rig, hud, drawMinimap, slopeGrid } = view;
 
   // The session's shared state, read (and, where noted, written) by the parts above:
@@ -280,7 +281,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
 
   function resize(w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); fitMinimap(); wiring.measureFrame(); }
 
-  const debugText = () => sessionDebugText({ hole, round, seed, start, renderer, play, meter, colliderOutlines, info, st });
+  const debugText = () => sessionDebugText({ hole, round, seed, start, renderer, play, meter, colliderOutlines, info, st, quality: view.quality });
 
   // Tee off: leave the intro (or compact hole card). Only once: a tap and the card's own timer can both ask.
   // The wind shown behind the card is the wind you play (PM Phase 7: hole 1's card showed one wind and
@@ -355,7 +356,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   });
 
   return {
-    hole, biome, play, scene, camera, test,
+    hole, biome, play, scene, camera, test, quality: view.quality, // L4: { rung, fits, estimate, choice, floor }
     get state() { return st.state; },
     get disposed() { return disposed; },
     canAim: () => st.state === 'aim',
