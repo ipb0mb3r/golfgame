@@ -376,6 +376,18 @@ export const SCENARIOS = {
     hole: 'mdw-16', ball: { x: 100, z: -400 }, strokes: 2, seed: 3603, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Meadows 16: in the pocket', text: 'The brave second shot came off: a pitch of about 50 m up to the shelf green, the bunker short of it.',
   },
+  'mdw17-drive-the-green': {
+    hole: 'mdw-17', ball: { x: 0, z: 0 }, aimAt: { x: 12, z: -272 }, strokes: 0, seed: 3701, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 17: drive the green', text: 'The brave drive: a full, straight Driver along the pond\'s left edge reaches the green. A little short is the rough; a push is wet.',
+  },
+  'mdw17-from-the-layup': {
+    hole: 'mdw-17', ball: { x: -22, z: -180 }, strokes: 1, seed: 3702, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 17: from the lay-up', text: 'Laid up on the left: a wedge of about 105 m to the green, the pond off to its front right.',
+  },
+  'mdw17-short-of-the-green': {
+    hole: 'mdw-17', ball: { x: 11, z: -247 }, strokes: 1, seed: 3703, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Meadows 17: just short', text: 'A drive at the green that came up a little short: in the rough by the pond\'s edge, about 25 m to the flag.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.

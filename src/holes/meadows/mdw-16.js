@@ -70,7 +70,7 @@ export default makeMdwHole({
     ],
   },
   intro: mdwIntro({
-    par: 5, prev: 'mdw-15',
+    par: 5, prev: 'mdw-15', next: 'mdw-17',
     tagline: 'A par 5 that curves right and climbs the hillside to a green on a shelf.',
     steps: [
       'Drive up the flat first leg. The cows are watching from the left.',
