@@ -28,6 +28,7 @@ import { layFence } from './fences.js';
 import { placeEventProps } from './eventProps.js';
 import { eventPropShape } from './eventPropShapes.js';
 import { aimView, flyoverRoute, flyoverPath } from './views.js';
+import { terrainLod, sceneryTreeKept, smallPropLimits, pickRung, qualityChoice } from './quality.js';
 
 // Three.js primitive triangle counts (r187 SphereGeometry skips the degenerate pole triangles; CylinderGeometry
 // draws 2 per side segment and 1 per segment on each closed cap; a cone has 1 per side segment (the tip) and its base; PolyhedronGeometry
@@ -58,12 +59,14 @@ const FLYOVER_DT = 0.1; // s between the flyover frames sampled for the small pr
 // the tee and its default aim),
 // biome = the resolved set (core/biome.js resolveBiome). → { tee, flyover, parts: { name: tris }, budget,
 // over: ['tee' | 'flyover'] }
-export function estimateTriangles(hole, play, biome, budget = PERF_BUDGET) {
+// opts (L4): rung = the quality rung (core/quality.js, default 0 = today's look); terrainTris = the triangles of
+// the terrain mesh at that rung when the caller has already built it (the game does), else it is built here.
+export function estimateTriangles(hole, play, biome, budget = PERF_BUDGET, { rung = 0, terrainTris = null } = {}) {
   const terrain = play.terrain, heightAt = terrain.heightAt, sc = hole.scenery;
   const layout = sceneLayout(hole, terrain, biome), shore = layout.shore;
   const parts = {};
   parts.farGround = FAR_GROUND_TRIS;
-  parts.terrain = buildTerrainMesh(hole, terrain).index.length / 3;
+  parts.terrain = terrainTris ?? buildTerrainMesh(hole, terrain, terrainLod(rung)).index.length / 3;
   const water = waterSurface(hole, terrain);
   parts.water = water && (TUNE.WATER_LINES > 0 || TUNE.WATER_TINT > 0) ? water.index.length / 3 : 0;
   parts.teeMarkers = 2 * PIECE_TRIS.furniture[procedural('furniture', biome.furniture.teeMarkers)];
@@ -73,19 +76,39 @@ export function estimateTriangles(hole, play, biome, budget = PERF_BUDGET) {
   parts.stakes = stakes * STAKE_TRIS;
   parts.treesInPlay = inPlayTrees(play.obstacles, hole, biome);
   parts.rocks = play.obstacles.filter(o => o.type !== 'tree').length * PIECE_TRIS.rocks[procedural('rocks', biome.rocks[0])];
-  const spots = layout.trees.spots;
+  const spots = layout.trees.spots, kept = sceneryTreeKept(rung, st); // L4: a rung may thin the trees far beyond OB
   parts.sceneryTrees = LIBRARY.offTrees[biome.offTrees[0]].gradient
-    ? gradientSceneryPicks(spots, biome.offTrees, st).reduce((n, p) => n + sceneryTris(p.id, p.far), 0)
-    : spots.length * PIECE_TRIS.offTrees[biome.offTrees[0]];
+    ? gradientSceneryPicks(spots, biome.offTrees, st).filter(p => kept(p.x, p.z)).reduce((n, p) => n + sceneryTris(p.id, p.far), 0)
+    : spots.filter(([x, z]) => kept(x, z)).length * PIECE_TRIS.offTrees[biome.offTrees[0]];
   parts.backdrop = backdropTris(sc, biome, shore);
   parts.bigProps = bigPropTris(layout.bigList, biome, heightAt);
   parts.fences = bigPropsFor(layout.fenceAsked, biome.fences).keep.reduce((n, f) => n + layFence(f.id, f.points, heightAt, TUNE.FENCE_SCALE).tris, 0);
   parts.eventProps = placeEventProps(bigPropsFor(layout.eventAsked, biome.eventProps).keep, heightAt).reduce((n, p) => n + eventPropShape(p.id).tris, 0);
   const scene = Object.values(parts).reduce((a, b) => a + b, 0);
-  const small = smallPropsDrawn(hole, play, biome, layout);
+  const small = smallPropsDrawn(hole, play, biome, layout, smallPropLimits(rung, TUNE));
   const tee = scene + small.tee + OVERLAY_TRIS.tee, flyover = scene + small.flyover + OVERLAY_TRIS.flyover;
   const over = [['tee', tee], ['flyover', flyover]].filter(([, v]) => v > budget.triangles).map(([k]) => k);
   return { tee, flyover, parts: { ...parts, smallPropsTee: small.tee, smallPropsFlyover: small.flyover }, budget: budget.triangles, over };
+}
+
+// L4: the quality rung a hole is built at (core/quality.js pickRung), worked out the way node --test does it: the
+// ball on the tee with its default aim (play.prepare from the tee, as play.reset() puts it, but without drawing a
+// new wind, so the game's random numbers are untouched; the caller's play.reset() comes after), each rung's
+// estimate from the lowest allowed up. The terrain mesh of each rung is built once and handed back, so the game
+// draws the picked rung's mesh without building it again. choice / floor = as pickRung.
+// → { rung, fits, estimate, mesh (the picked rung's core/terrainMesh.js mesh, or null when it was forced) }
+export function pickHoleRung(hole, play, biome, { choice = 'auto', floor = 0, budget = PERF_BUDGET } = {}) {
+  if (qualityChoice(choice).exact) return { ...pickRung(null, budget, choice, floor), mesh: null };
+  const b = play.ball.pos, tee = play.tee;
+  b.x = tee.x; b.z = tee.z;
+  play.prepare();
+  const meshes = new Map(), meshAt = r => {
+    const lod = terrainLod(r);
+    if (!meshes.has(lod)) meshes.set(lod, buildTerrainMesh(hole, play.terrain, lod));
+    return meshes.get(lod);
+  };
+  const pick = pickRung(r => estimateTriangles(hole, play, biome, budget, { rung: r, terrainTris: meshAt(r).index.length / 3 }), budget, choice, floor);
+  return { ...pick, mesh: meshAt(pick.rung) };
 }
 
 const sceneryCache = new Map();
@@ -123,15 +146,16 @@ function bigPropTris(list, biome, heightAt) {
 }
 
 // The small props drawn (game/smallProps.js): from the tee's aim camera, and the most along the flyover
-function smallPropsDrawn(hole, play, biome, layout) {
+// lim = core/quality.js smallPropLimits (the rung's maxTris, farKeep, drawDist)
+function smallPropsDrawn(hole, play, biome, layout, lim) {
   const rule = biome.smallProps;
   if (!rule?.pieces.length) return { tee: 0, flyover: 0 };
   const terrain = play.terrain, scaleOf = id => LIBRARY.smallProps[id].scale;
   const props = scatterSmallProps(hole, { heightAt: terrain.heightAt, surfaceAt: terrain.surfaceAt, rule, keep: layout.smallKeep, scaleOf });
   if (!props.length) return { tee: 0, flyover: 0 };
   const P = rule.pieces.map(p => smallPropPart(p.id)), part = pick => P[pick];
-  const caps = rule.pieces.map((_, k) => Math.min(props.filter(p => p.pick === k).length, Math.floor(TUNE.PROP_MAX_TRIS / P[k].tris)));
-  const opts = { ballClear: TUNE.PROP_BALL_CLEAR, drawDist: TUNE.PROP_DRAW_DIST, scale: TUNE.PROP_SCALE, maxTris: TUNE.PROP_MAX_TRIS, thinFrom: TUNE.PROP_THIN_FROM, farKeep: TUNE.PROP_FAR_KEEP,
+  const caps = rule.pieces.map((_, k) => Math.min(props.filter(p => p.pick === k).length, Math.floor(lim.maxTris / P[k].tris)));
+  const opts = { ballClear: TUNE.PROP_BALL_CLEAR, drawDist: lim.drawDist, scale: TUNE.PROP_SCALE, maxTris: lim.maxTris, thinFrom: TUNE.PROP_THIN_FROM, farKeep: lim.farKeep,
     farBoost: pick => (rule.pieces[pick].id === 'flowerPatch' ? 2 : 1) };
   const ball = play.ball.pos;
   const from = view => {

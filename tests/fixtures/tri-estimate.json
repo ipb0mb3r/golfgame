@@ -1,6 +1,6 @@
 {
  "pl-01": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:95ccf3f23f41b641",
   "tee": 28682,
   "flyover": 27966,
   "parts": {
@@ -18,10 +18,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 28682,
+   "flyover": 27966
   }
  },
  "pl-02": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:eccb5d931614df28",
   "tee": 174178,
   "flyover": 173462,
   "parts": {
@@ -39,10 +45,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 174178,
+   "flyover": 173462
   }
  },
  "pl-03": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:eb3ca2bbba9c02fe",
   "tee": 117376,
   "flyover": 116660,
   "parts": {
@@ -60,10 +72,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 117376,
+   "flyover": 116660
   }
  },
  "mtn-01": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:fcdb7e169ff855b9",
   "tee": 193842,
   "flyover": 193126,
   "parts": {
@@ -81,10 +99,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 193842,
+   "flyover": 193126
   }
  },
  "mtn-02": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:b4e619b9e69b36f5",
   "tee": 157072,
   "flyover": 156356,
   "parts": {
@@ -102,10 +126,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 157072,
+   "flyover": 156356
   }
  },
  "mtn-03": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:dd7c29f99fb7b734",
   "tee": 108700,
   "flyover": 107984,
   "parts": {
@@ -123,10 +153,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 108700,
+   "flyover": 107984
   }
  },
  "mtn-04": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:336469b356a6f848",
   "tee": 249944,
   "flyover": 249228,
   "parts": {
@@ -144,10 +180,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 249944,
+   "flyover": 249228
   }
  },
  "mtn-05": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:d1c1bfa39b47cf0e",
   "tee": 191152,
   "flyover": 190436,
   "parts": {
@@ -165,10 +207,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 191152,
+   "flyover": 190436
   }
  },
  "mtn-06": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:f10fe8708f6da2ed",
   "tee": 98520,
   "flyover": 97804,
   "parts": {
@@ -186,10 +234,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 98520,
+   "flyover": 97804
   }
  },
  "mtn-07": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:d0ce31974a44c9e6",
   "tee": 270496,
   "flyover": 269780,
   "parts": {
@@ -207,10 +261,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 270496,
+   "flyover": 269780
   }
  },
  "mtn-08": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:2e76edd765a48cd3",
   "tee": 149372,
   "flyover": 148656,
   "parts": {
@@ -228,10 +288,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 149372,
+   "flyover": 148656
   }
  },
  "mtn-09": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:0b5700ae3616fa11",
   "tee": 265170,
   "flyover": 264454,
   "parts": {
@@ -249,10 +315,16 @@
    "eventProps": 0,
    "smallPropsTee": 0,
    "smallPropsFlyover": 0
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 265170,
+   "flyover": 264454
   }
  },
  "mdw-01": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:fceb71d8f0c96f4e",
   "tee": 199758,
   "flyover": 200359,
   "parts": {
@@ -270,10 +342,16 @@
    "eventProps": 461,
    "smallPropsTee": 3803,
    "smallPropsFlyover": 5120
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 199758,
+   "flyover": 200359
   }
  },
  "mdw-02": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:77aeea1efc43755f",
   "tee": 208084,
   "flyover": 209037,
   "parts": {
@@ -291,10 +369,16 @@
    "eventProps": 194,
    "smallPropsTee": 4532,
    "smallPropsFlyover": 6201
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 208084,
+   "flyover": 209037
   }
  },
  "mdw-03": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:d84e44e29d6f789a",
   "tee": 137229,
   "flyover": 137990,
   "parts": {
@@ -312,10 +396,16 @@
    "eventProps": 312,
    "smallPropsTee": 4783,
    "smallPropsFlyover": 6260
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 137229,
+   "flyover": 137990
   }
  },
  "mdw-04": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:71808b0bb3376c96",
   "tee": 241691,
   "flyover": 243145,
   "parts": {
@@ -333,10 +423,16 @@
    "eventProps": 132,
    "smallPropsTee": 3475,
    "smallPropsFlyover": 5645
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 241691,
+   "flyover": 243145
   }
  },
  "mdw-05": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:7bb2bb0aa501d555",
   "tee": 251433,
   "flyover": 251838,
   "parts": {
@@ -354,10 +450,16 @@
    "eventProps": 132,
    "smallPropsTee": 2433,
    "smallPropsFlyover": 3554
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 251433,
+   "flyover": 251838
   }
  },
  "mdw-06": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:4bd47064d77df47e",
   "tee": 153603,
   "flyover": 154058,
   "parts": {
@@ -375,10 +477,16 @@
    "eventProps": 264,
    "smallPropsTee": 3735,
    "smallPropsFlyover": 4906
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 153603,
+   "flyover": 154058
   }
  },
  "mdw-07": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:4d24fff3d7068ca3",
   "tee": 217538,
   "flyover": 218188,
   "parts": {
@@ -396,10 +504,16 @@
    "eventProps": 0,
    "smallPropsTee": 4366,
    "smallPropsFlyover": 5732
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 217538,
+   "flyover": 218188
   }
  },
  "mdw-08": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:805771e1d064c075",
   "tee": 189886,
   "flyover": 190281,
   "parts": {
@@ -417,10 +531,16 @@
    "eventProps": 132,
    "smallPropsTee": 3806,
    "smallPropsFlyover": 4917
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 189886,
+   "flyover": 190281
   }
  },
  "mdw-09": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:efa74c968849b34b",
   "tee": 296284,
   "flyover": 297084,
   "parts": {
@@ -438,10 +558,16 @@
    "eventProps": 270,
    "smallPropsTee": 3576,
    "smallPropsFlyover": 5092
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 296284,
+   "flyover": 297084
   }
  },
  "mdw-10": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:dba03671c8701d1b",
   "tee": 186877,
   "flyover": 187853,
   "parts": {
@@ -459,10 +585,16 @@
    "eventProps": 326,
    "smallPropsTee": 3543,
    "smallPropsFlyover": 5235
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 186877,
+   "flyover": 187853
   }
  },
  "mdw-11": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:b4e47a4832264e1e",
   "tee": 154611,
   "flyover": 155073,
   "parts": {
@@ -480,10 +612,16 @@
    "eventProps": 132,
    "smallPropsTee": 2693,
    "smallPropsFlyover": 3871
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 154611,
+   "flyover": 155073
   }
  },
  "mdw-12": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:a7817bda8a8e50fb",
   "tee": 253600,
   "flyover": 254514,
   "parts": {
@@ -501,10 +639,16 @@
    "eventProps": 0,
    "smallPropsTee": 3642,
    "smallPropsFlyover": 5272
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 253600,
+   "flyover": 254514
   }
  },
  "mdw-13": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:9cb5430ed65cd0b1",
   "tee": 199305,
   "flyover": 199675,
   "parts": {
@@ -522,10 +666,16 @@
    "eventProps": 0,
    "smallPropsTee": 3587,
    "smallPropsFlyover": 4673
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 199305,
+   "flyover": 199675
   }
  },
  "mdw-14": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:1d127f44faee6bcd",
   "tee": 218229,
   "flyover": 219174,
   "parts": {
@@ -543,10 +693,16 @@
    "eventProps": 0,
    "smallPropsTee": 3883,
    "smallPropsFlyover": 5544
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 218229,
+   "flyover": 219174
   }
  },
  "mdw-15": {
-  "key": "3e0225181cecf99e:c2380eea97b0a43e",
+  "key": "e71c2bca28c2ff4b:6382676d29327491",
   "tee": 142821,
   "flyover": 143423,
   "parts": {
@@ -564,6 +720,12 @@
    "eventProps": 0,
    "smallPropsTee": 4423,
    "smallPropsFlyover": 5741
+  },
+  "picked": {
+   "rung": 0,
+   "fits": true,
+   "tee": 142821,
+   "flyover": 143423
   }
  }
 }

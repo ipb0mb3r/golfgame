@@ -81,6 +81,7 @@ export const TUNABLES = Object.freeze({
   // Render quality (Gate A C4), game layer only: never affects the physics
   DPR_CAP:               { def: 2,    min: 0.5,   max: 3 },    // the 3D canvas renders at most this many pixels per CSS pixel
   ANTIALIAS:             { def: 1,    min: 0,     max: 1 },    // MSAA on (1) or off (0); off is faster on weak phones
+  FPS_NET:               { def: 1,    min: 0,     max: 1 },    // L4: the quality ladder's fps safety net on (1) or off (0) (config QUALITY.fpsNet)
   // AP6 (looks only): the ground material. 0 = the flat painted course of before AP6, 1 = low (edge lines, lip, bank,
   // water, rough patches and tree shadows painted into the course map, no extra texture or shader work), 2 = full
   // (1 + the tiling detail texture, mowing stripes and putting grid drawn by the shader). Rounded to a whole level.

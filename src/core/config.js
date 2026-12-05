@@ -16,6 +16,7 @@ export * from './config/physics.js';   // ball, obstacles, cup, wind
 export * from './config/tunables.js';  // TUNABLES, TUNE, setTunable, defaultTunable, resetTunables
 // Looks, game layer and budgets (never move a shot):
 export * from './config/perf.js';      // the phone performance budget
+export * from './config/quality.js';   // the run-time quality ladder (L4)
 export * from './config/ui.js';        // game-layer timing, ball and flag looks, HUD colours and thresholds, touch
 export * from './config/camera.js';    // CAM
 export * from './config/backdrop.js';  // sky, backdrop pieces, ocean

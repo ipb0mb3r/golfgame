@@ -9,12 +9,14 @@ import { SMALL_PROPS, TUNE } from '../core/config.js';
 import { mixHex } from '../core/backdrop.js';
 import { scatterSmallProps, smallPropPart, visibleSmallProps } from '../core/smallProps.js';
 import { LIBRARY } from '../biomes/library.js';
+import { smallPropLimits } from '../core/quality.js';
 
 // biome = the resolved set (its smallProps normalized), look = pieceColours(biome, LIBRARY), keep(x, z) = an
 // extra test (the ocean's beach, clear of trunks and stakes), toon() = the scene's 3-band toon ramp.
 // → { update(camera, ballPos), stats(ballPos) } or null when the set scatters nothing.
-// ctx = scene.js buildScene's scene-building context (scene, hole, terrain, biome, look, toon; L2)
-export function addSmallProps({ scene, hole, terrain, biome, look, toon }, keep) {
+// ctx = scene.js buildScene's scene-building context (scene, hole, terrain, biome, look, toon; L2; rung: L4, the quality
+// rung, which may lower the triangle cap, the far share and the draw distance, core/quality.js smallPropLimits)
+export function addSmallProps({ scene, hole, terrain, biome, look, toon, rung = 0 }, keep) {
   const rule = biome.smallProps;
   if (!rule?.pieces.length) return null;
   const scaleOf = id => LIBRARY.smallProps[id].scale;
@@ -34,7 +36,7 @@ export function addSmallProps({ scene, hole, terrain, biome, look, toon }, keep)
   const ramp = toon();
   const meshes = rule.pieces.map((pick, k) => {
     const n = props.filter(p => p.pick === k).length;
-    const cap = Math.min(n, Math.floor(TUNE.PROP_MAX_TRIS / parts[k].tris));
+    const cap = Math.min(n, Math.floor(smallPropLimits(rung, TUNE).maxTris / parts[k].tris));
     if (!cap) return null;
     const shade = LIBRARY.smallProps[pick.id].shade;
     const mesh = new THREE.InstancedMesh(propGeometry(parts[k], look('smallProps', pick), shade), propMaterial(ramp, parts[k].doubleSide, !!shade), cap);
@@ -50,12 +52,12 @@ export function addSmallProps({ scene, hole, terrain, biome, look, toon }, keep)
   const boost = pick => rule.pieces[pick].id === 'flowerPatch' ? 2 : 1; // far thinning: the flat flowers keep twice the share
   // camera = the hole's camera (its position and view direction), ball = the ball's position
   function update(camera, ball) {
-    const clear = TUNE.PROP_BALL_CLEAR, dist = TUNE.PROP_DRAW_DIST, scale = TUNE.PROP_SCALE, key = `${clear} ${dist} ${scale} ${TUNE.PROP_THIN_FROM} ${TUNE.PROP_FAR_KEEP}`, step = SMALL_PROPS.moveStep, cam = camera.position;
+    const lim = smallPropLimits(rung, TUNE), clear = TUNE.PROP_BALL_CLEAR, dist = lim.drawDist, scale = TUNE.PROP_SCALE, key = `${clear} ${dist} ${scale} ${TUNE.PROP_THIN_FROM} ${lim.farKeep}`, step = SMALL_PROPS.moveStep, cam = camera.position;
     camera.getWorldDirection(dir);
     if (key === lastKey && lastCam.distanceTo(cam) < step && lastBall.distanceTo(ball) < step / 2 && 1 - dir.dot(lastDir) < SMALL_PROPS.turnStep) return;
     lastCam.copy(cam); lastBall.copy(ball); lastDir.copy(dir); lastKey = key;
     if (scale !== builtScale) { builtScale = scale; fillMats(); }
-    const shown = visibleSmallProps(props, cam, ball, part, { ballClear: clear, drawDist: dist, dir, scale, maxTris: TUNE.PROP_MAX_TRIS, thinFrom: TUNE.PROP_THIN_FROM, farKeep: TUNE.PROP_FAR_KEEP, farBoost: boost });
+    const shown = visibleSmallProps(props, cam, ball, part, { ballClear: clear, drawDist: dist, dir, scale, maxTris: lim.maxTris, thinFrom: TUNE.PROP_THIN_FROM, farKeep: lim.farKeep, farBoost: boost });
     for (const mesh of meshes) if (mesh) mesh.count = 0;
     for (const i of shown) {
       const mesh = meshes[props[i].pick];

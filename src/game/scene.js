@@ -15,13 +15,16 @@ import { addBigProps } from './bigProps.js';
 import { addFences } from './fences.js';
 import { sceneLayout, gradientSceneryPicks } from '../core/sceneLayout.js';
 import { addEventProps } from './eventProps.js';
+import { terrainLod, sceneryTreeKept } from '../core/quality.js';
 import { waterSurface, waterColours } from '../core/water.js';
 import { WATER_LOOK } from '../core/config.js';
 
 // Quality (Gate A C4): ?tune=DPR_CAP:1 renders fewer pixels, ?tune=ANTIALIAS:0 turns MSAA off.
+// L4: antialias = MSAA on or off (main.js: core/quality.js msaaAt for the rung the Graphics setting or ?quality= forces);
+// main.js sets each hole's pixel ratio from its quality rung (dprCapAt).
 // Throws when WebGL isn't available (main.js shows a plain message, Gate A C2).
-export function createRenderer(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: TUNE.ANTIALIAS >= 0.5 });
+export function createRenderer(canvas, antialias = TUNE.ANTIALIAS >= 0.5) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, TUNE.DPR_CAP));
   return renderer;
 }
@@ -53,7 +56,8 @@ const FIXED_WHITE = 0xffffff; // the OB stakes (the golf rule colour, library wh
 // models (AP3) = path → the loaded model geometry or null (assets.js cache.geometry): a model piece whose
 // file is not there is drawn as its procedural fallback (library `fallback`).
 // painted (AP6) = the painted ground (coursePainter.js paintGround): { canvas, mask, level, stripe, green }
-export function buildScene(renderer, hole, terrain, painted, obstacles, biome, models = () => null) {
+// quality (L4) = { rung (core/quality.js, 0 = today's look), mesh (that rung's terrain mesh if already built, else null) }
+export function buildScene(renderer, hole, terrain, painted, obstacles, biome, models = () => null, quality = { rung: 0, mesh: null }) {
   const sc = hole.scenery, map = hole.map, P = biome.palette, look = pieceColours(biome, LIBRARY);
   const shapeOf = pieceShape(models);
   let ramp = null; const toon = () => (ramp ??= toonRamp()); // AP7a: the gradient trees' toon ramp, made only when one is drawn
@@ -71,8 +75,8 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   //   scene, hole, sc (hole.scenery), terrain (core/terrain.js), heightAt (the physics ground), drawnY (the drawn
   //   ground, see above), biome (the resolved set), P (its palette), look(group, id) (the piece's colours by slot),
   //   toon() (the scene's 3-band toon ramp, made on first use), shapeOf (AP3: a piece's model or procedural shape),
-  //   shore (AP6a: the ocean's shore, or null)
-  const ctx = { scene, hole, sc, terrain, heightAt, drawnY, biome, P, look, toon, shapeOf, shore };
+  //   shore (AP6a: the ocean's shore, or null), rung (L4: the quality rung the hole is drawn at)
+  const ctx = { scene, hole, sc, terrain, heightAt, drawnY, biome, P, look, toon, shapeOf, shore, rung: quality.rung };
   scene.background = new THREE.Color(sky.sky);
   scene.fog = new THREE.Fog(sky.fog, sc.fog[0], sc.fog[1]);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.05, sc.cameraFar);
@@ -93,7 +97,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   // The terrain: tiles whose heights come from heightAt, 1 m cells around the play area and coarser
   // far away (AP1b, core/terrainMesh.js), with the painted course on it. One geometry, one draw call.
   {
-    const m = buildTerrainMesh(hole, terrain);
+    const m = quality.mesh ?? buildTerrainMesh(hole, terrain, terrainLod(quality.rung)); // L4: the rung's detail away from the play area
     const tint = shore ? lowerShore(m, shore, P) : null;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(m.positions, 3));
@@ -449,20 +453,28 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
 // AP7e: freeOfBig(x, z) (or null) = no big prop's footprint there; the spots are dropped after they are all drawn,
 // so the other trees keep their places.
 // ctx = buildScene's scene-building context (scene, sc: its trees and stakes, heightAt, biome, look, toon)
+// L4: a quality rung may leave out some trees far beyond OB (core/quality.js sceneryTreeKept); every spot still makes
+// its random draws, so the trees that stay look exactly as on rung 0.
 function addTrees(ctx, { spots, rng: r }) {
-  const { scene, sc: { trees: t }, heightAt, biome, look } = ctx;
-  if (LIBRARY.offTrees[biome.offTrees[0]].gradient) { gradientScenery(ctx, spots); return; }
+  const { scene, sc: { trees: t, stakes }, heightAt, biome, look, rung } = ctx;
+  const kept = sceneryTreeKept(rung, stakes);
+  if (LIBRARY.offTrees[biome.offTrees[0]].gradient) { gradientScenery(ctx, spots, kept); return; }
   const id = biome.offTrees[0], b = builder(OFF_TREES, id), colours = look('offTrees', id), shade = LIBRARY.offTrees[id].shade;
-  const trunks = new THREE.InstancedMesh(b.trunk(), new THREE.MeshLambertMaterial({ color: colours.trunk }), spots.length);
-  const leaves = new THREE.InstancedMesh(b.canopy(), shadedMaterial(shade, colours.canopy, { flatShading: true }), spots.length);
+  const n = spots.filter(([x, z]) => kept(x, z)).length;
+  const trunks = new THREE.InstancedMesh(b.trunk(), new THREE.MeshLambertMaterial({ color: colours.trunk }), n);
+  const leaves = new THREE.InstancedMesh(b.canopy(), shadedMaterial(shade, colours.canopy, { flatShading: true }), n);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s3 = new THREE.Vector3();
   const col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
-  spots.forEach(([x, z, s], i) => {
+  let i = 0;
+  for (const [x, z, s] of spots) {
     q.setFromAxisAngle(up, r() * 6.28);
     m.compose(v.set(x, heightAt(x, z) - t.sink, z), q, s3.set(s, s, s));
+    shadeOf(shade, colours.canopy, r, col);
+    if (!kept(x, z)) continue;
     trunks.setMatrixAt(i, m); leaves.setMatrixAt(i, m);
-    leaves.setColorAt(i, shadeOf(shade, colours.canopy, r, col));
-  });
+    leaves.setColorAt(i, col);
+    i++;
+  }
   trunks.name = 'scenery trees: trunks (instanced)'; leaves.name = 'scenery trees: leaves (instanced)';
   scene.add(trunks, leaves);
 }
@@ -493,10 +505,11 @@ const toonTreeMaterial = (ramp, doubleSide = false) => new THREE.MeshToonMateria
 // differ), its own size (the spot's), width, turn, lean and tint; one draw call per piece (trunk + canopy merged)
 // AP7b: a spot more than TREE_FAR.from m outside the OB stakes' box is drawn with the piece's cheap far
 // version (core/trees.js isFarTree): one more draw call per piece, the same random draws per spot.
-function gradientScenery({ scene, sc: { trees: t, stakes }, heightAt, biome, look, toon }, spots) {
+function gradientScenery({ scene, sc: { trees: t, stakes }, heightAt, biome, look, toon }, spots, kept) {
   const ids = biome.offTrees.filter(id => LIBRARY.offTrees[id].gradient);
   const by = new Map(ids.flatMap(id => [false, true].map(far => [`${id}${far ? ' far' : ''}`, { id, far, matrices: [], tints: [] }])));
   for (const p of gradientSceneryPicks(spots, biome.offTrees, stakes)) { // core/sceneLayout.js: the same draws as before GB8
+    if (!kept(p.x, p.z)) continue; // L4
     const g = by.get(`${p.id}${p.far ? ' far' : ''}`), s = p.s;
     g.matrices.push(posed(p.x, heightAt(p.x, p.z) - t.sink, p.z, s * p.wide, s, s * p.wide, p.yaw, p.leanDir, p.lean));
     g.tints.push(shadeOf(LIBRARY.offTrees[p.id].shade, look('offTrees', p.id).canopy, replay(p.shade), new THREE.Color()));
