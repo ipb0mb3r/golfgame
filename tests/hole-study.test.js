@@ -1,11 +1,10 @@
 // TL2: the hole study (tools/hole-study.mjs, src/core/holeStudy.js): a "good, not perfect" player must score near par on
-// every real-course hole. The player and the limits are in config/study.js (HOLE_STUDY). Heavy: a hole takes 1-13 s, so
+// every real-course hole. The player and the limits are in src/core/holeStudy.js (HOLE_STUDY). Heavy: a hole takes 1-13 s, so
 // results come from tests/fixtures/hole-study.json when the sources are unchanged (tests/hole-study-cache.js), the fast
 // run checks every 3rd hole (sampledHole) and FULL=1 every hole. A fresh hole or an edited source is studied afresh.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLE_STUDY } from '../src/core/config.js';
-import { studyHole, suggestDifficulty } from '../src/core/holeStudy.js';
+import { HOLE_STUDY, studyHole, suggestDifficulty } from '../src/core/holeStudy.js';
 import { realHoles } from '../tools/hole-study.mjs';
 import { studyOf, cachedStudy } from './hole-study-cache.js';
 import { sampledHole, fullOnly } from './helpers.js';

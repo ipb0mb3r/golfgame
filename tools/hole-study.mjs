@@ -1,7 +1,7 @@
 // TL2: the hole study (plain Node, no browser). A "good, not perfect" player plays every hole of the real courses
 // (Buttercup Meadows, Mountain 9; not the prototype or dev holes) and the tool prints how each hole plays.
 //
-// The player (config/study.js HOLE_STUDY, src/core/holeStudy.js): aims where the game aims (default aim, auto club,
+// The player (HOLE_STUDY in src/core/holeStudy.js): aims where the game aims (default aim, auto club,
 // the hole's `layups`), hits the power the game's flag mark shows (putts too), with a swing-meter error: timing off by
 // a uniform ±0.06, power off by ±4 % (one standard deviation, bell-shaped), each round with its own random wind,
 // 24 rounds (seeds 1..24) per hole, the 10-stroke pick-up counted as 10. Deterministic: the same output every run.
@@ -23,8 +23,7 @@
 // The full run takes about two minutes (the hardest holes, with water, take ~10 s each).
 import { fileURLToPath } from 'node:url';
 import { COURSES } from '../src/holes/sets.js';
-import { studyHole } from '../src/core/holeStudy.js';
-import { HOLE_STUDY } from '../src/core/config.js';
+import { studyHole, HOLE_STUDY } from '../src/core/holeStudy.js';
 
 // Every hole of the real courses, in playing order
 export const realHoles = () => COURSES.flatMap(c => c.holes);
