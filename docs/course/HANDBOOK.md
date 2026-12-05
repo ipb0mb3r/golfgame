@@ -10,6 +10,13 @@
   BI/data background, not a programming one.
 - **Keep it cheap** (owner token rules, 2026-11-24): plans in text; **1–2 pictures per PR** (the minimap is usually
   enough); never re-open an image to look at it again; short PR text.
+- **Sketch-tool link on your branch (owner, 2026-12-05):** whenever you push a hole (or a change to one), give him a link
+  that opens **your branch's version** of the hole in the sketch tool, so he can redraw on it without waiting for a merge:
+  `https://raw.githack.com/ipb0mb3r/golfgame/<your branch>/tools/sketch/index.html?hole=<hole-id>`
+  (e.g. `…/golfgame/course/mdw-16/tools/sketch/index.html?hole=mdw-16`). It works because the tool loads the hole files
+  next to itself; the hole must already be listed in its course's `index.js` on the branch. Write `index.html` in full
+  (raw.githack has no folder index). Put it in chat **and** in the PR next to the play links. After a new push,
+  raw.githack can show the old version for a few minutes. His drawings stay on his device until he exports the JSON.
 - **He merges hole PRs himself.** Open the PR and stop; **don't message the PM**. No QA per hole: one QA pass on the
   whole course at the end. Your own checks stay (§4).
 - **He sketches on minimap screenshots** (a red/orange/blue/yellow shape on our map). Turn the sketch into hole
