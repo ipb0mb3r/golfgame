@@ -490,7 +490,7 @@ Random per hole, 0–5.5 m/s, shown with an arrow; it only affects the ball in t
   - **A swing in progress is cancelled with no stroke** (the meter runs on real time, so it can't be frozen fairly).
   - Restart = the same hole and wind again (from the test spot in Practice); in a round it doesn't touch the scorecard.
   - **Quitting a round asks first** ("Quit this round? Your score after N holes will be lost."); Practice quits at once. No pause once the hole is over.
-- ✅ **Settings** (localStorage `pocketlinks.settings.v1`, read and written in try/catch; with storage blocked they last for the visit and the screen says so): **Debug overlay** (open when a game starts; the backtick still toggles it), **Putt grid** (Hole default = each hole's own green / Every green / Off), **Flight camera**, **Hole flyover** (§4 "Camera"). They apply from the next hole you start. A hole's intro mentions its grid only when the green shows one (`intro.grid` replaces `{grid}` in a step).
+- ✅ **Settings** (localStorage `pocketlinks.settings.v1`, read and written in try/catch; with storage blocked they last for the visit and the screen says so): **Debug overlay** (open when a game starts; the backtick still toggles it), **Graphics** (Auto / High / Medium / Low, §8b "Phone performance budget", L4), **Putt grid** (Hole default = each hole's own green / Every green / Off), **Flight camera**, **Hole flyover** (§4 "Camera"). They apply from the next hole you start. A hole's intro mentions its grid only when the green shows one (`intro.grid` replaces `{grid}` in a step).
 - ✅ Restarting or quitting clears **all** game state (hole session, round, timers, trail, cards, pause); the menus have no hole loaded behind them.
 - ✅ **Touch targets** (Gate B GB3): every HUD / aim button (◀ ▶ Aim, the club ‹ ›, 🔍 / 👁, ▦ Slopes, ⏩ Skip, II pause, SWING) takes taps in **at least 44 × 44 px** (`TOUCH.target`).
   - The look stays compact: the tap area is a transparent `::after` round the button (`.hit44`); the club ‹ › grow inward over the club name, so no two tap areas overlap, at 320 px wide too.
@@ -781,7 +781,11 @@ One flat, see-through surface over **every water area** of a hole (surface `wate
 - **Proof:** dev set `test-models` (Meadow with the tee markers from `assets/models/test-cube.glb`, library `testCubeMarkers`): `?hole=pl-01&biome=test-models`. Every file under `assets/` is listed in `assets/CREDITS.md`.
 
 ### Phone performance budget ✅ (AP0, from `reviews/art-tech-lead-followup.md` + owner decisions 2026-11-19)
-- `node --test` checks every hole's triangles (tee view and flyover peak) with a pure estimate, `src/core/triEstimate.js`, calibrated within 0.4 % of perf-check (GB8); the scenery placement it counts is `src/core/sceneLayout.js`, which the game draws from. A hole over the budget fails the tests (owner rule: the budget is the hard limit).
+- `node --test` checks every hole's triangles (tee view and flyover peak) with a pure estimate, `src/core/triEstimate.js`, calibrated within 0.4 % of perf-check (GB8); the scenery placement it counts is `src/core/sceneLayout.js`, which the game draws from. Since L4 a hole fails the tests only when it is over the budget even at the lightest quality rung (owner rule: the budget is the hard limit); the test reports the rung each hole needs.
+- ✅ **Quality ladder (L4, #216, QA #217; 2026-12-05).** Looks and performance only: no rung touches colliders, `heightAt`, `surfaceAt`, the aim or the warnings, so no shot moves. Rungs 0 (today's look) → 3 (lightest), one table `QUALITY_RUNGS` (`src/core/config/quality.js`); rules in `src/core/quality.js` (`pickRung`, `pickHoleRung`), estimate per rung `triEstimate.js` `estimateTriangles(…, { rung })`.
+  - Rung 1: scenery trees > 15 m beyond OB kept at 60 %. Rung 2 (Medium): trees > 10 m at 45 %; small props × 0.6 triangle cap and far share, × 0.85 draw distance; terrain away from play `tol` 0.02 / `roughTol` 0.2 / far cells × 1.5. Rung 3 (Low): trees > 5 m at 30 %; small props × 0.35 / × 0.4 / × 0.7; terrain 0.03 / 0.3 / × 2; DPR ≤ 1.5, MSAA off. Never thinned: trees inside OB (colliders), the green, hazards, the aim line, the landing marker, the play area's terrain cells. Measured on mdw-09: 295k / 276k / 247k / 231k triangles; draw calls unchanged (32).
+  - **Auto (default):** at hole build, the lowest rung whose estimate fits `PERF_BUDGET.triangles` (every hole fits at rung 0 today, so Auto looks exactly as before L4). **Settings → Graphics: Auto / High / Medium / Low** (High = rung 0 forced even over budget; Medium / Low = at least rung 2 / 3, and Medium may still step to 3 when a hole doesn't fit). `?quality=auto|0|1|2|3` overrides it for the visit (an unknown value shows a notice). MSAA is set when the page's canvas is made, so Low turns it off after a reload (the Settings note says so).
+  - **fps safety net** (Auto and Medium; `?tune=FPS_NET:0` off): if the median fps over a hole's first 5 s of play is below `PERF_BUDGET.fpsFloor`, the **next** hole starts one rung lower; never mid-hole, never back up within a visit. Silent (owner default A; the debug overlay shows `quality rung N`, `window.__golf.quality()`). `tools/perf-check.mjs` shows the rung (`--quality N`), `tools/tri-estimate.mjs --rungs` the estimate per rung.
 Target: a **mid-range phone** (iPhone 12 / Pixel 6 class) at **60 fps**, never below **30 fps** on an XR-class phone; the owner's S25 Ultra checks the high setting. The numbers live in `PERF_BUDGET` (`src/core/config.js`); the debug overlay, `window.__golf.perf()` and `tools/perf-check.mjs` read them from there.
 
 | Item | Budget |
@@ -816,7 +820,7 @@ assets/                    ✅ files the game loads (§8b "Model pieces"): model
 src/
   core/                    ← PURE JS. No Three.js, no DOM. Tested in Node.
     config.js              ✅ every tunable, one import point (a re-export barrel; import only from here); TUNABLES = one entry per ?tune= name { def, min, max }, live values in TUNE
-    config/                ✅ the tunables by concern (L2). Can move the baselines: world, swing, shots, physics, tunables. Looks / game layer only: perf, ui, camera, backdrop, trees, ground, water, slopeGrid, props
+    config/                ✅ the tunables by concern (L2). Can move the baselines: world, swing, shots, physics, tunables. Looks / game layer only: perf, quality (the L4 rungs), ui, camera, backdrop, trees, ground, water, slopeGrid, props
     tune.js                ✅ parses and applies ?tune= overrides (lie / surface values go to a layer, the tables stay frozen)
     states.js              ✅ meter phases, game states and the predicates everyone uses
     validate.js            ✅ validateHole / validateScenario (the page skips the shot simulations: `shots: false`)
@@ -824,6 +828,7 @@ src/
     rng.js                 ✅ seeded RNG (mulberry32) + parseSeed
     esc.js                 ✅ the one HTML escape for strings put into innerHTML
     perf.js                ✅ phone budget check: rate(numbers) → ok / over per item against PERF_BUDGET
+    quality.js             ✅ the quality ladder (L4): pickRung, pickHoleRung, treeRank, the per-rung settings
     clubs.js               ✅ club table, bag, lieFor (cap + window), pickClub (auto-pick)
     surfaces.js            ✅ SURFACE_REGISTRY (L3: each surface's physics + look: ground kind, palette key, striped, minimap ring; BASE_SURFACES, ground.js KINDS and the painter's keys derive from it) + getEffectiveSurface(id, hole, weather) + the lie-tune layer
     terrain.js             ✅ ss, ell, bump, makeTerrain(hole) → { heightAt, gradAt, normalAt, surfaceAt }
