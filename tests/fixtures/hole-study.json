@@ -1,0 +1,386 @@
+{
+ "mdw-01": {
+  "key": "f9785abd8fc4f920:8f492d6a844a8ed9",
+  "result": {
+   "id": "mdw-01",
+   "par": 4,
+   "difficulty": 1,
+   "seeds": 24,
+   "avg": 3.5833333333333335,
+   "vsPar": -0.4166666666666665,
+   "birdieRate": 0.4583333333333333,
+   "parRate": 0.9583333333333334,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 1
+  }
+ },
+ "mdw-02": {
+  "key": "f9785abd8fc4f920:78c87857da9154bc",
+  "result": {
+   "id": "mdw-02",
+   "par": 4,
+   "difficulty": 1,
+   "seeds": 24,
+   "avg": 3.9583333333333335,
+   "vsPar": -0.04166666666666652,
+   "birdieRate": 0.041666666666666664,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 3
+  }
+ },
+ "mdw-03": {
+  "key": "f9785abd8fc4f920:72db24d23abc945a",
+  "result": {
+   "id": "mdw-03",
+   "par": 3,
+   "difficulty": 1,
+   "seeds": 24,
+   "avg": 2.9166666666666665,
+   "vsPar": -0.08333333333333348,
+   "birdieRate": 0.08333333333333333,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mdw-04": {
+  "key": "f9785abd8fc4f920:2eafa3dc9b179897",
+  "result": {
+   "id": "mdw-04",
+   "par": 5,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 4.541666666666667,
+   "vsPar": -0.45833333333333304,
+   "birdieRate": 0.4583333333333333,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 1
+  }
+ },
+ "mdw-05": {
+  "key": "f9785abd8fc4f920:774b156851a7c1ef",
+  "result": {
+   "id": "mdw-05",
+   "par": 4,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 3.8333333333333335,
+   "vsPar": -0.16666666666666652,
+   "birdieRate": 0.2916666666666667,
+   "parRate": 0.875,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mdw-06": {
+  "key": "f9785abd8fc4f920:7a91f53589df9c09",
+  "result": {
+   "id": "mdw-06",
+   "par": 3,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 3.3333333333333335,
+   "vsPar": 0.3333333333333335,
+   "birdieRate": 0,
+   "parRate": 0.6666666666666666,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 4
+  }
+ },
+ "mdw-07": {
+  "key": "f9785abd8fc4f920:238e802191f9d298",
+  "result": {
+   "id": "mdw-07",
+   "par": 4,
+   "difficulty": 3,
+   "seeds": 24,
+   "avg": 4.083333333333333,
+   "vsPar": 0.08333333333333304,
+   "birdieRate": 0.08333333333333333,
+   "parRate": 0.7916666666666666,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 3
+  }
+ },
+ "mdw-08": {
+  "key": "f9785abd8fc4f920:da077b7be8165b57",
+  "result": {
+   "id": "mdw-08",
+   "par": 4,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 4.083333333333333,
+   "vsPar": 0.08333333333333304,
+   "birdieRate": 0.2916666666666667,
+   "parRate": 0.875,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 3
+  }
+ },
+ "mdw-09": {
+  "key": "f9785abd8fc4f920:6fc60b553ee9cb1b",
+  "result": {
+   "id": "mdw-09",
+   "par": 5,
+   "difficulty": 3,
+   "seeds": 24,
+   "avg": 4.833333333333333,
+   "vsPar": -0.16666666666666696,
+   "birdieRate": 0.16666666666666666,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mdw-10": {
+  "key": "f9785abd8fc4f920:df261b47b96871ef",
+  "result": {
+   "id": "mdw-10",
+   "par": 4,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 3.9166666666666665,
+   "vsPar": -0.08333333333333348,
+   "birdieRate": 0.08333333333333333,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mdw-11": {
+  "key": "f9785abd8fc4f920:d8933b6e03de3aa1",
+  "result": {
+   "id": "mdw-11",
+   "par": 3,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 2.7083333333333335,
+   "vsPar": -0.2916666666666665,
+   "birdieRate": 0.2916666666666667,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mdw-12": {
+  "key": "f9785abd8fc4f920:553d81069d86e7c1",
+  "result": {
+   "id": "mdw-12",
+   "par": 5,
+   "difficulty": 3,
+   "seeds": 24,
+   "avg": 4.708333333333333,
+   "vsPar": -0.29166666666666696,
+   "birdieRate": 0.3333333333333333,
+   "parRate": 0.9166666666666666,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mdw-13": {
+  "key": "f9785abd8fc4f920:c64e2247cfe84429",
+  "result": {
+   "id": "mdw-13",
+   "par": 4,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 3.375,
+   "vsPar": -0.625,
+   "birdieRate": 0.625,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 1
+  }
+ },
+ "mdw-14": {
+  "key": "f9785abd8fc4f920:a48742d6680f7708",
+  "result": {
+   "id": "mdw-14",
+   "par": 4,
+   "difficulty": 3,
+   "seeds": 24,
+   "avg": 4.041666666666667,
+   "vsPar": 0.04166666666666696,
+   "birdieRate": 0.125,
+   "parRate": 0.8333333333333334,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 3
+  }
+ },
+ "mdw-15": {
+  "key": "f9785abd8fc4f920:c35b287754df2e3d",
+  "result": {
+   "id": "mdw-15",
+   "par": 3,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 3.1666666666666665,
+   "vsPar": 0.16666666666666652,
+   "birdieRate": 0.041666666666666664,
+   "parRate": 0.875,
+   "penalties": 0.041666666666666664,
+   "pickups": 0,
+   "suggested": 3
+  }
+ },
+ "mtn-01": {
+  "key": "f9785abd8fc4f920:811a6cd8026c31ec",
+  "result": {
+   "id": "mtn-01",
+   "par": 4,
+   "difficulty": 1,
+   "seeds": 24,
+   "avg": 3.7083333333333335,
+   "vsPar": -0.2916666666666665,
+   "birdieRate": 0.2916666666666667,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mtn-02": {
+  "key": "f9785abd8fc4f920:15837f267ff3a92b",
+  "result": {
+   "id": "mtn-02",
+   "par": 4,
+   "difficulty": 1,
+   "seeds": 24,
+   "avg": 3.7083333333333335,
+   "vsPar": -0.2916666666666665,
+   "birdieRate": 0.3333333333333333,
+   "parRate": 0.9583333333333334,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mtn-03": {
+  "key": "f9785abd8fc4f920:ddd1d4a4a0690f55",
+  "result": {
+   "id": "mtn-03",
+   "par": 3,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 3.375,
+   "vsPar": 0.375,
+   "birdieRate": 0,
+   "parRate": 0.625,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 4
+  }
+ },
+ "mtn-04": {
+  "key": "f9785abd8fc4f920:e0274db0ca477f70",
+  "result": {
+   "id": "mtn-04",
+   "par": 5,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 7.125,
+   "vsPar": 2.125,
+   "birdieRate": 0.3333333333333333,
+   "parRate": 0.4166666666666667,
+   "penalties": 2.375,
+   "pickups": 11,
+   "suggested": 5
+  }
+ },
+ "mtn-05": {
+  "key": "f9785abd8fc4f920:09b78f9e92c8067e",
+  "result": {
+   "id": "mtn-05",
+   "par": 4,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 3.875,
+   "vsPar": -0.125,
+   "birdieRate": 0.20833333333333334,
+   "parRate": 0.9166666666666666,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mtn-06": {
+  "key": "f9785abd8fc4f920:0d6a1117ea46d6ee",
+  "result": {
+   "id": "mtn-06",
+   "par": 3,
+   "difficulty": 3,
+   "seeds": 24,
+   "avg": 2.7916666666666665,
+   "vsPar": -0.20833333333333348,
+   "birdieRate": 0.3333333333333333,
+   "parRate": 0.875,
+   "penalties": 0.041666666666666664,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
+ "mtn-07": {
+  "key": "f9785abd8fc4f920:75ddeb7ac659c424",
+  "result": {
+   "id": "mtn-07",
+   "par": 4,
+   "difficulty": 3,
+   "seeds": 24,
+   "avg": 4.291666666666667,
+   "vsPar": 0.29166666666666696,
+   "birdieRate": 0.08333333333333333,
+   "parRate": 0.6666666666666666,
+   "penalties": 0.041666666666666664,
+   "pickups": 0,
+   "suggested": 4
+  }
+ },
+ "mtn-08": {
+  "key": "f9785abd8fc4f920:4a39ab89e29a4afa",
+  "result": {
+   "id": "mtn-08",
+   "par": 4,
+   "difficulty": 3,
+   "seeds": 24,
+   "avg": 3.5,
+   "vsPar": -0.5,
+   "birdieRate": 0.5,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 1
+  }
+ },
+ "mtn-09": {
+  "key": "f9785abd8fc4f920:18ca476f1a9cc765",
+  "result": {
+   "id": "mtn-09",
+   "par": 5,
+   "difficulty": 4,
+   "seeds": 24,
+   "avg": 8.75,
+   "vsPar": 3.75,
+   "birdieRate": 0.08333333333333333,
+   "parRate": 0.125,
+   "penalties": 3.5416666666666665,
+   "pickups": 16,
+   "suggested": 5
+  }
+ }
+}

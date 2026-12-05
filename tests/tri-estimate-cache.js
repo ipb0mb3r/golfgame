@@ -17,13 +17,13 @@ import { estimateTriangles } from '../src/core/triEstimate.js';
 import { pickRung } from '../src/core/quality.js';
 import { PERF_BUDGET } from '../src/core/config.js';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CACHE_FILE = join(ROOT, 'tests/fixtures/tri-estimate.json');
 const ENGINE_ENTRIES = ['src/core/triEstimate.js', 'src/core/play.js', 'src/biomes/index.js', 'src/holes/sets.js'].map(f => join(ROOT, f));
 
 // Every file reachable from `entries` through static `import ... from './x.js'` (relative paths only: the core,
 // holes and biomes import nothing else)
-function closure(entries) {
+export function closure(entries) {
   const seen = new Set(), todo = [...entries];
   while (todo.length) {
     const f = todo.pop();
@@ -34,7 +34,7 @@ function closure(entries) {
   }
   return [...seen].sort();
 }
-const hashFiles = files => {
+export const hashFiles = files => {
   const h = createHash('sha256');
   for (const f of files) h.update(f.slice(ROOT.length)).update('\0').update(readFileSync(f)).update('\0');
   return h.digest('hex').slice(0, 16);
@@ -45,7 +45,7 @@ const holeFiles = new Map();
 // The hole's own file: the one that names its id, in src/holes/ or a course folder src/holes/<course>/ (not the kit
 // or dev overlays, not a course's index.js / course.js); else every hole (sets.js). Its key then covers that file's
 // import closure only, so editing one hole re-works only that hole.
-function holeFile(id) {
+export function holeFile(id) {
   if (!holeFiles.size) {
     const root = join(ROOT, 'src/holes'), skipDirs = new Set(['kit', 'dev']), skipFiles = new Set(['index.js', 'course.js', 'sets.js', 'scenarios.js']);
     const dirs = [root, ...readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory() && !skipDirs.has(d.name)).map(d => join(root, d.name))];
