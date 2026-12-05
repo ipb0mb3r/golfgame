@@ -366,7 +366,7 @@ export const SCENARIOS = {
   },
   'mdw16-over-the-shoulder': {
     hole: 'mdw-16', ball: { x: 0, z: -255 }, aimAt: { x: 132, z: -443 }, strokes: 1, seed: 3601, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Meadows 16: over the shoulder', text: 'The brave second shot: a full 3 Wood straight at the green, up over the shoulder inside the bend, onto the pocket of fairway (about 45 m left). A little short is the bunker below it.',
+    name: 'Meadows 16: over the shoulder', text: 'The brave second shot: a full 3 Wood straight at the green, up over the shoulder inside the bend, onto the fairway on the shoulder (about 45 m left); after the longest drive, only a 100 % Driver carries the bunker in front of the green. A little short is the bunker below the shoulder.',
   },
   'mdw16-round-the-outside': {
     hole: 'mdw-16', ball: { x: 25, z: -385 }, strokes: 2, seed: 3602, wind: { x: 0, z: 0 }, lie: 'fairway',

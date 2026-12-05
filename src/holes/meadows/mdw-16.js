@@ -8,6 +8,9 @@
 // left of the drive zone, beyond OB, in full view.
 // Owner (PR, 2026-12-04): "less like a boomerang, rounder, with a bit less bunkers in places the ball will never get":
 // the fairway is now one smooth arc curving right the whole way, and only the bunkers shots reach are kept.
+// Owner's sketch file (2026-12-05): the pocket is joined to the fairway along the shoulder, so after a long drive a
+// full Driver can run up it onto the green; owner: "maybe too much", so a bunker now crosses the end of that run-up
+// (front right of the green): only the longest drive and a 100 % Driver carry it; anything less finds the sand.
 import { makeMdwHole, mdwIntro, oak } from './course.js';
 
 const TEE = { x: 0, z: 0 };
@@ -39,15 +42,15 @@ export default makeMdwHole({
     // the view (owner): no tree between the course and the pasture with its cows
     open: [{ cx: -46, cz: -238, rx: 22, rz: 62, wob: 0.06, seed: 16 }] },
   // the first leg up to the drive zone, on past it round the outside of the bend, then right and up to the green
-  fairwayShapes: [
-    // the brave pocket high on the shoulder, inside the bend
-    { pts: [[90, -389], [104, -387], [113, -397], [109, -410], [95, -412], [86, -402]] },
-    // one smooth arc curving right from the tee to the green (owner: rounder, not a boomerang)
-    { pts: [[-9, -54.2], [-19, -119], [-27, -189.5], [-29, -250.9], [-21.7, -313.2], [-5.8, -366.3], [19.3, -409.7], [54, -439.5], [87.8, -452.2], [105.6, -454.6], [110.4, -439.4], [96.2, -431.8], [70, -416.5], [44.7, -390.3], [25.8, -353.7], [13.7, -306.8], [9, -249.1], [7, -190.5], [7, -121], [9, -55.8]] },
-  ],
+  // owner's sketch file (2026-12-05): one fairway, the brave pocket joined to it along the shoulder (its inner edge
+  // runs up the shoulder to the pocket), the outer edge of the arc pushed out a little
+  fairwayShapes: [{ pts: [[-9, -54.2], [-19, -119], [-27, -189.5], [-29, -250.9], [-37, -311.5], [-19.5, -367], [19.3, -409.7], [48, -443.5], [87.8, -452.2], [105.6, -454.6], [110.4, -439.4], [126.5, -426.5], [122, -408.5], [103, -389], [76.5, -397], [59.5, -388.5], [44.7, -390.3], [19.5, -354], [13.7, -306.8], [18.5, -279.5], [9, -249.1], [13, -190.5], [7, -121], [9, -55.8]] }],
   bunkers: [
     // just below the brave pocket: a brave second shot that comes up a little short
-    { cx: 91, cz: -383, rx: 8, rz: 5.5, rot: 0.6, wob: 0.1, seed: 167, depth: 1.2 },
+    { cx: 93.6, cz: -384, rx: 11.2, rz: 6.6, rot: 0.12, wob: 0.1, seed: 167, depth: 1.2 }, // sketch (2026-12-05): bigger, flatter
+    // owner (2026-12-05: reaching in two "is maybe too much"): across the end of the shoulder fairway, front right of
+    // the green, so a second shot can't just run up onto it: it has to carry onto the green
+    { cx: 115, cz: -421, rx: 8, rz: 5, rot: 0.6, wob: 0.1, seed: 168, depth: 1.4 },
     // short left of the green, below it: an approach that doesn't stay up
     { cx: 104, cz: -460, rx: 7.5, rz: 5.5, rot: 0.4, wob: 0.1, seed: 165, depth: 1.4 },
     // the feature bunker above the green, on the uphill side
