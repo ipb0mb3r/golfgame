@@ -483,7 +483,7 @@ Random per hole, 0–5.5 m/s, shown with an arrow; it only affects the ball in t
 ### Menus ✅ (Phase 7)
 - ✅ `index.html` opens on the **main menu**: Play, How to Play, Settings. **Play** → Solo (pick a course) / vs AI (course, then Easy / Normal / Hard) / Practice (a hole, or a test spot grouped by hole). Every screen has a Back button; Esc goes back too.
 - ✅ **The lists come from the data, never a hardcoded list** (`core/menu.js`): every set in `sets.js` is a Solo course, in order, unless its `menu` is `'practice'` (its holes are the Practice holes) or `'hidden'` (only via `?set=`). A set's `tag` ("Prototype") shows next to its name. A course shows its length, par and personal best. The test spots are every entry of `scenarios.js`.
-- ✅ **Dev links skip the menu:** `?hole=`, `?scenario=`, `?set=`, `?ai=`, `?seed=`, `?tune=`, `?debug=` (any one of them; `?tune=` alone plays hole 1 tuned). Quitting to the menu removes `?hole/scenario/set/ai` from the address (a reload shows the menu); `?tune/seed/debug` stay for the visit.
+- ✅ **Dev links skip the menu:** `?hole=`, `?scenario=`, `?set=`, `?ai=`, `?seed=`, `?tune=`, `?debug=`, `?quality=` (any one of them; `?tune=` alone plays hole 1 tuned). Quitting to the menu removes `?hole/scenario/set/ai` from the address (a reload shows the menu); `?tune/seed/debug` stay for the visit.
 - ✅ A hole started from the menu hides the old "Try Hole 2 →" links; its intro card has "Back to menu" and the single-hole result card has Play again + Menu.
 - ✅ **Pause menu** (the II button under the scorecard panel, beside it on short landscape screens, or Esc): Resume, Restart hole, Quit to menu.
   - While paused the ball, the meter and the hole's timers stop (timers keep the time they had left).
@@ -873,7 +873,7 @@ src/
       geom.js              ✅ blobs, lines, outlines + the feature boxes (blobBox, ellBox, lineBox, outsideBox)
       pieces.js, forest.js, intro.js ✅ pine / oak / boulder, the edge clumps + scenery forest, courseIntro
       lazy.js              ✅ lazyHole(meta, heavy, build): heavy fields built on first read; menus, rounds and rivals read only the light ones
-    meadows/               ✅ Buttercup Meadows: course.js (makeMdwHole, meadow-day, TEE_DRESS), mdw-01.js … mdw-09.js, index.js { id, name, dir, holes }
+    meadows/               ✅ Buttercup Meadows: course.js (makeMdwHole, meadow-day, TEE_DRESS), mdw-01.js … (15 so far, 18 planned), index.js { id, name, dir, holes }
     mountain/              ✅ Mountain 9: course.js (makeMtnHole, mtn-default), mtn-01.js … mtn-09.js, index.js
     prototype/             ✅ pl-01..03 (hole1–3.js), trees.js inPlayTree (holes 1–2's in-bounds trees), index.js
     dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough) and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set

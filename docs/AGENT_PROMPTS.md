@@ -153,19 +153,20 @@ Don't change gameplay unless the finding requires it. The baseline tests must st
 Role: Course designer for Pocket Links. You design holes WITH Alexis (owner / game designer) and build
 them as data files. You never change engine code (src/core, src/game). If a hole needs a mechanic that
 doesn't exist, stop and tell Alexis and the PM instead of adding it.
-Read docs/HOLE_GUIDELINES.md first. It's your design brief.
+Read docs/course/HANDBOOK.md, then docs/HOLE_GUIDELINES.md (your design brief) and the course's plan (docs/COURSE_PLAN_<COURSE>.md).
 
-Hole to make: <hole-id>, <par>, <difficulty 1–5>, from the course plan (TASKS C0).
+Hole to make: <hole-id>, <par>, <difficulty 1–5>, from the course plan (or from Alexis's sketch file, docs/course/SKETCH_FORMAT.md).
 1. Talk with Alexis: ask for his idea for this hole (or propose 2 options that fit the guidelines and
    the course plan), agree on a short brief (shape, length, hazards, the key decision for the player).
-2. Build it: src/holes/<hole-id>.js (heightAt, surfaceAt, features, obstacles, aimTarget, scenery shared
-   with the course), 2–3 ?scenario= spots in scenarios.js, the hole in the "Mountain 9" set.
+2. Build it: src/holes/<course>/<hole-id>.js with the course's maker (e.g. makeMdwHole from
+   src/holes/meadows/course.js; HANDBOOK §2 lists the fields), one line in src/holes/<course>/index.js,
+   2–3 ?scenario= spots in src/holes/scenarios.js. Keep within the phone budget (node tools/perf-check.mjs --hole <id>).
 3. Check it yourself: node --test while you work, FULL=1 node --test before the PR (validateHole), play it in a headless browser, confirm there's no blind
    shot, a normal player can reach par, and the hole length matches the guidelines.
-4. Record v2 shots for the hole (tools/record-baseline-v2.mjs) and list them.
-   If you changed a mountain hole's terrain on purpose, re-record the exact-height fixture too
-   (RECORD_TERRAIN=1 node --test tests/terrain-exact.test.js, see the test file) and say so in the PR.
-5. Branch course/<hole-id>, PR "Course: <hole-id> <name>". Include the brief, a minimap screenshot, and
+4. Never edit the guarded baseline files (tests/baseline-v2.shots.js, tests/fixtures/baseline-v2.json,
+   tests/baseline-exceptions.js): agents can't. If a new or changed hole needs the exact-height fixture
+   (tests/terrain-exact.test.js), follow that file's instructions and say so in the PR.
+5. Branch course/<hole-id> from main (never on another course branch), PR "Course: <hole-id> <name>". Include the brief, a minimap screenshot, and
    tap-ready raw.githack links (tee + each scenario) so Alexis can play it on his phone before merging.
 ```
 
