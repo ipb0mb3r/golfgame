@@ -46,7 +46,7 @@ export default makeMdwHole({
   forest: { size: [1.0, 1.6], seed: 170, keep: 5, edgeGap: [5, 14], inset: [3, 8], clump: 3, back: false },
   obstacles: [oak(52, -205, 1), oak(-50, -135, 0.9)],
   intro: mdwIntro({
-    par: 4, prev: 'mdw-16',
+    par: 4, prev: 'mdw-16', next: 'mdw-18',
     tagline: 'A short par 4: drive the green past the pond, or lay up and pitch.',
     steps: [
       'About 280 m from a slightly raised tee. A pond guards the green\'s front right.',
