@@ -364,6 +364,18 @@ export const SCENARIOS = {
     hole: 'mdw-15', ball: { x: 20, z: -173 }, strokes: 1, seed: 3503, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 15: right of the green', text: 'A bail-out that went too far: in the bunker right of the green, splashing out toward the water.',
   },
+  'mdw16-over-the-shoulder': {
+    hole: 'mdw-16', ball: { x: 0, z: -255 }, aimAt: { x: 132, z: -443 }, strokes: 1, seed: 3601, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 16: over the shoulder', text: 'The brave second shot: a full 3 Wood straight at the green, up over the shoulder inside the bend, onto the fairway on the shoulder (about 45 m left); after the longest drive, only a 100 % Driver carries the bunker in front of the green. A little short is the bunker below the shoulder.',
+  },
+  'mdw16-round-the-outside': {
+    hole: 'mdw-16', ball: { x: 25, z: -385 }, strokes: 2, seed: 3602, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 16: from the lay-up', text: 'Laid up round the outside of the bend: about 120 m up the hillside to the green on its shelf, which tilts hard toward you.',
+  },
+  'mdw16-the-pocket': {
+    hole: 'mdw-16', ball: { x: 100, z: -400 }, strokes: 2, seed: 3603, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 16: in the pocket', text: 'The brave second shot came off: a pitch of about 50 m up to the shelf green, the bunker short of it.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.

@@ -52,7 +52,7 @@ export default makeMdwHole({
     ],
   },
   intro: mdwIntro({
-    par: 3, prev: 'mdw-14',
+    par: 3, prev: 'mdw-14', next: 'mdw-16',
     tagline: 'The postcard: a green on a point in the pond, two windmills behind.',
     steps: [
       'Flat, about 175 m. The green runs diagonally back-left into the pond.',
