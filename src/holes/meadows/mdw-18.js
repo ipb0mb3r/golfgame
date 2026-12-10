@@ -45,7 +45,10 @@ export default makeMdwHole({
   ],
   ob: { x0: -46, x1: 100, z0: -485, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 180, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
-  obstacles: [oak(46, -222, 1), oak(-6, -352, 0.9)],
+  // owner's sketch file (2026-12-10, "a bit more interesting"): a lone oak in the middle of the landing zone on a small
+  // patch of rough, and one more by the fairway's right edge on the way to the green
+  roughs: [{ cx: 4.5, cz: -230, rx: 6, rz: 6, wob: 0.1, seed: 187 }],
+  obstacles: [oak(46, -222, 1), oak(-6, -352, 0.9), oak(4.5, -230, 1), oak(54, -370.5, 1)],
   scenery: {
     eventProps: [
       // the full tournament tee (the course's last hole)
