@@ -10,7 +10,7 @@
 | 1 | `FULL=1 node --test` | PASS: 1040 tests, 1040 pass, 0 fail |
 | 1 | `tools/baseline.mjs check` | PASS: all 19 shots match |
 | 1 | `tools/session-check.mjs` | PASS (ends "ok: 12 load/dispose cycles, no growth ...") |
-| 1 | `tools/hole-study.mjs` mdw-01..18 | PASS (inside limits; table below; 7 labels differ from the suggestion) |
+| 1 | `tools/hole-study.mjs` mdw-01..18 | PASS (inside limits; table below; 11 labels differ from the suggestion) |
 | 1 | `tools/perf-check.mjs` per hole | PASS: all 18 "ok", rung 0 on every hole; one hole within 5 % of 300k: mdw-09 (295k, 98 %) |
 | 2 | Holes 10-18 load, no console / page errors; intro card (hole, par, yards, course), flyover, tee shot | PASS on all 9 (0 errors). Cards read e.g. "Hole 10 · Par 4 · 443 yards · Buttercup Meadows" |
 | 2 | Holes 1-9 load + one shot | PASS on all 9, 0 errors |
@@ -71,7 +71,7 @@ mdw-16    5  5.04   +0.04     13%   83%  0.00     0      3    3
 mdw-17    4  3.50   -0.50     58%   96%  0.04     0      3    1  easier
 mdw-18    4  4.29   +0.29      0%   71%  0.00     0      3    4  harder
 ```
-Limits: avg vs par -0.7..+0.5, at most 0.5 penalties a round: all inside. 7 of 18 labels differ by one step or more from the suggestion (back nine: 12, 13, 15, 17, 18; labels 17 "3" vs suggested 1 is the biggest gap, 2 steps).
+Limits: avg vs par -0.7..+0.5, at most 0.5 penalties a round: all inside. 11 of 18 labels differ from the suggestion (front nine: 2, 3, 4, 6, 8, 9; back nine: 12, 13, 15, 17, 18; hole 17 label 3 vs suggested 1 and holes 4, 6, 13, 18 at 1 to 2 steps, 17 and 13 the biggest gaps).
 
 ### Default shots, 60 seeds, real random wind, default aim and pin power (Node sim). Lie after the shot
 | Hole | Tee shot (60) | Second shot from there (60) |
@@ -106,6 +106,6 @@ Penalties (water / OB) over the 60 seeds: 0 on every hole, both shots. Holes 1-9
 5. **Rivals vs me:** at `ai=normal` the rivals finish +6 to +13 on this course while a pin-power player is -6 and the study player averages about par; the rivals' totals feel high for a 18-hole round (normal difficulty on a course labelled 1 to 3). The hole labels the AI uses are the ones that don't match play in 7 places.
 
 ## Verdict: COURSE READY
-No High or Medium bug. Everything in MUST passes or is PARTIAL with the reasons given (hero lines by hand, camera views behind each marker, the 11-stroke pick-up not re-tested). Open items for the PM and owner: B1 (4 cows on hole 4), B2 (intro card 8 px over at 320x568), N1 / N2 (default shots on 11 and 16), mdw-09 at 98 % of the triangle cap, 7 difficulty labels vs the study.
+No High or Medium bug. Everything in MUST passes or is PARTIAL with the reasons given (hero lines by hand, camera views behind each marker, the 11-stroke pick-up not re-tested). Open items for the PM and owner: B1 (4 cows on hole 4), B2 (intro card 8 px over at 320x568), N1 / N2 (default shots on 11 and 16), mdw-09 at 98 % of the triangle cap, 11 difficulty labels vs the study.
 
 — Agent: qa
