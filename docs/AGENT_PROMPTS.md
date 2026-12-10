@@ -167,7 +167,8 @@ Hole to make: <hole-id>, <par>, <difficulty 1–5>, from the course plan (or fro
    tests/baseline-exceptions.js): agents can't. If a new or changed hole needs the exact-height fixture
    (tests/terrain-exact.test.js), follow that file's instructions and say so in the PR.
 5. Branch course/<hole-id> from main (never on another course branch), PR "Course: <hole-id> <name>". Include the brief, a minimap screenshot, and
-   tap-ready raw.githack links (tee + each scenario) so Alexis can play it on his phone before merging.
+   tap-ready raw.githack links (tee + each scenario) so Alexis can play it on his phone before merging, and a
+   sketch-tool link on the branch (raw.githack …/<branch>/tools/sketch/index.html?hole=<hole-id>, HANDBOOK §1).
 ```
 
 ---
