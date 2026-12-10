@@ -376,6 +376,30 @@ export const SCENARIOS = {
     hole: 'mdw-16', ball: { x: 100, z: -400 }, strokes: 2, seed: 3603, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Meadows 16: in the pocket', text: 'The brave second shot came off: a pitch of about 50 m up to the shelf green, the bunker short of it.',
   },
+  'mdw17-drive-the-green': {
+    hole: 'mdw-17', ball: { x: 0, z: 0 }, aimAt: { x: 12, z: -272 }, strokes: 0, seed: 3701, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 17: drive the green', text: 'The brave drive: a full, straight Driver along the pond\'s left edge reaches the green. A little short is the rough; a push is wet.',
+  },
+  'mdw17-from-the-layup': {
+    hole: 'mdw-17', ball: { x: -22, z: -180 }, strokes: 1, seed: 3702, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 17: from the lay-up', text: 'Laid up on the left: a wedge of about 105 m to the green, the pond off to its front right.',
+  },
+  'mdw17-short-of-the-green': {
+    hole: 'mdw-17', ball: { x: 11, z: -247 }, strokes: 1, seed: 3703, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Meadows 17: just short', text: 'A drive at the green that came up a little short: in the rough by the pond\'s edge, about 25 m to the flag.',
+  },
+  'mdw18-the-drive': {
+    hole: 'mdw-18', ball: { x: 0, z: 0 }, aimAt: { x: 20, z: -260 }, strokes: 0, seed: 3801, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 18: the last drive', text: 'The brave drive: the right half of the landing zone, past the two bunkers on the inside of the corner. Too far right is in the sand.',
+  },
+  'mdw18-approach': {
+    hole: 'mdw-18', ball: { x: -8, z: -256 }, strokes: 1, seed: 3802, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 18: the approach home', text: 'From the left of the landing zone: about 195 m up to the big green, the flags in an arc behind it.',
+  },
+  'mdw18-greenside': {
+    hole: 'mdw-18', ball: { x: 78, z: -419 }, strokes: 2, seed: 3803, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 18: front right of the green', text: 'In the bunker front right of the last green: a splash across the green to the cup in its back-right lobe.',
+  },
 };
 
 // S24: dev-only test spots on dev-only holes (sets.js DEV_HOLES): ?scenario=<id> only, no menu lists them.
