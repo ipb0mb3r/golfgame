@@ -1,6 +1,6 @@
 {
  "mdw-01": {
-  "key": "cbeab5228df352ea:fceb71d8f0c96f4e",
+  "key": "4fca91b9adc6d12f:fceb71d8f0c96f4e",
   "result": {
    "id": "mdw-01",
    "par": 4,
@@ -16,11 +16,11 @@
   }
  },
  "mdw-02": {
-  "key": "cbeab5228df352ea:77aeea1efc43755f",
+  "key": "4fca91b9adc6d12f:9ae35a2a4d682b94",
   "result": {
    "id": "mdw-02",
    "par": 4,
-   "difficulty": 1,
+   "difficulty": 3,
    "seeds": 24,
    "avg": 3.9583333333333335,
    "vsPar": -0.04166666666666652,
@@ -32,11 +32,11 @@
   }
  },
  "mdw-03": {
-  "key": "cbeab5228df352ea:d84e44e29d6f789a",
+  "key": "4fca91b9adc6d12f:1c464b2a175b7e21",
   "result": {
    "id": "mdw-03",
    "par": 3,
-   "difficulty": 1,
+   "difficulty": 2,
    "seeds": 24,
    "avg": 2.9166666666666665,
    "vsPar": -0.08333333333333348,
@@ -48,11 +48,11 @@
   }
  },
  "mdw-04": {
-  "key": "cbeab5228df352ea:71808b0bb3376c96",
+  "key": "4fca91b9adc6d12f:87d57b2da294ab69",
   "result": {
    "id": "mdw-04",
    "par": 5,
-   "difficulty": 2,
+   "difficulty": 1,
    "seeds": 24,
    "avg": 4.541666666666667,
    "vsPar": -0.45833333333333304,
@@ -64,7 +64,7 @@
   }
  },
  "mdw-05": {
-  "key": "cbeab5228df352ea:7bb2bb0aa501d555",
+  "key": "4fca91b9adc6d12f:7bb2bb0aa501d555",
   "result": {
    "id": "mdw-05",
    "par": 4,
@@ -80,11 +80,11 @@
   }
  },
  "mdw-06": {
-  "key": "cbeab5228df352ea:4bd47064d77df47e",
+  "key": "4fca91b9adc6d12f:9964c7c73d590f5e",
   "result": {
    "id": "mdw-06",
    "par": 3,
-   "difficulty": 2,
+   "difficulty": 4,
    "seeds": 24,
    "avg": 3.3333333333333335,
    "vsPar": 0.3333333333333335,
@@ -96,7 +96,7 @@
   }
  },
  "mdw-07": {
-  "key": "cbeab5228df352ea:4d24fff3d7068ca3",
+  "key": "4fca91b9adc6d12f:4d24fff3d7068ca3",
   "result": {
    "id": "mdw-07",
    "par": 4,
@@ -112,11 +112,11 @@
   }
  },
  "mdw-08": {
-  "key": "cbeab5228df352ea:805771e1d064c075",
+  "key": "4fca91b9adc6d12f:593410ebf34b87cf",
   "result": {
    "id": "mdw-08",
    "par": 4,
-   "difficulty": 2,
+   "difficulty": 3,
    "seeds": 24,
    "avg": 4.083333333333333,
    "vsPar": 0.08333333333333304,
@@ -128,11 +128,11 @@
   }
  },
  "mdw-09": {
-  "key": "cbeab5228df352ea:efa74c968849b34b",
+  "key": "4fca91b9adc6d12f:d0b82db66bdd5a80",
   "result": {
    "id": "mdw-09",
    "par": 5,
-   "difficulty": 3,
+   "difficulty": 2,
    "seeds": 24,
    "avg": 4.833333333333333,
    "vsPar": -0.16666666666666696,
@@ -144,7 +144,7 @@
   }
  },
  "mdw-10": {
-  "key": "cbeab5228df352ea:dba03671c8701d1b",
+  "key": "4fca91b9adc6d12f:dba03671c8701d1b",
   "result": {
    "id": "mdw-10",
    "par": 4,
@@ -160,7 +160,7 @@
   }
  },
  "mdw-11": {
-  "key": "cbeab5228df352ea:b4e47a4832264e1e",
+  "key": "4fca91b9adc6d12f:b4e47a4832264e1e",
   "result": {
    "id": "mdw-11",
    "par": 3,
@@ -176,11 +176,11 @@
   }
  },
  "mdw-12": {
-  "key": "cbeab5228df352ea:a7817bda8a8e50fb",
+  "key": "4fca91b9adc6d12f:06cf87aea5eb21de",
   "result": {
    "id": "mdw-12",
    "par": 5,
-   "difficulty": 3,
+   "difficulty": 2,
    "seeds": 24,
    "avg": 4.708333333333333,
    "vsPar": -0.29166666666666696,
@@ -192,11 +192,11 @@
   }
  },
  "mdw-13": {
-  "key": "cbeab5228df352ea:9cb5430ed65cd0b1",
+  "key": "4fca91b9adc6d12f:9d3d02c80207f99e",
   "result": {
    "id": "mdw-13",
    "par": 4,
-   "difficulty": 2,
+   "difficulty": 1,
    "seeds": 24,
    "avg": 3.375,
    "vsPar": -0.625,
@@ -208,7 +208,7 @@
   }
  },
  "mdw-14": {
-  "key": "cbeab5228df352ea:1d127f44faee6bcd",
+  "key": "4fca91b9adc6d12f:1d127f44faee6bcd",
   "result": {
    "id": "mdw-14",
    "par": 4,
@@ -224,11 +224,11 @@
   }
  },
  "mdw-15": {
-  "key": "cbeab5228df352ea:6382676d29327491",
+  "key": "4fca91b9adc6d12f:393a2b7e24ea6cf6",
   "result": {
    "id": "mdw-15",
    "par": 3,
-   "difficulty": 2,
+   "difficulty": 3,
    "seeds": 24,
    "avg": 3.1666666666666665,
    "vsPar": 0.16666666666666652,
@@ -239,12 +239,60 @@
    "suggested": 3
   }
  },
+ "mdw-16": {
+  "key": "4fca91b9adc6d12f:cc3434a51c7eb658",
+  "result": {
+   "id": "mdw-16",
+   "par": 5,
+   "difficulty": 3,
+   "seeds": 24,
+   "avg": 5.041666666666667,
+   "vsPar": 0.04166666666666696,
+   "birdieRate": 0.125,
+   "parRate": 0.8333333333333334,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 3
+  }
+ },
+ "mdw-17": {
+  "key": "4fca91b9adc6d12f:b4c43ccf63063ceb",
+  "result": {
+   "id": "mdw-17",
+   "par": 4,
+   "difficulty": 1,
+   "seeds": 24,
+   "avg": 3.5,
+   "vsPar": -0.5,
+   "birdieRate": 0.5833333333333334,
+   "parRate": 0.9583333333333334,
+   "penalties": 0.041666666666666664,
+   "pickups": 0,
+   "suggested": 1
+  }
+ },
+ "mdw-18": {
+  "key": "4fca91b9adc6d12f:1e168779e9aa81c4",
+  "result": {
+   "id": "mdw-18",
+   "par": 4,
+   "difficulty": 4,
+   "seeds": 24,
+   "avg": 4.291666666666667,
+   "vsPar": 0.29166666666666696,
+   "birdieRate": 0,
+   "parRate": 0.7083333333333334,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 4
+  }
+ },
  "mtn-01": {
-  "key": "cbeab5228df352ea:fcdb7e169ff855b9",
+  "key": "4fca91b9adc6d12f:6c43703d2c24a6e3",
   "result": {
    "id": "mtn-01",
    "par": 4,
-   "difficulty": 1,
+   "difficulty": 2,
    "seeds": 24,
    "avg": 3.7083333333333335,
    "vsPar": -0.2916666666666665,
@@ -256,11 +304,11 @@
   }
  },
  "mtn-02": {
-  "key": "cbeab5228df352ea:b4e619b9e69b36f5",
+  "key": "4fca91b9adc6d12f:04ad377d07cacff6",
   "result": {
    "id": "mtn-02",
    "par": 4,
-   "difficulty": 1,
+   "difficulty": 2,
    "seeds": 24,
    "avg": 3.7083333333333335,
    "vsPar": -0.2916666666666665,
@@ -272,11 +320,11 @@
   }
  },
  "mtn-03": {
-  "key": "cbeab5228df352ea:dd7c29f99fb7b734",
+  "key": "4fca91b9adc6d12f:1d775b20253458ca",
   "result": {
    "id": "mtn-03",
    "par": 3,
-   "difficulty": 2,
+   "difficulty": 4,
    "seeds": 24,
    "avg": 3.375,
    "vsPar": 0.375,
@@ -288,7 +336,7 @@
   }
  },
  "mtn-04": {
-  "key": "cbeab5228df352ea:336469b356a6f848",
+  "key": "4fca91b9adc6d12f:336469b356a6f848",
   "result": {
    "id": "mtn-04",
    "par": 5,
@@ -304,7 +352,7 @@
   }
  },
  "mtn-05": {
-  "key": "cbeab5228df352ea:d1c1bfa39b47cf0e",
+  "key": "4fca91b9adc6d12f:d1c1bfa39b47cf0e",
   "result": {
    "id": "mtn-05",
    "par": 4,
@@ -320,11 +368,11 @@
   }
  },
  "mtn-06": {
-  "key": "cbeab5228df352ea:f10fe8708f6da2ed",
+  "key": "4fca91b9adc6d12f:4c4685904b756a67",
   "result": {
    "id": "mtn-06",
    "par": 3,
-   "difficulty": 3,
+   "difficulty": 2,
    "seeds": 24,
    "avg": 2.7916666666666665,
    "vsPar": -0.20833333333333348,
@@ -336,11 +384,11 @@
   }
  },
  "mtn-07": {
-  "key": "cbeab5228df352ea:d0ce31974a44c9e6",
+  "key": "4fca91b9adc6d12f:63ca8b74c95a07f4",
   "result": {
    "id": "mtn-07",
    "par": 4,
-   "difficulty": 3,
+   "difficulty": 4,
    "seeds": 24,
    "avg": 4.291666666666667,
    "vsPar": 0.29166666666666696,
@@ -352,11 +400,11 @@
   }
  },
  "mtn-08": {
-  "key": "cbeab5228df352ea:2e76edd765a48cd3",
+  "key": "4fca91b9adc6d12f:ac4586ee75e36762",
   "result": {
    "id": "mtn-08",
    "par": 4,
-   "difficulty": 3,
+   "difficulty": 1,
    "seeds": 24,
    "avg": 3.5,
    "vsPar": -0.5,
@@ -368,7 +416,7 @@
   }
  },
  "mtn-09": {
-  "key": "cbeab5228df352ea:0b5700ae3616fa11",
+  "key": "4fca91b9adc6d12f:0b5700ae3616fa11",
   "result": {
    "id": "mtn-09",
    "par": 5,

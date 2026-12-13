@@ -1,4 +1,4 @@
-// Mountain 9, hole 7 (C7): par 4, about 430 m, a split fairway. Difficulty 3.
+// Mountain 9, hole 7 (C7): par 4, about 430 m, a split fairway. Difficulty 4.
 // Plan: the creek splits the fairway lengthwise and ends in a small pond between the two routes, short
 // of the green. Left: a wide, lower fairway (the safe line) and a longer approach over a bunker to a
 // cup on the back-left tier. Right: a narrow upper shelf above a rock lip (the brave line): a short
@@ -14,7 +14,7 @@ const shelf = (x, z) => 3.2 * (1 - 0.65 * Math.min(1, Math.max(0, (-z - 150) / 2
   * Math.min(1, Math.max(0, (-z - 100) / 40)) * Math.min(1, Math.max(0, (z + 385) / 45));
 
 export default makeMtnHole({
-  id: 'mtn-07', number: 7, name: 'Mountain 9 · 7', par: 4, difficulty: 3,
+  id: 'mtn-07', number: 7, name: 'Mountain 9 · 7', par: 4, difficulty: 4,
   tee: TEE, cup: CUP,
   aimTarget: { x: -20, z: -222 },
   teeFacing: { x: -20, z: -222 }, // S21 (dev, PR #53): the tee faces the landing area; straight down −z finds the water

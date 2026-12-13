@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 12: par 5, about 540 m, across the lake. Difficulty 3.
+// Buttercup Meadows, hole 12: par 5, about 540 m, across the lake. Difficulty 2.
 // Owner's sketch file (2026-12-02, the sketch tool; shapes copied as drawn): the tee sits high; the drive goes down the
 // slope (owner's arrow) and left to a first fairway that ends at a lake running right across the clearing. The second
 // shot carries the lake (about 25 m of water) onto a long second fairway that swings back right up to the green, a row
@@ -15,7 +15,7 @@ const CUP = { x: 4, z: -516.9 };
 const ss = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 
 export default makeMdwHole({
-  id: 'mdw-12', number: 12, name: 'Buttercup Meadows · 12', par: 5, difficulty: 3,
+  id: 'mdw-12', number: 12, name: 'Buttercup Meadows · 12', par: 5, difficulty: 2,
   tee: TEE, cup: CUP,
   aimTarget: DRIVE,
   // the first fairway is down and left, so the tee box turns to face it (S21: straight ahead is the lake)

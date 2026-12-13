@@ -1,4 +1,4 @@
-// Mountain 9, hole 6 (C6): par 3, about 175 m, uphill to a raised green. Difficulty 3.
+// Mountain 9, hole 6 (C6): par 3, about 175 m, uphill to a raised green. Difficulty 2.
 // Plan (GENRE_NOTES screenshot 3): the creek runs left of and behind the green (the bad side). A grassy
 // bank on the right feeds balls down onto the green: the safe play. One deep bunker is cut into the
 // front of that bank, facing the tee so its sand stays in view (PM condition on #49). The brave
@@ -9,7 +9,7 @@ const TEE = { x: 0, z: 0 };
 const CUP = { x: -4, z: -175 };
 
 export default makeMtnHole({
-  id: 'mtn-06', number: 6, name: 'Mountain 9 · 6', par: 3, difficulty: 3,
+  id: 'mtn-06', number: 6, name: 'Mountain 9 · 6', par: 3, difficulty: 2,
   tee: TEE, cup: CUP,
   teePad: { h: 0.4, r: 4.5 },
   // the green sits about 4 m above the tee (5 m was a 3 Wood at this length)

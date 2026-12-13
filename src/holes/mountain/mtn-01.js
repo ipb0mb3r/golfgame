@@ -1,4 +1,4 @@
-// Mountain 9, hole 1 (C1): par 4, 340 m, straight and gently downhill. Difficulty 1, the warm-up.
+// Mountain 9, hole 1 (C1): par 4, 340 m, straight and gently downhill. Difficulty 2, the warm-up.
 // Plan (docs/COURSE_PLAN_MTN.md): a wide, mostly flat fairway set in rolling ground (GENRE_NOTES
 // screenshot 8). One shallow bunker left of the landing zone. The creek is visible far right; a drive
 // down the right side gets the open angle into a big flat green (a bunker guards its front left).
@@ -8,7 +8,7 @@ const TEE = { x: 0, z: 0 };
 const CUP = { x: 5, z: -372 };
 
 export default makeMtnHole({
-  id: 'mtn-01', number: 1, name: 'Mountain 9 · 1', par: 4, difficulty: 1,
+  id: 'mtn-01', number: 1, name: 'Mountain 9 · 1', par: 4, difficulty: 2,
   tee: TEE, cup: CUP,
   aimTarget: { x: -2, z: -236 },
   teePad: { h: 1.0, r: 4.5 },
