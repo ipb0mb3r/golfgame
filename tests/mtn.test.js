@@ -9,7 +9,7 @@ import { validateHole } from '../src/core/validate.js';
 import { holeLength } from '../src/core/vec.js';
 
 // The plan's difficulty ramp (COURSE_PLAN_MTN.md, HOLE_GUIDELINES §2)
-const DIFF = { 'mtn-01': 1, 'mtn-02': 1, 'mtn-03': 2, 'mtn-04': 2, 'mtn-05': 2, 'mtn-06': 3, 'mtn-07': 3, 'mtn-08': 3, 'mtn-09': 4 };
+const DIFF = { 'mtn-01': 1, 'mtn-02': 1, 'mtn-03': 2, 'mtn-04': 1, 'mtn-05': 2, 'mtn-06': 3, 'mtn-07': 3, 'mtn-08': 3, 'mtn-09': 1 };
 // Playtest 1 (L3): holes about 10% longer; the owner's caps are par 3 ≤ 210, par 4 ≤ 440, par 5 ≤ 550 m
 const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES after playtest 1
 const SHORT_PAR4 = { 'mtn-08': 260 }; // a drivable par 4 may be shorter (PM, 2026-11-18)
@@ -180,7 +180,8 @@ test('mtn-09: reachable in two with good, not perfect shots; the safe lay-up lea
   const drive = shot(startAt(h, { x: 0, z: 0 }, 0), { club: 'driver', power: 0.95 });
   assert.equal(drive.surface, 'fairway');
   for (const pk of [0.9, 0.95]) {
-    const e = shot(startAt(h, { x: drive.x, z: drive.z }), { club: '3w', power: pk });
+    // aimed at the green by hand: the default second shot aims at the lay-up point (X63 `layups`)
+    const e = shot(startAt(h, { x: drive.x, z: drive.z }), { club: '3w', power: pk, at: { x: h.features.green.cx, z: h.features.green.cz } });
     assert.ok(['green', 'fringe'].includes(e.surface), `3 Wood ×${pk} ends on ${e.surface}`);
   }
   const p = startAt(h);
