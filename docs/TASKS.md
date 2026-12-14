@@ -225,4 +225,4 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [ ] **TL8** (runner-up) Tell the player when the fps safety net lowers the next hole's graphics (silent for now: PM default A, the owner did not pick, 2026-12-05).
 
 ## Sound
-- [x] **SND0** Sound comparison page (owner, 2026-12-14): `tools/sound-compare/` plays 7 sounds as A (recorded file, `assets/sounds/`) vs B (made in code, Web Audio) for the owner's phone, before TL5. A files pending (download hosts blocked). Tool only, not part of the game.
+- [x] **SND0** Sound comparison page (owner, 2026-12-14): `tools/sound-compare/` plays 7 sounds as A (recorded file, `assets/sounds/`) vs B (made in code, Web Audio) for the owner's phone, before TL5. A files: 7 CC0 sounds from OpenGameArt (63 KB). Tool only, not part of the game.

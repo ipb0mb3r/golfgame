@@ -8,7 +8,16 @@ Every file under `assets/` is listed here with where it comes from and its licen
 
 ## Sounds (SND0, `assets/sounds/`)
 
-No recorded files yet: the session's network blocked kenney.nl, opengameart.org, freesound.org and archive.org (HTTP 403), so none could be downloaded. `tools/sound-compare/` expects `hit-good`, `hit-perfect`, `land-grass`, `land-sand`, `cup`, `splash`, `click` as `.ogg` or `.mp3` here and lists each file below (source URL, author, licence) when added.
+All from OpenGameArt, author rubberduck, **CC0 1.0** (public domain, no credit needed; credited anyway). Each id has `.ogg` and `.mp3` (iPhone fallback), mono 32 kHz, trimmed / filtered / loudness-normalised with ffmpeg. Used by `tools/sound-compare/` only for now (TL5 will use them).
 
-| File | Source URL | Author | Licence |
-|---|---|---|---|
+| File (`.ogg` + `.mp3`) | Made from | Source URL | Author | Licence |
+|---|---|---|---|---|
+| `hit-good` | `bfh1_wood_hit_02.ogg`, high-passed | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | rubberduck | CC0 1.0 |
+| `hit-perfect` | same wood hit + `bell_01.ogg` (high-passed, quiet) from the 100 CC0 SFX pack | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx and https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 1.0 |
+| `land-grass` | `hit_01.ogg`, low-passed | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 1.0 |
+| `land-sand` | `noise_01.ogg`, band-passed | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 1.0 |
+| `cup` | `glass_02.ogg` (short, quiet tick) + `plop_01.ogg` | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 1.0 |
+| `splash` | `splash_02.ogg` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | rubberduck | CC0 1.0 |
+| `click` | `switch_01.ogg`, first 0.12 s | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 1.0 |
+
+Total 14 files, 63 KB. Picked by name and level, not by ear: swap any that sounds wrong. kenney.nl answered 403, so no Kenney files.
