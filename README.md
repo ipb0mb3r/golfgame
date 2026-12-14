@@ -42,7 +42,7 @@ Compare the graphics levels with `&quality=0` … `3` (0 = full detail). One hol
 
 1. The first click starts the meter.
 2. The second click sets **power**. The bar is in quarters (25 / 50 / 75 / 100 %), and the aim line shows where each quarter lands, with a marker where full power lands.
-3. The marker swings back. The third click sets **accuracy**: stop it on the green line for a straight shot. Too early curves the ball left (hook), too late curves it right (slice).
+3. The marker keeps going to the end of the bar (your power stays marked), then comes back. The third click sets **accuracy**: stop it on the green line for a straight shot. Too early curves the ball left (hook), too late curves it right (slice).
 
 **Putts take two clicks** (start, power) and always go straight along your aim: the slope does the breaking, so read it with 👁 Read or the ▦ slope grid.
 
