@@ -18,7 +18,7 @@ An original, simple 3D arcade golf game that runs in the browser, with a three-c
 
 | Course | Holes | Link | What it is |
 | --- | --- | --- | --- |
-| **Buttercup Meadows** | 9, par 36 (18 planned) | [`?set=meadows`](https://ipb0mb3r.github.io/golfgame/?set=meadows) | The first real course: sunny meadows, ponds, windmills, fences and cows |
+| **Buttercup Meadows** | 18, par 72 | [`?set=meadows`](https://ipb0mb3r.github.io/golfgame/?set=meadows) | The first real course: sunny meadows, ponds, windmills, fences and cows |
 | Mountain 9 | 9, par 36 | [`?set=mountain9`](https://ipb0mb3r.github.io/golfgame/?set=mountain9) | Prototype course used to test the level-design workflow |
 | Prototype 3 | 3 | [`?set=prototype3`](https://ipb0mb3r.github.io/golfgame/?set=prototype3) | The first three test holes (pl-01 to pl-03) |
 
@@ -110,6 +110,8 @@ Developer tools in a real (headless) browser need [Playwright](https://playwrigh
 | `node tools/session-check.mjs` | Loads and unloads holes to check nothing is left behind |
 | `node tools/menu-check.mjs` | Clicks through every menu path (slow: 15–25 min) |
 | `node tools/perf-check.mjs` | Draw calls and triangles per hole against the phone budget |
+| `node tools/hole-study.mjs` | A "good, not perfect" robot player on every real hole: average vs par, birdies, penalties, suggested difficulty (plain Node) |
+| `node tools/rival-study.mjs` | The AI rivals' expected 18-hole totals at Easy / Normal / Hard (plain Node) |
 
 ## How the code is organised
 
