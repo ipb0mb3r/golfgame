@@ -4,9 +4,10 @@
 
 // Meter phases (core/swing.js, DESIGN §3 "Missed clicks"). 'aim' = waiting for click 1, 'done' = the swing ended.
 // A putt (S14, 2 clicks) goes aim → power → (grace | nopower) → done and never reaches 'accuracy'.
-export const METER_PHASES = Object.freeze(['aim', 'power', 'grace', 'nopower', 'accuracy', 'done']);
+// SW1: with METER_RUN_ON a full swing goes power → runon → accuracy (the marker runs on to the top after the power click).
+export const METER_PHASES = Object.freeze(['aim', 'power', 'grace', 'nopower', 'runon', 'accuracy', 'done']);
 // The phases in which the meter is running (the player is in the middle of a swing)
-export const SWING_PHASES = Object.freeze(['power', 'grace', 'nopower', 'accuracy']);
+export const SWING_PHASES = Object.freeze(['power', 'grace', 'nopower', 'runon', 'accuracy']);
 
 // Game states (src/game): before the first shot, the swing phases, the ball moving, between shots, the end.
 //   intro   the intro card is up      aim      waiting for click 1      (SWING_PHASES) mid-swing

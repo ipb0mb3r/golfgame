@@ -174,7 +174,7 @@ test('A3 / S14: a 2-click putt meter reaches only listed phases, never accuracy'
     }
     assert.equal(m.phase, 'done', `script [${clicks}] ends`);
   }
-  assert.deepEqual([...seen].sort(), METER_PHASES.filter(ph => ph !== 'accuracy').sort());
+  assert.deepEqual([...seen].sort(), METER_PHASES.filter(ph => ph !== 'accuracy' && ph !== 'runon').sort()); // SW1: a putt never runs on
 });
 
 test('A3: game-state predicates (used by the HUD, camera and input) cover every state once', () => {

@@ -15,11 +15,11 @@ const near = (a, b, tol = 0.005) => Math.abs(a - b) <= tol;
 const shotFor = r => resolveShot({ club: CLUBS['7i'], power: r.power, acc: r.acc, aim: 0, puttMax: 10, greenDecel: 1.1, outcome: r.outcome });
 
 test('row 1: all 3 clicks give a normal shot', () => {
-  const { result, events } = scriptedSwing([0.7, 1.4]);
+  const { result, events } = scriptedSwing([0.7, 2]); // SW1: the marker runs on to 1 (t = 1), back at 0 at t = 2
   assert.equal(result.outcome, 'normal');
   assert.ok(near(result.power, 0.7), `power ${result.power}`);
   assert.ok(near(result.acc, 0), `acc ${result.acc}`);
-  assert.deepEqual(events, [], 'no MAX! or No power');
+  assert.deepEqual(events.map(e => e.event), ['turn'], 'no MAX! or No power (SW1: only the run-on turning at the top)');
   assert.equal(shotFor(result).label, 'Nice shot!');
 });
 

@@ -14,6 +14,7 @@ export const TUNABLES = Object.freeze({
   SWEET:                 { def: 0.045, min: 0.005, max: 0.2 }, // half-width of the "perfect" zone around 0 (S10: 0.024 → 0.05; S17: 0.045, ≈78 ms at METER_SPEED 1.15)
   CURVE_SHAPE:           { def: 1,    min: 0.5,   max: 3 },    // how a miss grows: 1 = linear (error = acc; S17: near-misses hurt), 2 = quadratic (small misses curve gently, S10)
   CURVE_K:               { def: 28,   min: 0,     max: 80 },   // how strongly a mistimed 3rd click curves the ball
+  METER_RUN_ON:          { def: 1,    min: 0,     max: 1 },    // SW1: 1 = after the power click the marker runs on to the top, then comes back for accuracy; 0 = it turns back at the power click (before SW1)
   // Missed clicks (S8, DESIGN §3 "Missed clicks")
   POWER_GRACE:           { def: 0.15, min: 0,     max: 0.5 },  // s after the meter reaches the top in which the power click still counts as full power
   NO_ACC_ERR:            { def: 0.6,  min: 0.2,   max: 1.5 },  // no 3rd click: a huge slice with this curve error (3× the old forced slice of 0.2)

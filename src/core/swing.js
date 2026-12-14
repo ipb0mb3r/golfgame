@@ -14,6 +14,8 @@ import { shapeOf } from './shape.js';
 //   'grace'     the meter reached 1 and the marker is coming back; for POWER_GRACE s a click still
 //               counts as the power click with power = 1 ("MAX!")
 //   'nopower'   the grace window passed with no power click (meter shown red); a click = mini shot
+//   'runon'     SW1 (METER_RUN_ON 1): power is set, the marker keeps going up to the top at the same
+//               speed, then turns back into 'accuracy'. A click here does nothing (no accuracy, no cancel)
 //   'accuracy'  power is set, the marker is coming back; a click sets the accuracy (never for a putt)
 //   'done'      the swing has ended
 // A putt meter (S14, `m.putt`) has no accuracy phase: the power click (or a grace click) ends the
@@ -49,7 +51,7 @@ export { isSwinging };
 export function pressMeter(m) {
   switch (m.phase) {
     case 'aim': m.phase = 'power'; m.value = 0; m.power = 0; m.graceT = 0; return null;
-    case 'power': m.power = m.value; return m.putt ? endPutt(m) : ((m.phase = 'accuracy'), null);
+    case 'power': m.power = m.value; return m.putt ? endPutt(m) : ((m.phase = TUNE.METER_RUN_ON >= 0.5 ? 'runon' : 'accuracy'), null);
     case 'grace': m.power = m.cap; return m.putt ? endPutt(m) : ((m.phase = 'accuracy'), null);
     case 'nopower': m.phase = 'done'; m.power = TUNE.MISSED_POWER_FRACTION; return { power: TUNE.MISSED_POWER_FRACTION, acc: m.putt ? 0 : m.value, outcome: 'topped' };
     case 'accuracy': m.phase = 'done'; return { power: m.power, acc: m.value, outcome: 'normal' };
@@ -81,7 +83,7 @@ export function pressMeterAt(m, now) {
 
 // Move the marker by dt seconds of real time. Returns a swing result if the swing ends on its own
 // (marker reaches the bottom: METER_MIN, or 0 for a putt), otherwise null. `m.event` is set for the HUD when something happens:
-// 'max' (meter reached 1) or 'nopower' (grace window passed).
+// 'max' (meter reached 1), 'nopower' (grace window passed) or 'turn' (SW1: the run-on reached the top).
 export function tickMeter(m, dt) {
   m.event = null;
   const step = dt * TUNE.METER_SPEED;
@@ -93,6 +95,12 @@ export function tickMeter(m, dt) {
     m.value = m.cap - over; m.phase = 'grace'; m.graceT = over / TUNE.METER_SPEED; m.event = 'max';
     if (m.graceT <= TUNE.POWER_GRACE) return null;
     m.phase = 'nopower'; m.event = 'nopower'; // a frame long enough to skip the whole window
+  } else if (m.phase === 'runon') {
+    // SW1: the power is set; the marker runs on to the top at the same speed, then turns back (keeping
+    // the overshoot, as at 'max') and the accuracy click counts from here. No grace window: power is set.
+    m.value += step;
+    if (m.value < m.cap) return null;
+    m.value = 2 * m.cap - m.value; m.phase = 'accuracy'; m.event = 'turn';
   } else if (m.phase === 'grace') {
     m.value -= step; m.graceT += dt;
     if (m.graceT > TUNE.POWER_GRACE) { m.phase = 'nopower'; m.event = 'nopower'; }
