@@ -52,14 +52,14 @@ export const TUNABLES = Object.freeze({
   // over par, is RIVAL_BASE + RIVAL_DIFF_K × (difficulty − 1) − skill; the score is drawn from a normal
   // curve (width RIVAL_SPREAD) around it, rounded to whole strokes. Skill is in strokes per hole: the
   // roster spreads from RIVAL_SKILL_MIN (weakest) to RIVAL_SKILL_MAX (best); a difficulty adds its shift.
-  RIVAL_BASE:            { def: 0.3,  min: -1,    max: 2 },    // strokes over par expected from a skill-0 rival on a difficulty-1 hole
+  RIVAL_BASE:            { def: 0.15, min: -1,    max: 2 },    // strokes over par expected from a skill-0 rival on a difficulty-1 hole
   RIVAL_DIFF_K:          { def: 0.2,  min: 0,     max: 1 },    // each step of hole difficulty (1–5) adds this many strokes
   RIVAL_SPREAD:          { def: 0.75, min: 0.2,   max: 2 },    // strokes: how much a rival's score varies from hole to hole
   RIVAL_BEST_TO_PAR:     { def: -2,   min: -4,    max: 0 },    // a rival's best score on a hole, to par (owner on PR #44: eagle at best; never a hole in one on any par)
-  RIVAL_SKILL_MIN:       { def: 0,    min: -1,    max: 2 },    // the weakest rival's skill (strokes per hole better than RIVAL_BASE)
-  RIVAL_SKILL_MAX:       { def: 0.45, min: -1,    max: 2 },    // the best rival's skill
-  RIVAL_EASY_SHIFT:      { def: -0.35, min: -1.5, max: 0 },    // Easy: added to every rival's skill (negative = weaker)
-  RIVAL_HARD_SHIFT:      { def: 0.3,  min: 0,     max: 1.5 },  // Hard: added to every rival's skill (positive = stronger)
+  RIVAL_SKILL_MIN:       { def: 0.19,  min: -1,    max: 2 },    // the weakest rival's skill (strokes per hole better than RIVAL_BASE)
+  RIVAL_SKILL_MAX:       { def: 0.6,  min: -1,    max: 2 },    // the best rival's skill
+  RIVAL_EASY_SHIFT:      { def: -0.31, min: -1.5, max: 0 },    // Easy: added to every rival's skill (negative = weaker)
+  RIVAL_HARD_SHIFT:      { def: 0.23, min: 0,     max: 1.5 },  // Hard: added to every rival's skill (positive = stronger)
   // Camera (Phase V): the aiming view's height (V1), ball-flight variety (V3) and the hole flyover (V4)
   AIM_PIN_SIZE:          { def: 1,    min: 0.3,   max: 3 },    // the landing marker's size × this (PR #63: a small cone pointing down at the landing spot)
   AIM_START_K:           { def: 0.4,  min: 0.05,  max: 1 },    // X14: a held aim starts at this × the aim speed (a tap is a fine nudge)...
