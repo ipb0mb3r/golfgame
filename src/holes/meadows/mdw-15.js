@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 15: par 3, about 175 m, the postcard. Difficulty 2.
+// Buttercup Meadows, hole 15: par 3, about 175 m, the postcard. Difficulty 3.
 // Back-nine plan (docs/COURSE_PLAN_MEADOW.md; owner: "do the 15, try to keep it different from the other par 3s"):
 // flat and mid-length (3 is short with a raised green, 6 drops from a high tee, 11 is long up a rise), and the only
 // par 3 with the water on the left. The green lies diagonally on a point running back-left into a pond: its front-right
@@ -12,7 +12,7 @@ const TEE = { x: 0, z: 0 };
 const CUP = { x: -10, z: -175 }; // in the middle of the back-left lobe, by the water
 
 export default makeMdwHole({
-  id: 'mdw-15', number: 15, name: 'Buttercup Meadows · 15', par: 3, difficulty: 2,
+  id: 'mdw-15', number: 15, name: 'Buttercup Meadows · 15', par: 3, difficulty: 3,
   tee: TEE, cup: CUP,
   teePad: { h: 0.5, r: 4.5 },
   // flat (the hole's character): only soft rolls

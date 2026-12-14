@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 2: par 4, about 335 m, bending LEFT. Difficulty 1.
+// Buttercup Meadows, hole 2: par 4, about 335 m, bending LEFT. Difficulty 3.
 // Map study (docs/course/MAP_STUDY.md, owner's map 7): a clearing in the forest that follows the bend. The fairway
 // snakes: narrow off the tee, a fat landing zone at the corner, a pinched second leg running left to the green.
 // The inside of the bend is not empty grass: it is rough with clumps of round trees and a bunker.
@@ -13,7 +13,7 @@ const CORNER = { x: -2, z: -212 };
 const CUP = { x: -96, z: -291 }; // in the middle of the bean's left lobe, by the left bunker
 
 export const MDW02 = {
-  id: 'mdw-02', number: 2, name: 'Buttercup Meadows · 2', par: 4, difficulty: 1,
+  id: 'mdw-02', number: 2, name: 'Buttercup Meadows · 2', par: 4, difficulty: 3,
   tee: TEE, cup: CUP,
   aimTarget: { x: 3, z: -206 },
   playLine: [TEE, CORNER, CUP],

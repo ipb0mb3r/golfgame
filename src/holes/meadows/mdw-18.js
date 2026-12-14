@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 18: par 4, about 445 m, the finale. Difficulty 3.
+// Buttercup Meadows, hole 18: par 4, about 445 m, the finale. Difficulty 4.
 // Back-nine plan (docs/COURSE_PLAN_MEADOW.md; owner: "do 18"): a long par 4 home with a slight dogleg right. Bunkers
 // frame the landing zone: two on the inside of the corner (right), one long-left. Safe: the left half of the landing
 // zone, a longer but open approach. Brave: the right half, past the inside bunkers, for a shorter approach. A big
@@ -12,7 +12,7 @@ const BEND = { x: 5, z: -255 };   // the landing zone at the corner
 const CUP = { x: 66, z: -438 };   // in the green's back-right lobe
 
 export default makeMdwHole({
-  id: 'mdw-18', number: 18, name: 'Buttercup Meadows · 18', par: 4, difficulty: 3,
+  id: 'mdw-18', number: 18, name: 'Buttercup Meadows · 18', par: 4, difficulty: 4,
   tee: TEE, cup: CUP,
   aimTarget: { x: 5, z: -250 },
   playLine: [TEE, BEND, CUP],

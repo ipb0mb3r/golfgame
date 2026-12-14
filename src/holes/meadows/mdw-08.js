@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 8: par 4, about 300 m, round the shoulder of a hill to a hilltop green. Difficulty 2.
+// Buttercup Meadows, hole 8: par 4, about 300 m, round the shoulder of a hill to a hilltop green. Difficulty 3.
 // Plan (docs/COURSE_PLAN_MEADOW.md: short, uphill to a hilltop green, the breather) + owner's pick B (2026-11-28,
 // "round the shoulder"): the hole curves LEFT and climbs round the side of a hill to the green on its top. Safe: drive
 // to the corner on the right and follow the fairway round, a longer pitch up the hill. Brave: straight over the
@@ -14,7 +14,7 @@ const BEND = { x: 10, z: -170 };
 const CUP = { x: -88, z: -264 }; // in the middle of the green's back-left lobe
 
 export default makeMdwHole({
-  id: 'mdw-08', number: 8, name: 'Buttercup Meadows · 8', par: 4, difficulty: 2,
+  id: 'mdw-08', number: 8, name: 'Buttercup Meadows · 8', par: 4, difficulty: 3,
   tee: TEE, cup: CUP,
   aimTarget: { x: 10, z: -175 },
   playLine: [TEE, BEND, CUP],
