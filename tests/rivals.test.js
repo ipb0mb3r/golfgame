@@ -10,6 +10,7 @@ import { createRound, holeSeed, bestId } from '../src/core/round.js';
 import { TUNABLES, TUNE } from '../src/core/config.js';
 import { applyTune, resetAllTunables } from '../src/core/tune.js';
 import { HOLES, SETS, getHole, resolveSet } from '../src/holes/sets.js';
+import { expectedToPar } from '../tools/rival-study.mjs';
 import { aiCourses, difficultyItems, soloCourses, DEV_PARAMS, PLAY_PARAMS } from '../src/core/menu.js';
 
 afterEach(() => resetAllTunables());
@@ -171,14 +172,34 @@ test('T4: over 1 000 rounds Hard rivals average lower than Normal, Normal lower 
 });
 
 test('T4: Normal target: over 1 000 Test 9 rounds the winning rival is about par to 2 under', () => {
-  // Proposed target (PR): on the prototype holes (Test 9, par 36), the Normal winner's median is
-  // between E and −2 (mean between +0 and −2). Easy's winner is over par, Hard's at least 2 under.
+  // On the prototype holes (Test 9, par 36), the Normal winner's median is between 1 and 4 under (RV1 retune:
+  // was E to −2 with the old, weaker rivals). Easy's winner is about par (was over par), Hard's at least 2 under.
   const holes = holesOf('test9');
   const n = simulate(holes, 'normal');
-  assert.ok(n.winnerMedian <= 0 && n.winnerMedian >= -2, `Normal winner median ${n.winnerMedian}`);
-  assert.ok(n.winnerMean <= 0 && n.winnerMean >= -2, `Normal winner mean ${n.winnerMean}`);
-  assert.ok(simulate(holes, 'easy').winnerMean > 0, 'Easy winner over par');
+  assert.ok(n.winnerMedian <= -1 && n.winnerMedian >= -4, `Normal winner median ${n.winnerMedian}`);
+  assert.ok(n.winnerMean <= -1 && n.winnerMean >= -4, `Normal winner mean ${n.winnerMean}`);
+  const ew = simulate(holes, 'easy').winnerMean;
+  assert.ok(ew > -1 && ew > n.winnerMean + 1.5, `Easy winner about par or worse: ${ew}`);
   assert.ok(simulate(holes, 'hard').winnerMean <= -2, 'Hard winner 2 or more under');
+});
+
+test('RV1: on Buttercup Meadows the rivals\' expected totals match the targets (Normal around the hole-study player\'s par)', () => {
+  // Exact expected totals from holeOdds (tools/rival-study.mjs). Loose bands, so a relabel or a retune that breaks the feel fails.
+  const holes = holesOf('meadows'), tot = d => RIVALS.map(r => expectedToPar(rivalSkill(r, d), holes));
+  const [e, n, h] = ['easy', 'normal', 'hard'].map(tot), best = a => a[0], weakest = a => a[4], mid = a => a[2];
+  assert.equal(holes.length, 18);
+  assert.ok(best(n) <= -1 && best(n) >= -5, `Normal best ${best(n)}`);
+  assert.ok(weakest(n) >= 2 && weakest(n) <= 7, `Normal weakest ${weakest(n)}`);
+  assert.ok(Math.abs(mid(n)) <= 2, `Normal middle ${mid(n)}`);
+  assert.ok(best(e) >= 0 && best(e) <= 4 && weakest(e) >= 7 && weakest(e) <= 13, `Easy ${best(e)} .. ${weakest(e)}`);
+  assert.ok(best(h) <= -5 && best(h) >= -9 && weakest(h) >= -2 && weakest(h) <= 3, `Hard ${best(h)} .. ${weakest(h)}`);
+  // A believable spread: nobody makes 10 birdies a round at Normal
+  let birdies = 0, most = 0;
+  for (let s = 1; s <= 200; s++) {
+    const bea = rivalScores(holes, seedsOf(holes, s * 31), 'normal')[0].strokes.filter((st, i) => st < holes[i].par).length;
+    birdies += bea / 200; most = Math.max(most, bea);
+  }
+  assert.ok(birdies <= 7 && most <= 12, `Bea at Normal: ${birdies} birdies a round on average, at most ${most}`);
 });
 
 test('T4: any course length: 1, 3, 9, 20 and 99 holes (the same hole several times too)', () => {
