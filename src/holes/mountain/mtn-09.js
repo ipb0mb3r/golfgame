@@ -1,4 +1,4 @@
-// Mountain 9, hole 9 (C9): par 5, about 535 m, the finale. Difficulty 4.
+// Mountain 9, hole 9 (C9): par 5, about 535 m, the finale. Difficulty 1.
 // Plan (GENRE_NOTES screenshots 4 and 7): a big drop from a high tee with a view; the hole wraps
 // round the lake where the creek ends. The safe route plays up the left in three, around the lake. The
 // brave second shot bites off the lake to reach a raised green in two. A slope and a tree line behind
@@ -12,9 +12,12 @@ const CUP = { x: 130, z: -495 };
 const ramp = (z, a, b) => Math.min(1, Math.max(0, (-z - a) / (b - a)));
 
 export default makeMtnHole({
-  id: 'mtn-09', number: 9, name: 'Mountain 9 · 9', par: 5, difficulty: 4,
+  id: 'mtn-09', number: 9, name: 'Mountain 9 · 9', par: 5, difficulty: 1,
   tee: TEE, cup: CUP,
   aimTarget: { x: -4, z: -278 },
+  // X63 (TL2 hole study): the default second shot lays up on the safe leg up the left, not over the lake; biting off
+  // the lake to reach in two is the player's choice (aim by hand)
+  layups: [{ x: 14, z: -410 }],
   playLine: [TEE, CORNER, CUP],
   teePad: { h: 0.8, r: 5 },
   // the tee sits about 20 m above the valley floor; the valley rolls (L1)

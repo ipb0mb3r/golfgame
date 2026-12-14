@@ -336,19 +336,19 @@
   }
  },
  "mtn-04": {
-  "key": "4fca91b9adc6d12f:336469b356a6f848",
+  "key": "4fca91b9adc6d12f:45ad4b0ed498c364",
   "result": {
    "id": "mtn-04",
    "par": 5,
-   "difficulty": 2,
+   "difficulty": 1,
    "seeds": 24,
-   "avg": 7.125,
-   "vsPar": 2.125,
-   "birdieRate": 0.3333333333333333,
-   "parRate": 0.4166666666666667,
-   "penalties": 2.375,
-   "pickups": 11,
-   "suggested": 5
+   "avg": 4.583333333333333,
+   "vsPar": -0.41666666666666696,
+   "birdieRate": 0.4166666666666667,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 1
   }
  },
  "mtn-05": {
@@ -416,19 +416,19 @@
   }
  },
  "mtn-09": {
-  "key": "4fca91b9adc6d12f:0b5700ae3616fa11",
+  "key": "4fca91b9adc6d12f:d5df8f2acea1a660",
   "result": {
    "id": "mtn-09",
    "par": 5,
-   "difficulty": 4,
+   "difficulty": 1,
    "seeds": 24,
-   "avg": 8.75,
-   "vsPar": 3.75,
-   "birdieRate": 0.08333333333333333,
-   "parRate": 0.125,
-   "penalties": 3.5416666666666665,
-   "pickups": 16,
-   "suggested": 5
+   "avg": 4.583333333333333,
+   "vsPar": -0.41666666666666696,
+   "birdieRate": 0.4166666666666667,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 1
   }
  }
 }

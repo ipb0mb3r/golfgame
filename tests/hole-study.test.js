@@ -12,12 +12,7 @@ import { sampledHole, fullOnly } from './helpers.js';
 // Holes known to be too hard for a good player today. Each is listed with its measured numbers and must be removed once
 // fixed: the test fails when a listed hole passes (so the list never goes stale) and when an unlisted hole fails.
 const KNOWN_HARD = {
-  // default aim crosses water, no `layups`. Measured 2026-12-05: +2.1 vs par, 2.4 penalties a round, 11 of 24 picked up.
-  // Remove when the course designer adds layups (TL2 follow-up).
-  'mtn-04': 'avg +2.13, 2.38 penalties',
-  // default aim crosses water, no `layups`. Measured 2026-12-05: +3.8 vs par, 3.5 penalties a round, 16 of 24 picked up.
-  // Remove when the course designer adds layups (TL2 follow-up).
-  'mtn-09': 'avg +3.75, 3.54 penalties',
+  // (empty: mtn-04 and mtn-09 got lay-up points, 2026-12-13)
 };
 const { minVsPar, maxVsPar, maxPenalties } = HOLE_STUDY.limits;
 const problem = r => r.vsPar < minVsPar ? `average ${r.vsPar.toFixed(2)} vs par is below ${minVsPar} (too easy)`
