@@ -9,7 +9,7 @@ import { validateHole } from '../src/core/validate.js';
 import { holeLength } from '../src/core/vec.js';
 
 // The plan's difficulty ramp (COURSE_PLAN_MTN.md, HOLE_GUIDELINES §2)
-const DIFF = { 'mtn-01': 1, 'mtn-02': 1, 'mtn-03': 2, 'mtn-04': 1, 'mtn-05': 2, 'mtn-06': 3, 'mtn-07': 3, 'mtn-08': 3, 'mtn-09': 1 };
+const DIFF = { 'mtn-01': 2, 'mtn-02': 2, 'mtn-03': 4, 'mtn-04': 1, 'mtn-05': 2, 'mtn-06': 2, 'mtn-07': 4, 'mtn-08': 1, 'mtn-09': 1 };
 // Playtest 1 (L3): holes about 10% longer; the owner's caps are par 3 ≤ 210, par 4 ≤ 440, par 5 ≤ 550 m
 const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES after playtest 1
 const SHORT_PAR4 = { 'mtn-08': 260 }; // a drivable par 4 may be shorter (PM, 2026-11-18)

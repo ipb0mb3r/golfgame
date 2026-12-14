@@ -1,4 +1,4 @@
-// Mountain 9, hole 3 (C3): par 3, 150 m, downhill from a high tee. Difficulty 2.
+// Mountain 9, hole 3 (C3): par 3, 150 m, downhill from a high tee. Difficulty 4.
 // Plan: the first real look at the creek. From the high tee the whole hole is in view below (no
 // blind shot). The creek bends around the front left of a green that tilts toward it. The safe shot
 // plays to the right half; the cup is tucked left, near the bend (the brave shot).
@@ -8,7 +8,7 @@ const TEE = { x: 0, z: 0 };
 const CUP = { x: -2, z: -165 };
 
 export default makeMtnHole({
-  id: 'mtn-03', number: 3, name: 'Mountain 9 · 3', par: 3, difficulty: 2,
+  id: 'mtn-03', number: 3, name: 'Mountain 9 · 3', par: 3, difficulty: 4,
   tee: TEE, cup: CUP,
   teePad: { h: 0.5, r: 4.5 },
   // the tee sits about 13 m above the green; the slope below it is rough, then the approach fairway

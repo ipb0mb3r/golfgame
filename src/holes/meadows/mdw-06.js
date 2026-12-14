@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 6: par 3, about 190 m, a big drop. Difficulty 2.
+// Buttercup Meadows, hole 6: par 3, about 190 m, a big drop. Difficulty 4.
 // Plan (docs/COURSE_PLAN_MEADOW.md) + owner (2026-11-25: "a much deeper downhill", "not like hole 3"): the tee sits in
 // a small clearing on a hilltop about 18 m above a bowl. Below, a long kidney green set on the diagonal, the water
 // short and right of it. The cup is in the front-right lobe, by the water (the brave pin). The bail-out is short
@@ -12,7 +12,7 @@ const TEE = { x: 0, z: 0 };
 const CUP = { x: 12, z: -188 }; // in the middle of the front-right lobe, nearest the water
 
 export default makeMdwHole({
-  id: 'mdw-06', number: 6, name: 'Buttercup Meadows · 6', par: 3, difficulty: 2,
+  id: 'mdw-06', number: 6, name: 'Buttercup Meadows · 6', par: 3, difficulty: 4,
   tee: TEE, cup: CUP,
   teePad: { h: 1.0, r: 4.5 },
   // the hilltop tee about 18 m above the bowl; the slope runs out short of the green; soft rolls

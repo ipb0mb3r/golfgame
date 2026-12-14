@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 13: par 4, about 335 m, a gentle dogleg left round a clump of trees. Difficulty 2.
+// Buttercup Meadows, hole 13: par 4, about 335 m, a gentle dogleg left round a clump of trees. Difficulty 1.
 // Back-nine plan (docs/COURSE_PLAN_MEADOW.md, owner "do the 13", 2026-12-03): the breather after the lake. A wide
 // landing zone at the corner, then the fairway turns left to a big, fairly flat green. Safe: drive to the corner on the
 // right, a short iron in. Brave: cut the corner over the clump of oaks inside the bend onto the second leg, a wedge in;
@@ -15,7 +15,7 @@ const BEND = { x: 8, z: -195 };  // the corner: the safe landing zone
 const CUP = { x: -110, z: -274 }; // dead centre of the big green
 
 export default makeMdwHole({
-  id: 'mdw-13', number: 13, name: 'Buttercup Meadows · 13', par: 4, difficulty: 2,
+  id: 'mdw-13', number: 13, name: 'Buttercup Meadows · 13', par: 4, difficulty: 1,
   tee: TEE, cup: CUP,
   aimTarget: { x: 8, z: -190 },
   playLine: [TEE, BEND, CUP],

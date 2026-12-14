@@ -13,15 +13,17 @@ The alternative offered was "the slope" (every hole plays its elevation differen
 
 | # | Id | Par | Length | Shape, direction | Diff. | Green |
 |---|---|---|---|---|---|---|
-| 1 | mtn-01 | 4 | 372 m | Straight, gently downhill, N | 1 | Big, tilted gently |
-| 2 | mtn-02 | 4 | 333 m | Dogleg right, gently uphill, E | 1 | Back to front and right to left |
-| 3 | mtn-03 | 3 | 165 m | Downhill from a high tee, S | 2 | Tilted toward the creek |
+| 1 | mtn-01 | 4 | 372 m | Straight, gently downhill, N | 2 | Big, tilted gently |
+| 2 | mtn-02 | 4 | 333 m | Dogleg right, gently uphill, E | 2 | Back to front and right to left |
+| 3 | mtn-03 | 3 | 165 m | Downhill from a high tee, S | 4 | Tilted toward the creek |
 | 4 | mtn-04 | 5 | 476 m | Gentle dogleg left, W | 1 | Medium, tilted left |
 | 5 | mtn-05 | 4 | 388 m | **Dogleg left** (was right), a corner to cut, N | 2 | Two-tier, tilted |
-| 6 | mtn-06 | 3 | 175 m | Uphill to a raised green, E | 3 | Raised, tilted toward the creek |
-| 7 | mtn-07 | 4 | 430 m | Split fairway, S | 3 | Two-tier, tilted |
-| 8 | mtn-08 | 4 | 298 m | Short, downhill, drivable, W | 3 | A ridge, hard to read |
+| 6 | mtn-06 | 3 | 175 m | Uphill to a raised green, E | 2 | Raised, tilted toward the creek |
+| 7 | mtn-07 | 4 | 430 m | Split fairway, S | 4 | Two-tier, tilted |
+| 8 | mtn-08 | 4 | 298 m | Short, downhill, drivable, W | 1 | A ridge, hard to read |
 | 9 | mtn-09 | 5 | 533 m | Big drop from the tee, around a lake, N | 1 | Raised, tilted toward the lake |
+
+*Diff. (2026-12-13): the label the hole study measured (`node tools/hole-study.mjs`, owner said go); the AI rivals score from it. The planned ramp was 1, 1, 2, 2, 2, 3, 3, 3, 4. mtn-04 and mtn-09 got lay-up points (X63) first, then were measured.*
 
 | # | Safe line | Hero line | Creek twist |
 |---|---|---|---|

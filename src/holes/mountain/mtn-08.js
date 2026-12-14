@@ -13,7 +13,7 @@ const ramp = (z, a, b) => Math.min(1, Math.max(0, (-z - a) / (b - a)));
 const fall = z => -6 * ramp(z, 30, 145) ** 1.3 - 9 * ramp(z, 210, 282);
 
 export default makeMtnHole({
-  id: 'mtn-08', number: 8, name: 'Mountain 9 · 8', par: 4, difficulty: 3,
+  id: 'mtn-08', number: 8, name: 'Mountain 9 · 8', par: 4, difficulty: 1,
   tee: TEE, cup: CUP,
   aimTarget: { x: 0, z: -180 },
   teePad: { h: 0.6, r: 4.5 },

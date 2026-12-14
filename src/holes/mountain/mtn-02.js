@@ -1,4 +1,4 @@
-// Mountain 9, hole 2 (C2): par 4, 300 m, dogleg right, gently uphill. Difficulty 1.
+// Mountain 9, hole 2 (C2): par 4, 300 m, dogleg right, gently uphill. Difficulty 2.
 // Plan: no creek on this hole (a pure warm-up). A stand of pines on a patch of rough fills the inside
 // of the corner. The safe drive plays to the elbow and leaves a short iron; the brave drive carries
 // the pines toward the green. Clipping the leaves costs distance, not a stroke: the ball drops into
@@ -10,7 +10,7 @@ const CORNER = { x: 2, z: -215 };
 const CUP = { x: 96, z: -287 };
 
 export default makeMtnHole({
-  id: 'mtn-02', number: 2, name: 'Mountain 9 · 2', par: 4, difficulty: 1,
+  id: 'mtn-02', number: 2, name: 'Mountain 9 · 2', par: 4, difficulty: 2,
   tee: TEE, cup: CUP,
   aimTarget: { x: -2, z: -208 },
   playLine: [TEE, CORNER, CUP],

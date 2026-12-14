@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 3: par 3, about 150 m, simple. Difficulty 1.
+// Buttercup Meadows, hole 3: par 3, about 150 m, simple. Difficulty 2.
 // Map study (docs/course/MAP_STUDY.md): a small tee clearing opens into a round clearing around the green (owner's
 // maps 14 and 16). A blob of fairway in front of a wide, slightly raised bean green set at an angle. The feature
 // bunker wraps the right side, beside the cup's lobe (the brave pin); a smaller one guards the front left. Safe: the
@@ -10,7 +10,7 @@ const TEE = { x: 0, z: 0 };
 const CUP = { x: 13, z: -145 }; // in the middle of the right lobe, by the right bunker (the brave pin)
 
 export default makeMdwHole({
-  id: 'mdw-03', number: 3, name: 'Buttercup Meadows · 3', par: 3, difficulty: 1,
+  id: 'mdw-03', number: 3, name: 'Buttercup Meadows · 3', par: 3, difficulty: 2,
   tee: TEE, cup: CUP,
   teePad: { h: 0.6, r: 4.5 },
   // soft rolls, the land falling a touch (about 1 m) to the dip short of the green

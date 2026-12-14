@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 17: par 4, about 280 m, the short risk/reward. Difficulty 3.
+// Buttercup Meadows, hole 17: par 4, about 280 m, the short risk/reward. Difficulty 1.
 // Back-nine plan (docs/COURSE_PLAN_MEADOW.md; owner: "do 17"): a short par 4 from a slightly raised tee. A pond guards
 // the green's front right. Brave: a big, straight Driver along the pond's left edge reaches the green (a push is wet).
 // Safe: an iron to the fairway on the left, then a wedge in from the left, away from the water. Bunkers left of and
@@ -11,7 +11,7 @@ const CUP = { x: 12, z: -272 };    // in the green's right lobe, by the water
 const ss = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 
 export default makeMdwHole({
-  id: 'mdw-17', number: 17, name: 'Buttercup Meadows · 17', par: 4, difficulty: 3,
+  id: 'mdw-17', number: 17, name: 'Buttercup Meadows · 17', par: 4, difficulty: 1,
   tee: TEE, cup: CUP,
   aimTarget: LAY,
   // the lay-up is on the left: the tee box turns a little left to face it (S21: straight ahead runs at the pond)

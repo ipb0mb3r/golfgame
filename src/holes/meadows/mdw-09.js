@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 9: par 5, about 520 m, curving LEFT round the lake. Difficulty 3, the front nine's finale.
+// Buttercup Meadows, hole 9: par 5, about 520 m, curving LEFT round the lake. Difficulty 2, the front nine's finale.
 // Plan (docs/COURSE_PLAN_MEADOW.md) + owner's pick A (2026-11-28, "lakeside finale"): a long sweeping curve left round
 // a big lake on the left. The drive goes to a wide fairway on the right, no water in play. Safe: lay up along the
 // right shore, then a pitch along the lake's north shore to the green (three shots). Brave: a second shot of about
@@ -13,7 +13,7 @@ const LAYUP = { x: 4, z: -400 };   // the safe lay-up, in the big rounded end of
 const CUP = { x: -106, z: -405 };  // in the middle of the green's lobe nearest the water
 
 export default makeMdwHole({
-  id: 'mdw-09', number: 9, name: 'Buttercup Meadows · 9', par: 5, difficulty: 3,
+  id: 'mdw-09', number: 9, name: 'Buttercup Meadows · 9', par: 5, difficulty: 2,
   tee: TEE, cup: CUP,
   aimTarget: { x: 35, z: -245 },
   // X63 (owner's pick B, QA N1): the default second shot from the fairway aims here, in the big rounded end, not over the

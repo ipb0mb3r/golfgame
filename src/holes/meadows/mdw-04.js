@@ -1,4 +1,4 @@
-// Buttercup Meadows, hole 4: par 5, about 480 m, the first real hill. Difficulty 2.
+// Buttercup Meadows, hole 4: par 5, about 480 m, the first real hill. Difficulty 1.
 // Map study (docs/course/MAP_STUDY.md): a clearing, a snaking fairway with a gap of rough between two fairways and a lay-up
 // bulge left of the pond, deep rough at the edge (L20). Plan (docs/COURSE_PLAN_MEADOW.md): the drive runs down into a gentle valley, then the fairway climbs to a raised
 // green. The course's first water: a pond right of the second landing area. Safe: lay up left of the pond and pitch
@@ -13,7 +13,7 @@ const BEND = { x: -2, z: -255 };
 const CUP = { x: 36, z: -478 }; // in the middle of the green's back-right lobe
 
 export default makeMdwHole({
-  id: 'mdw-04', number: 4, name: 'Buttercup Meadows · 4', par: 5, difficulty: 2,
+  id: 'mdw-04', number: 4, name: 'Buttercup Meadows · 4', par: 5, difficulty: 1,
   tee: TEE, cup: CUP,
   aimTarget: { x: -2, z: -232 },
   playLine: [TEE, BEND, CUP],

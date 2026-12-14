@@ -1,6 +1,6 @@
 // Mountain 9, hole 4 (C4): par 5, 450 m, a gentle dogleg left. Difficulty 1.
 // Plan: the creek crosses in front of the green, about 35 m short of the cup. Most players lay up
-// short of it and pitch over (the lay-up zone leaves a wedge, about 40–70 m, PM condition on #49).
+// short of it and pitch over (the lay-up zone leaves a wedge, about 40–70 m, PM condition on #49; the X63 lay-up point below leaves about 78 m).
 // A good drive opens the chance to carry the creek with the second shot and reach in two. Between the
 // creek and the green the apron rises gently, so a slightly short pitch stays dry. The second leg runs
 // a little downhill, which helps the brave second shot.
@@ -58,7 +58,7 @@ export default makeMtnHole({
     tagline: 'Lay up short of the creek, or carry it and reach in two.',
     steps: [
       'A gentle dogleg left. The creek crosses in front of the green.',
-      '<b>Safe:</b> lay up short of the creek, about 50 m out, then a wedge over it.',
+      '<b>Safe:</b> lay up short of the creek, about 80 m out, then a wedge over it.',
       '<b>Brave:</b> after a good drive, carry the creek with your second shot and reach the green in two.',
     ],
     blurb: 'Mountain 9, hole 4: a par 5 with the creek in front of the green. Lay up or go?',
