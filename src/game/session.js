@@ -62,7 +62,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   const { scene, camera, colliderOutlines, smallProps, bigProps, water, props, rig, hud, drawMinimap, slopeGrid } = view;
 
   // The session's shared state, read (and, where noted, written) by the parts above:
-  //   state: the game state (core/states.js GAME_STATES): intro | flyover | aim | power | grace | nopower | accuracy | flight | roll | wait | holed | result
+  //   state: the game state (core/states.js GAME_STATES): intro | flyover | aim | power | grace | nopower | runon | accuracy | flight | roll | wait | holed | result
   //   view:  V2, the view button's view while aiming (null = the aiming view; written by sessionHud.js)
   //   warn:  K4, where the aimed shot would hit an obstacle (play.aimWarning), or null
   //   marks: S22, play.aimMarks() while aiming a full shot (the marker, ticks and label)

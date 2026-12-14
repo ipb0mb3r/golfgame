@@ -40,7 +40,7 @@ test('S14: full shots still take 3 clicks (the power click alone does not end th
   const { result, meter } = scriptedSwing([0.5]); // no 3rd click: the marker runs to METER_MIN
   assert.equal(result.outcome, 'shank');
   assert.equal(meter.value, METER_MIN);
-  const full = scriptedSwing([0.5, 1.0]).result; // the marker turns back at the power click: at 0 again at t = 1
+  const full = scriptedSwing([0.5, 2.0]).result; // SW1: the marker runs on to 1, then is at 0 again at t = 2
   assert.equal(full.outcome, 'normal'); assert.ok(near(full.acc, 0));
 });
 

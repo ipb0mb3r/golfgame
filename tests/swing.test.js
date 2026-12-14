@@ -58,7 +58,22 @@ test('meter: three clicks give power then accuracy', atSpeed1(() => {
   const m = createMeter();
   assert.equal(pressMeter(m), null); assert.equal(m.phase, 'power');
   tickMeter(m, 0.6);
-  assert.equal(pressMeter(m), null); assert.equal(m.phase, 'accuracy'); assert.ok(Math.abs(m.power - 0.6) < 1e-12);
+  // SW1: the marker runs on to the top (a click there does nothing), then turns back for accuracy
+  assert.equal(pressMeter(m), null); assert.equal(m.phase, 'runon'); assert.ok(Math.abs(m.power - 0.6) < 1e-12);
+  tickMeter(m, 0.3); assert.equal(m.phase, 'runon'); assert.ok(Math.abs(m.value - 0.9) < 1e-12);
+  assert.equal(pressMeter(m), null); assert.equal(m.phase, 'runon', 'a run-on click does nothing');
+  tickMeter(m, 0.2); assert.equal(m.phase, 'accuracy'); assert.equal(m.event, 'turn'); assert.ok(Math.abs(m.value - 0.9) < 1e-12);
+  tickMeter(m, 0.85);
+  const shot = pressMeter(m);
+  assert.ok(Math.abs(shot.power - 0.6) < 1e-12);
+  assert.ok(Math.abs(shot.acc - 0.05) < 1e-12);
+}));
+
+test('meter: METER_RUN_ON 0 turns back at the power click (before SW1)', atSpeed1(() => {
+  setTunable('METER_RUN_ON', 0);
+  const m = createMeter();
+  pressMeter(m); tickMeter(m, 0.6);
+  assert.equal(pressMeter(m), null); assert.equal(m.phase, 'accuracy');
   tickMeter(m, 0.55);
   const shot = pressMeter(m);
   assert.ok(Math.abs(shot.power - 0.6) < 1e-12);

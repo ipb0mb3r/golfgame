@@ -39,7 +39,7 @@ Main Menu → Select Hole Set → [ Hole: Aim → 3-Click Swing → Flight → B
 | Click | Action | Result |
 |---|---|---|
 | 1 | Start the swing | The meter fills from 0 toward 1 |
-| 2 | Set the power | Locks the power. The marker reverses toward the impact zone. See "Missed clicks" for what happens when the meter reaches 1 |
+| 2 | Set the power | Locks the power (the power mark stays on the bar). ✅ **SW1:** the marker keeps going at the same speed to the top of the bar (the lie's cap), then turns back toward the impact zone. See "Missed clicks" for what happens when the meter reaches 1 with no power click |
 | 3 | Set the accuracy | The marker's distance from the impact zone at 0 sets the hook or slice |
 
 **Accuracy and curve**
@@ -66,6 +66,7 @@ Main Menu → Select Hole Set → [ Hole: Aim → 3-Click Swing → Flight → B
 - ✅ **Only a primary press swings** (Gate A C7): a mouse needs its left button (right and middle clicks do nothing; a right click on the course opens no menu). Every finger counts on a touch screen, so two-thumb play works (hold Aim, tap SWING). Ctrl / Cmd / Alt + Space is a browser shortcut, not a swing.
 - ✅ **The meter reads the real click time** (S16): each click carries its event `timeStamp`, and core moves the marker to that moment before reading it (`pressMeterAt` / `tickMeterTo` in `swing.js`; each move capped at `MAX_METER_DT`). The same click times give the same swing at 30, 60 or 144 fps (tests/meter-clock.test.js).
 - The meter runs in real time (`meterDt` capped at 0.1 s) so slow devices don't make it easier.
+- ✅ **The run-on** (SW1, owner 2026-12-14, genre standard): after the power click the marker runs on to the top (meter phase `runon`), turns there (keeping any overshoot) and comes back through the accuracy zone. The accuracy window, its size and its timing relative to the marker are unchanged; the marker is back at 0 `2 × cap / METER_SPEED` s after click 1 whatever the power (≈ 1.74 s), so a low-power shot waits a little longer for its accuracy click. **A click during the run-on does nothing** (no accuracy taken, no cancel); the hint says "Power set! Wait for the marker to come back for ACCURACY". It follows S16 (the same click times give the same swing at any frame rate). Putts (2 clicks) never run on. `METER_RUN_ON` (`?tune=`, 1 = on, the default; 0 = the marker turns back at the power click, as before SW1).
 
 **Default aim** ✅ (S18). Each shot starts aimed at a sensible point, not at the pin, so the player adjusts to the flag and reads the wind:
 - **On the green or the fringe** (a putt, or a chip from the fringe with a club): the cup.
@@ -139,7 +140,7 @@ Tunables (config.js): `POWER_GRACE = 0.15` s, `NO_ACC_ERR = 0.6`, `MISSED_POWER_
 A putt can't be shanked. The putt meter's bottom is 0 instead of `METER_MIN`, so a start-only putt cancels when the marker is back at 0 (≈ 1.74 s after the start click at `METER_SPEED` 1.15; ≈ 1.91 s for a full swing).
 
 How it's built (`core/swing.js`):
-- Meter phases: `power → grace → nopower` and `power → accuracy`.
+- Meter phases: `power → grace → nopower` and `power → runon → accuracy` (SW1; `power → accuracy` with `METER_RUN_ON` 0). A grace click ("MAX!") goes straight to `accuracy`: the marker is already coming back.
 - At 1 the marker turns back right away (no pause at the top). For `POWER_GRACE` s a click is still the power click (power = 1, the marker keeps going, so the accuracy timing is unchanged). After that the meter turns red with "NO POWER" and the next click is the mini shot.
 - A swing ends with an `outcome`: `normal`, `shank` (no 3rd click), `topped` (mini shot) or `cancel` (no shot, no stroke; `play.swing()` ignores it). The HUD hint always says what the next click does.
 

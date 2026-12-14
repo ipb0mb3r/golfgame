@@ -17,6 +17,7 @@ const HINTS = {
   power: 'Click again to set POWER',
   grace: 'MAX! Click now for full power',
   nopower: 'No power! Click for a mini shot, or wait to cancel',
+  runon: 'Power set! Wait for the marker to come back for ACCURACY', // SW1
   accuracy: 'Click on the green line for a straight shot!',
   flyover: 'Tap to skip the flyover', // V4
 };
@@ -239,7 +240,7 @@ export function createHud(play) {
     $('hint').textContent = warn ? warnHint(warn) : (putt ? PUTT_HINTS : HINTS)[state] || '';
     $('hint').classList.toggle('warn', !!warn);
     const pm = $('powerMark');
-    if (state === 'accuracy' || state === 'flight' || state === 'roll') { pm.style.display = 'block'; pm.style.left = `${meterPct(power)}%`; }
+    if (state === 'runon' || state === 'accuracy' || state === 'flight' || state === 'roll') { pm.style.display = 'block'; pm.style.left = `${meterPct(power)}%`; }
     else pm.style.display = 'none';
     $('windTxt').textContent = `${(Math.hypot(wind.x, wind.y, wind.z) * MPS_TO_MPH).toFixed(0)} mph`;
   }
