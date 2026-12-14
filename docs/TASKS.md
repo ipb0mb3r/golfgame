@@ -223,3 +223,6 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [ ] **TL6** (runner-up) Retire the frozen v1 baseline (`baseline.json`, `baseline-exceptions.js`, the name lookup): v2 covers what it checks. *Owner's call (guarded files: the owner edits them).*
 - [ ] **TL7** (runner-up) Compare links for `POWER_GRACE` 0.15 → 0.08 (full power is too easy) and settle S20 `CUP_CAPTURE_SPEED` (3.2 vs 2.8). Feel: the owner decides from links.
 - [ ] **TL8** (runner-up) Tell the player when the fps safety net lowers the next hole's graphics (silent for now: PM default A, the owner did not pick, 2026-12-05).
+
+## Sound
+- [x] **SND0** Sound comparison page (owner, 2026-12-14): `tools/sound-compare/` plays 7 sounds as A (recorded file, `assets/sounds/`) vs B (made in code, Web Audio) for the owner's phone, before TL5. A files pending (download hosts blocked). Tool only, not part of the game.
