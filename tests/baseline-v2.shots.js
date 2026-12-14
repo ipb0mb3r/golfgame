@@ -76,7 +76,7 @@ export const SHOTS = [
   { name: 'C mtn2 out from under the pines to the fairway', hole: 'mtn-02', seed: null, start: { x: 33, z: -108 }, strokes: 1, power: 0.7, acc: 0, aimOff: -0.6763 },
   { name: 'C mtn3 at the flag, hooked into the creek', hole: 'mtn-03', seed: null, start: { x: 0, z: 0 }, strokes: 0, power: 0.9, acc: 0.08, aimFrom: { x: 5, z: -166 }, aimOff: -0.0422 },
   { name: 'C mtn3 putt toward the creek', hole: 'mtn-03', seed: null, start: { x: 14, z: -172 }, strokes: 1, power: 0.6, acc: 0, aimOff: 0 },
-  { name: 'C mtn4 3 Wood over the creek in two (95%)', hole: 'mtn-04', seed: null, start: { x: 0.5, z: -249 }, strokes: 1, power: 0.95, acc: 0, aimOff: 0, club: '3w' },
+  { name: 'C mtn4 3 Wood over the creek in two (95%)', hole: 'mtn-04', seed: null, start: { x: 0.5, z: -249 }, strokes: 1, power: 0.95, acc: 0, aimFrom: { x: -44, z: -470 }, aimOff: 0, club: '3w' },
   { name: 'C mtn4 short pitch over the creek stays dry', hole: 'mtn-04', seed: null, start: { x: -31, z: -408 }, strokes: 2, power: 0.5, acc: 0, aimOff: 0 },
   { name: 'C mtn5 carry the pond onto the island (95% Driver)', hole: 'mtn-05', seed: null, start: { x: 0, z: 0 }, strokes: 0, power: 0.95, acc: 0, aimFrom: { x: 2, z: -228 }, aimOff: -0.2785, club: 'driver' },
   { name: 'C mtn5 into the pond (85%)', hole: 'mtn-05', seed: 7, start: { x: 0, z: 0 }, strokes: 0, power: 0.85, acc: 0, aimFrom: { x: 2, z: -228 }, aimOff: -0.2785, club: 'driver', windless: true },
@@ -88,7 +88,7 @@ export const SHOTS = [
   { name: 'C mtn8 drive the green (full Driver)', hole: 'mtn-08', seed: null, start: { x: 0, z: 0 }, strokes: 0, power: 1, acc: 0, aimFrom: { x: 0, z: -180 }, aimOff: 0, club: 'driver' },
   { name: 'C mtn8 drive hooked into the pond', hole: 'mtn-08', seed: 8, start: { x: 0, z: 0 }, strokes: 0, power: 1, acc: 0.06, aimFrom: { x: 0, z: -180 }, aimOff: 0, club: 'driver', windless: true },
   { name: 'C mtn9 95% drive down the big drop', hole: 'mtn-09', seed: null, start: { x: 0, z: 0 }, strokes: 0, power: 0.95, acc: 0, aimFrom: { x: -4, z: -278 }, aimOff: 0, club: 'driver' },
-  { name: 'C mtn9 3 Wood over the lake in two', hole: 'mtn-09', seed: null, start: { x: -4.4, z: -334.6 }, strokes: 1, power: 0.95, acc: 0, aimOff: 0, club: '3w' },
+  { name: 'C mtn9 3 Wood over the lake in two', hole: 'mtn-09', seed: null, start: { x: -4.4, z: -334.6 }, strokes: 1, power: 0.95, acc: 0, aimFrom: { x: 128, z: -492 }, aimOff: 0, club: '3w' },
   // Buttercup Meadows (course designer, docs/COURSE_PLAN_MEADOW.md)
   { name: 'MDW mdw1 default drive in seeded wind', hole: 'mdw-01', seed: 51, start: { x: 0, z: 0 }, strokes: 0, power: 0.9, acc: 0.02, aimFrom: { x: -2, z: -228 }, aimOff: 0 },
   { name: 'MDW mdw1 putt across the big green (15 m)', hole: 'mdw-01', seed: null, start: { x: -8, z: -341 }, strokes: 2, power: 0.75, acc: 0, aimOff: 0 },
