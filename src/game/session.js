@@ -16,12 +16,18 @@
 //   sessionHud.js    the HUD wiring: refresh, the free band (V1), view / Slopes / ball icon / Skip buttons, the aim label
 //   sessionTimers.js the hole's timers (pause keeps their time left)
 //   sessionDebug.js  the debug overlay text and the window.__golf test hooks
-import { TIMING, CAM } from '../core/config.js';
+//
+// TL3: the session's event list (core/events.js, DESIGN §9 "Session events"): the meter, the swing,
+// the ball and the hole end are emitted here, after the flow below has decided them, for whoever
+// listens (`session.events.on(name, fn)`: later the audio and the golfer). dispose() drops every listener.
+import { TIMING, CAM, TUNE } from '../core/config.js';
 import { createHolePlay } from '../core/play.js';
 import { aimTurn } from '../core/aim.js';
 import { pinShown } from '../core/obstacles.js';
 import { createMeter, resetMeter, pressMeterAt, tickMeterTo, swingClicks } from '../core/swing.js';
-import { isSwinging, isAimingState, isBallMoving, isShotEnd } from '../core/states.js';
+import { isSwinging, isAimingState, isAimGuide, isBallMoving, isShotEnd } from '../core/states.js';
+import { createEmitter, createShotEvents, meterClickEvents, meterTickEvents, swingPayload, emitAll } from '../core/events.js';
+import { DEFAULT_PLAYER } from '../core/player.js';
 import { resultName, resultText } from '../core/scoring.js';
 import { dist2D, dirFromAim } from '../core/vec.js';
 import { disposeScene } from './scene.js';
@@ -45,9 +51,13 @@ const DELAY = { aim: TIMING.afterStop, returnToLast: TIMING.afterPenalty, holed:
 //          setting: the flight camera always films from behind), flightHistory (V3: the flight views of the game so
 //          far, oldest first; main.js shares one array across a round so the variety rules count over the round),
 //          slopes (SG1: { on }, the ▦ Slopes toggle; main.js shares one object so it stays on from hole to hole),
-//          quality (L4: { choice, floor }: the Graphics setting or ?quality=, and the fps safety net's lowest rung; core/quality.js) }
-export function createHoleSession(hole, { renderer, input, seed, biome, models = () => null, start = null, info = () => [], round = null, puttGrid = 'hole', links = true, flyover = false, classicCam = false, flightHistory = [], slopes = { on: false }, quality = { choice: 'auto', floor: 0 } }) {
-  const play = createHolePlay(hole, { seed });
+//          quality (L4: { choice, floor }: the Graphics setting or ?quality=, and the fps safety net's lowest rung; core/quality.js),
+//          player (TL3: core/player.js createPlayer(): handedness, golfer, ball look; play reads the handedness) }
+export function createHoleSession(hole, { renderer, input, seed, biome, models = () => null, start = null, info = () => [], round = null, puttGrid = 'hole', links = true, flyover = false, classicCam = false, flightHistory = [], slopes = { on: false }, quality = { choice: 'auto', floor: 0 }, player = DEFAULT_PLAYER }) {
+  const play = createHolePlay(hole, { seed, player });
+  const events = createEmitter(); // TL3: this hole's event list (cleared in dispose)
+  const shotEvents = createShotEvents();
+  const emit = list => { if (!disposed) emitAll(events, list); };
   const { terrain, cup, ball, wind } = play;
   const meter = createMeter();
 
@@ -62,7 +72,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   const { scene, camera, colliderOutlines, smallProps, bigProps, water, props, rig, hud, drawMinimap, slopeGrid } = view;
 
   // The session's shared state, read (and, where noted, written) by the parts above:
-  //   state: the game state (core/states.js GAME_STATES): intro | flyover | aim | power | grace | nopower | runon | accuracy | flight | roll | wait | holed | result
+  //   state: the game state (core/states.js GAME_STATES): intro | flyover | aim | power | grace | nopower | runon | accuracy | contact (TL3) | flight | roll | wait | holed | result
   //   view:  V2, the view button's view while aiming (null = the aiming view; written by sessionHud.js)
   //   warn:  K4, where the aimed shot would hit an obstacle (play.aimWarning), or null
   //   marks: S22, play.aimMarks() while aiming a full shot (the marker, ticks and label)
@@ -106,7 +116,9 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     if (!isAimingState(st.state)) return;
     // The top of the meter is the lie's power cap for this club (S11); the putter's meter has no accuracy click (S14)
     if (st.state === 'aim') { input.releaseAim(); wiring.setView(null); wiring.cancelViewPress(); resetMeter(meter, play.lieOf().maxPower, swingClicks(play.club) === 2); }
+    const before = meter.phase;
     const result = pressMeterAt(meter, at);
+    emit(meterClickEvents(before, meter, result)); // TL3
     if (result) endSwing(result);
     else st.state = meter.phase;
     updateHud();
@@ -114,19 +126,42 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
 
   // The meter finished a swing (DESIGN §3 "Missed clicks"). play.swing() hits it, or returns null for
   // a cancelled swing: back to aim, no stroke.
-  function endSwing(result) {
+  // TL3: the contact hold. With holdMs > 0 (CONTACT_HOLD_MS) the swing is decided now ('swing' event)
+  // and the ball is struck holdMs later (state 'contact': clicks are ignored, nothing can change the
+  // shot), so a golfer's contact frame or a contact sound can line up with the launch. 0 (the default,
+  // and always for testHit / tools) strikes at once, exactly as before. Skip strikes at once too.
+  let contact = null; // the struck-later swing while state is 'contact'
+  function endSwing(result, holdMs = TUNE.CONTACT_HOLD_MS) {
     meter.power = result.power;
     // V3: where a no-wind shot at this power would land (before the hit: the ball and the impact point are
     // still set). BC4: shaped when the impact is off the centre, else the straight landing as before.
     const putt = !!play.club.putter;
-    const land = !putt && result.outcome !== 'cancel' && play.canSwing ? play.flightLanding(play.clubIdx, play.aim, result.power) : null;
+    const swings = result.outcome !== 'cancel' && play.canSwing;
+    const land = !putt && swings ? play.flightLanding(play.clubIdx, play.aim, result.power) : null;
     const from = { ...ball.pos };
+    const hold = swings && holdMs > 0 ? holdMs : 0;
+    if (swings) emit([['swing', swingPayload(play, result, hold)]]);
+    if (!hold) return strike(result, from, land);
+    contact = { result, from, land };
+    st.state = 'contact';
+    updateHud();
+    later(() => strikeHeld(), hold);
+    return null;
+  }
+  function strikeHeld() {
+    if (!contact || st.state !== 'contact') return null;
+    const c = contact; contact = null;
+    return strike(c.result, c.from, c.land);
+  }
+  // play.swing(): the ball leaves the club
+  function strike(result, from, land) {
     const shot = play.swing(result);
     if (!shot) {
       if (result.outcome === 'cancel') hud.flash('Swing cancelled', 'No stroke counted');
       st.state = 'aim'; resetMeter(meter); updateHud();
       return null;
     }
+    emit(shotEvents.launch(play, shot, result)); // TL3
     if (shot.label) hud.flash(shot.label); // a putt has no label (S14)
     st.state = shot.kind === 'putt' ? 'roll' : 'flight';
     if (shot.kind === 'full') props.launchSpin(play.shotDir, play.club.loft, result.power); // X53c
@@ -138,6 +173,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
 
   // Core events → what the player sees. When a shot ends, core has decided what's next (play.next).
   function onEvent(ev) {
+    emit(shotEvents.ball(play, ev)); // TL3
     if (ev.type === 'landed') cam.onLanded(); // V3: the side camera hands over at the first bounce
     if (ev.type === 'lippedOut') { hud.flash('Lipped out!'); return; }
     // FL1: off the flagstick (never on a putt: putts don't hit it). A holed ball's flash replaces it.
@@ -166,6 +202,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     }
     later(() => {
       const done = play.proceed();
+      emit(shotEvents.proceed(play, done)); // TL3: holeEnd
       if (done === 'aim') readyForShot();
       else if (done === 'returnToLast') readyForShot(true);
       else showResult();
@@ -188,6 +225,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   const canSkip = () => isBallMoving(st.state) && st.shotT * 1000 >= TIMING.skipAfter;
   function skip() {
     if (st.state === 'flyover') { endFlyover(); return true; } // V4: Space / Enter / ⏩ skip the flyover too
+    if (st.state === 'contact') { timers.clear(); strikeHeld(); return true; } // TL3: Skip cuts the contact hold short
     if (!canSkip()) return false;
     for (const ev of play.skip()) onEvent(ev);
     props.resetSpin(); props.setBall(ball.pos, false); // X53: a skip jumps, no roll
@@ -223,6 +261,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     // Swing meter
     if (isSwinging(st.state)) {
       const result = tickMeterTo(meter, now);
+      emit(meterTickEvents(meter, result)); // TL3
       if (meter.event === 'max') hud.flash('MAX!', 'Click now for full power');
       if (meter.event) { st.state = meter.phase; updateHud(); }
       if (result) endSwing(result);
@@ -246,7 +285,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     } else props.setBall(ball.pos, false, dt);
 
     // Aim guide
-    const isAim = isAimingState(st.state);
+    const isAim = isAimGuide(st.state); // TL3: the contact hold keeps the guide as it was at the click
     wiring.showImpact(); // BC5 (cheap: only touches the page when the dot or its visibility changes)
     if (isAim) {
       const d = dirFromAim(play.aim);
@@ -333,6 +372,8 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   function dispose() {
     if (disposed) return;
     disposed = true;
+    events.clear(); // TL3: no listener outlives its hole
+    contact = null;
     wiring.disconnect(); // X14
     timers.clear();
     $holeCard().classList.add('hidden');
@@ -344,6 +385,9 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     disposeScene(scene);
   }
 
+  // TL3: what listeners get: on / off (and the count, for the leak checks), never emit
+  const publicEvents = Object.freeze({ on: events.on, off: events.off, get count() { return events.count; } });
+
   // Start behind the tee looking down the hole, with the intro card on top
   play.reset(start); readyForShot(true); st.state = 'intro'; updateHud();
   // The compact card's countdown starts only once the hole is on screen (owner, PR #40): building a hole
@@ -351,12 +395,12 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   let cardFrames = compact ? 0 : -1;
 
   const test = createTestHooks({
-    hole, play, meter, st, view, cam, wiring, slopes, flightHistory, updateHud, endSwing, skip, canSkip,
+    hole, play, meter, events: publicEvents, st, view, cam, wiring, slopes, flightHistory, updateHud, endSwing, skip, canSkip,
     place(x, z) { timers.clear(); ball.pos.x = x; ball.pos.z = z; play.prepare(); readyForShot(true); },
   });
 
   return {
-    hole, biome, play, scene, camera, test, quality: view.quality, // L4: { rung, fits, estimate, choice, floor }
+    hole, biome, play, scene, camera, test, events: publicEvents, player, quality: view.quality, // L4: { rung, fits, estimate, choice, floor }
     get state() { return st.state; },
     get disposed() { return disposed; },
     canAim: () => st.state === 'aim',

@@ -8,6 +8,7 @@ import { createHolePlay } from '../src/core/play.js';
 import { applyTune, resetAllTunables } from '../src/core/tune.js';
 import { setTunable } from '../src/core/config.js';
 import { testHole } from './helpers.js';
+import { createPlayer } from '../src/core/player.js';
 
 afterEach(() => resetAllTunables());
 
@@ -74,7 +75,8 @@ test('BC1: the handedness switch mirrors it (a left-handed left impact starts ri
   assert.ok(lefty.shot.vel.x > 0 && lefty.shot.curve.x < 0);
   assert.ok(Math.abs(lefty.rest.x - righty.rest.x) < 1e-9);
   setTunable('BC_LEFTY', 1);
-  assert.equal(createHolePlay(testHole()).handed, 'left', 'BC_LEFTY:1 = left-handed');
+  // TL3: the tune maps into the player object (core/player.js), which the game passes to play
+  assert.equal(createHolePlay(testHole(), { player: createPlayer() }).handed, 'left', 'BC_LEFTY:1 = left-handed');
 });
 
 test('BC1: BC_BACK sets how far it comes back (0 = a straight push out, 2 = across the line)', () => {

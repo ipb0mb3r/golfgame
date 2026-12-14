@@ -28,9 +28,9 @@ export function sessionDebugText({ hole, round, seed, start, renderer, play, met
 }
 
 // Handy for testing in the browser console and for tools/ (window.__golf forwards to this).
-// s = { hole, play, meter, st, view (the scene parts: camera, hud, colliderOutlines, smallProps, bigProps, fences, eventProps, slopeGrid),
+// s = { hole, play, meter, events (TL3: on / off / count of the session events), st, view (the scene parts: camera, hud, colliderOutlines, smallProps, bigProps, fences, eventProps, slopeGrid),
 //       cam (sessionCamera.js), wiring (sessionHud.js), slopes, flightHistory, updateHud, place (x, z), endSwing, skip, canSkip }
-export function createTestHooks({ hole, play, meter, st, view: v, cam, wiring, slopes, flightHistory, updateHud, place, endSwing, skip, canSkip }) {
+export function createTestHooks({ hole, play, meter, events, st, view: v, cam, wiring, slopes, flightHistory, updateHud, place, endSwing, skip, canSkip }) {
   const { terrain, cup, wind, ball } = play;
   const { camera, hud, colliderOutlines, smallProps, bigProps, fences, eventProps, slopeGrid } = v;
   const windHandle = {
@@ -38,13 +38,13 @@ export function createTestHooks({ hole, play, meter, st, view: v, cam, wiring, s
     set(x, y, z) { wind.x = x; wind.y = y; wind.z = z; updateHud(); return windHandle; },
   };
   return {
-    hole: hole.id, play, meter, wind: windHandle,
+    hole: hole.id, play, meter, wind: windHandle, events, // TL3: the session events (on / off / count)
     get state() { return st.state; },
     surfaceAt: terrain.surfaceAt, heightAt: terrain.heightAt, gradAt: terrain.gradAt,
     HOLE: cup, WATER_Y: hole.features.waterY, slopeText: hud.slopeText,
     place,
     // Hit straight away as if the meter gave this result (skips the meter, same path as a real swing)
-    testHit(power, acc = 0, outcome = 'normal') { if (st.state !== 'aim') return null; return endSwing({ power, acc, outcome }); },
+    testHit(power, acc = 0, outcome = 'normal') { if (st.state !== 'aim') return null; return endSwing({ power, acc, outcome }, 0); }, // TL3: no contact hold
     skip, get canSkip() { return canSkip(); },
     get flight() { return cam.flightInfo; }, get flightHistory() { return [...flightHistory]; },
     get flyover() { return cam.flyoverInfo; },

@@ -24,6 +24,7 @@ import { bindInput, nowSeconds } from './input.js';
 import { createDebug } from './debug.js';
 import { createPerfMeter } from './perf.js';
 import { createHoleSession } from './session.js';
+import { createPlayer } from '../core/player.js';
 import { createRoundUi, readBest, writeBest } from './roundUi.js';
 import { createMenus } from './menus.js';
 import { loadSettings, saveSettings } from './settings.js';
@@ -180,6 +181,7 @@ function buildHole(h, biome, files, opts) {
     flyover: settings.flyover && !opts.start && !flown.has(h.id), classicCam: settings.flightCam === 'classic', flightHistory,
     slopes, // SG1: the ▦ Slopes toggle, kept from hole to hole for the visit
     quality: { choice: qualityPick(), floor: qualityFloor }, // L4: the hole's quality rung (core/quality.js pickRung)
+    player: createPlayer(), // TL3: handedness (?tune=BC_LEFTY:1 maps in here), golfer, ball look
   });
   // L4: the rung's pixel-ratio cap (rung 0: ?tune=DPR_CAP as before); resize() below applies it
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, dprCapAt(session.quality.rung, TUNE)));
@@ -444,6 +446,8 @@ window.__golf = {
   get clubIdx() { return api().play.clubIdx; }, set clubIdx(v) { api().play.setClub(v); },
   get aim() { return api().play.aim; }, set aim(v) { api().play.setAim(v); },
   get wind() { return api().wind; }, swing: () => session.onSwingInput(),
+  // TL3: the current hole's session events (on / off / count; core/events.js SESSION_EVENTS) and its player
+  get events() { return api().events; }, get player() { return session?.player ?? null; },
   surfaceAt: (x, z) => api().surfaceAt(x, z), heightAt: (x, z) => api().heightAt(x, z), gradAt: (x, z) => api().gradAt(x, z),
   get HOLE() { return api().HOLE; }, get WATER_Y() { return api().WATER_Y; }, slopeText: () => api().slopeText(),
   place: (x, z) => api().place(x, z),

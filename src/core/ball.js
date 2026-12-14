@@ -1,6 +1,7 @@
 // Ball simulation (DESIGN.md §4): flight, bounce, roll, cup and penalties.
 // step(dt) advances one fixed physics step and returns an event (or null):
-//   { type: 'landed', surface, first }   ball touched the ground and bounced or started rolling
+//   { type: 'landed', surface, first, speed, rolling }  ball touched the ground and bounced or started rolling
+//                                         (TL3, presentation only: speed = m/s into the ground, rolling = it rolls from here)
 //   { type: 'lippedOut' }                 too fast over the cup, deflected
 //   { type: 'holed', how: 'fly' | 'roll' }
 //   { type: 'stopped', surface, reason }  reason (P10): 'still'   slow and nothing pulls it (the normal rest rule)
@@ -158,6 +159,7 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
     const n = terrain.normalAt(pos.x, pos.z);
     const vn = dot(vel, n);
     if (vn >= 0) return null; // already moving away from the ground
+    const speed = Math.hypot(vel.x, vel.y, vel.z); // TL3: for the session events only (sound), read before the bounce
     let keep = S.keep;
     const first = b.firstBounce;
     if (first) {
@@ -170,7 +172,7 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
     vel.x = tx + n.x * up; vel.y = ty + n.y * up; vel.z = tz + n.z * up;
     pos.y += BOUNCE_LIFT;
     if (up < BOUNCE_TO_ROLL) { vel.y = 0; b.phase = 'roll'; }
-    return { type: 'landed', surface: s, first };
+    return { type: 'landed', surface: s, first, speed, rolling: b.phase === 'roll' };
   }
 
   function roll(dt) {
