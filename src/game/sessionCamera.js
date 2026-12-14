@@ -3,7 +3,7 @@
 // flyover (V4). It reads the session's shared state `st` ({ state, view, shotT }, see session.js).
 import { CAM, G } from '../core/config.js';
 import { createRng } from '../core/rng.js';
-import { isAimingState, isBallMoving } from '../core/states.js';
+import { isAimGuide, isBallMoving } from '../core/states.js';
 import { dist2D, dirFromAim } from '../core/vec.js';
 import { pickFlightView, flyoverRoute, flyoverPath } from '../core/views.js';
 
@@ -26,7 +26,7 @@ export function createShotCamera(st, { play, hole, seed, flyover, classicCam, fl
   // V4: the flyover (null when the hole has none or it has played)
   let fly = flyover ? { path: null, t0: 0, cam: null } : null;
   const view = () => ({ state: st.state, ball: ball.pos, dir: dirFromAim(play.aim), putter: play.club.putter, isPutt: play.isPutt, shotDir: play.shotDir,
-    mark: isAimingState(st.state) || st.state === 'intro' ? camMark() : null, cup, view: st.view, frame: frame() || measureFrame(),
+    mark: isAimGuide(st.state) || st.state === 'intro' ? camMark() : null, cup, view: st.view, frame: frame() || measureFrame(),
     flight, shotT: st.shotT, fly: st.state === 'flyover' ? fly?.cam : null });
 
   return {

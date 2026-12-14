@@ -21,7 +21,8 @@ export const TUNABLES = Object.freeze({
   MISSED_POWER_FRACTION: { def: 0.15, min: 0.02,  max: 0.5 },  // no power click: the click on the way back hits a mini shot with this power
   // Ball control (Phase BC, core/shape.js; per-club amounts in clubs.js)
   BC_BACK:               { def: 1,    min: 0,     max: 2 },    // how far a shaped shot curves back by the time it lands (flat, no wind): 1 = onto the aim line, 0 = no curve, >1 = across it
-  BC_LEFTY:              { def: 0,    min: 0,     max: 1 },    // 1 = a left-handed player (the impact point's left / right is mirrored); 0 = right-handed
+  BC_LEFTY:              { def: 0,    min: 0,     max: 1 },    // 1 = a left-handed player (the impact point's left / right is mirrored); 0 = the player's own (TL3: maps into the player object, core/player.js)
+  CONTACT_HOLD_MS:       { def: 0,    min: 0,     max: 1000 }, // TL3: ms between the swing's last click and the ball leaving the club (a golfer's contact frame / a contact sound, later). 0 = at once. Feel of the timing only: never moves a shot
   // Ball, cup, wind, clock (§4, §7)
   CUP_CAPTURE_SPEED:     { def: 3.2,  min: 1,     max: 6 },    // m/s: slower than this over the cup = holed; faster = lip-out
   WIND_K:                { def: 0.3,  min: 0,     max: 0.6 },  // how strongly wind pushes the ball in the air (S17: 0.2 → 0.3)
