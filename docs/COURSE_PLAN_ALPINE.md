@@ -1,0 +1,73 @@
+# Course plan: Edelweiss Peaks (Alpine, 9 holes)
+
+> Proposed by the course designer, **approved by Alexis (owner) on 2026-12-15** ("1A 2A 3A": the name, 9 holes, the
+> "up and down" feel; "impress me" for hole 1). Biome set: `alpine-day`. Built from `docs/course/HANDBOOK.md`,
+> `docs/HOLE_GUIDELINES.md` and `docs/GENRE_NOTES.md` (L1–L25). Hole ids `alp-01` … `alp-09`. Details (exact shapes,
+> hazards, green slopes) are settled in each hole's PR; Alexis plays and comments on each one.
+
+## The course (owner)
+- **Name:** "Edelweiss Peaks".
+- **9 holes, par 36** (a back nine can come later, like Meadows).
+- **Feel: "up and down"** (owner pick 3A). What makes it play differently from Buttercup Meadows, with existing
+  mechanics only:
+  - **Elevation is the theme:** raised tees with big drops (the ball flies further downhill), raised and shelf greens,
+    a climb or two, and side slopes that kick the ball toward trouble.
+  - **The mountain creek is the signature hazard** (Meadows had none): it winds through most holes, in a channel with
+    rocky lips, beside the play, across it for short carries on a few holes, or feeding a small glacier pond. Never a long
+    forced carry; always a dry way round.
+  - **Tighter pine corridors and more deep rough** than Meadows; trees in play are pines and spruces.
+  - **Wind** matters more on the high, open holes (the par 3s), within the course's light-wind weather.
+- **Props:** no tournament dressing (the Alpine set has none): a park bench at the tee. **Chalets** (classic and tall)
+  beyond OB, high on the slopes, seen from the tee or the approach, never hiding a shot. The horn peaks are always in
+  view (the biome's backdrop).
+
+## The plan
+
+| # | Id | Par | Length | Shape | Diff. | Green |
+|---|---|---|---|---|---|---|
+| 1 | alp-01 | 4 | ~385 m | **"Schuss":** downhill from a 20 m high tee, bends gently left, the creek down the whole left | 2 | Long bean on a low shelf |
+| 2 | alp-02 | 4 | ~360 m | Climbs up a side slope that feeds right; creek far right | 2 | Raised, tilted back to front |
+| 3 | alp-03 | 3 | ~160 m | Over the creek (a short carry) to a wide green; bail-out short left | 2 | Wide, gentle |
+| 4 | alp-04 | 5 | ~520 m | Down a long valley; the creek crosses at the lay-up zone; reach in two only on the hero line | 2 | By a small glacier pond |
+| 5 | alp-05 | 4 | ~330 m | Dogleg right around a rock outcrop and pines, uphill to a hilltop green (the breather) | 2 | On the hilltop |
+| 6 | alp-06 | 3 | ~200 m | The big one: from a cliff-top tee down to a green on the valley floor, wind in play | 3 | Two-tier |
+| 7 | alp-07 | 4 | ~420 m | Along a steep side slope, creek on the low side; the high side is the safe, flat lie | 3 | Tilts hard toward the creek |
+| 8 | alp-08 | 4 | ~300 m | Short and drivable over the creek's bend, or two safe irons round it | 3 | Small, raised |
+| 9 | alp-09 | 5 | ~540 m | The finale: climbs back up toward the chalets, the creek winding across twice | 3 | Big, framed by chalets |
+
+| # | Safe line | Hero line | Props (beyond OB) |
+|---|---|---|---|
+| 1 | The default drive to the flat at the foot of the hill, then an iron over the front-right bunker | A full Driver down the left by the creek reaches the bend: a wedge up the length of the green | Bench at the tee; a chalet behind the green, a tall chalet on the right slope |
+| 2 | Up the high left side, a longer iron in | Down the right near the slope's foot: a shorter approach, but the slope feeds toward the creek | A chalet up the left slope |
+| 3 | Short left of the green, chip on | At the pin, just over the creek | A tall chalet above the green |
+| 4 | Lay up short of the creek, wedge-ish third | Carry the creek on shot 2, reach in two | Two chalets along the valley |
+| 5 | Lay back short of the corner, iron up the hill | Cut over the outcrop: a wedge to the top | A chalet beside the green on the hilltop |
+| 6 | The fat part of the green, away from the drop-off | At the pin on the lower tier near the bunker | The postcard: chalets and peaks behind the green |
+| 7 | High left, flat lie | Down the right on the slope: shorter, near the creek | A chalet on the far bank |
+| 8 | Two irons round the creek's bend | Driver at the green across the bend | A chalet behind the green as the aim point |
+| 9 | Three shots up the dry side | Two big ones over the creek's second crossing | Chalets on both sides of the last green; the bench by the green |
+
+## Checks against the guidelines
+- **Par 36:** 2 par 3s (3, 6), 5 par 4s (1, 2, 5, 7, 8), 2 par 5s (4, 9). No par 3 at hole 1 or 9.
+- **Lengths** inside the ranges (owner rule L24: par 3 130–230 m, par 4 300–470 m, drivable from 270 m, par 5
+  480–590 m). Downhill holes play shorter than they measure; uphill ones longer.
+- **Pacing:** 1–5 friendly (2), 6–9 the test (3). No two jumps in a row; hole 5 is the breather before the big par 3.
+- **Shapes:** bend left (1), side slope (2, 7), carry (3), long valley (4), dogleg right (5), cliff-top par 3 (6), drivable
+  par 4 (8), climbing finale (9). Doglegs both ways.
+- **The creek** is on every hole's hero side; the carries (3, 4, 8, 9) are short or optional; there is always a dry way
+  round. The default tee shot never ends in water or OB.
+- **No blind shots:** the uphill holes (2, 5, 9) keep the green in view from the landing areas; chalets stay out of every
+  shot's line.
+- **Engine features only:** creek, ponds, rocks, slopes, deep rough, bunkers, trees and lay-up points all exist in the
+  hole kit. Nothing new is needed.
+
+## As built
+| # | Par, length | As built |
+|---|---|---|
+| 1 | 4, 386 m | **"Schuss"** (PR: course/alp-01). The tee sits on a shelf about 20 m above the valley; the fairway runs down the slope to a fat, flat landing zone, then bends left to a long bean green on a low shelf (cup in the back lobe). The creek runs down the whole left side in a rocky channel (1 m deep, wide 8 m banks: see the note below), on the inside of the bend, and past the green's left. A full Driver flies about 340 m downhill: aimed down the left by the creek and past the big spruce on the inside corner it reaches the bend (44–55 m left); straight on it runs through into the run-through bunker or the rough beyond. The default drive (auto club) lands on the flat, ~175 m left, over the big bowl bunker at the green's front right. Deep rough across the creek and beyond the run-through. Bench at the tee, a chalet behind the green, a tall chalet on the right slope. Hole study: 3.83 avg, 0 penalties, difficulty 2 (the study's label; the plan's 1 was a guess). |
+
+*Note (alp-01, mesh check AP1b):* a creek that runs through the green's x-band on the minimap needs gentle banks
+(depth ≈ 1.0 m, `bank: 8`) or `tests/terrain-mesh.test.js` fails on the "rest" ground: the old mesh there was extra
+fine, so the bar is high. Deeper channels are fine where the creek runs outside that band (Mountain 9).
+
+— Agent: course-designer

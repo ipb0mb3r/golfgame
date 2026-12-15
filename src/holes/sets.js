@@ -4,6 +4,7 @@
 import { PROTOTYPE_HOLES } from './prototype/index.js';
 import MOUNTAIN from './mountain/index.js';
 import MEADOWS from './meadows/index.js';
+import ALPINE from './alpine/index.js';
 // S24: dev only, the deep-rough practice spot (in no set or menu)
 import { DEV_HOLE_LIST } from './dev/index.js';
 import { validateHole } from '../core/validate.js';
@@ -15,7 +16,7 @@ import { eventPropsSetError } from '../core/eventProps.js';
 
 // The real courses, in menu order (each becomes a set below). TL4: a new course = its folder + one line here; its
 // holes, test spots (scenarios.js) and plan (plan.js, tests only) come from its folder.
-export const COURSES = [MEADOWS, MOUNTAIN];
+export const COURSES = [ALPINE, MEADOWS, MOUNTAIN];
 // The courses oldest first: the order of HOLES and of the test spots (scenarios.js) since before L3, so the Practice
 // menu and the fast run's sample (tests/helpers.js sampledHole) stay as they were. A course added at the front of
 // COURSES (newest first, as today) goes last here.
