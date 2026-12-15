@@ -26,17 +26,19 @@ export default makeAlpHole({
   ],
   // the clearing: narrow at the tee, widening right toward the creek, round behind the green; deep rough at its edge
   land: { pts: [[-14, 18], [14, 18], [26, -30], [50, -80], [76, -150], [82, -240], [80, -330], [60, -398], [20, -414], [-24, -406], [-46, -382], [-54, -320], [-58, -240], [-52, -160], [-36, -90], [-22, -30]], deepBand: { w: 7.5, wob: 0.75, seed: 21 } },
-  // the fairway: a chute off the tee, a wide landing zone leaning right with the slope, then it narrows uphill and
-  // runs into the green's open front right
-  fairwayShapes: [{ pts: [[-5, -40], [6, -40], [13, -100], [24, -170], [31, -230], [28, -282], [17, -318], [8, -346], [-8, -346], [-14, -320], [-24, -282], [-27, -232], [-21, -170], [-12, -100]] }],
+  // the fairway (owner's sketch, 2026-12-15): a chute off the tee that swells right early, a waist, the landing zone,
+  // then a second swell out to the right toward the creek (the brave side) while the left pinches in; it runs into
+  // the green's open front right
+  fairwayShapes: [{ pts: [[-5, -40], [6, -40], [13, -100], [33.5, -135.5], [24, -170], [31, -230], [39, -296.5], [33.5, -326.5], [10.5, -342.5], [-9, -341.5], [-14, -320], [-9, -277.5], [-27, -232], [-21, -170], [-12, -100]] }],
   // a raised bean on a shelf, front right to back left; the back is high, so it tilts toward the front and a little right
   green: { cx: -4, cz: -356, rx: 13, rz: 10, rot: -0.4, wob: 0.07, seed: 22, blend: 0.5, lobes: [{ cx: 3, cz: -351, rx: 8, rz: 7 }, { cx: -10, cz: -361, rx: 8.5, rz: 7.5 }], raise: 1.2,
     contour: (x, z) => -0.015 * (z + 356) - 0.006 * (x + 4) },
   bunkers: [
     // the feature bunker: deep, guarding the front left of the green (the safe side's carry)
     { cx: -17, cz: -340, rx: 7, rz: 5.5, rot: 0.25, wob: 0.1, seed: 23, depth: 1.7, blend: 0.5, lobes: [{ cx: -27, cz: -344, rx: 5, rz: 5 }] },
-    // the landing bunker on the high left: a pulled drive finds it
-    { cx: -34, cz: -218, rx: 6.5, rz: 10, rot: 0.15, wob: 0.1, seed: 24, depth: 1.4 },
+    // the landing bunker on the high left (owner's sketch: longer, its tail curling in toward the fairway): a pulled
+    // drive finds it
+    { cx: -35, cz: -219, rx: 6, rz: 11.5, rot: 0.05, wob: 0.1, seed: 24, depth: 1.4, blend: 0.6, lobes: [{ cx: -29.5, cz: -239, rx: 6.5, rz: 7 }] },
   ],
   // the creek at the foot of the slope, far right, all the way up the hole
   creek: { pts: [{ x: 70, z: 36, w: 2.2 }, { x: 60, z: -80, w: 2.6 }, { x: 56, z: -200, w: 3.0 }, { x: 58, z: -300, w: 3.2 }, { x: 66, z: -440, w: 3.4 }],
