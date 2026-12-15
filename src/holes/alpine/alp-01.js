@@ -65,7 +65,7 @@ export default makeAlpHole({
     ],
   },
   intro: alpIntro({
-    par: 4,
+    par: 4, next: 'alp-02',
     tagline: 'Welcome to Edelweiss Peaks. Start with a big drop.',
     steps: [
       'The tee is high above the valley: the ball flies further downhill.',

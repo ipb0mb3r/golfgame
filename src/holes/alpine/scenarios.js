@@ -16,4 +16,16 @@ export default {
     hole: 'alp-01', ball: { x: -42, z: -358 }, strokes: 2, seed: 3103, wind: { x: 0, z: 0 }, lie: 'green',
     name: 'Edelweiss 1: up the long green', text: 'From the front lobe, a long putt uphill to the cup in the back lobe.',
   },
+  'alp2-brave-drive': {
+    hole: 'alp-02', ball: { x: 0, z: 0 }, aimAt: { x: 22, z: -250 }, strokes: 0, seed: 3201, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Edelweiss 2: down the low side', text: 'Down the right, inside the lone pine, toward the creek side of the slope: the green opens up from there, with no bunker in the way.',
+  },
+  'alp2-bunker': {
+    hole: 'alp-02', ball: { x: -18, z: -342 }, strokes: 2, seed: 3202, lie: 'sand',
+    name: 'Edelweiss 2: the deep front-left bunker', text: 'In the deep bunker guarding the front left of the raised green: up and over the lip to the flag on the high back-left lobe.',
+  },
+  'alp2-putt': {
+    hole: 'alp-02', ball: { x: 3, z: -350 }, strokes: 2, seed: 3203, wind: { x: 0, z: 0 }, lie: 'green',
+    name: 'Edelweiss 2: up the tilted green', text: 'From the front-right lobe, uphill and across the slope to the cup on the high back-left lobe.',
+  },
 };
