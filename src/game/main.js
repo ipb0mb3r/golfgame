@@ -29,6 +29,7 @@ import { createRoundUi, readBest, writeBest } from './roundUi.js';
 import { createMenus } from './menus.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { createAssetCache } from './assets.js';
+import { createAudio } from './audio.js';
 import { setupHolePage, showLoading, showAssetNotice } from './hud.js';
 import { modelFiles, loadingProgress, missingNotice } from '../core/assets.js';
 import { greenStyle } from '../core/menu.js';
@@ -45,6 +46,10 @@ const tune = applyTune(params.get('tune'));
 const paramSeed = () => parseSeed(params.get('seed'));
 const freshSeed = () => paramSeed() ?? (Date.now() >>> 0);
 const settings = loadSettings();
+// TL5: the sounds, for the whole visit. Nothing is made or fetched before the first tap / key, and nothing at
+// all with Settings → Sound Off or ?sound=0 (a dev link: sound off for this visit).
+const audio = createAudio({ level: settings.sound, forceOff: params.get('sound') === '0' });
+audio.bindPage(document);
 // AP5: ?biome=<id> dresses every hole of this visit in that biome set instead of its own (a dev and
 // artist preview, never in a menu). Matched case-insensitively; an unknown id is ignored with a notice.
 const requestedBiome = params.get('biome');
@@ -154,6 +159,7 @@ const biomeOf = h => resolveBiome(biomeOverride ?? h.biome); // AP5: the look
 // file: its fallback piece and a notice). Otherwise (every hole today) it is built at once, as before.
 // Returns the session, or null while the files load.
 function loadHole(h, opts = {}) {
+  audio.detach(); // TL5: the old hole's events stop reaching the sounds
   session?.dispose();
   session = null;
   const token = ++loadToken;
@@ -183,6 +189,7 @@ function buildHole(h, biome, files, opts) {
     quality: { choice: qualityPick(), floor: qualityFloor }, // L4: the hole's quality rung (core/quality.js pickRung)
     player: createPlayer(), // TL3: handedness (?tune=BC_LEFTY:1 maps in here), golfer, ball look
   });
+  audio.attach(session.events); // TL5: this hole's events play the sounds (detached before the hole is disposed)
   // L4: the rung's pixel-ratio cap (rung 0: ?tune=DPR_CAP as before); resize() below applies it
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, dprCapAt(session.quality.rung, TUNE)));
   fpsNet = { frames: [], t: 0, done: false };
@@ -260,6 +267,7 @@ function startGame(launch, { fromMenu = true, notices = [] } = {}) {
 
 // Back to a clean page: no hole, no round, no cards, no pause
 function endGame() {
+  audio.detach();
   session?.dispose();
   session = null; round = null; game = null;
   // AP3: the round's model files are freed, and a hole still waiting for its files is dropped
@@ -383,7 +391,7 @@ function playAgain() {
 const menus = createMenus({
   sets: SETS, holes: HOLES, scenarios: SCENARIOS, readBest: (setId, mode) => readBest(bestId(setId, mode)), settings,
   onLaunch: l => startGame(l, { fromMenu: true }),
-  onSettings: s => saveSettings(s),
+  onSettings: s => { audio.setLevel(s.sound); return saveSettings(s); }, // TL5: Sound applies at once
 });
 
 if (skipsMenu(params)) {
@@ -448,6 +456,7 @@ window.__golf = {
   get wind() { return api().wind; }, swing: () => session.onSwingInput(),
   // TL3: the current hole's session events (on / off / count; core/events.js SESSION_EVENTS) and its player
   get events() { return api().events; }, get player() { return session?.player ?? null; },
+  audio: () => ({ ...audio.info, level: audio.level, attached: audio.attached }), // TL5 (tools): what the sound has made and loaded
   surfaceAt: (x, z) => api().surfaceAt(x, z), heightAt: (x, z) => api().heightAt(x, z), gradAt: (x, z) => api().gradAt(x, z),
   get HOLE() { return api().HOLE; }, get WATER_Y() { return api().WATER_Y; }, slopeText: () => api().slopeText(),
   place: (x, z) => api().place(x, z),

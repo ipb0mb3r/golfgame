@@ -438,6 +438,7 @@
 <link rel="modulepreload" href="src/game/menus.js">
 <link rel="modulepreload" href="src/game/settings.js">
 <link rel="modulepreload" href="src/game/assets.js">
+<link rel="modulepreload" href="src/game/audio.js">
 <link rel="modulepreload" href="src/game/hud.js">
 <link rel="modulepreload" href="src/core/assets.js">
 <link rel="modulepreload" href="src/biomes/library.js">
@@ -459,6 +460,7 @@
 <link rel="modulepreload" href="src/core/config/water.js">
 <link rel="modulepreload" href="src/core/config/slopeGrid.js">
 <link rel="modulepreload" href="src/core/config/props.js">
+<link rel="modulepreload" href="src/core/config/audio.js">
 <link rel="modulepreload" href="src/holes/prototype/index.js">
 <link rel="modulepreload" href="src/holes/mountain/index.js">
 <link rel="modulepreload" href="src/holes/meadows/index.js">
@@ -500,6 +502,7 @@
 <link rel="modulepreload" href="src/game/sessionTimers.js">
 <link rel="modulepreload" href="src/game/sessionDebug.js">
 <link rel="modulepreload" href="src/core/esc.js">
+<link rel="modulepreload" href="src/core/sound.js">
 <link rel="modulepreload" href="src/holes/prototype/hole1.js">
 <link rel="modulepreload" href="src/holes/prototype/hole2.js">
 <link rel="modulepreload" href="src/holes/prototype/hole3.js">
@@ -772,6 +775,7 @@
         <tr><th>View</th><td>🔍 / 👁 above the meter, or V, while aiming: a look at the landing area, or at the green on a putt (tap: stays, hold: back when you let go)</td></tr>
         <tr><th>Slopes</th><td>▦ Slopes next to it, or H, while aiming: a see-through grid on the ground round the landing spot (or from the ball to the cup on a putt). Colour = how steep, white pulses run downhill</td></tr>
         <tr><th>Pause</th><td>the II button or Esc</td></tr>
+        <tr><th>Sound</th><td>Settings → Sound: Off / Low / Medium / High</td></tr>
       </table>
     </section>
     <section data-screen="settings" hidden>
@@ -791,6 +795,10 @@
       <div class="setRow stack">
         <div><b>Graphics</b><small>Auto lowers the detail only on holes that need it. Medium and Low run faster on older phones. Low turns edge smoothing off after a reload.</small></div>
         <div class="seg" id="setGraphics"></div>
+      </div>
+      <div class="setRow stack">
+        <div><b>Sound</b><small>Club, landing, cup and splash sounds, and button clicks. Off plays nothing. Applies at once.</small></div>
+        <div class="seg" id="setSound"></div>
       </div>
       <div class="setRow">
         <div><b>Hole flyover</b><small>A short flight over each hole the first time you play it. Tap to skip.</small></div>
