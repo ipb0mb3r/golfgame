@@ -161,7 +161,7 @@ The models and pieces the first three biome sets need. They shape AP3 → AP7 �
 - [ ] **X22** (dev on #80, Low) `validateHole`'s ground-plane check samples the old mesh grid, not the AP1b tiles (the new terrain-mesh test checks the real lowest point, so nothing is wrong today).
 - [ ] **X23** (dev on #80, Low) `tools/perf-check.mjs`: a terrain-triangle column, so the 200k terrain line shows.
 - [ ] **X24** (QA on #80, Low) At 320x568 the top info panel and the wind badge touch → Phase U.
-- [ ] **X28** (QA B1 on #95, Low) At 320x568 the intro card scrolls and the loading bar is below the fold (only the greyed Tee off shows) → Phase U.
+- [x] **X28** (QA B1 on #95, Low) At 320x568 the intro card scrolls and the loading bar is below the fold (only the greyed Tee off shows) → Phase U. ✅ SF1: a compact intro card at ≤ 360 x ≤ 600 px (card 442 px at 320x568, was 605).
 - [ ] **X29** (dev on #95, Low) `tools/session-check.mjs` serves `.glb` as `text/plain` (harmless); the loading bar counts files, not bytes (one file jumps 0 → 100 %).
 - [ ] **X30** (dev on #99, Low) A ball landing over the `ocean` sea side is drawn at its `heightAt` height (above the lowered beach / sea) for the penalty moment, like the aim marks there; a splash at sea level later.
 - [ ] **X31** (dev on #99, Low) Backdrops (horn peaks) face −z from the hole's middle; a per-hole `backdropFacing` if a dogleg puts them to the side.
@@ -224,6 +224,8 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [ ] **TL6** (runner-up) Retire the frozen v1 baseline (`baseline.json`, `baseline-exceptions.js`, the name lookup): v2 covers what it checks. *Owner's call (guarded files: the owner edits them).*
 - [ ] **TL7** (runner-up) Compare links for `POWER_GRACE` 0.15 → 0.08 (full power is too easy) and settle S20 `CUP_CAPTURE_SPEED` (3.2 vs 2.8). Feel: the owner decides from links.
 - [ ] **TL8** (runner-up) Tell the player when the fps safety net lowers the next hole's graphics (silent for now: PM default A, the owner did not pick, 2026-12-05).
+
+- [x] **SF1** (dev, 2026-12) Four small fixes: HUD "Stroke: N" refreshed while the ball moves (a penalty pick-up showed 9, the card 10; `hud.strokeShown`); mdw-04 down to 3 cows (cows have no collider, look only); 320 px intro card fits (X28); the TL5 click also plays on Enter / Space on a focused button (not SWING).
 
 ## Sound
 - [x] **SND0** Sound comparison page (owner, 2026-12-14): `tools/sound-compare/` plays 7 sounds as A (recorded file, `assets/sounds/`) vs B (made in code, Web Audio) for the owner's phone, before TL5. A files: 7 CC0 sounds from OpenGameArt (63 KB). Tool only, not part of the game.

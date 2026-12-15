@@ -349,6 +349,17 @@
     #club .name small { font-size: 11px; }
     #swingBtn { padding: 8px 8px; font-size: 14px; }
   }
+  /* SF1 (X28): the intro card on a small phone (320x568): tighter, so the steps, the loading line and Tee off fit without scrolling */
+  @media (max-width: 360px) and (max-height: 600px) {
+    #intro { padding: 8px; }
+    #intro .card { padding: 12px 16px; }
+    #intro h1 { font-size: 24px; }
+    #intro h2 { margin-bottom: 6px; font-size: 14px; }
+    #intro ol { line-height: 1.35; font-size: 14px; margin-bottom: 6px; padding-left: 18px; }
+    #intro p { line-height: 1.35; margin: 4px 0; }
+    #intro .loadLine { margin: 6px 0; }
+    #intro .big { margin-top: 6px; padding: 9px; }
+  }
   /* Short screens (phone landscape): the minimap keeps the hole's full size here and hud.js fitMinimap()
      shrinks it, keeping its shape, only as far as it must to end above the meter and controls (S22; before: a fixed cap of 100vh − 240 px, H1 PR #15). */
   @media (max-height: 500px) {

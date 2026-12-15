@@ -64,7 +64,6 @@ export default makeMdwHole({
       { id: 'cow', x: -86, z: -228, turn: 1.4, pose: 'graze', pattern: 0 },
       { id: 'cow', x: -98, z: -262, turn: 0.9, pose: 'stand', pattern: 1 },
       { id: 'cow', x: -84, z: -284, turn: 2.1, pose: 'graze', pattern: 2 },
-      { id: 'cow', x: -115, z: -240, turn: 1.2, pose: 'stand', pattern: 0, scale: 0.95 },
       { id: 'windmill', x: -150, z: -310, turn: 0.9, scale: 1.05 },
     ],
   },

@@ -405,9 +405,9 @@
   }
  },
  "mdw-04": {
-  "key": "a8644de9efbf5613:b2ff93f3c7d782ac",
-  "tee": 241691,
-  "flyover": 243145,
+  "key": "a8644de9efbf5613:57b7ba91bd1cdde2",
+  "tee": 241067,
+  "flyover": 242521,
   "parts": {
    "farGround": 2,
    "terrain": 119402,
@@ -418,7 +418,7 @@
    "rocks": 0,
    "sceneryTrees": 66764,
    "backdrop": 12080,
-   "bigProps": 2824,
+   "bigProps": 2200,
    "fences": 2784,
    "eventProps": 132,
    "smallPropsTee": 3475,
@@ -427,8 +427,8 @@
   "picked": {
    "rung": 0,
    "fits": true,
-   "tee": 241691,
-   "flyover": 243145
+   "tee": 241067,
+   "flyover": 242521
   }
  },
  "mdw-05": {

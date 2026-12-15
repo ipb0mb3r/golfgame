@@ -130,3 +130,11 @@ test('K13: the background ground plane is below the lowest drawn terrain on ever
   assert.throws(() => validateHole({ ...h3, scenery: { ...h3.scenery, ground: { ...h3.scenery.ground, y: -0.3 } } }), /scenery\.ground\.y/);
 });
 
+
+test('SF1: the HUD stroke count never passes the stroke limit and matches the card after a penalty pick-up', async () => {
+  const { strokeShown } = await import('../src/game/hud.js');
+  assert.equal(strokeShown({ strokes: 3, hole: { maxStrokes: 10 } }, false), 3);
+  assert.equal(strokeShown({ strokes: 3, hole: { maxStrokes: 10 } }, true), 4);
+  assert.equal(strokeShown({ strokes: 10, hole: { maxStrokes: 10 } }, true), 10);
+  assert.equal(strokeShown({ strokes: 10, hole: { maxStrokes: 10 } }, false), 10);
+});
