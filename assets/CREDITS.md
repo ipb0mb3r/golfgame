@@ -8,7 +8,7 @@ Every file under `assets/` is listed here with where it comes from and its licen
 
 ## Sounds (SND0, `assets/sounds/`)
 
-All from OpenGameArt, author rubberduck, **CC0 1.0** (public domain, no credit needed; credited anyway). Each id has `.ogg` and `.mp3` (iPhone fallback), mono 32 kHz, trimmed / filtered / loudness-normalised with ffmpeg. Used by `tools/sound-compare/` only for now (TL5 will use them).
+All from OpenGameArt, author rubberduck, **CC0 1.0** (public domain, no credit needed; credited anyway). Each id has `.ogg` and `.mp3` (iPhone fallback), mono 32 kHz, trimmed / filtered / loudness-normalised with ffmpeg. Used by the game since TL5 (`src/game/audio.js`, the event → sound rules in `src/core/config/audio.js`), and by `tools/sound-compare/`.
 
 | File (`.ogg` + `.mp3`) | Made from | Source URL | Author | Licence |
 |---|---|---|---|---|

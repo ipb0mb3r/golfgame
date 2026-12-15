@@ -484,14 +484,14 @@ Random per hole, 0–5.5 m/s, shown with an arrow; it only affects the ball in t
 ### Menus ✅ (Phase 7)
 - ✅ `index.html` opens on the **main menu**: Play, How to Play, Settings. **Play** → Solo (pick a course) / vs AI (course, then Easy / Normal / Hard) / Practice (a hole, or a test spot grouped by hole). Every screen has a Back button; Esc goes back too.
 - ✅ **The lists come from the data, never a hardcoded list** (`core/menu.js`): every set in `sets.js` is a Solo course, in order, unless its `menu` is `'practice'` (its holes are the Practice holes) or `'hidden'` (only via `?set=`). A set's `tag` ("Prototype") shows next to its name. A course shows its length, par and personal best. The test spots are every entry of `scenarios.js`.
-- ✅ **Dev links skip the menu:** `?hole=`, `?scenario=`, `?set=`, `?ai=`, `?seed=`, `?tune=`, `?debug=`, `?quality=` (any one of them; `?tune=` alone plays hole 1 tuned). Quitting to the menu removes `?hole/scenario/set/ai` from the address (a reload shows the menu); `?tune/seed/debug` stay for the visit.
+- ✅ **Dev links skip the menu:** `?hole=`, `?scenario=`, `?set=`, `?ai=`, `?seed=`, `?tune=`, `?debug=`, `?quality=` (any one of them; `?tune=` alone plays hole 1 tuned). `?sound=0` (TL5) turns the sound off for the visit (it doesn't skip the menu). Quitting to the menu removes `?hole/scenario/set/ai` from the address (a reload shows the menu); `?tune/seed/debug` stay for the visit.
 - ✅ A hole started from the menu hides the old "Try Hole 2 →" links; its intro card has "Back to menu" and the single-hole result card has Play again + Menu.
 - ✅ **Pause menu** (the II button under the scorecard panel, beside it on short landscape screens, or Esc): Resume, Restart hole, Quit to menu.
   - While paused the ball, the meter and the hole's timers stop (timers keep the time they had left).
   - **A swing in progress is cancelled with no stroke** (the meter runs on real time, so it can't be frozen fairly).
   - Restart = the same hole and wind again (from the test spot in Practice); in a round it doesn't touch the scorecard.
   - **Quitting a round asks first** ("Quit this round? Your score after N holes will be lost."); Practice quits at once. No pause once the hole is over.
-- ✅ **Settings** (localStorage `pocketlinks.settings.v1`, read and written in try/catch; with storage blocked they last for the visit and the screen says so): **Debug overlay** (open when a game starts; the backtick still toggles it), **Graphics** (Auto / High / Medium / Low, §8b "Phone performance budget", L4), **Putt grid** (Hole default = each hole's own green / Every green / Off), **Flight camera**, **Hole flyover** (§4 "Camera"). They apply from the next hole you start. A hole's intro mentions its grid only when the green shows one (`intro.grid` replaces `{grid}` in a step).
+- ✅ **Settings** (localStorage `pocketlinks.settings.v1`, read and written in try/catch; with storage blocked they last for the visit and the screen says so): **Debug overlay** (open when a game starts; the backtick still toggles it), **Graphics** (Auto / High / Medium / Low, §8b "Phone performance budget", L4), **Putt grid** (Hole default = each hole's own green / Every green / Off), **Flight camera**, **Hole flyover** (§4 "Camera"), **Sound** (Off / Low / Medium / High, default Medium; applies at once; Off = no audio work at all, TL5). The others apply from the next hole you start. A hole's intro mentions its grid only when the green shows one (`intro.grid` replaces `{grid}` in a step).
 - ✅ Restarting or quitting clears **all** game state (hole session, round, timers, trail, cards, pause); the menus have no hole loaded behind them.
 - ✅ **Touch targets** (Gate B GB3): every HUD / aim button (◀ ▶ Aim, the club ‹ ›, 🔍 / 👁, ▦ Slopes, ⏩ Skip, II pause, SWING) takes taps in **at least 44 × 44 px** (`TOUCH.target`).
   - The look stays compact: the tap area is a transparent `::after` round the button (`.hit44`); the club ‹ › grow inward over the club name, so no two tap areas overlap, at 320 px wide too.
@@ -817,11 +817,11 @@ index.html                 ✅ the only page: canvas + HUD + cards; loads src/ga
 hole2.html                 ✅ redirect to index.html?hole=pl-02 (keeps query + hash)
 vendor/three-0.187.0/      ✅ Three.js r187, unmodified npm files + LICENSE, sha256 in its README and tests/vendor.test.js; the import map's "three"
   addons/                  ✅ the import map's "three/addons/": GLTFLoader (+ BufferGeometryUtils, SkeletonUtils), meshopt_decoder (used by src/game/assets.js)
-assets/                    ✅ files the game loads (§8b "Model pieces"): models/test-cube.glb; CREDITS.md lists every file and its licence
+assets/                    ✅ files the game loads (§8b "Model pieces"): models/test-cube.glb; sounds/ (TL5, 7 sounds × .ogg + .mp3); CREDITS.md lists every file and its licence
 src/
   core/                    ← PURE JS. No Three.js, no DOM. Tested in Node.
     config.js              ✅ every tunable, one import point (a re-export barrel; import only from here); TUNABLES = one entry per ?tune= name { def, min, max }, live values in TUNE
-    config/                ✅ the tunables by concern (L2). Can move the baselines: world, swing, shots, physics, tunables. Looks / game layer only: perf, quality (the L4 rungs), ui, camera, backdrop, trees, ground, water, slopeGrid, props
+    config/                ✅ the tunables by concern (L2). Can move the baselines: world, swing, shots, physics, tunables. Looks / game layer only: perf, quality (the L4 rungs), audio (TL5: sound files, event → sound rules, Sound levels; loudness = SOUND_* tunables), ui, camera, backdrop, trees, ground, water, slopeGrid, props
     tune.js                ✅ parses and applies ?tune= overrides (lie / surface values go to a layer, the tables stay frozen)
     states.js              ✅ meter phases, game states and the predicates everyone uses
     validate.js            ✅ validateHole / validateScenario (the page skips the shot simulations: `shots: false`)
@@ -854,6 +854,7 @@ src/
     trees.js               ✅ gradient tree pieces (pine, spruce, palm, round canopy, birch), canopyAspect, palmColliderError
     ground.js              ✅ the ground material's pure part: drawn kinds, edge / lip / bank bands, AA, water depth, detail texture, surface mask, tree shadows, paintRes
     water.js               ✅ the see-through water surface: water bodies, levels, mesh, colours
+    sound.js               ✅ TL5: soundFor(event, payload) → { id, gain } from config/audio.js SOUND_EVENTS (perfect vs good hit, putt quieter, sand vs grass landing, quieter bounces, water splash, cup), clickSound, levelGain
     slopeGrid.js           ✅ the slope grid: box, grade and downhill per node, severity, height values, flow
     smallProps.js          ✅ small props: rule format, seeded scatter, water edge, ball-hide rule, what is drawn
     smallPropShapes.js     ✅ the six small-prop shapes
@@ -907,6 +908,7 @@ src/
     debug.js               ✅ debug overlay (backtick, or ?debug=1 on phones)
     perf.js                ✅ fps, draw calls, triangles, memory from renderer.info, no per-frame allocation (window.__golf.perf())
     assets.js              ✅ the asset loader: .glb files (GLTFLoader + Meshopt), cached for the round, freed at the end, fallbacks
+    audio.js               ✅ TL5 sound v0: one Web Audio context made / resumed on the first tap or key (iOS), the 7 set-A files (.ogg, or .mp3 by canPlayType) fetched after that gesture, attached to each hole's session events (detached before dispose), one page listener for button clicks (not SWING), suspended while the tab is hidden; Sound Off / ?sound=0 = nothing made or fetched; a missing file is silent
     menus.js               ✅ main menu, Play, Solo, vs AI, Practice, How to Play, Settings screens
     settings.js            ✅ settings in localStorage, try/catch
     weatherFx.js           ⏳ Phase 5
@@ -960,7 +962,7 @@ export default {
 
 ### Architecture rules
 - **Events, not hidden coupling:** `ball.js` emits `landed`, `stopped`, `holed`, `lippedOut`, `penalty` (and `hitObstacle`, `hitLeaves`, `hitFlag`). The game layer turns these into flash text, camera moves and HUD updates.
-- **Session events (TL3):** each hole session owns one event list (`session.events.on(name, fn)` → an off function; `'*'` hears all; `window.__golf.events` in the browser), so the HUD, camera, audio (TL5) and golfer (AP9a) subscribe instead of being wired into the shot flow. The names and payloads are listed once, in `core/events.js` `SESSION_EVENTS`: meter `start`, `power`, `runon`, `turn`, `accuracy`, `missed` (max / nopower / topped / shank / cancel); `swing` (decided), `launch` (the ball leaves the club); `land` (first touch, with speed), `bounce`, `roll` (start / stop), `hit` (trunk / leaves / rock / flagstick), `cup` (in / lipout), `penalty` (water / ob), `rest`; `holeEnd`. They are emitted after the flow has decided, listeners only get copies, and `dispose()` drops every listener. **Contact hold:** `CONTACT_HOLD_MS` (default 0 = no change) puts state `contact` between `swing` and `launch` (clicks ignored, aim guide kept); testHit and the tools skip it, Skip cuts it short.
+- **Session events (TL3):** each hole session owns one event list (`session.events.on(name, fn)` → an off function; `'*'` hears all; `window.__golf.events` in the browser), so the HUD, camera, audio (TL5) and golfer (AP9a) subscribe instead of being wired into the shot flow. The names and payloads are listed once, in `core/events.js` `SESSION_EVENTS`: meter `start`, `power`, `runon`, `turn`, `accuracy`, `missed` (max / nopower / topped / shank / cancel); `swing` (decided), `launch` (the ball leaves the club); `land` (first touch, with speed), `bounce`, `roll` (start / stop), `hit` (trunk / leaves / rock / flagstick), `cup` (in / lipout), `penalty` (water / ob), `rest`; `holeEnd`. They are emitted after the flow has decided, listeners only get copies, and `dispose()` drops every listener. **Contact hold:** `CONTACT_HOLD_MS` (default 0 = no change) puts state `contact` between `swing` and `launch` (clicks ignored, aim guide kept); testHit and the tools skip it, Skip cuts it short. **The sound (TL5)** is one `'*'` listener per hole (`src/game/audio.js` attach / detach): club contact on `launch`, so it lands with the contact hold.
 - **Game loop:** physics runs on a fixed accumulator (1/240 s). Rendering interpolates or just draws the latest state. The same inputs give the same resting position at 30, 60 or 144 fps.
 - **Debug overlay** (backtick key, `?debug=1` on phones, or the Settings switch). Shows: state, speed, surface, slope, wetness, meter values, default aim, render quality, fps, seeds, perf.
   - It sits under every card and menu (z-order). Never over the scorecard, minimap, TUNED badge, hint, meter, controls or ⏩ Skip (Skip's place is kept free between shots, so the overlay doesn't jump). Placed again on every refresh.

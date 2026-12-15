@@ -11,7 +11,7 @@ An original, simple 3D arcade golf game that runs in the browser, with a three-c
   - **vs AI**: the same, against five rivals (Easy / Normal / Hard), with a leaderboard.
   - **Practice**: one hole, or a test spot.
 - **How to Play**: the swing, the wind and the keys.
-- **Settings** (saved on your device): debug overlay, graphics (Auto / High / Medium / Low: Auto lowers far-away detail by itself on a hole that would be too heavy for a phone), putt grid, flight camera (Varied / Classic), hole flyover (On / Off).
+- **Settings** (saved on your device): debug overlay, graphics (Auto / High / Medium / Low: Auto lowers far-away detail by itself on a hole that would be too heavy for a phone), putt grid, flight camera (Varied / Classic), hole flyover (On / Off), sound (Off / Low / Medium / High, default Medium; `?sound=0` turns it off for a visit).
 - While you play, the **II** button (or Esc) pauses: Resume, Restart hole, Quit to menu.
 
 ### Courses
