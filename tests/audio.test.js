@@ -182,7 +182,25 @@ test('TL5: bindPage adds its page listeners once and removes them all', () => {
   const added = [];
   const doc = { hidden: false, addEventListener: (n, f, c) => added.push([n, f, !!c]), removeEventListener: (n, f, c) => { const i = added.findIndex(x => x[0] === n && x[1] === f && x[2] === !!c); assert.ok(i >= 0, n); added.splice(i, 1); } };
   const unbind = createAudio({ level: 'off' }).bindPage(doc);
-  assert.deepEqual(added.map(x => x[0]).sort(), ['keydown', 'pointerdown', 'pointerdown', 'touchend', 'visibilitychange']);
+  assert.deepEqual(added.map(x => x[0]).sort(), ['keydown', 'keydown', 'pointerdown', 'pointerdown', 'touchend', 'visibilitychange']);
   unbind();
   assert.equal(added.length, 0);
+});
+
+test('SF1: Enter / Space on a focused button plays the click; other keys and repeats do not', async () => {
+  const fake = fakeBackend();
+  const audio = createAudio({ level: 'medium', makeBackend: () => fake, tune: defaults });
+  audio.unlock(); await audio.loaded();
+  const handlers = {};
+  const doc = { hidden: false, addEventListener: (ev, fn) => { (handlers[ev] ??= []).push(fn); }, removeEventListener: (ev, fn) => { handlers[ev] = handlers[ev].filter(f => f !== fn); } };
+  const off = audio.bindPage(doc);
+  const target = swing => ({ closest: () => ({ disabled: false, matches: sel => swing && sel.includes('#swingBtn') }) });
+  const press = (key, swing = false, repeat = false) => { const n = fake.log.plays.length; for (const f of handlers.keydown) f({ key, repeat, target: target(swing) }); return fake.log.plays.length - n; };
+  assert.equal(press('Enter'), 1);
+  assert.equal(press(' '), 1);
+  assert.equal(press('a'), 0);
+  assert.equal(press('Enter', false, true), 0, 'a held key clicks once');
+  assert.equal(press(' ', true), 0, 'SWING is silent');
+  off();
+  assert.equal(handlers.keydown.length, 0, 'every listener is removed');
 });

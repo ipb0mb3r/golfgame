@@ -125,6 +125,9 @@ export function fitMinimap() {
   mm.style.height = `${Math.floor(h)}px`; mm.style.width = `${Math.floor(h * aspect)}px`;
 }
 
+// SF1: the HUD's "Stroke: N" (the coming stroke while aiming), never above the stroke limit the card shows
+export const strokeShown = (play, aiming) => Math.min(play.strokes + (aiming ? 1 : 0), play.hole.maxStrokes);
+
 export function createHud(play) {
   const { cup, terrain, surfaces, wind, bag } = play;
   let msgTimer = 0;
@@ -220,7 +223,7 @@ export function createHud(play) {
     const club = bag[play.clubIdx];
     const putt = swingClicks(club) === 2;
     layoutBar(putt);
-    $('strokeTxt').textContent = Math.min(play.strokes + (aiming ? 1 : 0), play.hole.maxStrokes);
+    $('strokeTxt').textContent = strokeText(aiming);
     $('distTxt').textContent = distText(state);
     const lie = play.lieOf();
     $('lieTxt').textContent = lieText(lie, putt);
@@ -275,7 +278,9 @@ export function createHud(play) {
     el.classList.toggle('capped', capped); el.classList.toggle('warn', warn); el.classList.toggle('hazard', hazard && !warn);
   }
 
-  const setDistance = state => { $('distTxt').textContent = distText(state); };
+  // SF1: the stroke count is also refreshed while the ball moves, so a penalty that ends the hole (strokes jump to the limit) shows as on the card
+  const strokeText = aiming => strokeShown(play, aiming);
+  const setDistance = state => { $('distTxt').textContent = distText(state); $('strokeTxt').textContent = strokeText(isAimGuide(state)); };
   // The hole is being unloaded (Gate A A2): stop the flash timer and hide what this hole showed
   function dispose() {
     clearTimeout(msgTimer);

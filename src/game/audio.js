@@ -140,10 +140,14 @@ export function createAudio({ level, forceOff = false, makeBackend = () => webAu
       const vis = () => audio.setHidden(doc.hidden);
       for (const ev of ['pointerdown', 'touchend', 'keydown']) doc.addEventListener(ev, gesture, true);
       doc.addEventListener('pointerdown', pressed, true);
+      // SF1: Enter / Space on a focused menu button clicks it too (a keyboard click has detail 0; SWING is skipped by press())
+      const keyed = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) audio.press(e.target); };
+      doc.addEventListener('keydown', keyed, true);
       doc.addEventListener('visibilitychange', vis);
       return () => {
         for (const ev of ['pointerdown', 'touchend', 'keydown']) doc.removeEventListener(ev, gesture, true);
         doc.removeEventListener('pointerdown', pressed, true);
+        doc.removeEventListener('keydown', keyed, true);
         doc.removeEventListener('visibilitychange', vis);
       };
     },
