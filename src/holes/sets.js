@@ -13,14 +13,19 @@ import { bigPropsError } from '../core/bigProps.js';
 import { fencesSetError } from '../core/fences.js';
 import { eventPropsSetError } from '../core/eventProps.js';
 
-// The real courses, in menu order (each becomes a set below)
+// The real courses, in menu order (each becomes a set below). TL4: a new course = its folder + one line here; its
+// holes, test spots (scenarios.js) and plan (plan.js, tests only) come from its folder.
 export const COURSES = [MEADOWS, MOUNTAIN];
+// The courses oldest first: the order of HOLES and of the test spots (scenarios.js) since before L3, so the Practice
+// menu and the fast run's sample (tests/helpers.js sampledHole) stay as they were. A course added at the front of
+// COURSES (newest first, as today) goes last here.
+export const COURSES_BY_AGE = [...COURSES].reverse();
 export const MTN = MOUNTAIN.holes;
 export const MDW = MEADOWS.holes;
 // X12: the registry builds nothing. A Mountain 9 hole builds its grids and forest on first use
 // (src/holes/kit/lazy.js), and a hole is checked (Gate A T7) when the page first plays it (readyHole), so
 // a page only pays for the holes it plays. node --test checks every hole in full (tests/validate.test.js).
-export const HOLES = Object.fromEntries([...PROTOTYPE_HOLES, ...MTN, ...MDW].map(h => [h.id, h]));
+export const HOLES = Object.fromEntries([...PROTOTYPE_HOLES, ...COURSES_BY_AGE.flatMap(c => c.holes)].map(h => [h.id, h]));
 export const DEFAULT_HOLE = PROTOTYPE_HOLES[0].id;
 // S24: dev-only holes, played by ?hole=<id> or a dev test spot only: not in HOLES, so no set, menu or
 // every-hole check lists them (tests/deep-rough.test.js checks them).

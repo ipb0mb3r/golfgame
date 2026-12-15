@@ -2,32 +2,12 @@
 // shots (no wind, straight unless said). Plan: docs/COURSE_PLAN_MEADOW.md. — Agent: course-designer
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLES, SETS, MDW, checkHoleLooks } from '../src/holes/sets.js';
-import { validateHole } from '../src/core/validate.js';
-import { holeLength } from '../src/core/vec.js';
+import { HOLES, MDW } from '../src/holes/sets.js';
 import { shot, startAt, layup } from './course-shots.js';
 import { sampled } from './helpers.js';
 import { createHolePlay } from '../src/core/play.js';
 
-// The plan: [par, length m, difficulty]
-const PLAN = { 'mdw-01': [4, 348, 1], 'mdw-02': [4, 335, 3], 'mdw-03': [3, 146, 2], 'mdw-04': [5, 481, 1], 'mdw-05': [4, 361, 2], 'mdw-06': [3, 188, 4], 'mdw-07': [4, 407, 3], 'mdw-08': [4, 306, 3], 'mdw-09': [5, 516, 2], 'mdw-10': [4, 405, 2], 'mdw-11': [3, 228, 2], 'mdw-12': [5, 540, 2], 'mdw-13': [4, 335, 1], 'mdw-14': [4, 420, 3], 'mdw-15': [3, 175, 3], 'mdw-16': [5, 510, 3], 'mdw-17': [4, 280, 1], 'mdw-18': [4, 445, 4] };
-const LENGTH = { 3: [130, 230], 4: [270, 470], 5: [480, 590] }; // HOLE_GUIDELINES §4 (owner rule L24, 2026-12-02; par 4 from 270 m: a short, drivable one)
-
-test('Buttercup Meadows: every hole validates, is dressed in meadow-day, and has its plan par, length and difficulty', () => {
-  for (const h of MDW) {
-    validateHole(h);
-    checkHoleLooks(h);
-    const [par, len, diff] = PLAN[h.id];
-    assert.equal(h.par, par, h.id);
-    assert.equal(h.difficulty, diff, h.id);
-    assert.equal(h.biome, 'meadow-day', h.id);
-    const L = holeLength(h), [lo, hi] = LENGTH[h.par];
-    assert.ok(L >= lo && L <= hi, `${h.id} plays ${L.toFixed(0)} m, outside ${lo}–${hi}`);
-    assert.ok(Math.abs(L - len) <= 15, `${h.id} plays ${L.toFixed(0)} m, the plan says about ${len}`);
-    assert.equal(HOLES[h.id], h);
-  }
-  assert.deepEqual(SETS.find(s => s.id === 'meadows').holes, MDW.map(h => h.id));
-});
+// The plan (par, length, difficulty per hole): src/holes/meadows/plan.js, checked by tests/course-plan.test.js (TL4)
 
 test('Buttercup Meadows: the default first shot stays out of trouble, and the safe line makes par or better', () => {
   // GB2: the fast run checks every 3rd hole here (tests/helpers.js sampled); FULL=1 every hole

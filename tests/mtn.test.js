@@ -1,36 +1,13 @@
 // Phase C: the Mountain 9 prototype holes (course designer). Data checks and the PM's conditions
-// from PR #49, as scripted shots (no wind, straight unless said): each hole validates, its length is
-// inside HOLE_GUIDELINES §4, the default tee shot is safe, and each hole's key shots do what the
+// from PR #49, as scripted shots (no wind, straight unless said): the default tee shot is safe, and each hole's key shots do what the
 // plan (docs/COURSE_PLAN_MTN.md) says.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLES, SETS, MTN } from '../src/holes/sets.js';
-import { validateHole } from '../src/core/validate.js';
-import { holeLength } from '../src/core/vec.js';
-
-// The plan's difficulty ramp (COURSE_PLAN_MTN.md, HOLE_GUIDELINES §2)
-const DIFF = { 'mtn-01': 2, 'mtn-02': 2, 'mtn-03': 4, 'mtn-04': 1, 'mtn-05': 2, 'mtn-06': 2, 'mtn-07': 4, 'mtn-08': 1, 'mtn-09': 1 };
-// Playtest 1 (L3): holes about 10% longer; the owner's caps are par 3 ≤ 210, par 4 ≤ 440, par 5 ≤ 550 m
-const LENGTH = { 3: [120, 210], 4: [285, 440], 5: [460, 550] }; // HOLE_GUIDELINES after playtest 1
-const SHORT_PAR4 = { 'mtn-08': 260 }; // a drivable par 4 may be shorter (PM, 2026-11-18)
+import { HOLES, MTN } from '../src/holes/sets.js';
 import { shot, layup, startAt, aimTo } from './course-shots.js';
 import { sampled } from './helpers.js';
 
-test('Mountain 9: every hole validates, has its plan par and a length inside the guide range', () => {
-  const plan = { 'mtn-01': [4, 370], 'mtn-02': [4, 330], 'mtn-03': [3, 165], 'mtn-04': [5, 478], 'mtn-05': [4, 395], 'mtn-06': [3, 175], 'mtn-07': [4, 430], 'mtn-08': [4, 300], 'mtn-09': [5, 540] };
-  for (const h of MTN) {
-    validateHole(h);
-    const [par, len] = plan[h.id];
-    assert.equal(h.par, par, h.id);
-    assert.equal(h.difficulty, DIFF[h.id], `${h.id} difficulty`);
-    const L = holeLength(h), [lo0, hi] = LENGTH[h.par], lo = SHORT_PAR4[h.id] ?? lo0;
-    assert.ok(L >= lo && L <= hi, `${h.id} plays ${L.toFixed(0)} m, outside ${lo}–${hi}`);
-    assert.ok(Math.abs(L - len) <= 15, `${h.id} plays ${L.toFixed(0)} m, the plan says about ${len}`);
-    assert.equal(HOLES[h.id], h);
-  }
-  const set = SETS.find(s => s.id === 'mountain9');
-  assert.deepEqual(set.holes, MTN.map(h => h.id));
-});
+// The plan (par, length, difficulty per hole): src/holes/mountain/plan.js, checked by tests/course-plan.test.js (TL4)
 
 test('Mountain 9: the default first shot of every hole stays out of trouble (no wind, straight)', () => {
   // GB2: the fast run checks every 3rd hole here (tests/helpers.js sampled); FULL=1 every hole
