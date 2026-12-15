@@ -160,7 +160,7 @@ Hole to make: <hole-id>, <par>, <difficulty 1–5>, from the course plan (or fro
    the course plan), agree on a short brief (shape, length, hazards, the key decision for the player).
 2. Build it: src/holes/<course>/<hole-id>.js with the course's maker (e.g. makeMdwHole from
    src/holes/meadows/course.js; HANDBOOK §2 lists the fields), one line in src/holes/<course>/index.js,
-   2–3 ?scenario= spots in src/holes/scenarios.js. Keep within the phone budget (node tools/perf-check.mjs --hole <id>).
+   2–3 ?scenario= spots in src/holes/<course>/scenarios.js, its par / length / difficulty in src/holes/<course>/plan.js. Keep within the phone budget (node tools/perf-check.mjs --hole <id>).
 3. Check it yourself: node --test while you work, FULL=1 node --test before the PR (validateHole), play it in a headless browser, confirm there's no blind
    shot, a normal player can reach par, and the hole length matches the guidelines.
 4. Never edit the guarded baseline files (tests/baseline-v2.shots.js, tests/fixtures/baseline-v2.json,

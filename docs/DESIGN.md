@@ -877,12 +877,12 @@ src/
       geom.js              ✅ blobs, lines, outlines + the feature boxes (blobBox, ellBox, lineBox, outsideBox)
       pieces.js, forest.js, intro.js ✅ pine / oak / boulder, the edge clumps + scenery forest, courseIntro
       lazy.js              ✅ lazyHole(meta, heavy, build): heavy fields built on first read; menus, rounds and rivals read only the light ones
-    meadows/               ✅ Buttercup Meadows: course.js (makeMdwHole, meadow-day, TEE_DRESS), mdw-01.js … (15 so far, 18 planned), index.js { id, name, dir, holes }
-    mountain/              ✅ Mountain 9: course.js (makeMtnHole, mtn-default), mtn-01.js … mtn-09.js, index.js
-    prototype/             ✅ pl-01..03 (hole1–3.js), trees.js inPlayTree (holes 1–2's in-bounds trees), index.js
-    dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough) and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set
-    sets.js                ✅ COURSES (one entry per course folder's index), HOLES registry (builds nothing at import), DEV_HOLES, SETS (playlists of any length), resolveHole, resolveSet, readyHole
-    scenarios.js           ✅ designer test spots for ?scenario= (each checked when first resolved), DEV_SCENARIOS
+    meadows/               ✅ Buttercup Meadows: course.js (makeMdwHole, meadow-day, TEE_DRESS), mdw-01.js … mdw-18.js, index.js { id, name, dir, holes, scenarios }, scenarios.js (its ?scenario= spots), plan.js (par / length / difficulty per hole: tests only, tests/course-plan.test.js)
+    mountain/              ✅ Mountain 9: course.js (makeMtnHole, mtn-default), mtn-01.js … mtn-09.js, index.js, scenarios.js, plan.js
+    prototype/             ✅ pl-01..03 (hole1–3.js), trees.js inPlayTree (holes 1–2's in-bounds trees), index.js, scenarios.js
+    dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough) + its spots in scenarios.js, and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set
+    sets.js                ✅ COURSES (one entry per course folder's index, menu order; COURSES_BY_AGE = oldest first), HOLES registry (builds nothing at import), DEV_HOLES, SETS (playlists of any length), resolveHole, resolveSet, readyHole
+    scenarios.js           ✅ merges every folder's scenarios.js (TL4: prototype, then COURSES_BY_AGE; a clashing id throws) into SCENARIOS, + DEV_SCENARIOS; resolveScenario (each spot checked when first resolved)
   game/                    ← Three.js + DOM only. Reads core state, never owns rules.
     main.js                ✅ the app, for the whole visit: renderer, input, debug overlay, menus, pause, frame loop, context-loss notice; starts and ends games, loads hole sessions
     session.js             ✅ one disposable hole (createHoleSession): shot flow, frame, tee off, flyover, pause, dispose() frees everything; its parts share one plain { state, view, warn, marks, shotT } (L2)
@@ -971,7 +971,7 @@ export default {
   - A file that fails to load is named in the start-up message only when the browser says which one.
 - **Test hooks:** keep `window.__golf` (state, ball, meter, testHit, surfaceAt, perf, smallProps, bigProps, fences, eventProps, …) for browser-level tests.
 - **Designer test links (X8):**
-  - `?scenario=<id>` starts at a named spot with a fixed seed (data in `src/holes/scenarios.js`, each with the surface it promises, checked by a test; "Play again" goes back to the spot).
+  - `?scenario=<id>` starts at a named spot with a fixed seed (data in each course folder's `scenarios.js`, merged by `src/holes/scenarios.js`, each with the surface it promises, checked by a test; "Play again" goes back to the spot).
   - `?tune=NAME:value,…` overrides tunables for that visit only: only the names in `TUNABLES` (config.js), numbers only, clamped to each range, with a pink "TUNED" badge above the meter. Unknown names or values are ignored and listed on the intro card.
   - Each tunable is one `TUNABLES` entry (`{ def, min, max }`); code reads the live value from `TUNE` and only `setTunable()` changes it. Lie values (`rough.maxPower`, `sw.sand.maxPower`, …) and surface physics (`green.decel`, `fairway.rest`, …) go into a tune layer: the tables stay frozen, and a tuned value wins over a hole's `surfaceOverrides`.
   - **Tunes are read when a hole starts** (the link is applied before the first hole is created). Quality tunables: `DPR_CAP` (default 2) and `ANTIALIAS` (1 on, 0 off), e.g. `?tune=DPR_CAP:1,ANTIALIAS:0` on a slow phone.
