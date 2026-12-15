@@ -1,7 +1,7 @@
 // X8: every designer scenario points at a real hole and puts the ball on the surface it promises.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SCENARIOS, resolveScenario } from '../src/holes/scenarios.js';
+import { SCENARIOS, DEV_SCENARIOS, SCENARIO_SOURCES, resolveScenario } from '../src/holes/scenarios.js';
 import { HOLES } from '../src/holes/sets.js';
 import { createHolePlay } from '../src/core/play.js';
 import { sampledHole, fullOnly } from './helpers.js';
@@ -29,6 +29,21 @@ for (const [id, sc] of Object.entries(SCENARIOS)) {
     if (sc.lie === 'green') assert.ok(play.club.putter, 'putter on the green');
   });
 }
+
+// TL4: each course keeps its spots in its own folder (src/holes/<course>/scenarios.js); the merged list loses none
+test('TL4: scenario ids are unique across courses, and each spot is on a hole of its own course', () => {
+  const seen = new Map();
+  for (const s of [...SCENARIO_SOURCES, { id: 'dev', holes: ['dev-deep-rough'], scenarios: DEV_SCENARIOS }]) {
+    for (const [id, sc] of Object.entries(s.scenarios)) {
+      assert.ok(!seen.has(id), `scenario "${id}" is in both ${seen.get(id)} and ${s.id}`);
+      seen.set(id, s.id);
+      assert.ok(s.holes.includes(sc.hole), `${s.id} scenario "${id}" is on ${sc.hole}, not a hole of ${s.id}`);
+      assert.equal(id, id.toLowerCase(), `${id}: ids are lower case (?scenario= matches lower case)`);
+    }
+  }
+  assert.equal(seen.size, Object.keys(SCENARIOS).length + Object.keys(DEV_SCENARIOS).length, 'the merged lists hold every spot');
+  assert.deepEqual(SCENARIO_SOURCES.slice(0, 3).map(s => s.id), ['prototype', 'mountain9', 'meadows'], 'the Practice menu order (oldest first)');
+});
 
 test('resolveScenario: case-insensitive, unknown ids are reported', () => {
   assert.equal(resolveScenario('H1-Bunker').scenario.id, 'h1-bunker');

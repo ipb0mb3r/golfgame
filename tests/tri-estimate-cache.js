@@ -21,13 +21,17 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CACHE_FILE = join(ROOT, 'tests/fixtures/tri-estimate.json');
 const ENGINE_ENTRIES = ['src/core/triEstimate.js', 'src/core/play.js', 'src/biomes/index.js', 'src/holes/sets.js'].map(f => join(ROOT, f));
 
+// TL4: a course's test spots (src/holes/<course>/scenarios.js, imported by its index.js) change no estimate or study:
+// left out of every key, so editing a spot keeps the cache
+const DATA_ONLY = new Set(['scenarios.js']);
+const isDataOnly = f => f.startsWith(join(ROOT, 'src/holes') + '/') && DATA_ONLY.has(f.slice(f.lastIndexOf('/') + 1)) && f !== join(ROOT, 'src/holes/scenarios.js');
 // Every file reachable from `entries` through static `import ... from './x.js'` (relative paths only: the core,
 // holes and biomes import nothing else)
 export function closure(entries) {
   const seen = new Set(), todo = [...entries];
   while (todo.length) {
     const f = todo.pop();
-    if (seen.has(f)) continue;
+    if (seen.has(f) || isDataOnly(f)) continue;
     seen.add(f);
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(/(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]/g)) todo.push(resolve(dirname(f), m[1]));
@@ -47,7 +51,7 @@ const holeFiles = new Map();
 // import closure only, so editing one hole re-works only that hole.
 export function holeFile(id) {
   if (!holeFiles.size) {
-    const root = join(ROOT, 'src/holes'), skipDirs = new Set(['kit', 'dev']), skipFiles = new Set(['index.js', 'course.js', 'sets.js', 'scenarios.js']);
+    const root = join(ROOT, 'src/holes'), skipDirs = new Set(['kit', 'dev']), skipFiles = new Set(['index.js', 'course.js', 'sets.js', 'scenarios.js', 'plan.js']);
     const dirs = [root, ...readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory() && !skipDirs.has(d.name)).map(d => join(root, d.name))];
     for (const dir of dirs) for (const f of readdirSync(dir).filter(n => n.endsWith('.js') && !skipFiles.has(n)).sort()) {
       for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/\bid:\s*'([^']+)'/g)) if (!holeFiles.has(m[1])) holeFiles.set(m[1], join(dir, f));

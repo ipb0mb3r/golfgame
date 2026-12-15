@@ -14,21 +14,23 @@ test('every course is a folder with course.js, its holes and an index; its set l
   for (const c of COURSES) {
     assert.ok(dirs.includes(c.dir), `src/holes/${c.dir}/ exists`);
     const files = readdirSync(new URL(`../src/holes/${c.dir}/`, import.meta.url));
-    assert.ok(files.includes('course.js') && files.includes('index.js'), `${c.dir}: course.js and index.js`);
+    for (const f of ['course.js', 'index.js', 'scenarios.js', 'plan.js']) assert.ok(files.includes(f), `${c.dir}: ${f}`); // TL4: + its test spots and plan
     for (const h of c.holes) {
       assert.ok(files.includes(`${h.id}.js`), `${c.dir}/${h.id}.js`);
       assert.equal(HOLES[h.id], h);
     }
     assert.deepEqual(SETS.find(s => s.id === c.id).holes, c.holes.map(h => h.id), `set ${c.id}`);
   }
-  assert.deepEqual(COURSES.map(c => c.id), ['meadows', 'mountain9']);
-  assert.equal(MDW, COURSES[0].holes);
-  assert.equal(MTN, COURSES[1].holes);
+  // TL4: every course folder (one with a course.js) is a course, and no list but COURSES names them
+  const courseDirs = dirs.filter(d => readdirSync(new URL(`../src/holes/${d}/`, import.meta.url)).includes('course.js'));
+  assert.deepEqual(courseDirs.sort(), COURSES.map(c => c.dir).sort(), 'every folder with a course.js is in COURSES (sets.js)');
+  assert.equal(MDW, COURSES.find(c => c.id === 'meadows').holes);
+  assert.equal(MTN, COURSES.find(c => c.id === 'mountain9').holes);
   assert.throws(() => makeCourseHole({ id: 'nobiome' }), /needs a biome/);
 });
 
 // Every blob, ellipse and line of every kit hole, at seeded points around it (most near the edge the box is for)
-const kitHoles = Object.values(HOLES).filter(h => h.features?.course === 'mtn');
+const kitHoles = COURSES.flatMap(c => c.holes); // every course hole is built with the kit (TL4: was features.course)
 test('a point outside a feature box is past that edge (every blob, rock and line of every kit hole)', () => {
   const r = createRng(303);
   let outside = 0, n = 0;

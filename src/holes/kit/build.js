@@ -101,7 +101,7 @@ function buildCourseHole(spec0, meta) {
   const hole = {
     ...meta,
     map,
-    features: { green: G, bunkers, ponds, rocks, creek, fairways, deepRoughs, course: 'mtn' },
+    features: { green: G, bunkers, ponds, rocks, creek, fairways, deepRoughs },
     obstacles: spec.obstacles ?? [],
     heightAt, surfaceAt,
     scenery: {

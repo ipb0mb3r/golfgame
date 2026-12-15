@@ -7,10 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { RIVALS, DIFFICULTIES, rivalSkill, holeOdds, rivalScores } from '../src/core/rivals.js';
 import { holeSeed } from '../src/core/round.js';
-import { HOLES, resolveSet } from '../src/holes/sets.js';
+import { HOLES, COURSES, resolveSet } from '../src/holes/sets.js';
 import { applyTune } from '../src/core/tune.js';
 
-export const STUDY_SETS = ['meadows', 'mountain9'];
+export const STUDY_SETS = COURSES.map(c => c.id); // every real course (TL4: a new course needs no edit here)
 const sum = a => a.reduce((s, x) => s + x, 0);
 
 // Expected total to par of one rival over the holes (exact, from the score odds)

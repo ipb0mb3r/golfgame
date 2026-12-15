@@ -25,13 +25,13 @@ test('staticImports: static imports and re-exports count; dynamic import() and c
   assert.deepEqual(staticImports(src), ['./a.js', './b.js', './c.js', './d.js']);
 });
 
-test('G5: Tee off reads "Loading…" (disabled) until main.js has loaded, then "Tee off"', () => {
+test('GB5 (Gate B compat B1): Tee off reads "Loading…" (disabled) until main.js has loaded, then "Tee off"', () => {
   assert.match(html, /<button class="big" id="startBtn" disabled data-boot>Loading…<\/button>/);
   const main = readFileSync('src/game/main.js', 'utf8');
   assert.match(main, /b\.removeAttribute\('data-boot'\); b\.disabled = false; b\.textContent = 'Tee off';/);
 });
 
-test('G9: the game ships only the real biome sets; the dev sets load for ?biome= links and tests', () => {
+test('GB9 (Gate B scal S7): the game ships only the real biome sets; the dev sets load for ?biome= links and tests', () => {
   const graph = moduleGraph(ENTRY, html);
   assert.ok(!graph.some(f => /src\/biomes\/(test-|dev-index)/.test(f)), graph.filter(f => f.includes('biomes/')).join(', '));
   for (const id of Object.keys(REAL)) assert.ok(!id.startsWith('test-'), id);

@@ -5,17 +5,17 @@
 // moves a bunker can't silently break a scenario.
 // TL4: the spots live in each course folder (src/holes/<course>/scenarios.js, listed by its index.js); this file only
 // merges them. A new course's spots come in with its COURSES entry (sets.js): nothing to edit here.
-import { HOLES, DEV_HOLES, COURSES } from './sets.js';
+import { HOLES, DEV_HOLES, COURSES_BY_AGE } from './sets.js';
 import { PROTOTYPE_HOLES, PROTOTYPE_SCENARIOS } from './prototype/index.js';
 import { DEV_SCENARIO_LIST } from './dev/index.js';
 import { validateScenario } from '../core/validate.js';
 
 // Where each list of spots comes from: the prototype holes, then the courses. The Practice menu groups the spots by
-// hole in this order (core/menu.js), so the courses go oldest first (COURSES lists the newest first): Mountain 9, then
-// Meadows, as before TL4.
+// hole in this order (core/menu.js): the courses oldest first (sets.js COURSES_BY_AGE), Mountain 9 then Meadows, as
+// before TL4.
 export const SCENARIO_SOURCES = [
   { id: 'prototype', holes: PROTOTYPE_HOLES.map(h => h.id), scenarios: PROTOTYPE_SCENARIOS },
-  ...[...COURSES].reverse().map(c => ({ id: c.id, holes: c.holes.map(h => h.id), scenarios: c.scenarios ?? {} })),
+  ...COURSES_BY_AGE.map(c => ({ id: c.id, holes: c.holes.map(h => h.id), scenarios: c.scenarios ?? {} })),
 ];
 // One id, one spot: a clash between two courses fails at load, naming both
 function merge(sources) {

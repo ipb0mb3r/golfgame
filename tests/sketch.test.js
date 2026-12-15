@@ -17,7 +17,7 @@ import { LIBRARY } from '../src/biomes/library.js';
 import { CLUBS, lieFor } from '../src/core/clubs.js';
 import { BASE_SURFACES } from '../src/core/surfaces.js';
 import { oak, pine, smoothClosed, blobR, outlineGap } from '../src/holes/kit/index.js';
-import { MDW, MTN, HOLES, COURSES } from '../src/holes/sets.js';
+import { MDW, HOLES, COURSES } from '../src/holes/sets.js';
 import { holeFile } from '../tools/sketch/hole-load.js';
 import { staticImports } from '../tools/modulepreload.mjs';
 
@@ -150,7 +150,7 @@ test('the sketch tool imports the course kit only through src/holes/kit/index.js
   // the kit's pieces are what the sketch draws (a hole file's oak / pine is this one)
   assert.equal(oak(0, 0).look, 'roundCanopy');
   assert.equal(pine(0, 0).type, 'tree');
-  assert.equal(REAL.length, MDW.length + MTN.length);
+  assert.equal(REAL.length, COURSES.reduce((n, c) => n + c.holes.length, 0));
   for (const c of COURSES) {
     await readFile(new URL(`../src/holes/${c.dir}/course.js`, import.meta.url), 'utf8');
     for (const h of c.holes) {
