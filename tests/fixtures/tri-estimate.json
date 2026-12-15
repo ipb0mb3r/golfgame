@@ -837,12 +837,12 @@
   }
  },
  "alp-02": {
-  "key": "ce37564ef3091d32:71de98dd2938f4d4",
-  "tee": 221698,
-  "flyover": 222368,
+  "key": "ce37564ef3091d32:e0f29fc5ebc87dc9",
+  "tee": 224897,
+  "flyover": 225840,
   "parts": {
    "farGround": 2,
-   "terrain": 114534,
+   "terrain": 117056,
    "water": 4562,
    "teeMarkers": 336,
    "stakes": 1776,
@@ -853,14 +853,14 @@
    "bigProps": 808,
    "fences": 0,
    "eventProps": 132,
-   "smallPropsTee": 3678,
-   "smallPropsFlyover": 5064
+   "smallPropsTee": 4355,
+   "smallPropsFlyover": 6014
   },
   "picked": {
    "rung": 0,
    "fits": true,
-   "tee": 221698,
-   "flyover": 222368
+   "tee": 224897,
+   "flyover": 225840
   }
  },
  "alp-03": {

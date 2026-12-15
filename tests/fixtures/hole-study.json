@@ -16,15 +16,15 @@
   }
  },
  "alp-02": {
-  "key": "7a279c4d23b9ac05:71de98dd2938f4d4",
+  "key": "7a279c4d23b9ac05:e0f29fc5ebc87dc9",
   "result": {
    "id": "alp-02",
    "par": 4,
    "difficulty": 2,
    "seeds": 24,
-   "avg": 3.7916666666666665,
-   "vsPar": -0.20833333333333348,
-   "birdieRate": 0.20833333333333334,
+   "avg": 3.75,
+   "vsPar": -0.25,
+   "birdieRate": 0.25,
    "parRate": 1,
    "penalties": 0,
    "pickups": 0,
