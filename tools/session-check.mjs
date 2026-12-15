@@ -92,17 +92,18 @@ const st = await page.evaluate(() => [window.__golf.state, window.__golf.strokes
 if (st[0] !== 'aim' || st[1] !== 0) fail(`a timer from the old hole changed the new one (state ${st[0]}, strokes ${st[1]})`);
 
 // TL3: the session events. A shot on pl-01 emits swing → launch → … → rest; loading the next hole drops every
-// listener of the old one (count 0, and it hears nothing from the new hole's shot).
+// listener of the old one (count 0, and it hears nothing from the new hole's shot). TL5: the app's own listeners
+// (the sound: 1) come back on each new hole, so the new hole must have exactly as many as the first had before the test's own.
 {
   const restOf = () => page.waitForFunction(() => { const g = window.__golf; if (g.canSkip) g.skip(); return g.state === 'aim' && window.__tl3.includes('rest'); }, null, { timeout: 20000 });
-  await page.evaluate(() => { window.__tl3 = []; window.__tl3Old = window.__golf.events; window.__tl3Old.on('*', n => window.__tl3.push(n)); window.__golf.testHit(0.3, 0); });
+  await page.evaluate(() => { window.__tl3 = []; window.__tl3Base = window.__golf.events.count; window.__tl3Old = window.__golf.events; window.__tl3Old.on('*', n => window.__tl3.push(n)); window.__golf.testHit(0.3, 0); });
   await restOf();
   const names = await page.evaluate(() => window.__tl3.slice());
   const want = ['swing', 'launch', 'land', 'rest'];
   if (want.some(n => !names.includes(n)) || names[0] !== 'swing' || names[1] !== 'launch' || names.at(-1) !== 'rest') fail(`TL3: one shot's events ${names.join(' ')}`);
   await page.evaluate(() => window.__golf.loadHole('pl-02')); await startHole();
   const after = await page.evaluate(async () => {
-    const old = window.__tl3Old.count, fresh = window.__golf.events.count, heard = window.__tl3.length;
+    const old = window.__tl3Old.count, fresh = window.__golf.events.count - window.__tl3Base, heard = window.__tl3.length;
     window.__golf.testHit(0.3, 0);
     await new Promise(r => setTimeout(r, 1500));
     return { old, fresh, grew: window.__tl3.length - heard };

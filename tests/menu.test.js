@@ -78,10 +78,10 @@ test('M4: settings: defaults, valid values kept, anything broken falls back', ()
   assert.deepEqual(parseSettings('not json'), DEFAULT_SETTINGS);
   assert.deepEqual(parseSettings('[1,2]'), DEFAULT_SETTINGS);
   // Phase V: flightCam (V3) and flyover (V4) default to varied / on, so older saved settings get them
-  assert.deepEqual(parseSettings('{"debug":true,"puttGrid":"on"}'), { debug: true, puttGrid: 'on', flightCam: 'varied', flyover: true, graphics: 'auto' });
+  assert.deepEqual(parseSettings('{"debug":true,"puttGrid":"on"}'), { debug: true, puttGrid: 'on', flightCam: 'varied', flyover: true, graphics: 'auto', sound: 'medium' });
   assert.deepEqual(parseSettings('{"flightCam":"classic","flyover":false}'), { ...DEFAULT_SETTINGS, flightCam: 'classic', flyover: false });
   assert.deepEqual(parseSettings('{"debug":"yes","puttGrid":"sideways","flightCam":"drone","flyover":"no","graphics":"ultra"}'), DEFAULT_SETTINGS);
-  assert.equal(serializeSettings({ debug: true, puttGrid: 'off', junk: 1 }), '{"debug":true,"puttGrid":"off","flightCam":"varied","flyover":true,"graphics":"auto"}');
+  assert.equal(serializeSettings({ debug: true, puttGrid: 'off', junk: 1 }), '{"debug":true,"puttGrid":"off","flightCam":"varied","flyover":true,"graphics":"auto","sound":"medium"}');
   // L4: Graphics Auto (default) / High / Medium / Low
   for (const g of ['auto', 'high', 'medium', 'low']) assert.equal(parseSettings(`{"graphics":"${g}"}`).graphics, g);
   assert.equal(parseSettings('{"graphics":2}').graphics, 'auto');

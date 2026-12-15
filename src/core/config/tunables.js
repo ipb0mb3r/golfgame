@@ -162,6 +162,19 @@ export const TUNABLES = Object.freeze({
   SLOPE_GRID_COLOR_MODE: { def: 1,    min: 0,     max: 2 },
   SLOPE_GRID_HEIGHT_RANGE:      { def: 0.25, min: 0.1, max: 5 },
   SLOPE_GRID_HEIGHT_RANGE_FULL: { def: 3,   min: 0.5, max: 20 },
+  // TL5 sound v0 (looks only, read when a sound plays; the rules are config/audio.js SOUND_EVENTS). Loudness 0..2 of each
+  // sound, × the Settings → Sound level (Low / Medium / High) × SOUND_VOLUME (0 = silent, but the Sound setting Off is what
+  // skips all audio work). BOUNCE = every touch after the first landing of a shot; touches slower than BOUNCE_MIN_SPEED m/s play nothing.
+  SOUND_VOLUME:          { def: 1,    min: 0,     max: 2 },
+  SOUND_HIT:             { def: 1,    min: 0,     max: 2 },    // club contact, a good (not perfect) full shot
+  SOUND_PERFECT:         { def: 1,    min: 0,     max: 2 },    // club contact, timed inside the sweet zone
+  SOUND_PUTT:            { def: 0.45, min: 0,     max: 2 },    // a putt: the good-hit sound, quieter
+  SOUND_LAND:            { def: 0.9,  min: 0,     max: 2 },    // the first landing of a shot (grass or sand)
+  SOUND_BOUNCE:          { def: 0.35, min: 0,     max: 2 },    // each later bounce (0 = none)
+  SOUND_BOUNCE_MIN_SPEED: { def: 3,   min: 0,     max: 30 },
+  SOUND_CUP:             { def: 1,    min: 0,     max: 2 },
+  SOUND_SPLASH:          { def: 0.9,  min: 0,     max: 2 },
+  SOUND_CLICK:           { def: 0.4,  min: 0,     max: 2 },    // a menu, Settings or HUD button
 });
 
 // The live values. Only setTunable() / resetTunables() change them.
