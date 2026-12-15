@@ -22,6 +22,7 @@ import { makeBag, lieFor, pickClub } from './clubs.js';
 import { resolveShot, launchVelocity } from './swing.js';
 import { CENTRE, clampImpact } from './shape.js';
 import { createBall } from './ball.js';
+import { DEFAULT_PLAYER } from './player.js';
 import { makeColliders, firstHit, makePole } from './obstacles.js';
 import { isShotEnd } from './states.js';
 
@@ -42,8 +43,10 @@ export function aimMarkLabel(m) {
 // S22 (owner on PR #53): the ticks the minimap draws: only the 50% one (MINIMAP_TICKS), the 3D line has all
 export const minimapTicks = m => m?.ticks.filter(t => MINIMAP_TICKS.includes(t.frac)) ?? [];
 
-// handed (Phase BC): 'right' (default) or 'left', mirrors the impact point's left / right (BC_LEFTY:1 = left).
-export function createHolePlay(hole, { seed = 1, handed = TUNE.BC_LEFTY >= 0.5 ? 'left' : 'right' } = {}) {
+// player (TL3, core/player.js): who swings; play reads its handedness (Phase BC: 'right' or 'left', mirrors
+// the impact point's left / right). The game passes createPlayer() (where ?tune=BC_LEFTY:1 maps in);
+// left out = DEFAULT_PLAYER (right-handed). handed = a shorthand for tests that overrides player.handed.
+export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed = player.handed } = {}) {
   const terrain = makeTerrain(hole);
   const surfaces = makeSurfaceTable(hole);
   const bag = makeBag(hole.bag);
@@ -61,7 +64,7 @@ export function createHolePlay(hole, { seed = 1, handed = TUNE.BC_LEFTY >= 0.5 ?
   const p = {
     hole, terrain, surfaces, bag, PUTTER, tee, cup, wind, ball, lastPos, obstacles, pole,
     strokes: 0, penalties: 0, lie: 'tee', aim: 0, clubIdx: 0, puttMax: 10, isPutt: false, shotDir: v3(0, 0, -1),
-    impact: CENTRE, handed, // Phase BC: where the club hits the ball (core/shape.js), back to the centre every shot
+    player, impact: CENTRE, handed, // Phase BC: where the club hits the ball (core/shape.js), back to the centre every shot
     target: v3(), targetKind: 'cup', // S18: the default aim point for this shot and what it is ('cup' | 'chip' | 'tee' | 'green' | 'spot')
     next: null,      // what happens after the shot that just ended (see the top of this file), until proceed()
     finished: null,  // when the hole is over: { holed, pickedUp, strokes, penalties, par } (round.js records it)

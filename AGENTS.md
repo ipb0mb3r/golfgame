@@ -44,6 +44,8 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 | Check the menus (every path, pause, quit, play again) | `node tools/menu-check.mjs` (dev/QA only, needs Playwright) |
 | Check every hole against the phone budget | `node tools/perf-check.mjs` (reports, exit 0; `--strict` exits 1 over budget; `--hole mtn-07`, `--breakdown`, `--estimate` = the measured triangles next to the node --test estimate; dev/QA only, needs Playwright) |
 | Estimate every hole's triangles (plain Node) | `node tools/tri-estimate.mjs` (`--hole id`, `--parts`; `--write` refreshes `tests/fixtures/tri-estimate.json`, which keeps the fast `node --test` quick) |
+| Study every real hole with a good-not-perfect player | `node tools/hole-study.mjs` (plain Node; `--hole id`, `--seeds N`, `--json`, `--write` refreshes `tests/fixtures/hole-study.json`; run it before a course PR) |
+| The AI rivals' expected totals | `node tools/rival-study.mjs` (plain Node; Easy / Normal / Hard on meadows + mountain9) |
 | Time one aim step per hole (JS only) | `node tools/aim-cost.mjs` (plain Node; `--hole mtn-09`, repeatable) |
 | Check a biome set's readability | `node tools/biome-check.mjs [id]` (plain Node: ΔE / ΔL of every ART_STYLE §4.4 rule, per set) |
 
@@ -51,7 +53,7 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 - **The game:** `index.html` opens on the main menu (Solo, vs AI with 5 rivals, Practice, Settings, How to Play) and plays rounds of any length (never assume 9 holes). `hole2.html` only forwards old links to `index.html?hole=pl-02`.
 - **Layers** (DESIGN §9 has the full module map): rules in `src/core/` (pure, tested in Node); holes as data in one folder per course under `src/holes/` (built with the course kit `src/holes/kit/`), sets and test spots in `src/holes/`; biome sets as data in `src/biomes/`; Three.js and the page in `src/game/`.
 - **App and sessions:** `src/game/main.js` is the long-lived app; each hole is a disposable session (`src/game/session.js`). The hole flow is decided in core (`play.swing` / `play.next` / `play.proceed`).
-- **Courses:** prototype holes pl-01..03, Mountain 9 (`mtn-01..09`), Buttercup Meadows (`mdw-01..15` so far, 18 planned, meadow-day; one folder per course in `src/holes/`). Test sets `prototype3`, `test9`.
+- **Courses:** prototype holes pl-01..03, Mountain 9 (`mtn-01..09`), Buttercup Meadows (`mdw-01..18`, par 72, meadow-day; one folder per course in `src/holes/`). Test sets `prototype3`, `test9`.
 - **Looks:** every hole names a biome set (`biome: '<id>'`, DESIGN §8b); real sets in `src/biomes/index.js`, dev / test sets in `src/biomes/dev-index.js`. Ground material, see-through water, gradient trees, sky / backdrops, small and big props, fences, event props, cows, model pieces with fallbacks.
 - **Dev links** skip the menu: `?hole=`, `?scenario=`, `?set=`, `?ai=easy|normal|hard`, `?seed=`, `?tune=`, `?debug=1|perf`, `?quality=auto|0..3` (L4 graphics rung), `?biome=<id>` (e.g. `?hole=mtn-07&biome=test-big-props`; an unknown id is ignored with a notice).
 - **Assets:** every file under `assets/` is listed in `assets/CREDITS.md`.

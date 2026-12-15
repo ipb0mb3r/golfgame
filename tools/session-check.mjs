@@ -91,6 +91,44 @@ await page.waitForTimeout(2500);
 const st = await page.evaluate(() => [window.__golf.state, window.__golf.strokes]);
 if (st[0] !== 'aim' || st[1] !== 0) fail(`a timer from the old hole changed the new one (state ${st[0]}, strokes ${st[1]})`);
 
+// TL3: the session events. A shot on pl-01 emits swing → launch → … → rest; loading the next hole drops every
+// listener of the old one (count 0, and it hears nothing from the new hole's shot).
+{
+  const restOf = () => page.waitForFunction(() => { const g = window.__golf; if (g.canSkip) g.skip(); return g.state === 'aim' && window.__tl3.includes('rest'); }, null, { timeout: 20000 });
+  await page.evaluate(() => { window.__tl3 = []; window.__tl3Old = window.__golf.events; window.__tl3Old.on('*', n => window.__tl3.push(n)); window.__golf.testHit(0.3, 0); });
+  await restOf();
+  const names = await page.evaluate(() => window.__tl3.slice());
+  const want = ['swing', 'launch', 'land', 'rest'];
+  if (want.some(n => !names.includes(n)) || names[0] !== 'swing' || names[1] !== 'launch' || names.at(-1) !== 'rest') fail(`TL3: one shot's events ${names.join(' ')}`);
+  await page.evaluate(() => window.__golf.loadHole('pl-02')); await startHole();
+  const after = await page.evaluate(async () => {
+    const old = window.__tl3Old.count, fresh = window.__golf.events.count, heard = window.__tl3.length;
+    window.__golf.testHit(0.3, 0);
+    await new Promise(r => setTimeout(r, 1500));
+    return { old, fresh, grew: window.__tl3.length - heard };
+  });
+  if (after.old !== 0 || after.fresh !== 0 || after.grew !== 0) fail(`TL3: listeners leaked across holes ${JSON.stringify(after)}`);
+  console.log(`events: one shot = ${names.join(' ')}; after the next hole loads, old listeners ${after.old}, new hole's ${after.fresh}, heard from it ${after.grew}`);
+}
+// TL3: the contact hold (?tune=CONTACT_HOLD_MS:400): after the last click the state is 'contact' and the ball leaves
+// ~400 ms later ('swing' then 'launch'); testHit skips it
+{
+  await page.goto('http://golf.test/index.html?hole=pl-01&seed=7&tune=ANTIALIAS:0,DPR_CAP:1,CONTACT_HOLD_MS:400');
+  await startHole(); await frames(3);
+  const hold = await page.evaluate(async () => {
+    const g = window.__golf, t = {};
+    g.events.on('swing', p => { t.swing = performance.now(); t.holdMs = p.holdMs; });
+    g.events.on('launch', () => { t.launch = performance.now(); });
+    g.swing(); await new Promise(r => setTimeout(r, 300)); g.swing();
+    await new Promise(r => { const f = () => (g.meter.phase === 'accuracy' && g.meter.value < 0.3 ? r() : requestAnimationFrame(f)); f(); });
+    g.swing(); const state = g.state;
+    await new Promise(r => setTimeout(r, 700));
+    return { state, after: g.state, holdMs: t.holdMs, gap: t.launch - t.swing };
+  });
+  if (hold.state !== 'contact' || hold.holdMs !== 400 || !(hold.gap >= 380 && hold.gap < 650) || !['flight', 'roll', 'wait'].includes(hold.after)) fail(`TL3: contact hold ${JSON.stringify(hold)}`);
+  console.log(`contact hold: state ${hold.state} after the 3rd click, launch ${Math.round(hold.gap)} ms after the swing (hold 400), then ${hold.after}`);
+}
+
 // SG1: the slope grid (one geometry + one texture while it shows) is freed with the hole, and the toggle stays on
 // for the next hole. pl-02 with the grid on, three loads (no growth), then off: back to the level without it.
 {

@@ -1,7 +1,7 @@
 // HUD: scorecard panel, club box, swing meter, wind arrow, flash messages and the cards.
 import { M2Y, METER_MIN, MPS_TO_MPH, TIMING, HUD, TUNE, POWER_SECTIONS, UI_COLORS } from '../core/config.js';
 import { sweetHalfWidth, swingClicks } from '../core/swing.js';
-import { isAimingState } from '../core/states.js';
+import { isAimGuide } from '../core/states.js';
 import { minimapTicks } from '../core/play.js';
 import { dist2D, dirFromAim, rightFromAim, holeLength } from '../core/vec.js';
 import { flagColour, minimapColours, holeTreeLooks } from '../core/biome.js';
@@ -216,7 +216,7 @@ export function createHud(play) {
   // state = game state, power = locked power (for the white mark)
   // warnNow = the K4 warning the session already worked out this frame (X14: not worked out twice)
   function update(state, power, warnNow = null) {
-    const aiming = isAimingState(state);
+    const aiming = isAimGuide(state); // TL3: the contact hold still counts the coming stroke
     const club = bag[play.clubIdx];
     const putt = swingClicks(club) === 2;
     layoutBar(putt);
@@ -240,7 +240,7 @@ export function createHud(play) {
     $('hint').textContent = warn ? warnHint(warn) : (putt ? PUTT_HINTS : HINTS)[state] || '';
     $('hint').classList.toggle('warn', !!warn);
     const pm = $('powerMark');
-    if (state === 'runon' || state === 'accuracy' || state === 'flight' || state === 'roll') { pm.style.display = 'block'; pm.style.left = `${meterPct(power)}%`; }
+    if (state === 'runon' || state === 'accuracy' || state === 'contact' || state === 'flight' || state === 'roll') { pm.style.display = 'block'; pm.style.left = `${meterPct(power)}%`; }
     else pm.style.display = 'none';
     $('windTxt').textContent = `${(Math.hypot(wind.x, wind.y, wind.z) * MPS_TO_MPH).toFixed(0)} mph`;
   }
