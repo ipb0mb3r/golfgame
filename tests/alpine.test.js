@@ -53,3 +53,13 @@ test('alp-02: uphill along a side slope; the creek-side drive is dry but near tr
   assert.ok(sand, 'the line in from the high left crosses the front-left bunker');
   assert.equal(h.surfaceAt(58, -200), 'water');
 });
+
+test('alp-03: the creek crosses the hole diagonally; at the flag holds, short of it can find the water, the bail-out is dry', () => {
+  const h = HOLES['alp-03'];
+  assert.equal(h.surfaceAt(4, -110), 'water', 'the creek crosses the line from the tee');
+  assert.equal(shot(startAt(h), { at: h.cup, power: 'pin' }).surface, 'green');
+  assert.equal(shot(startAt(h), { at: h.cup, power: 'pin', pk: 0.95 }).ev, 'penalty', 'a little short of the flag rolls back into the creek');
+  const bail = shot(startAt(h), { at: { x: -20, z: -136 }, power: 'pin' });
+  assert.equal(bail.surface, 'fairway');
+  assert.notEqual(shot(startAt(h), { at: { x: -8, z: -166 }, power: 'pin', pk: 0.85 }).ev, 'penalty', 'short on the left side stays dry');
+});

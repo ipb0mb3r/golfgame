@@ -28,4 +28,16 @@ export default {
     hole: 'alp-02', ball: { x: 3, z: -350 }, strokes: 2, seed: 3203, wind: { x: 0, z: 0 }, lie: 'green',
     name: 'Edelweiss 2: up the tilted green', text: 'From the front-right lobe, uphill and across the slope to the cup on the high back-left lobe.',
   },
+  'alp3-at-the-flag': {
+    hole: 'alp-03', ball: { x: 0, z: 0 }, aimAt: { x: 12, z: -153 }, strokes: 0, seed: 3301, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Edelweiss 3: over the creek at the flag', text: 'Straight at the flag on the front right: carry the creek and the bank. Short rolls back down toward the water.',
+  },
+  'alp3-bail-out': {
+    hole: 'alp-03', ball: { x: -22, z: -140 }, strokes: 1, seed: 3302, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 3: from the bail-out', text: 'Played safe to the fairway short left: a chip across the green to the flag on the front right.',
+  },
+  'alp3-bunker': {
+    hole: 'alp-03', ball: { x: -16, z: -184 }, strokes: 1, seed: 3303, lie: 'sand',
+    name: 'Edelweiss 3: the bunker behind', text: 'Too long on the safe side: out of the long bunker behind the green, across it to the flag on the far side.',
+  },
 };

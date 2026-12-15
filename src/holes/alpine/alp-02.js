@@ -57,7 +57,7 @@ export default makeAlpHole({
     ],
   },
   intro: alpIntro({
-    par: 4, prev: 'alp-01',
+    par: 4, prev: 'alp-01', next: 'alp-03',
     tagline: 'Uphill along a slope. Everything runs right, toward the creek.',
     steps: [
       'The hole climbs to a raised green, and the ground falls from left to right all the way.',
