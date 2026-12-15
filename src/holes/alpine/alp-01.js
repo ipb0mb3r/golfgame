@@ -57,7 +57,8 @@ export default makeAlpHole({
   // the big spruce on the inside corner: the brave line goes past it, a hook goes behind it
   obstacles: [pine(-40, -262, 1.4)],
   scenery: {
-    eventProps: [TEE_DRESS.bench],
+    // the course's first tee (owner, L26): feather flags either side of the box and behind it, and the bench
+    eventProps: [TEE_DRESS.flagL, TEE_DRESS.flagR, TEE_DRESS.flagBack, TEE_DRESS.flagBackL, TEE_DRESS.bench],
     bigProps: [
       { id: 'chalet', x: -45, z: -478, turn: 0, scale: 1 },          // behind the green: the aim point from the tee
       { id: 'chaletTall', x: 104, z: -320, turn: -1.57, scale: 1 },  // on the right hillside, facing the hole

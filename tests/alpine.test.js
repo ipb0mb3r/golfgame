@@ -33,3 +33,9 @@ test('alp-01: a big drop from the tee; the creek-side Driver reaches the bend, s
   assert.equal(h.surfaceAt(-55, -150), 'water');
   assert.equal(h.surfaceAt(-86, -372), 'water');
 });
+
+test('L26: the course\'s first tee gets feather flags (owner, 2026-12-15), beside or behind the tee, never ahead of it', () => {
+  const h = ALPINE.holes[0], flags = h.scenery.eventProps.filter(p => p.id === 'featherFlag');
+  assert.ok(flags.length >= 3, `${h.id}: ${flags.length} flags at the tee`);
+  for (const f of flags) assert.ok(Math.hypot(f.x - h.tee.x, f.z - h.tee.z) < 15 && f.z > h.tee.z - 5, `${h.id}: a flag at (${f.x}, ${f.z})`);
+});
