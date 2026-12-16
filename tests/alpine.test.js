@@ -79,15 +79,18 @@ test('alp-04: the creek crosses at the lay-up zone; the default lays up short of
   assert.equal(h.surfaceAt(-12, -508), 'water', 'the glacier pond on the green\'s left');
 });
 
-test('alp-05: a dogleg right up a hill; over the corner leaves a wedge, short of it is deep rough, the default lays back', () => {
+test('alp-05: a dogleg right up a hill; the corner cut is a narrow window (owner), short of it is sand or deep rough', () => {
   const h = HOLES['alp-05'];
   assert.ok(h.heightAt(90, -305) - h.heightAt(0, 0) > 8, 'the green is on a hilltop');
   const safe = shot(startAt(h));
   assert.equal(safe.surface, 'fairway');
-  const brave = shot(startAt(h), { at: { x: 66, z: -235 }, club: 'driver', power: 1 });
+  const brave = shot(startAt(h), { at: { x: 48, z: -240 }, club: 'driver', power: 1 });
   assert.equal(brave.surface, 'fairway');
-  assert.ok(brave.toCup < 90 && safe.toCup > 130, `brave ${brave.toCup.toFixed(0)} m, safe ${safe.toCup.toFixed(0)} m`);
-  const short = shot(startAt(h), { at: { x: 66, z: -235 }, club: 'driver', power: 0.8 });
-  assert.equal(short.surface, 'deepRough', 'a brave drive that comes up short is in the deep rough');
-  assert.equal(shot(startAt(h), { at: { x: 0, z: -260 }, club: 'driver', power: 1 }).ev !== 'penalty', true);
+  assert.ok(brave.toCup < 105 && safe.toCup > 130, `brave ${brave.toCup.toFixed(0)} m, safe ${safe.toCup.toFixed(0)} m`);
+  // possible, not easy (owner, 2026-12-16): a little less, or a little right, misses the fairway
+  assert.notEqual(shot(startAt(h), { at: { x: 48, z: -240 }, club: 'driver', power: 0.95 }).surface, 'fairway');
+  assert.notEqual(shot(startAt(h), { at: { x: 62, z: -240 }, club: 'driver', power: 1 }).surface, 'fairway');
+  assert.equal(shot(startAt(h), { at: { x: 48, z: -240 }, club: 'driver', power: 0.8 }).surface, 'deepRough');
+  assert.notEqual(shot(startAt(h), { at: { x: 0, z: -260 }, club: 'driver', power: 1 }).ev, 'penalty');
+  for (const [x, z] of [[62, -146], [32, -94], [108, -268]]) assert.equal(h.surfaceAt(x, z), 'rock', `a rock at (${x}, ${z})`);
 });
