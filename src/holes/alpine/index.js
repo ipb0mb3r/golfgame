@@ -5,7 +5,8 @@
 import alp01 from './alp-01.js';
 import alp02 from './alp-02.js';
 import alp03 from './alp-03.js';
+import alp04 from './alp-04.js';
 import scenarios from './scenarios.js';
 
 // dir = this folder's name under src/holes/ (the sketch tool opens a hole's file from it); scenarios = its test spots
-export default { id: 'alpine', name: 'Edelweiss Peaks', dir: 'alpine', holes: [alp01, alp02, alp03], scenarios };
+export default { id: 'alpine', name: 'Edelweiss Peaks', dir: 'alpine', holes: [alp01, alp02, alp03, alp04], scenarios };
