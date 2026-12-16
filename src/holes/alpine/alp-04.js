@@ -1,0 +1,78 @@
+// Edelweiss Peaks, hole 4 "Talboden" (the valley floor): par 5, about 525 m, down a long valley. Difficulty 2.
+// Plan (docs/COURSE_PLAN_ALPINE.md): the course's first par 5. It runs gently down the valley floor between two
+// chalet-dotted slopes. The creek crosses the whole hole on a diagonal at the lay-up zone, then a second fairway runs
+// on to a green with a small glacier pond on its left.
+// Safe (the default): drive, lay up short of the creek (the lay-up point), then a mid-iron over it to the green.
+// Brave: a big drive, then a full wood over the creek to reach the green in two; the pond guards its left.
+// — Agent: course-designer
+import { ss } from '../../core/terrain.js';
+import { makeAlpHole, alpIntro, pine, TEE_DRESS } from './course.js';
+
+const TEE = { x: 0, z: 0 };
+const CUP = { x: 33, z: -527 }; // in the middle of the green's back-right lobe (L18), away from the pond
+
+export default makeAlpHole({
+  id: 'alp-04', number: 4, name: 'Edelweiss Peaks · 4', par: 5, difficulty: 2,
+  tee: TEE, cup: CUP,
+  aimTarget: { x: 4, z: -262 }, // the drive: the middle of the first fairway's landing zone
+  layups: [{ x: 2, z: -342 }], // short of the creek, a clear line to the green beyond it
+  teePad: { h: 0.6, r: 4.5 },
+  // the valley floor falls gently all the way (about 9 m; BC4 shaped-landing check); soft rolls across it
+  base: (x, z) => -9 * ss(0, 520, -z) + 0.5 * Math.sin(x / 23 + 0.6) * Math.cos(z / 39) + 0.35 * Math.sin(z / 33 + x / 51),
+  hills: [
+    { x: -110, z: -200, r: 60, h: 14 },  // the valley's left slope, beyond OB (a chalet)
+    { x: 120, z: -470, r: 60, h: 14 },   // the right slope, beyond OB (a chalet)
+    { x: 30, z: -590, r: 40, h: 6 },     // the bank behind the green
+    { x: -38, z: -170, r: 24, h: 1.8 },  // mounds in the left rough
+  ],
+  // the clearing: the valley floor, wide at the creek; deep rough at its edge
+  land: { pts: [[-16, 18], [16, 18], [34, -40], [48, -120], [56, -220], [62, -320], [76, -400], [80, -470], [66, -540], [32, -566], [-14, -560], [-42, -532], [-52, -470], [-62, -400], [-64, -330], [-56, -230], [-46, -130], [-34, -50], [-22, -10]], deepBand: { w: 7.5, wob: 0.75, seed: 41 } },
+  fairwayShapes: [
+    // the first fairway: down the valley to the lay-up zone, ending well short of the creek
+    { pts: [[-6, -40], [6, -40], [16, -120], [29, -220], [31, -290], [22, -345], [0, -360], [-24, -342], [-30, -280], [-26, -200], [-16, -120]] },
+    // beyond the creek: a second fairway leaning right, into the green's open front
+    { pts: [[-6, -428], [20, -418], [42, -440], [46, -480], [36, -506], [20, -504], [8, -484], [-4, -456]] },
+  ],
+  // a big bean, front left (by the pond) to back right (the cup); gently tilted toward the pond
+  green: { cx: 26, cz: -522, rx: 13, rz: 10, rot: 0.5, wob: 0.07, seed: 42, blend: 0.5, lobes: [{ cx: 19, cz: -516, rx: 7.5, rz: 7 }, { cx: 33, cz: -527, rx: 8, rz: 7.5 }], raise: 0.5,
+    contour: (x, z) => 0.011 * (x - 26) - 0.006 * (z + 522) },
+  bunkers: [
+    // right of the drive zone: a long drive pushed right runs in
+    { cx: 36, cz: -262, rx: 6.5, rz: 11, rot: -0.1, wob: 0.1, seed: 43, depth: 1.4 },
+    // right of the second fairway, short of the green: a lay-up or a long second pushed right
+    { cx: 52, cz: -488, rx: 6, rz: 9, rot: 0.3, wob: 0.1, seed: 44, depth: 1.5 },
+    // the feature bunker: a big bowl wrapping the back right of the green
+    { cx: 48, cz: -534, rx: 6.5, rz: 11, rot: 0.5, wob: 0.1, seed: 45, depth: 1.6, blend: 0.5, lobes: [{ cx: 38, cz: -546, rx: 8, rz: 5 }] },
+  ],
+  // the creek: across the whole valley on a diagonal, from high on the left to low on the right
+  creek: { pts: [{ x: -100, z: -318, w: 2.4 }, { x: -50, z: -352, w: 2.6 }, { x: 0, z: -392, w: 2.8 }, { x: 46, z: -420, w: 3.0 }, { x: 100, z: -452, w: 3.2 }],
+    depth: 1.1, bank: 6, lip: 'rock', lipW: 2.2, meander: { amp: 2.5, len: 70, wvar: 0.2, seed: 46 } },
+  // the glacier pond on the green's left
+  ponds: [{ cx: -12, cz: -508, rx: 13, rz: 10, rot: 0.3, wob: 0.1, seed: 47, depth: 1.8, lip: 'rock', lipW: 2.5, blend: 0.6, lobes: [{ cx: -4, cz: -524, rx: 7, rz: 7 }] }],
+  deepRoughs: [
+    { cx: -48, cz: -250, rx: 8, rz: 40, rot: 0.05, wob: 0.08, seed: 48 },  // the left rough, under the trees
+    { cx: 64, cz: -350, rx: 9, rz: 26, rot: 0.1, wob: 0.08, seed: 49 },    // right of the lay-up zone
+  ],
+  ob: { x0: -68, x1: 84, z0: -570, z1: 22 },
+  forest: { size: [1.0, 1.6], seed: 141, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
+  // a lone pine by the creek on the right of the crossing: a long second shot pushed right meets it
+  obstacles: [pine(58, -408, 1.3)],
+  scenery: {
+    eventProps: [TEE_DRESS.bench],
+    bigProps: [
+      { id: 'chalet', x: -112, z: -196, turn: 1.57, scale: 1 },     // the left slope, facing the valley
+      { id: 'chaletTall', x: 124, z: -478, turn: -1.57, scale: 1 }, // the right slope, by the green
+    ],
+  },
+  intro: alpIntro({
+    par: 5, prev: 'alp-03', next: 'alp-05',
+    tagline: 'The first par 5: down the valley, over the creek.',
+    steps: [
+      'The hole runs gently down the valley floor. The creek crosses it on a diagonal at the lay-up zone.',
+      '<b>Safe:</b> drive, lay up short of the creek, then a mid-iron over it.',
+      '<b>Brave:</b> a big drive and a full wood over the creek reach the green in two.',
+      "A small glacier pond guards the green's left. The flag is on the right, away from it.",
+    ],
+    blurb: 'Edelweiss Peaks, hole 4: a par 5 down an alpine valley.',
+  }),
+});

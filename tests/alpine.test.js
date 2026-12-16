@@ -63,3 +63,18 @@ test('alp-03: the creek crosses the hole diagonally; at the flag holds, short of
   assert.equal(bail.surface, 'fairway');
   assert.notEqual(shot(startAt(h), { at: { x: -8, z: -166 }, power: 'pin', pk: 0.85 }).ev, 'penalty', 'short on the left side stays dry');
 });
+
+test('alp-04: the creek crosses at the lay-up zone; the default lays up short of it; a big drive and a 3 Wood reach in two', () => {
+  const h = HOLES['alp-04'];
+  assert.equal(h.surfaceAt(0, -392), 'water', 'the creek crosses the valley');
+  const p = startAt(h);
+  shot(p);
+  const lay = shot(p);
+  assert.equal(lay.surface, 'fairway');
+  assert.ok(lay.z > -380, `the default second shot lays up short of the creek (z ${lay.z.toFixed(0)})`);
+  const q = startAt(h);
+  assert.equal(shot(q, { at: { x: 4, z: -300 }, club: 'driver', power: 1 }).surface, 'fairway');
+  const two = shot(q, { at: h.cup, club: '3w', power: 1 });
+  assert.ok(two.ev !== 'penalty' && two.toCup < 40, `the second reaches the green's front: ${two.surface}, ${two.toCup.toFixed(0)} m`);
+  assert.equal(h.surfaceAt(-12, -508), 'water', 'the glacier pond on the green\'s left');
+});

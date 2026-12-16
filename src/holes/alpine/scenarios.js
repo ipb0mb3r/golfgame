@@ -40,4 +40,16 @@ export default {
     hole: 'alp-03', ball: { x: -16, z: -184 }, strokes: 1, seed: 3303, lie: 'sand',
     name: 'Edelweiss 3: the bunker behind', text: 'Too long on the safe side: out of the long bunker behind the green, across it to the flag on the far side.',
   },
+  'alp4-go-for-it': {
+    hole: 'alp-04', ball: { x: 4, z: -275 }, aimAt: { x: 33, z: -527 }, strokes: 1, seed: 3401, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 4: go for it in two', text: 'After a big drive: a full 3 Wood over the creek runs up to the green. Pull it and the glacier pond waits on the left.',
+  },
+  'alp4-layup-approach': {
+    hole: 'alp-04', ball: { x: 2, z: -342 }, strokes: 2, seed: 3402, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 4: over the creek from the lay-up', text: 'Laid up short of the creek: a mid-iron over it to the flag on the green\'s back right, the pond on the left.',
+  },
+  'alp4-bunker': {
+    hole: 'alp-04', ball: { x: 46, z: -536 }, strokes: 2, seed: 3403, lie: 'sand',
+    name: 'Edelweiss 4: the bunker behind', text: 'In the big bowl wrapping the back right of the green: a short splash to the flag, toward the pond.',
+  },
 };
