@@ -1,0 +1,9 @@
+// Edelweiss Peaks (Alpine, alpine-day): docs/COURSE_PLAN_ALPINE.md. Holes are added as they are built.
+// The course's index (L3): its menu entry and its holes in playing order. Adding a hole = a file in this folder and
+// one line here (src/holes/sets.js imports courses only). TL4: the course's test spots (?scenario=) are in
+// scenarios.js here, its par / length / difficulty plan in plan.js (read by the tests only).
+import alp01 from './alp-01.js';
+import scenarios from './scenarios.js';
+
+// dir = this folder's name under src/holes/ (the sketch tool opens a hole's file from it); scenarios = its test spots
+export default { id: 'alpine', name: 'Edelweiss Peaks', dir: 'alpine', holes: [alp01], scenarios };

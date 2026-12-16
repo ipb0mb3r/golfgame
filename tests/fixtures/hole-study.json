@@ -1,6 +1,22 @@
 {
+ "alp-01": {
+  "key": "8f5184f73755cb2f:1f904cf4d1337f44",
+  "result": {
+   "id": "alp-01",
+   "par": 4,
+   "difficulty": 2,
+   "seeds": 24,
+   "avg": 3.8333333333333335,
+   "vsPar": -0.16666666666666652,
+   "birdieRate": 0.16666666666666666,
+   "parRate": 1,
+   "penalties": 0,
+   "pickups": 0,
+   "suggested": 2
+  }
+ },
  "mdw-01": {
-  "key": "ad534991bed76ed7:16be6efd1b92519f",
+  "key": "8f5184f73755cb2f:16be6efd1b92519f",
   "result": {
    "id": "mdw-01",
    "par": 4,
@@ -16,7 +32,7 @@
   }
  },
  "mdw-02": {
-  "key": "ad534991bed76ed7:5dc4e666f5e4cbbf",
+  "key": "8f5184f73755cb2f:5dc4e666f5e4cbbf",
   "result": {
    "id": "mdw-02",
    "par": 4,
@@ -32,7 +48,7 @@
   }
  },
  "mdw-03": {
-  "key": "ad534991bed76ed7:af245145f099be23",
+  "key": "8f5184f73755cb2f:af245145f099be23",
   "result": {
    "id": "mdw-03",
    "par": 3,
@@ -48,7 +64,7 @@
   }
  },
  "mdw-04": {
-  "key": "ad534991bed76ed7:b2ff93f3c7d782ac",
+  "key": "8f5184f73755cb2f:57b7ba91bd1cdde2",
   "result": {
    "id": "mdw-04",
    "par": 5,
@@ -64,7 +80,7 @@
   }
  },
  "mdw-05": {
-  "key": "ad534991bed76ed7:6de364432b2bc125",
+  "key": "8f5184f73755cb2f:6de364432b2bc125",
   "result": {
    "id": "mdw-05",
    "par": 4,
@@ -80,7 +96,7 @@
   }
  },
  "mdw-06": {
-  "key": "ad534991bed76ed7:87a089c34316495d",
+  "key": "8f5184f73755cb2f:87a089c34316495d",
   "result": {
    "id": "mdw-06",
    "par": 3,
@@ -96,7 +112,7 @@
   }
  },
  "mdw-07": {
-  "key": "ad534991bed76ed7:adf5a9e854bd9221",
+  "key": "8f5184f73755cb2f:adf5a9e854bd9221",
   "result": {
    "id": "mdw-07",
    "par": 4,
@@ -112,7 +128,7 @@
   }
  },
  "mdw-08": {
-  "key": "ad534991bed76ed7:33a5815dac2ed85e",
+  "key": "8f5184f73755cb2f:33a5815dac2ed85e",
   "result": {
    "id": "mdw-08",
    "par": 4,
@@ -128,7 +144,7 @@
   }
  },
  "mdw-09": {
-  "key": "ad534991bed76ed7:211a3b376cf8a940",
+  "key": "8f5184f73755cb2f:211a3b376cf8a940",
   "result": {
    "id": "mdw-09",
    "par": 5,
@@ -144,7 +160,7 @@
   }
  },
  "mdw-10": {
-  "key": "ad534991bed76ed7:0fea5091ee17ed6f",
+  "key": "8f5184f73755cb2f:0fea5091ee17ed6f",
   "result": {
    "id": "mdw-10",
    "par": 4,
@@ -160,7 +176,7 @@
   }
  },
  "mdw-11": {
-  "key": "ad534991bed76ed7:dde20d924e3eae5d",
+  "key": "8f5184f73755cb2f:dde20d924e3eae5d",
   "result": {
    "id": "mdw-11",
    "par": 3,
@@ -176,7 +192,7 @@
   }
  },
  "mdw-12": {
-  "key": "ad534991bed76ed7:309c8647d6d7acfc",
+  "key": "8f5184f73755cb2f:309c8647d6d7acfc",
   "result": {
    "id": "mdw-12",
    "par": 5,
@@ -192,7 +208,7 @@
   }
  },
  "mdw-13": {
-  "key": "ad534991bed76ed7:0b09e740aea6836c",
+  "key": "8f5184f73755cb2f:0b09e740aea6836c",
   "result": {
    "id": "mdw-13",
    "par": 4,
@@ -208,7 +224,7 @@
   }
  },
  "mdw-14": {
-  "key": "ad534991bed76ed7:f4ccca224c57b270",
+  "key": "8f5184f73755cb2f:f4ccca224c57b270",
   "result": {
    "id": "mdw-14",
    "par": 4,
@@ -224,7 +240,7 @@
   }
  },
  "mdw-15": {
-  "key": "ad534991bed76ed7:d293bd9e3ad79a5e",
+  "key": "8f5184f73755cb2f:d293bd9e3ad79a5e",
   "result": {
    "id": "mdw-15",
    "par": 3,
@@ -240,7 +256,7 @@
   }
  },
  "mdw-16": {
-  "key": "ad534991bed76ed7:24150efde2990dff",
+  "key": "8f5184f73755cb2f:24150efde2990dff",
   "result": {
    "id": "mdw-16",
    "par": 5,
@@ -256,7 +272,7 @@
   }
  },
  "mdw-17": {
-  "key": "ad534991bed76ed7:bf1388e73b31509c",
+  "key": "8f5184f73755cb2f:bf1388e73b31509c",
   "result": {
    "id": "mdw-17",
    "par": 4,
@@ -272,7 +288,7 @@
   }
  },
  "mdw-18": {
-  "key": "ad534991bed76ed7:f52a3f7e4420b000",
+  "key": "8f5184f73755cb2f:f52a3f7e4420b000",
   "result": {
    "id": "mdw-18",
    "par": 4,
@@ -288,7 +304,7 @@
   }
  },
  "mtn-01": {
-  "key": "ad534991bed76ed7:8626be9d9901a2d6",
+  "key": "8f5184f73755cb2f:8626be9d9901a2d6",
   "result": {
    "id": "mtn-01",
    "par": 4,
@@ -304,7 +320,7 @@
   }
  },
  "mtn-02": {
-  "key": "ad534991bed76ed7:9cd1f5c301cd7710",
+  "key": "8f5184f73755cb2f:9cd1f5c301cd7710",
   "result": {
    "id": "mtn-02",
    "par": 4,
@@ -320,7 +336,7 @@
   }
  },
  "mtn-03": {
-  "key": "ad534991bed76ed7:8ebc0e9d0c00abcc",
+  "key": "8f5184f73755cb2f:8ebc0e9d0c00abcc",
   "result": {
    "id": "mtn-03",
    "par": 3,
@@ -336,7 +352,7 @@
   }
  },
  "mtn-04": {
-  "key": "ad534991bed76ed7:8f5256d2e14a3ed3",
+  "key": "8f5184f73755cb2f:8f5256d2e14a3ed3",
   "result": {
    "id": "mtn-04",
    "par": 5,
@@ -352,7 +368,7 @@
   }
  },
  "mtn-05": {
-  "key": "ad534991bed76ed7:cf57090e05ed3a59",
+  "key": "8f5184f73755cb2f:cf57090e05ed3a59",
   "result": {
    "id": "mtn-05",
    "par": 4,
@@ -368,7 +384,7 @@
   }
  },
  "mtn-06": {
-  "key": "ad534991bed76ed7:6b3a8d9aa671f362",
+  "key": "8f5184f73755cb2f:6b3a8d9aa671f362",
   "result": {
    "id": "mtn-06",
    "par": 3,
@@ -384,7 +400,7 @@
   }
  },
  "mtn-07": {
-  "key": "ad534991bed76ed7:fae3fd6b28fc466e",
+  "key": "8f5184f73755cb2f:fae3fd6b28fc466e",
   "result": {
    "id": "mtn-07",
    "par": 4,
@@ -400,7 +416,7 @@
   }
  },
  "mtn-08": {
-  "key": "ad534991bed76ed7:8e0615e983587a44",
+  "key": "8f5184f73755cb2f:8e0615e983587a44",
   "result": {
    "id": "mtn-08",
    "par": 4,
@@ -416,7 +432,7 @@
   }
  },
  "mtn-09": {
-  "key": "ad534991bed76ed7:22f3db69a665e740",
+  "key": "8f5184f73755cb2f:22f3db69a665e740",
   "result": {
    "id": "mtn-09",
    "par": 5,
