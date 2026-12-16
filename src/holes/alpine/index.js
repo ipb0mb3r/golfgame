@@ -3,7 +3,8 @@
 // one line here (src/holes/sets.js imports courses only). TL4: the course's test spots (?scenario=) are in
 // scenarios.js here, its par / length / difficulty plan in plan.js (read by the tests only).
 import alp01 from './alp-01.js';
+import alp02 from './alp-02.js';
 import scenarios from './scenarios.js';
 
 // dir = this folder's name under src/holes/ (the sketch tool opens a hole's file from it); scenarios = its test spots
-export default { id: 'alpine', name: 'Edelweiss Peaks', dir: 'alpine', holes: [alp01], scenarios };
+export default { id: 'alpine', name: 'Edelweiss Peaks', dir: 'alpine', holes: [alp01, alp02], scenarios };

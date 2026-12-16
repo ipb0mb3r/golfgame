@@ -39,3 +39,17 @@ test('L26: the course\'s first tee gets feather flags (owner, 2026-12-15), besid
   assert.ok(flags.length >= 3, `${h.id}: ${flags.length} flags at the tee`);
   for (const f of flags) assert.ok(Math.hypot(f.x - h.tee.x, f.z - h.tee.z) < 15 && f.z > h.tee.z - 5, `${h.id}: a flag at (${f.x}, ${f.z})`);
 });
+
+test('alp-02: uphill along a side slope; the creek-side drive is dry but near trouble; the safe side approaches over the bunker', () => {
+  const h = HOLES['alp-02'];
+  assert.ok(h.heightAt(-8, -356) - h.heightAt(0, 0) > 12, 'the green sits well above the tee');
+  assert.ok(h.heightAt(-25, -200) - h.heightAt(25, -200) > 2, 'the ground falls from left to right');
+  const brave = shot(startAt(h), { at: { x: 22, z: -250 }, club: 'driver', power: 1 });
+  assert.equal(brave.surface, 'fairway');
+  assert.notEqual(shot(startAt(h), { at: { x: 55, z: -230 }, club: 'driver', power: 1 }).ev, 'penalty', 'a push toward the creek stays in the rough');
+  // the bunker sits on the line from the safe left side into the back-left cup
+  let sand = false;
+  for (let t = 0; t <= 1; t += 0.02) if (h.surfaceAt(-10, -216 + (-361 + 216) * t) === 'sand') sand = true;
+  assert.ok(sand, 'the line in from the high left crosses the front-left bunker');
+  assert.equal(h.surfaceAt(58, -200), 'water');
+});
