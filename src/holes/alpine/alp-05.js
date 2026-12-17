@@ -29,7 +29,7 @@ export default makeAlpHole({
   // the clearing: out straight, then round the corner and up to the hilltop; deep rough at its edge
   land: { pts: [[-14, 16], [14, 16], [22, -40], [40, -90], [70, -130], [108, -186], [124, -256], [120, -326], [94, -350], [58, -342], [30, -302], [-6, -292], [-30, -262], [-34, -180], [-28, -100], [-22, -30]], deepBand: { w: 7.5, wob: 0.75, seed: 51 } },
   // one fairway: out straight to the corner, then it turns right and climbs to the green's front left
-  fairwayShapes: [{ pts: [[-6, -40], [6, -40], [11, -100], [15, -160], [22, -198], [40, -216], [60, -230], [78, -246], [88, -270], [80, -290], [66, -280], [54, -262], [36, -254], [10, -246], [-12, -232], [-18, -176], [-14, -100]] }],
+  fairwayShapes: [{ pts: [[-6, -40], [6, -40], [11, -100], [15, -160], [22, -198], [37.5, -218.5], [60, -232], [78, -246], [88, -270], [79, -286.5], [66, -280], [54, -262], [36, -254], [10, -246], [-12, -232], [-18, -176], [-14, -100]] }],
   // a big bean on the hilltop, front left to back right; gently tilted toward the front (down the hill)
   green: { cx: 90, cz: -305, rx: 14, rz: 11, rot: -0.6, wob: 0.07, seed: 52, blend: 0.5, lobes: [{ cx: 83, cz: -298, rx: 8.5, rz: 8 }, { cx: 96, cz: -311, rx: 9, rz: 8.5 }], raise: 0.6,
     contour: (x, z) => -0.009 * (z + 305) + 0.004 * (x - 90) },
