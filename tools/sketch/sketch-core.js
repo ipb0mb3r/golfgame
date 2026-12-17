@@ -87,11 +87,14 @@ export function blobOutline(b, n = 72) {
   }
   return out;
 }
-// A rock outcrop's edge as the game makes it: the kit's rocks are plain ellipses read with ell() (src/core/terrain.js),
-// which has no turn, so a rock's `rot` does not change the ground today; the outline is drawn the same way.
+// A rock outcrop's edge as the game makes it: the ellipse the kit reads with rockEll() (src/holes/kit/geom.js), turned
+// by its rot (radians) the way a bunker turns: rx runs along (cos rot, sin rot)
 export function rockOutline(b, n = 72) {
-  const out = [];
-  for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI; out.push([b.cx + b.rx * Math.cos(a), b.cz + b.rz * Math.sin(a)]); }
+  const c = Math.cos(b.rot ?? 0), s = Math.sin(b.rot ?? 0), out = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 2 * Math.PI, u = b.rx * Math.cos(a), v = b.rz * Math.sin(a);
+    out.push([b.cx + u * c - v * s, b.cz + u * s + v * c]);
+  }
   return out;
 }
 // A few editable points on a blob's edge (a loaded blob becomes an outline once it is edited)

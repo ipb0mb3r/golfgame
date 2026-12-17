@@ -7,7 +7,7 @@
 //   lazy.js    lazyHole (heavy fields built on first read)
 // tools/sketch imports its helpers from here; tests/sketch.test.js fails when one goes missing.
 export { polyDist, smin, blobR, blobBeyond, smoothLine, meander, smoothClosed, outlineGap, polyLen, isBlobGreen, grownBlob, greenBox } from './geom.js';
-export { blobBox, ellBox, lineBox, outsideBox, EVERYWHERE } from './geom.js';
+export { blobBox, ellBox, rockEll, rockBox, lineBox, outsideBox, EVERYWHERE } from './geom.js';
 export { pine, oak, boulder } from './pieces.js';
 export { DEEP_ROUGH_W, courseTerrain } from './terrain.js';
 export { makeCourseHole, COURSE_HEAVY } from './build.js';

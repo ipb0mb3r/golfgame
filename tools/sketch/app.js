@@ -595,10 +595,9 @@ function side() {
     add(`<b>${KINDS[s.kind].label}</b><br>${s.pts.length} points${sel.pt != null ? ` (point ${sel.pt + 1}: ${s.pts[sel.pt].join(', ')})` : ''}` +
       (KINDS[s.kind].closed ? `<br>Area ${Math.round(shapeArea(s)).toLocaleString()} m²` : `<br>Length ${Math.round(polyLength(s.pts))} m`) +
       (s.blob ? '<br><i>The hole\'s exact blob; moving a point turns it into an outline.</i>' : '') +
-      (s.from === 'strip' ? '<br><i>Approximate outline of a centre line in the hole file.</i>' : '') +
-      (s.kind === 'rock' && s.blob?.rot ? '<br><i>Its turn (rot) is kept in the file, but the game draws rock outcrops unturned, as here.</i>' : ''));
+      (s.from === 'strip' ? '<br><i>Approximate outline of a centre line in the hole file.</i>' : ''));
     if (s.kind === 'fence') el.append(field('Fence piece', s.id, v => { s.id = v; }, 'text'));
-    if (s.kind === 'rock') el.append(field('Height h (m, how far it rises)', s.h ?? ROCK_DEFAULT_H, v => { s.h = v ?? ROCK_DEFAULT_H; if (s.blob) s.blob.h = s.h; }));
+    if (s.kind === 'rock') el.append(field('Height h (m, how far it rises; 0 = a flat patch of rock)', s.h ?? ROCK_DEFAULT_H, v => { s.h = v ?? ROCK_DEFAULT_H; if (s.blob) s.blob.h = s.h; }));
   } else if (sel.type === 'marker') {
     const m = sk.markers[sel.i], R = ROLES[m.role], info = markerInfo(m, biomeId);
     add(`<b>${R.label}</b> at ${m.x}, ${m.z}<br>Drawn at its real footprint: radius <b>${info.radius.toFixed(1)} m</b> (${(info.radius * 2).toFixed(0)} m across)` +

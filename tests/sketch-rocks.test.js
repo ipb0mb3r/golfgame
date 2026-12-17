@@ -7,6 +7,8 @@ import {
   KINDS, ROCK_DEFAULT_H, FORMAT,
 } from '../tools/sketch/sketch-core.js';
 import { ell } from '../src/core/terrain.js';
+import { rockEll, rockBox, ellBox, outsideBox, blobR } from '../src/holes/kit/index.js';
+import { makeMtnHole } from '../src/holes/mountain/course.js';
 
 // The three outcrops of Edelweiss Peaks hole 5 (src/holes/alpine/alp-05.js, branch course/alp-05), as the hole file has them
 const ALP05_ROCKS = [
@@ -46,9 +48,9 @@ test('alp-05: export lists the rocks, import → export is exact, the blob is th
   assert.deepEqual(back.map(r => r.h), [1.6, 1.2, 1.4]);
 });
 
-test('a rock is drawn where the game makes rock: on the ellipse the kit reads with ell() (no turn)', () => {
+test('a rock is drawn where the game makes rock: on the turned ellipse the kit reads with rockEll()', () => {
   for (const b of ALP05_ROCKS) {
-    for (const [x, z] of rounded({ kind: 'rock', pts: [], blob: b })) assert.ok(Math.abs(ell(x, z, b) - 1) < 1e-9);
+    for (const [x, z] of rounded({ kind: 'rock', pts: [], blob: b })) assert.ok(Math.abs(rockEll(x, z, b) - 1) < 1e-9);
     for (const [x, z] of rockOutline(b, 8)) {
       const lie = lieAt({ ...newSketch(), shapes: [{ kind: 'rock', pts: rockOutline(b, 12), blob: b }] }, b.cx + (x - b.cx) * 0.9, b.cz + (z - b.cz) * 0.9);
       assert.equal(lie, 'rock', 'inside a rock the reach tool reads a rock lie');
@@ -98,4 +100,49 @@ test('a file\'s rock height is checked: a bad h falls back to the default with a
   const b = readSketchFile({ ...base, rocks: [{ pts, blob: { cx: 1, cz: 1, rx: 2, rz: 2, h: 0.8 } }] }).sketch.shapes[0];
   assert.deepEqual([b.h, b.blob.h], [0.8, 0.8]);
   assert.equal(fromFile(base).shapes.filter(s => s.kind === 'rock').length, 0);
+});
+
+// ---- the game: rocks turn by their rot, for the raised ground and the rock surface ----
+const rockHole = rocks => makeMtnHole({
+  id: 'x-rock', number: 1, name: 'x', par: 4, difficulty: 1, tee: { x: 0, z: 0 }, cup: { x: 0, z: -200 },
+  green: { cx: 0, cz: -200, rx: 12, rz: 10, raise: 0.2, contour: () => 0 },
+  fairways: [{ pts: [{ x: 0, z: -20, w: 8 }, { x: 0, z: -190, w: 8 }] }],
+  ob: { x0: -80, x1: 80, z0: -240, z1: 15 },
+  rocks,
+});
+test('a turned rock: rock surface and raised ground along its turned long axis, not along the unturned one', () => {
+  const R = { cx: 40, cz: -100, rx: 12, rz: 3, h: 1.5 };
+  const flat = rockHole([R]), turned = rockHole([{ ...R, rot: Math.PI / 2 }]), none = rockHole([]);
+  // unturned: long along x
+  assert.equal(flat.surfaceAt(50, -100), 'rock');
+  assert.notEqual(flat.surfaceAt(40, -110), 'rock');
+  // turned a quarter: long along z
+  assert.equal(turned.surfaceAt(40, -110), 'rock');
+  assert.notEqual(turned.surfaceAt(50, -100), 'rock');
+  assert.ok(turned.heightAt(40, -104) - none.heightAt(40, -104) > 1, 'raised where the turned rock is');
+  assert.ok(Math.abs((flat.heightAt(44, -100) - none.heightAt(44, -100)) - (turned.heightAt(40, -104) - none.heightAt(40, -104))) < 1e-9, '4 m along the long axis rises the same, turned or not');
+  assert.ok(Math.abs(turned.heightAt(55, -100) - none.heightAt(55, -100)) < 1e-9, 'not raised where it no longer is');
+  // the same way a bunker turns (blobR): rx runs along (cos rot, sin rot)
+  const B = { cx: 40, cz: -100, rx: 12, rz: 3, rot: 0.4 };
+  for (const [x, z] of [[50, -96], [45, -95], [38, -100], [44, -104]]) assert.equal(rockEll(x, z, B) < 1, blobR(x, z, B) < 1, `(${x}, ${z})`);
+});
+test('without a rot a rock is exactly as before (every bit); its box holds the turned ellipse', () => {
+  const R = { cx: 3, cz: -7, rx: 6, rz: 4 };
+  for (const [x, z] of [[0, 0], [5.3, -8.1], [9.9, -3]]) assert.equal(rockEll(x, z, R), ell(x, z, R));
+  assert.deepEqual(rockBox(R, 1.25), ellBox(R, 1.25));
+  assert.equal(rockEll(1, 1, { ...R, rot: 0 }), ell(1, 1, R));
+  for (const rot of [0.4, -0.3, 1.2, Math.PI / 2]) {
+    const T = { ...R, rot }, box = rockBox(T, 1.25);
+    for (let x = box.x0 - 3; x <= box.x1 + 3; x += 0.25) for (let z = box.z0 - 3; z <= box.z1 + 3; z += 0.25) {
+      if (outsideBox(box, x, z)) assert.ok(rockEll(x, z, T) >= 1.25 * 1.25, `rot ${rot} (${x}, ${z})`);
+    }
+  }
+});
+test('a rock can be a flat surface: h 0 gives rock lie and no raised ground', () => {
+  const flat = rockHole([{ cx: 40, cz: -100, rx: 8, rz: 5, rot: 0.3, h: 0 }]), none = rockHole([]);
+  assert.equal(flat.surfaceAt(40, -100), 'rock');
+  for (const [x, z] of [[40, -100], [45, -98], [60, -100]]) assert.equal(flat.heightAt(x, z), none.heightAt(x, z));
+  const sk = holeToSketch({ id: 'x', tee: [0, 0], rocks: [{ cx: 0, cz: -50, rx: 4, rz: 4, h: 0 }] });
+  assert.equal(sk.shapes[0].h, 0);
+  assert.equal(fromFile(toFile(sk)).shapes[0].h, 0, 'h 0 survives the file');
 });

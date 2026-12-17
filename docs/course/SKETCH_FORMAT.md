@@ -80,6 +80,6 @@ Not in a sketch (left in the hole file): heights (`base`, `hills`, `teePad`, gre
   a drawn or edited one has `fit` (`{ cx, cz, rx, rz, rot }`): the hole file's entry is then `{ ...fit, h }`.
 - **`h`** (m, how far it rises) is always on the rock, also when it is an outline. A newly drawn rock gets **1.2 m** (`ROCK_DEFAULT_H`);
   the owner changes it in the Selected panel. Import refuses an `h` that is not a number up to ±20 m back to 1.2 with a warning.
-- The tool paints rocks in the biome palette's `rock` colour with a dark edge. It draws them as the game makes them: **the kit reads a
-  rock as a plain ellipse (`ell()`, no turn), so `rot` is kept in the file but does not turn the rock** in the game or in the tool.
+- The tool paints rocks in the biome palette's `rock` colour with a dark edge, as the game makes them: an ellipse turned by `rot`
+  (radians, as a bunker's), which is both the raised ground and the rock surface the ball lies on. `h: 0` is a flat patch of rock.
 - An older file without `rocks` reads as before (no rocks).

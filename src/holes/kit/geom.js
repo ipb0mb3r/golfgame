@@ -1,5 +1,6 @@
 // The course kit's geometry helpers (L3, from mtn-course.js): lines, blobs, outlines, greens. Pure maths, no
 // hole data. The sketch tool uses these too (through src/holes/kit/index.js).
+import { ell } from '../../core/terrain.js';
 // ---- geometry helpers ----
 // Distance from (x, z) to a polyline of points { x, z, w? }. Returns { d, w, t } where w is the
 // half-width interpolated along the line (points without w use `w0`) and t = 0..1 along the whole line.
@@ -99,6 +100,21 @@ export function blobBox(b, edge) {
 export function ellBox(e, s = 1, grow = 0) {
   const rx = pad((e.rx + grow) * s), rz = pad((e.rz + grow) * s);
   return { x0: e.cx - rx, x1: e.cx + rx, z0: e.cz - rz, z1: e.cz + rz };
+}
+// A rock outcrop's ellipse, turned by its rot (radians) the way blobR turns a blob: rx runs along (cos rot, sin rot).
+// Without a rot (or rot 0) this is ell() itself, so a rock without one keeps every bit of its old heights.
+export function rockEll(x, z, r) {
+  if (!r.rot) return ell(x, z, r);
+  const c = Math.cos(r.rot), sn = Math.sin(r.rot), dx = x - r.cx, dz = z - r.cz;
+  const u = (dx * c + dz * sn) / r.rx, v = (-dx * sn + dz * c) / r.rz;
+  return u * u + v * v;
+}
+// Outside it, rockEll(x, z, r) >= s * s: the box around the turned ellipse scaled by s (ellBox when it is not turned)
+export function rockBox(r, s = 1) {
+  if (!r.rot) return ellBox(r, s);
+  const c = Math.cos(r.rot), sn = Math.sin(r.rot);
+  const hx = pad(Math.hypot(r.rx * c, r.rz * sn) * s), hz = pad(Math.hypot(r.rx * sn, r.rz * c) * s);
+  return { x0: r.cx - hx, x1: r.cx + hx, z0: r.cz - hz, z1: r.cz + hz };
 }
 // Outside it, the distance to the polyline pts ({ x, z }) is more than w (the line lies inside its points' box)
 export function lineBox(pts, w) {
