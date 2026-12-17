@@ -30,13 +30,17 @@ export const KINDS = {
   bunker: { label: 'Bunker', closed: true, colour: 'sand', out: 'bunkers' },
   water: { label: 'Water', closed: true, colour: 'water', out: 'ponds' },
   deep: { label: 'Deep rough', closed: true, colour: 'deepRough', out: 'deepRoughs' },
+  rock: { label: 'Rock outcrop', closed: true, colour: 'rock', out: 'rocks' },
   open: { label: 'Open view (no trees)', closed: true, colour: 'propA', out: 'land.open' },
   fence: { label: 'Fence', closed: false, colour: 'wood', out: 'scenery.fences' },
   play: { label: 'Play line', closed: false, single: true, colour: 'accent', out: 'playLine' },
 };
-// kinds whose hole-kit field is a blob { cx, cz, rx, rz, rot?, wob?, seed?, blend?, lobes? }
-export const BLOB_KINDS = ['green', 'bunker', 'water', 'deep', 'open'];
-const GROUPS = [['fairway', 'fairwayShapes'], ['bunker', 'bunkers'], ['water', 'ponds'], ['deep', 'deepRoughs']];
+// kinds whose hole-kit field is a blob { cx, cz, rx, rz, rot?, wob?, seed?, blend?, lobes? } (a rock: { cx, cz, rx, rz, rot?, h })
+export const BLOB_KINDS = ['green', 'bunker', 'water', 'deep', 'open', 'rock'];
+const GROUPS = [['fairway', 'fairwayShapes'], ['bunker', 'bunkers'], ['water', 'ponds'], ['deep', 'deepRoughs'], ['rock', 'rocks']];
+// A rock outcrop's height (m): a new one gets this; a rock always carries its own `h` (shape.h, also in its exact blob)
+export const ROCK_DEFAULT_H = 1.2;
+export const ROCK_MAX_H = 20; // m: a file's h beyond ±this is refused back to the default (no real outcrop is near it)
 
 // Tree sizes of a CS1 (v1) file: canopyR = k * s as the kit's helpers make them (read from the helpers, not copied)
 const V1_CANOPY = { oak: oak(0, 0, 1).canopyR, pine: pine(0, 0, 1).canopyR };
@@ -62,7 +66,7 @@ export function upgradeSketch(sk) {
 // The outline the game draws for a shape: closed Chaikin (the engine's own smoothClosed) for outlines, the exact
 // blob edge for an untouched blob loaded from a hole, the raw polyline for fences and the play line.
 export function rounded(shape) {
-  if (shape.blob) return blobOutline(shape.blob);
+  if (shape.blob) return shape.kind === 'rock' ? rockOutline(shape.blob) : blobOutline(shape.blob);
   if (!KINDS[shape.kind]?.closed) return shape.pts.map(xz);
   if (shape.pts.length < 3) return shape.pts.map(xz);
   return smoothClosed(shape.pts, ROUNDS).map(p => [p.x, p.z]);
@@ -83,10 +87,17 @@ export function blobOutline(b, n = 72) {
   }
   return out;
 }
+// A rock outcrop's edge as the game makes it: the kit's rocks are plain ellipses read with ell() (src/core/terrain.js),
+// which has no turn, so a rock's `rot` does not change the ground today; the outline is drawn the same way.
+export function rockOutline(b, n = 72) {
+  const out = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI; out.push([b.cx + b.rx * Math.cos(a), b.cz + b.rz * Math.sin(a)]); }
+  return out;
+}
 // A few editable points on a blob's edge (a loaded blob becomes an outline once it is edited)
-export function blobToPts(b) {
+export function blobToPts(b, kind) {
   const n = 12 + 4 * (b.lobes?.length ?? 0);
-  return blobOutline(b, n).map(([x, z]) => [r1(x), r1(z)]);
+  return (kind === 'rock' ? rockOutline(b, n) : blobOutline(b, n)).map(([x, z]) => [r1(x), r1(z)]);
 }
 export function polyArea(pts) {
   let a = 0;
@@ -267,6 +278,7 @@ export function lieAt(sk, x, z) {
   if (inKind('water')) return 'water';
   if (inKind('green')) return 'green';
   if (inKind('bunker')) return 'sand';
+  if (inKind('rock')) return 'rock';
   if (Math.abs(x - sk.tee[0]) <= TEE_HALF.x && Math.abs(z - sk.tee[1]) <= TEE_HALF.z) return 'tee';
   if (inKind('fairway')) return 'fairway';
   if (inKind('deep')) return 'deepRough';
@@ -317,8 +329,8 @@ export function outlineDistance(s, x, z) {
 // spec = the object a hole file passes to makeMtnHole / makeMdwHole (its source definition, see hole-load.js).
 // Everything the kit draws as an outline comes in as its raw points; blobs keep their exact numbers (shape.blob)
 // until the owner edits them; centre-line shapes (Mountain 9 spines, the creek, deep-rough strips) become
-// approximate outlines (from: 'strip'). Heights (base, hills), rocks, paths, roughs and boulders are not sketch
-// shapes: they are counted in meta.skipped so the tool can say so.
+// approximate outlines (from: 'strip'). Rock outcrops are shapes with their height (shape.h). Heights (base, hills),
+// paths, roughs and boulders are not sketch shapes: they are counted in meta.skipped so the tool can say so.
 export function holeToSketch(spec) {
   const sk = newSketch();
   const skipped = {};
@@ -326,7 +338,7 @@ export function holeToSketch(spec) {
   sk.meta = { hole: spec.id, name: spec.name, par: spec.par, biome: spec.biome ?? 'mtn-default', ...(spec.ob ? { ob: { ...spec.ob } } : {}) };
   sk.tee = xz(spec.tee ?? [0, 0]);
   sk.cup = spec.cup ? xz(spec.cup) : null;
-  const blobShape = (kind, b) => ({ kind, pts: blobToPts(b), blob: clone(b) });
+  const blobShape = (kind, b) => ({ kind, pts: blobToPts(b, kind), blob: clone(b) });
   if (spec.land?.pts) sk.shapes.push({ kind: 'land', pts: spec.land.pts.map(xz) });
   for (const b of spec.land?.open ?? []) sk.shapes.push(blobShape('open', b));
   for (const f of spec.fairwayShapes ?? []) sk.shapes.push({ kind: 'fairway', pts: f.pts.map(xz) });
@@ -338,6 +350,7 @@ export function holeToSketch(spec) {
   for (const d of spec.deepRoughs ?? []) {
     sk.shapes.push(d.pts ? { kind: 'deep', pts: stripToPts(d.pts, d.w ?? 4), from: 'strip' } : blobShape('deep', d));
   }
+  for (const r of spec.rocks ?? []) sk.shapes.push({ ...blobShape('rock', r), h: r.h ?? ROCK_DEFAULT_H });
   for (const f of spec.scenery?.fences ?? []) sk.shapes.push({ kind: 'fence', id: f.id, pts: f.points.map(xz) });
   if (spec.playLine?.length) sk.shapes.push({ kind: 'play', pts: spec.playLine.map(xz) });
   const base = defaultTreeCanopy(sk.meta.biome);
@@ -350,7 +363,7 @@ export function holeToSketch(spec) {
     sk.markers.push({ role, piece: id, ...clone(p), ...(role === 'animals' ? { count: 1 } : {}) });
   }
   if (spec.base || spec.hills?.length) skip('heights (base, hills)');
-  skip('rocks', spec.rocks?.length ?? 0); skip('paths', spec.paths?.length ?? 0); skip('roughs', spec.roughs?.length ?? 0);
+  skip('paths', spec.paths?.length ?? 0); skip('roughs', spec.roughs?.length ?? 0);
   if (spec.land?.deepBand) sk.meta.deepBand = clone(spec.land.deepBand);
   sk.meta.skipped = skipped;
   return sk;
@@ -362,6 +375,10 @@ function shapeOut(s) {
   if (s.blob) o.blob = clone(s.blob);
   else if (BLOB_KINDS.includes(s.kind) && s.pts.length >= 3) o.fit = fitEllipse(s);
   if (s.from) o.from = s.from;
+  if (s.kind === 'rock') {
+    o.h = s.h ?? ROCK_DEFAULT_H;
+    if (o.blob) o.blob.h = o.h; // an exact rock's blob is the hole file's entry, height included
+  }
   return o;
 }
 export function toFile(sk) {
@@ -498,6 +515,12 @@ export function readSketchFile(f) {
     const s = { kind, pts: pts(o.pts, where) };
     if (o.blob != null) { const b = cleanBlob(o.blob); if (b) s.blob = b; else warn(`${where}: blob ignored (numbers only)`); }
     if (o.from != null) { if (shortStr(o.from)) s.from = o.from; else warn(`${where}: from ignored`); }
+    if (kind === 'rock') {
+      const h = o.h ?? s.blob?.h;
+      if (Number.isFinite(h) && Math.abs(h) <= ROCK_MAX_H) s.h = h;
+      else { s.h = ROCK_DEFAULT_H; if (h != null) warn(`${where}: h set to ${ROCK_DEFAULT_H} m (needs a number up to ${ROCK_MAX_H})`); }
+      if (s.blob) s.blob.h = s.h;
+    }
     return s;
   };
   const land = plain(f.land) ? f.land : {};
@@ -608,9 +631,9 @@ export const picPointsToWorld = (pic, pts) => pts.map(([u, v]) => picToWorld(pic
 export const pictureCorners = pic => [[0, 0], [pic.w, 0], [pic.w, pic.h], [0, pic.h]].map(([u, v]) => picToWorld(pic, u, v));
 
 // ---- CS1c: resize / rotate / mirror the hole ----
-// Everything is about the tee. Greens, bunkers, water, deep rough and markers move with the hole (by their centre) but keep
+// Everything is about the tee. Greens, bunkers, water, deep rough, rocks and markers move with the hole (by their centre) but keep
 // their own size when "keep sizes" is on; fairways, land, open views, fences, the play line, notes and arrows stretch.
-export const KEEP_SIZE_KINDS = ['green', 'bunker', 'water', 'deep'];
+export const KEEP_SIZE_KINDS = ['green', 'bunker', 'water', 'deep', 'rock'];
 export const SCALE_LIMITS = [0.1, 10];
 export function holeLength(sk) {
   return sk.cup ? Math.hypot(sk.cup[0] - sk.tee[0], sk.cup[1] - sk.tee[1]) : 0;

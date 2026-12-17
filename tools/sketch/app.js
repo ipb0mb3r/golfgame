@@ -5,7 +5,7 @@ import {
   realBiomes, biomeOf, palette, rolePieces, markerInfo, herdSpots, CLUMP_DEFAULT_R, moveShape, outlineDistance,
   BAG, lieAt, reachFor, aimAngle, chainClick, ROLL_BAND,
   restoreSketch, newPicture, picToWorld, worldToPic, calibratePicture, refitPicture, picPointsToWorld, pictureCorners,
-  transformSketch, scaleFactor, holeLength, lengthCheck, PARS, PAR_LENGTHS, ringLabelAngle,
+  transformSketch, scaleFactor, holeLength, lengthCheck, PARS, PAR_LENGTHS, ringLabelAngle, ROCK_DEFAULT_H,
 } from './sketch-core.js';
 import { traceRegion, scaleUp, TRACE_MAX_SIDE } from './trace.js';
 import { loadHoleSketch } from './hole-load.js';
@@ -62,7 +62,7 @@ const EYE = on => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" s
   ? '<path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/>'
   : '<path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z" opacity=".35"/><path d="M2 14L14 2"/>'}</svg>`;
 // short names for the two-column tool grid (the full name is the tooltip)
-const SHORT = { land: 'Land / OB edge', fairway: 'Fairway', green: 'Green', bunker: 'Bunker', water: 'Water', deep: 'Deep rough', open: 'Open view', fence: 'Fence', play: 'Play line', note: 'Note pin', arrow: 'Slope arrow', select: 'Select / move', 'marker:animals': 'Animals', 'marker:landmark': 'Landmark', 'marker:clump': 'Tree clump', reach: 'Reach rings', tee: 'Tee (move)', cup: 'Cup' };
+const SHORT = { land: 'Land / OB edge', fairway: 'Fairway', green: 'Green', bunker: 'Bunker', water: 'Water', deep: 'Deep rough', rock: 'Rock', open: 'Open view', fence: 'Fence', play: 'Play line', note: 'Note pin', arrow: 'Slope arrow', select: 'Select / move', 'marker:animals': 'Animals', 'marker:landmark': 'Landmark', 'marker:clump': 'Tree clump', reach: 'Reach rings', tee: 'Tee (move)', cup: 'Cup' };
 const fold = {}; // which left-panel sections are folded open (kept while the page lives)
 function buildTools() {
   const nav = $('tools');
@@ -114,7 +114,7 @@ const HINTS = {
 function hintText() {
   if (cal.on) return cal.pts.length < 2 ? `Set scale: click point ${cal.pts.length + 1} of 2 on the picture (two spots whose real distance you know) · Esc cancels` : 'Set scale: type the real distance in the right-hand panel, then Apply';
   if (trace.on && picImg && KINDS[tool]?.closed) return `Trace: click on the picture inside the ${KINDS[tool].label.toLowerCase()} · it adds an editable shape · Undo removes it · tolerance slider on the right`;
-  if (trace.on && picImg) return 'Trace is on: pick a shape pen on the left (fairway, green, bunker, water, deep rough, land, open view), then click on the picture';
+  if (trace.on && picImg) return 'Trace is on: pick a shape pen on the left (fairway, green, bunker, water, deep rough, rock, land, open view), then click on the picture';
   if (KINDS[tool]) return KINDS[tool].closed ? HINTS.closed : HINTS.open;
   if (tool === 'select') return HINTS.select;
   return HINTS[tool] ?? HINTS.place;
@@ -160,6 +160,7 @@ function addShape(kind, pts) {
   }
   const sh = { kind, pts };
   if (kind === 'fence') sh.id = FENCE_ID();
+  if (kind === 'rock') sh.h = ROCK_DEFAULT_H;
   sk.shapes.push(sh);
   sel = { type: 'shape', i: sk.shapes.length - 1 };
   saved();
@@ -234,6 +235,7 @@ function calClick(wx, wz) {
 
 // ---- hit tests (screen px) ----
 const HIT = 9;
+const HANDLE_HALF = 4; // px: a point handle is drawn as an 8 px square
 function near(px, py, x, z, r = HIT) { const [sx, sy] = W2S(x, z); return Math.hypot(sx - px, sy - py) <= r; }
 const inside = pointInPoly;
 function hitTest(px, py) {
@@ -241,7 +243,12 @@ function hitTest(px, py) {
   // the selected shape's points first
   if (sel?.type === 'shape') {
     const s = sk.shapes[sel.i];
-    for (let k = 0; k < s.pts.length; k++) if (near(px, py, s.pts[k][0], s.pts[k][1])) return { type: 'shape', i: sel.i, pt: k };
+    // from inside the shape a point is grabbed only on its drawn square: a small shape (a rock at full-hole zoom) is
+    // mostly handles, and the press in its middle must drag the whole shape
+    const r = KINDS[s.kind].closed && s.pts.length >= 3 && inside(rounded(s), x, z) ? HANDLE_HALF + 1 : HIT;
+    let best = -1, bd = Infinity;
+    s.pts.forEach((p, k) => { const [sx, sy] = W2S(p[0], p[1]), d = Math.hypot(sx - px, sy - py); if (d <= r && d < bd) { bd = d; best = k; } });
+    if (best >= 0) return { type: 'shape', i: sel.i, pt: best };
   }
   if (near(px, py, ...sk.tee)) return { type: 'tee' };
   if (sk.cup && near(px, py, ...sk.cup)) return { type: 'cup' };
@@ -340,7 +347,8 @@ cv.addEventListener('mousedown', e => {
         drag = { hit: sel, moved: true }; saved(); return;
       }
     }
-    drag = null; return;
+    // just outside the edge: keep it selected, nothing moves. Inside it: on to the body drag below (a small rock is all edge)
+    if (!(h?.type === 'shape' && h.i === sel.i && KINDS[selShape.kind].closed && inside(rounded(selShape), wx, wz))) { drag = null; return; }
   }
   if (!h && picDraggable() && pointInPoly(pictureCorners(sk.picture), wx, wz)) { sel = null; drag = { pic: true, start: [wx, wz], x0: sk.picture.x, z0: sk.picture.z, moved: false, px, py }; side(); draw(); return; }
   if (!h) { sel = null; drag = { pan: true, px, py, ox: view.ox, oy: view.oy }; side(); draw(); return; }
@@ -533,7 +541,7 @@ function picturePanel(el, add) {
     const lab = plain(`Tolerance ${trace.tol} (how different a colour may be)`, tol);
     tol.oninput = () => { trace.tol = +tol.value; lab.firstChild.textContent = `Tolerance ${trace.tol} (how different a colour may be)`; };
     el.append(lab);
-    add(KINDS[tool]?.closed ? `Pen: <b>${KINDS[tool].label}</b>. Click inside the area on the picture.` : '<span class="warn">Pick a shape pen on the left first (fairway, green, bunker, water, deep rough, land, open view).</span>');
+    add(KINDS[tool]?.closed ? `Pen: <b>${KINDS[tool].label}</b>. Click inside the area on the picture.` : '<span class="warn">Pick a shape pen on the left first (fairway, green, bunker, water, deep rough, rock, land, open view).</span>');
   }
 }
 const rs = { target: 'length', value: null, mode: 'whole', keep: true, deg: 15 }; // the resize panel's settings
@@ -557,7 +565,7 @@ function resizePanel(el, add) {
   el.append(choice0('How', [['whole', 'Whole hole (scale everything)'], ['length', 'Length only (width stays)']], rs.mode, v => { rs.mode = v; }));
   const k = document.createElement('input'); k.type = 'checkbox'; k.checked = rs.keep; k.onchange = () => { rs.keep = k.checked; };
   const kl = document.createElement('label'); kl.className = 'chk';
-  kl.title = 'Greens, bunkers, ponds, deep-rough blobs and markers move with the hole but keep their own size; fairways, land, open view, fences, the play line and notes stretch.';
+  kl.title = 'Greens, bunkers, ponds, deep-rough blobs, rocks and markers move with the hole but keep their own size; fairways, land, open view, fences, the play line and notes stretch.';
   kl.append(k, ' Keep sizes (greens, bunkers, ponds, markers keep their size)'); el.append(kl);
   el.append(btn('Resize', () => {
     try {
@@ -587,8 +595,10 @@ function side() {
     add(`<b>${KINDS[s.kind].label}</b><br>${s.pts.length} points${sel.pt != null ? ` (point ${sel.pt + 1}: ${s.pts[sel.pt].join(', ')})` : ''}` +
       (KINDS[s.kind].closed ? `<br>Area ${Math.round(shapeArea(s)).toLocaleString()} m²` : `<br>Length ${Math.round(polyLength(s.pts))} m`) +
       (s.blob ? '<br><i>The hole\'s exact blob; moving a point turns it into an outline.</i>' : '') +
-      (s.from === 'strip' ? '<br><i>Approximate outline of a centre line in the hole file.</i>' : ''));
+      (s.from === 'strip' ? '<br><i>Approximate outline of a centre line in the hole file.</i>' : '') +
+      (s.kind === 'rock' && s.blob?.rot ? '<br><i>Its turn (rot) is kept in the file, but the game draws rock outcrops unturned, as here.</i>' : ''));
     if (s.kind === 'fence') el.append(field('Fence piece', s.id, v => { s.id = v; }, 'text'));
+    if (s.kind === 'rock') el.append(field('Height h (m, how far it rises)', s.h ?? ROCK_DEFAULT_H, v => { s.h = v ?? ROCK_DEFAULT_H; if (s.blob) s.blob.h = s.h; }));
   } else if (sel.type === 'marker') {
     const m = sk.markers[sel.i], R = ROLES[m.role], info = markerInfo(m, biomeId);
     add(`<b>${R.label}</b> at ${m.x}, ${m.z}<br>Drawn at its real footprint: radius <b>${info.radius.toFixed(1)} m</b> (${(info.radius * 2).toFixed(0)} m across)` +
@@ -622,7 +632,7 @@ function side() {
   const count = k => sk.shapes.filter(s => s.kind === k).length;
   add((m.hole ? `From <b>${esc(m.hole)}</b> (${esc(m.name ?? '')}, par ${esc(m.par ?? '?')})<br>` : 'A new sketch<br>') +
     (L ? `Tee → cup: <b>${Math.round(L.straight)} m</b> straight` + (L.along ? `, <b>${Math.round(L.along)} m</b> along the play line` : '') : 'No cup yet') +
-    `<br>Fairways ${count('fairway')}, bunkers ${count('bunker')}, water ${count('water')}, deep rough ${count('deep')}, markers ${sk.markers.length}, notes ${sk.notes.length + sk.arrows.length}` +
+    `<br>Fairways ${count('fairway')}, bunkers ${count('bunker')}, water ${count('water')}, deep rough ${count('deep')}, rocks ${count('rock')}, markers ${sk.markers.length}, notes ${sk.notes.length + sk.arrows.length}` +
     (m.skipped && Object.keys(m.skipped).length ? `<br><i>Not shown (not sketch shapes): ${esc(Object.keys(m.skipped).join(', '))}.</i>` : ''));
   // par and the length check (docs/HOLE_GUIDELINES.md)
   const chk = lengthCheck(sk), pr = document.createElement('div'); pr.className = 'row';
@@ -670,7 +680,7 @@ function path(pts, closed) {
   pts.forEach((p, i) => { const [x, y] = W2S(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
   if (closed) ctx.closePath();
 }
-const ORDER = ['land', 'open', 'deep', 'fairway', 'water', 'bunker', 'green', 'fence', 'play'];
+const ORDER = ['land', 'open', 'deep', 'fairway', 'water', 'rock', 'bunker', 'green', 'fence', 'play'];
 function draw() {
   const w = cv.clientWidth, h = cv.clientHeight;
   ctx.fillStyle = PAL.farGround ?? '#223';
@@ -711,7 +721,8 @@ function draw() {
     path(rounded(s), K.closed);
     if (K.closed) {
       ctx.fillStyle = col + (s.kind === 'land' ? 'cc' : s.kind === 'open' ? '40' : 'e6'); ctx.fill();
-      ctx.strokeStyle = s.kind === 'open' ? col : '#00000055'; ctx.lineWidth = s.kind === 'open' ? 2 : 1;
+      // a rock outcrop: a firm dark edge so it reads against the rough even when its colour is close
+      ctx.strokeStyle = s.kind === 'open' ? col : s.kind === 'rock' ? '#000000b0' : '#00000055'; ctx.lineWidth = s.kind === 'open' || s.kind === 'rock' ? 2 : 1;
       if (s.kind === 'open') ctx.setLineDash([5, 4]);
       ctx.stroke(); ctx.setLineDash([]);
     } else {
@@ -772,7 +783,7 @@ function draw() {
     pts.forEach((p, k) => {
       const [x, y] = W2S(p[0], p[1]);
       ctx.fillStyle = k === hi ? PAL.subAccent : '#fff'; ctx.strokeStyle = '#000';
-      ctx.fillRect(x - 4, y - 4, 8, 8); ctx.strokeRect(x - 4, y - 4, 8, 8);
+      ctx.fillRect(x - HANDLE_HALF, y - HANDLE_HALF, 2 * HANDLE_HALF, 2 * HANDLE_HALF); ctx.strokeRect(x - HANDLE_HALF, y - HANDLE_HALF, 2 * HANDLE_HALF, 2 * HANDLE_HALF);
     });
   };
   if (sel?.type === 'shape' && sk.shapes[sel.i]) {
