@@ -35,7 +35,7 @@ export default makeAlpHole({
     contour: (x, z) => -0.015 * (z + 356) - 0.006 * (x + 4) },
   bunkers: [
     // the feature bunker: deep, guarding the front left of the green (the safe side's carry)
-    { cx: -17, cz: -340, rx: 7, rz: 5.5, rot: 0.25, wob: 0.1, seed: 23, depth: 1.7, blend: 0.5, lobes: [{ cx: -27, cz: -344, rx: 5, rz: 5 }] },
+    { cx: -17, cz: -338.5, rx: 7, rz: 5.5, rot: 0.25, wob: 0.1, seed: 23, depth: 1.7, blend: 0.5, lobes: [{ cx: -27.5, cz: -343, rx: 5, rz: 5 }] },
     // the landing bunker on the high left (owner's sketch: longer, its tail curling in toward the fairway): a pulled
     // drive finds it
     { cx: -35, cz: -219, rx: 6, rz: 11.5, rot: 0.05, wob: 0.1, seed: 24, depth: 1.4, blend: 0.6, lobes: [{ cx: -29.5, cz: -239, rx: 6.5, rz: 7 }] },

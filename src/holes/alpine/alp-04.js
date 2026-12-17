@@ -46,7 +46,7 @@ export default makeAlpHole({
     { cx: 52, cz: -487, rx: 6, rz: 7.5, wob: 0.1, seed: 44, depth: 1.5, blend: 0.6, lobes: [{ cx: 45, cz: -502, rx: 6, rz: 6.5 }] },
     // the feature bunker: a big bowl wrapping the back right of the green
     // (owner's sketch: longer, from the green's right round to its back)
-    { cx: 49, cz: -533, rx: 6.5, rz: 8, rot: 0.5, wob: 0.1, seed: 45, depth: 1.6, blend: 0.6, lobes: [{ cx: 37, cz: -547, rx: 7, rz: 5 }, { cx: 43, cz: -541, rx: 5, rz: 5 }] },
+    { cx: 50.5, cz: -534, rx: 6.5, rz: 8, rot: 0.5, wob: 0.1, seed: 45, depth: 1.6, blend: 0.6, lobes: [{ cx: 37, cz: -549, rx: 7, rz: 5 }, { cx: 43.5, cz: -543, rx: 5, rz: 5 }] },
   ],
   // the creek: across the whole valley on a diagonal, from high on the left to low on the right
   // (owner's sketch, 2026-12-16: a much wider mountain stream here, about 12 m across at the edges, 19 m in the middle)

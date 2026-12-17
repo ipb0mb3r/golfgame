@@ -61,7 +61,7 @@ export default {
     name: 'Edelweiss 5: caught in the corner', text: 'A brave drive that came up short, in the deep rough inside the corner: punch out to the fairway, or try the long shot up the hill.',
   },
   'alp5-hill-bunker': {
-    hole: 'alp-05', ball: { x: 71, z: -306 }, strokes: 2, seed: 3503, lie: 'sand',
+    hole: 'alp-05', ball: { x: 66, z: -306 }, strokes: 2, seed: 3503, lie: 'sand',
     name: 'Edelweiss 5: in the hillside bunker', text: 'In the deep bunker cut into the hill short left of the green: up and out to the flag on the back lobe.',
   },
 };

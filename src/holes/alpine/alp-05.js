@@ -39,7 +39,7 @@ export default makeAlpHole({
     // the corner bunker: a cut that comes up a little short of the fairway finds it (owner: possible, not easy)
     { cx: 49, cz: -211, rx: 5.5, rz: 4.5, rot: 0.5, wob: 0.1, seed: 59, depth: 1.5 },
     // the feature: two deep bowls cut into the hill short left of the green
-    { cx: 66.5, cz: -305, rx: 6, rz: 7, rot: 0.3, wob: 0.1, seed: 54, depth: 1.8, blend: 0.6, lobes: [{ cx: 70.5, cz: -322, rx: 5, rz: 4.5 }] },
+    { cx: 64.5, cz: -305.5, rx: 6, rz: 7, rot: 0.3, wob: 0.1, seed: 54, depth: 1.8, blend: 0.6, lobes: [{ cx: 68.5, cz: -324, rx: 5, rz: 4.5 }] },
     // behind the green on the right: a long approach
     { cx: 112, cz: -318, rx: 5, rz: 8, rot: -0.4, wob: 0.1, seed: 55, depth: 1.5 },
   ],

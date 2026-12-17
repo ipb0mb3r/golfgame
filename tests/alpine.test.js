@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { HOLES } from '../src/holes/sets.js';
 import ALPINE from '../src/holes/alpine/index.js';
 import { shot, startAt } from './course-shots.js';
-import { blobR } from '../src/holes/kit/geom.js';
+import { blobR, grownBlob } from '../src/holes/kit/geom.js';
 
 test('Edelweiss Peaks: the default first shot stays out of trouble, and the safe line makes par or better', () => {
   for (const h of ALPINE.holes) {
@@ -97,16 +97,16 @@ test('alp-05: a dogleg right up a hill; the corner cut is a narrow window (owner
   for (const [x, z] of [[62, -146], [32, -94], [108, -268]]) assert.equal(h.surfaceAt(x, z), 'rock', `a rock at (${x}, ${z})`);
 });
 
-// L19 (owner, 2026-11-24, again 2026-12-17 on Edelweiss 5: "one of the bunkers overlaps the green, make sure they do
-// not overlap"): no bunker touches the putting surface; Alpine keeps at least 2 m between them, so the fringe stays whole
-test('Edelweiss Peaks: no bunker overlaps a green (L19); at least 2 m of fringe or rough between them', () => {
+// L19 (owner, 2026-11-24, again twice on 2026-12-17 on Edelweiss 5: "one of the bunkers overlaps the green", "still
+// overlapping the fringe a bit"): no bunker touches the green or its fringe (the fringe is the green's blob grown by
+// its width, so it can reach further than the width where lobes blend); Alpine keeps 0.3 m of rough at least
+test('Edelweiss Peaks: no bunker overlaps a green or its fringe (L19)', () => {
   for (const h of ALPINE.holes) {
-    const G = h.features.green;
+    const F = grownBlob(h.features.green, 2.2 + 0.3);
     h.features.bunkers.forEach((b, i) => {
       const R = Math.max(b.rx, b.rz) + 10;
-      for (let x = b.cx - R; x <= b.cx + R; x += 0.5) for (let z = b.cz - R; z <= b.cz + R; z += 0.5) {
-        if (blobR(x, z, b) >= 1) continue;
-        for (let a = 0; a < 6.28; a += 0.4) assert.ok(blobR(x + 2 * Math.cos(a), z + 2 * Math.sin(a), G) >= 1 && blobR(x, z, G) >= 1, `${h.id} bunker ${i} comes within 2 m of the green near (${x}, ${z})`);
+      for (let x = b.cx - R; x <= b.cx + R; x += 0.25) for (let z = b.cz - R; z <= b.cz + R; z += 0.25) {
+        if (blobR(x, z, b) < 1) assert.ok(blobR(x, z, F) >= 1, `${h.id} bunker ${i} reaches the fringe near (${x}, ${z})`);
       }
     });
   }
