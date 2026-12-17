@@ -111,3 +111,13 @@ test('Edelweiss Peaks: no bunker overlaps a green or its fringe (L19)', () => {
     });
   }
 });
+
+test('alp-06: a 20 m drop; aimed at the flag a 7 Iron holds the lower tier; the default lands safe on the apron', () => {
+  const h = HOLES['alp-06'];
+  assert.ok(h.heightAt(0, 0) - h.heightAt(0, -200) > 18, 'the tee sits about 20 m above the green');
+  const d = shot(startAt(h));
+  assert.ok(d.ev !== 'penalty' && d.surface === 'fairway', `the default tee shot: ${d.surface}`);
+  assert.equal(shot(startAt(h), { at: h.cup, club: '7i', power: 0.94 }).surface, 'green');
+  assert.ok(h.heightAt(-9, -207) - h.heightAt(8, -194) > 0.3, 'the back-left tier sits above the front-right one');
+  assert.equal(h.surfaceAt(38, -200), 'water', 'the creek runs past the green\'s right');
+});
