@@ -455,7 +455,7 @@ const renderSession = () => {
   renderer.info.reset();
   finish.begin();
   renderer.render(session.scene, session.camera);
-  finish.end();
+  finish.end(session.glowBoost); // CZL3: the glow lifts a little as the ball drops
 };
 requestAnimationFrame(frame);
 window.__golfStarted = true; // the boot check in index.html stays quiet from here on (Gate A C2)
@@ -495,6 +495,7 @@ window.__golf = {
   ballQuat: () => session?.scene.getObjectByName('ball')?.quaternion.toArray() ?? null, // X53c: the drawn ball's turn (tools)
   objectNames: () => session?.scene.children.map(o => o.name) ?? [],
   smallProps: () => api().smallProps(), // AP7c: { scattered, drawn, drawCalls, tris, nearestToBall } or null
+  trail: () => api().trail(), // CZL3: { kind (line | ribbon | rainbow), ribbon / glow drawn, wiggling }
   motion: () => api().motion(), // CZL2: { on (strengths), fluff, butterflies, butterfliesVisible, birds, smoke, clouds, wind, gust }
   bigProps: () => api().bigProps(), // AP7e: { drawn, skipped, drawCalls, tris, props: [{ id, x, y, z, turn, scale }] }
   fences: () => api().fences(), // AP7f: { drawn, skipped, drawCalls, tris, posts }

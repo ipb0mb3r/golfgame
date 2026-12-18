@@ -128,8 +128,9 @@ export function createFinish(renderer) {
       targets();
       renderer.setRenderTarget(scene);
     },
-    // After the scene render: the glow passes, then the final pass to the canvas
-    end() {
+    // After the scene render: the glow passes, then the final pass to the canvas. boost (CZL3) = a short lift of the glow,
+    // × its strength added (the holed ball, core/trail.js wiggleGlow); nothing where the glow is off
+    end(boost = 0) {
       if (!on || !scene) return;
       const glow = on.bloom > 0 && glowA;
       if (glow) {
@@ -142,7 +143,7 @@ export function createFinish(renderer) {
       }
       const f = mats.final.uniforms;
       f.tScene.value = scene.texture; f.tGlow.value = glow ? glowA.texture : null;
-      f.uStr.value.set(on.grade, on.vignette, glow ? on.bloom : 0); f.uAspect.value = h / w;
+      f.uStr.value.set(on.grade, on.vignette, glow ? on.bloom * (1 + Math.max(0, boost)) : 0); f.uAspect.value = h / w;
       draw(mats.final, null);
     },
     // Frees the targets, the materials and the triangle (each hole change and quit; made again on the next frame)

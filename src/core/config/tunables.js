@@ -106,6 +106,13 @@ export const TUNABLES = Object.freeze({
   LIFE:                  { def: 1,    min: 0,     max: 1 },    // butterflies (some Meadows holes), a far bird flock, Alpine chimney smoke
   BUTTERFLY_ODDS:        { def: 0.33, min: 0,     max: 1 },    // share of the Meadows holes with butterflies (picked by the hole's id)
   WATER_SHIMMER:         { def: 0.5,  min: 0,     max: 1 },    // sparkles sliding and twinkling on the water web
+  // CZL3: reward moments (config/cozy.js TRAIL_LOOK, SPEC docs/art/cozy §3, DESIGN §8b "Reward moments"). Looks only;
+  // COZY:0 = the 1-px line of before and no wiggle
+  TRAIL_STYLE:           { def: 1,    min: 0,     max: 1 },    // the ball's flight trail: 0 = the 1-px line of before, 1 = the soft cream ribbon
+  TRAIL_WIDTH:           { def: 2,    min: 0.5,   max: 6 },    // the ribbon's width at the ball, × the ball's diameter (tapers to 0 at the tail)
+  TRAIL_FADE:            { def: 0.6,  min: 0.1,   max: 5 },    // s: the ribbon fades out over this long after the ball lands
+  RAINBOW:               { def: 1,    min: 0,     max: 1 },    // a pastel flowing rainbow ribbon (and a warm glow round the ball) on a "Perfect!" shot (never "Nice shot!", never putts)
+  FLAG_WIGGLE:           { def: 1,    min: 0,     max: 1 },    // the flag's happy wobble (and a short glow lift) when the ball drops in the cup
   // AP6 (looks only): the ground material. 0 = the flat painted course of before AP6, 1 = low (edge lines, lip, bank,
   // water, rough patches and tree shadows painted into the course map, no extra texture or shader work), 2 = full
   // (1 + the tiling detail texture, mowing stripes and putting grid drawn by the shader). Rounded to a whole level.

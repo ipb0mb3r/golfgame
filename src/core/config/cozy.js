@@ -33,3 +33,24 @@ export const COZY_PRESETS = Object.freeze({
   B: Object.freeze({ GRADE_WARMTH: 0.6, VIGNETTE: 0.4, BLOOM: 0.45, HAZE: 0.5 }),
   C: Object.freeze({ GRADE_WARMTH: 0.9, VIGNETTE: 0.6, BLOOM: 0.7, HAZE: 0.75 }),
 });
+
+// CZL3: reward moments (artist spec docs/art/cozy/SPEC.md §3, the reference trail.html ?opt=soft and ?opt=B; DESIGN §8b
+// "Reward moments"). Looks only. The strengths are the ?tune= tunables TRAIL_STYLE, TRAIL_WIDTH, TRAIL_FADE, RAINBOW,
+// FLAG_WIGGLE (config/tunables.js); the recipe numbers are here.
+export const TRAIL_LOOK = Object.freeze({
+  // §3.1 the soft ribbon: cream, `opacity` at the head → 0 at the tail (× √ of the share along the trail), the width
+  // TRAIL_WIDTH × the ball's diameter at the head tapering to 0 at the tail, never thinner on screen than `minPx` px at
+  // the head (a far flight stays visible) and never wider than `maxPx` px anywhere (the start of a flight passes right by
+  // the camera), faded out nearer the camera than `nearFrom` → `nearTo` m; up to `maxSamples` of the recorded flight
+  // samples (the rest are skipped evenly)
+  soft: Object.freeze({ colour: '#fff8ea', opacity: 0.85, minPx: 2, maxPx: 10, nearFrom: 2, nearTo: 9, maxSamples: 160 }),
+  // §3.2 the rainbow on a "Perfect!" shot (owner pick B, flowing colour): a pastel hue running `cycles` times through
+  // the rainbow along the trail, drifting `drift` °/s, HSL saturation `sat` and lightness `light`, `width` × the soft
+  // ribbon's width, `opacity` at the head; the warm glow round the flying ball: `size` × the ball's radius (at least
+  // `minPx` px), `colour`, at most `opacity`
+  rainbow: Object.freeze({ cycles: 1.44, drift: 200, sat: 0.95, light: 0.74, width: 1.1, opacity: 0.95,
+    glow: Object.freeze({ size: 3, minPx: 9, colour: '#fff8dc', opacity: 0.7 }) }),
+  // §3.3 the flag's happy wobble when the ball drops: `amp` rad, `hz` swings a second, damped over `decay` s, done after
+  // `dur` s; the glow (§1.3, where it is on) rises by up to `bloomAdd` (× BLOOM) over `bloomS` s
+  wiggle: Object.freeze({ dur: 0.6, amp: 0.16, hz: 3.2, decay: 0.25, bloomAdd: 0.35, bloomS: 0.8 }),
+});

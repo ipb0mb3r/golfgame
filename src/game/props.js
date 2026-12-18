@@ -1,10 +1,12 @@
 // Flag, cup, ball, shadow, flight trail and the aim guide.
 import * as THREE from 'three';
-import { CUP_R, BALL_R, HUD, TUNE, FLAG_FX, UI_COLORS, BALL_FX } from '../core/config.js';
+import { CUP_R, BALL_R, HUD, TUNE, FLAG_FX, UI_COLORS, BALL_FX, TRAIL_LOOK } from '../core/config.js';
 import { rollStep, decayRate, backspinRate, groundBlend } from './ballRoll.js';
 import { flagColour } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
 import { GOLDEN_ANGLE } from '../core/vec.js';
+import { createTrail } from './trail.js';
+import { flagWiggle } from '../core/trail.js';
 
 // biome = the hole's biome set (AP5): the flag cloth is the furniture.flag piece's colour (the accent)
 const FLAG_STILL = Object.freeze({ speed: 1, amp: 1, droop: 0 }); // CZL2: the flag of before (core/motion.js flagAt at strength 0)
@@ -42,6 +44,7 @@ export function createProps(scene, hole, terrain, cup, biome) {
   stick.add(flag);
   let stickShown = hasStick, wobbleT0 = -1, wobbleX = 0, wobbleZ = 0; // wobble: start time, direction the top leans
   let flagPhase = 0, flagT = 0; // CZL2: the wave's phase (its speed follows the wind)
+  let wiggleT0 = -1, wiggleX = 1, wiggleZ = 0; // CZL3: the holed ball's happy wobble: start time, the side the top leans
 
   // Ball, shadow, flight trail
   // X43: the ball is drawn after the see-through water surface (a see-through draw of its own, opacity 1),
@@ -54,15 +57,8 @@ export function createProps(scene, hole, terrain, cup, biome) {
   scene.add(ballMesh);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(BALL_R * 1.1, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
   shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
-  const TRAIL_N = sc.trail;
-  const trailPos = new Float32Array(TRAIL_N * 3);
-  const trailGeo = new THREE.BufferGeometry();
-  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
-  trailGeo.setDrawRange(0, 0);
-  const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }));
-  trailLine.frustumCulled = false;
-  scene.add(trailLine);
-  let trailCount = 0;
+  // CZL3: the flight trail (src/game/trail.js): the 1-px line of before, the soft ribbon or the Perfect! rainbow
+  const trail = createTrail(scene, sc.trail);
 
   // Aim guide: dots along the line + a ring where a full-power shot lands
   const DOTS = 40;
@@ -186,12 +182,14 @@ export function createProps(scene, hole, terrain, cup, biome) {
       airRate = backspinRate(TUNE.BALL_AIR_SPIN, loft, BALL_FX.loftRef, power, BALL_FX.powerMin);
     },
     resetSpin() { spinRate = 0; airRate = 0; groundT = 0; wasAir = false; spinPrev = null; }, // X53: the ball starts still (the pattern keeps its turn)
-    resetTrail() { trailCount = 0; trailGeo.setDrawRange(0, 0); },
-    addTrail(pos) {
-      if (trailCount >= TRAIL_N) return;
-      trailPos.set([pos.x, pos.y + BALL_R, pos.z], trailCount * 3);
-      trailCount++; trailGeo.setDrawRange(0, trailCount); trailGeo.attributes.position.needsUpdate = true;
-    },
+    // CZL3: the trail (src/game/trail.js): reset (a new shot), startTrail(kind) at the launch (core/trail.js trailKind),
+    // addTrail(ball) each flight frame, landTrail() at the first touch, updateTrail(...) each frame
+    resetTrail() { trail.reset(); },
+    startTrail(kind) { trail.start(kind); },
+    addTrail(pos) { trail.add(pos); },
+    landTrail() { trail.land(); },
+    updateTrail(dt, camera, flying, viewH) { trail.update(dt, camera, flying, ballMesh.visible ? { x: ballMesh.position.x, y: ballMesh.position.y - BALL_R, z: ballMesh.position.z } : null, viewH); },
+    get trailKind() { return trail.kind; },
     // from = ball, dir = aim direction, len = guide length, target = ring position, putter = small guide,
     // warn = play.aimWarning() (K4): null, or where the shot would hit a tree or a rock,
     // marks = play.aimMarks() (S22, full shots): the marker and the 25/50/75% ticks; putts keep the ring
@@ -259,7 +257,7 @@ export function createProps(scene, hole, terrain, cup, biome) {
     // droop at calm); { speed: 1, amp: 1, droop: 0 } = the wave of before CZL2 (FLAG_WAVE:0 or COZY:0)
     animateFlag(t, wind, look = FLAG_STILL) {
       const fp = flagGeo.attributes.position.array;
-      flagPhase += (t - flagT) * 6 * look.speed; flagT = t;
+      flagPhase += (t - flagT) * 6 * look.speed * (wiggleT0 >= 0 ? 2 : 1); flagT = t; // CZL3: the cloth flaps twice as fast while it wiggles
       for (let i = 0; i < fp.length; i += 3) {
         const x = flagBase[i];
         fp[i + 2] = Math.sin(x * 6 - flagPhase) * 0.07 * look.amp * x;
@@ -268,11 +266,14 @@ export function createProps(scene, hole, terrain, cup, biome) {
       flag.rotation.y = Math.atan2(-wind.z, wind.x) || 0;
       flag.rotation.z = -look.droop;
       // FL1: after a hit the stick rocks away from the ball and settles (a damped swing around its base)
-      if (wobbleT0 >= 0) {
+      // CZL3: plus the holed ball's happy wobble, side to side as seen from the camera (core/trail.js flagWiggle)
+      if (wobbleT0 >= 0 || wiggleT0 >= 0) {
         const s = t - wobbleT0;
-        const a = s < FLAG_FX.wobbleS ? FLAG_FX.wobble * Math.exp(-s / FLAG_FX.wobbleDecay) * Math.sin(s * FLAG_FX.wobbleHz * 2 * Math.PI) : 0;
-        stick.rotation.x = a * wobbleZ; stick.rotation.z = -a * wobbleX;
+        const a = wobbleT0 >= 0 && s < FLAG_FX.wobbleS ? FLAG_FX.wobble * Math.exp(-s / FLAG_FX.wobbleDecay) * Math.sin(s * FLAG_FX.wobbleHz * 2 * Math.PI) : 0;
+        const wg = wiggleT0 >= 0 ? flagWiggle(t - wiggleT0) : 0;
+        stick.rotation.x = a * wobbleZ + wg * wiggleZ; stick.rotation.z = -a * wobbleX - wg * wiggleX;
         if (!a) wobbleT0 = -1;
+        if (wiggleT0 >= 0 && t - wiggleT0 >= TRAIL_LOOK.wiggle.dur) wiggleT0 = -1;
       }
     },
     // FL1: the ball hit the pole at time t, moving along (dx, dz)
@@ -280,6 +281,12 @@ export function createProps(scene, hole, terrain, cup, biome) {
       const l = Math.hypot(dx, dz) || 1;
       wobbleT0 = t; wobbleX = dx / l; wobbleZ = dz / l;
     },
+    // CZL3: the ball dropped at time t: the flag wiggles side to side as seen along (vx, vz) (the camera's view)
+    wiggleFlag(t, vx, vz) {
+      const l = Math.hypot(vx, vz) || 1;
+      wiggleT0 = t; wiggleX = -vz / l; wiggleZ = vx / l;
+    },
+    get wiggling() { return wiggleT0 >= 0; },
     // FL1: show the stick, or take it out (putts). Only touches the scene when it changes.
     setPin(on) {
       const v = hasStick && on;

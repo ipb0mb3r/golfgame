@@ -11,4 +11,9 @@ export default {
   'dr-fairway': drSpot('fairway', 2401, 'from the fairway'),
   'dr-rough': drSpot('rough', 2402, 'from the rough'),
   'dr-deep': drSpot('deepRough', 2403, 'from the deep rough'),
+  // CZL3: a short flat putt to see the flag wiggle when the ball drops (DESIGN §8b "Reward moments")
+  'dev-tap-in': {
+    hole: DEV_DEEP_ROUGH_ID, ball: { x: 0, z: -262.5 }, strokes: 1, seed: 2404, wind: { x: 0, z: 0 }, lie: 'green',
+    name: 'Tap-in test: the flag wiggle', text: 'A 2.5 m putt on a flat green, straight at the cup: a gentle putt drops and the flag wiggles.',
+  },
 };

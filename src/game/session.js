@@ -38,6 +38,7 @@ import { createShotCamera } from './sessionCamera.js';
 import { createHudWiring, $intro, $holeCard, $impact } from './sessionHud.js';
 import { createTimers } from './sessionTimers.js';
 import { sessionDebugText, createTestHooks } from './sessionDebug.js';
+import { trailKind, wiggleOn, wiggleGlow } from '../core/trail.js';
 
 // What the game waits before carrying out core's decision (play.next), in ms
 const DELAY = { aim: TIMING.afterStop, returnToLast: TIMING.afterPenalty, holed: TIMING.afterHoled, pickedUp: TIMING.afterPickUp };
@@ -91,6 +92,16 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
 
   const wiring = createHudWiring(st, { play, meter, hud, props, camera, slopes, disposed: () => disposed });
   const updateHud = wiring.update;
+  // CZL3: reward moments (core/trail.js, DESIGN §8b "Reward moments"), from this hole's own events: the shot's trail
+  // kind at the launch (the soft ribbon, or the rainbow on a "Perfect!" label), its fade from the first touch, and the
+  // flag's wiggle (+ a short glow lift, main.js finish.end) when the ball drops. Listeners only read: no shot moves.
+  let wiggleT = -1; // game time the ball dropped (-1 = no wiggle this hole)
+  events.on('launch', p => props.startTrail(trailKind(p, TUNE)));
+  events.on('land', () => props.landTrail());
+  events.on('cup', p => {
+    if (p.result !== 'in' || !wiggleOn(TUNE)) return;
+    wiggleT = t; props.wiggleFlag(t, cup.x - camera.position.x, cup.z - camera.position.z);
+  });
   const cam = createShotCamera(st, { play, hole, seed, flyover: flyover && !start, classicCam, flightHistory, frame: wiring.frame, measureFrame: wiring.measureFrame });
 
   function resetGame() {
@@ -105,6 +116,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     st.state = 'aim';
     resetMeter(meter);
     props.resetTrail();
+    wiggleT = -1; // CZL3
     props.resetSpin(); // X53
     wiring.setView(null);
     updateHud();
@@ -284,6 +296,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       shown.y = cup.y - Math.min(0.3, holedT * 1.2);
       props.setBall(shown, true);
     } else props.setBall(ball.pos, false, dt);
+    props.updateTrail(dt, camera, st.state === 'flight', innerHeight); // CZL3: the ribbon faces the camera; it fades once the flight ends
 
     // Aim guide
     const isAim = isAimGuide(st.state); // TL3: the contact hold keeps the guide as it was at the click
@@ -304,7 +317,8 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     } else { st.warn = null; st.marks = null; props.setAimGuide(false); }
     slopeGrid.update({ on: !!slopes.on && isAim, putt: !!play.club.putter, centre: st.marks ?? target, ball: ball.pos, cup, nowMs: performance.now() }); // SG1
 
-    props.setPin(pinShown(play.club.putter || (play.isPutt && isBallMoving(st.state)), ball.pos, cup)); // FL1: hidden only near the cup on a putt
+    // FL1: hidden only near the cup on a putt. CZL3: a holed ball puts it back, so its wiggle shows (FLAG_WIGGLE)
+    props.setPin(pinShown(play.club.putter || (play.isPutt && isBallMoving(st.state)), ball.pos, cup) || (wiggleT >= 0 && (st.state === 'holed' || st.state === 'result')));
     if (isAim) { line.from.x = ball.pos.x; line.from.z = ball.pos.z; line.to.x = target.x; line.to.z = target.z; line.set = true; }
     motion.update(dt, { camera, ball: ball.pos, from: line.set ? line.from : null, to: line.set ? line.to : null, wind }); // CZL2: the shared wind clock
     props.animateFlag(t, wind, motion.flagLook());
@@ -405,6 +419,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   return {
     hole, biome, play, scene, camera, test, events: publicEvents, player, quality: view.quality, // L4: { rung, fits, estimate, choice, floor }
     get state() { return st.state; },
+    get glowBoost() { return wiggleT >= 0 ? wiggleGlow(t - wiggleT) : 0; }, // CZL3: the glow's short lift as the ball drops (main.js finish.end)
     get disposed() { return disposed; },
     canAim: () => st.state === 'aim',
     get paused() { return paused; },
