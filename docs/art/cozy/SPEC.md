@@ -13,7 +13,7 @@ Fonts, menus and the scorecard are the UI designer's job, not this spec.
 - ✅ **Part 1 (warm light and atmosphere) goes first.** Owner, 2026-12-18 ("A").
 - ✅ **Strength: B (medium)**. Owner, 2026-12-18. These are the default values; the tunables stay so the owner can fine-tune on the real game.
 - ✅ **Part 2 (a world that moves):** owner OK, 2026-12-18. The sway follows the wind strength (§2.1). Butterflies are design **A, cabbage white**, on some holes only.
-- ⏳ **Part 3 (reward moments):** soft ribbon trail on every shot; a **rainbow trail on a "Perfect!" shot** (owner idea, 2026-12-18; style **B, flowing**); flag wiggle on a holed putt (proposal).
+- ✅ **Part 3 (reward moments):** soft ribbon trail on every shot; a **rainbow trail on a "Perfect!" shot** (owner idea, 2026-12-18; style **B, flowing**); flag wiggle on a holed putt (proposal).
 
 **Mock-ups (all in this folder)**
 - `today-vs-B.jpg`: today next to preset B, on three real holes (mdw-01 Meadows, alp-01 Alpine, mdw-05 shown with `?biome=island-day`).
