@@ -139,7 +139,7 @@ function groupTable(g, cols, many) {
   return `<table class="sc"><caption>${esc(g.label)}</caption>
     <tr class="num"><th>Hole</th>${cells.map(r => td(r, r => `<td>${r.number}</td>`)).join('')}<th>${many ? 'Sub' : 'Tot'}</th></tr>
     <tr class="parRow"><th>Par</th>${cells.map(r => td(r, r => `<td>${r.par}</td>`)).join('')}<td class="sum">${g.par}</td></tr>
-    <tr class="scoreRow"><th>Score</th>${cells.map(r => td(r, score)).join('')}<td class="sum" title="${g.played ? esc(toParText(g.toPar)) : ''}">${g.played ? g.strokes : '–'}</td></tr>
+    <tr class="scoreRow"><th>Score</th>${cells.map(r => td(r, score)).join('')}<td class="sum">${g.played ? `${g.strokes}<small class="${toParClass(g.toPar)}">${toParText(g.toPar)}</small>` : '–'}</td></tr>
   </table>`;
 }
 
