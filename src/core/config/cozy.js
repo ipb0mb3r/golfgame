@@ -2,7 +2,7 @@
 // Part of the tunables, split by concern (L2); src/core/config.js re-exports every file, so import from there.
 // Looks only: nothing here is read by the physics, the aim or the warnings, so no shot moves.
 // The strengths are the ?tune= tunables COZY, GRADE_WARMTH, VIGNETTE, BLOOM, HAZE, SHADOW_BLOB (config/tunables.js;
-// their defaults = the owner's preset B). The numbers below are the spec's recipe (mockup.html paint()), 0..255 colour
+// their defaults = preset C, owner pick C, 2026-12-18). The numbers below are the spec's recipe (mockup.html paint()), 0..255 colour
 // steps on the sRGB scale unless said otherwise.
 export const COZY_LOOK = Object.freeze({
   // §1.1 warm split tone, × GRADE_WARMTH: gold into the highlights (weight smoothstep(hiFrom, hiTo, luma)), warm brown
@@ -27,7 +27,7 @@ export const COZY_LOOK = Object.freeze({
 // `hazeTint` palette key in the biome files (SPEC §1.4 follow-up); a set not listed keeps its fog.
 export const HAZE_TINTS = Object.freeze({ 'meadow-day': '#ffe8c4', 'alpine-day': '#fae9d6', 'island-day': '#ffecca' });
 
-// The spec's presets (§1.6), for the owner's compare links and the tests. B is the default.
+// The spec's presets (§1.6), for the owner's compare links and the tests. C is the default (owner pick C, 2026-12-18).
 export const COZY_PRESETS = Object.freeze({
   A: Object.freeze({ GRADE_WARMTH: 0.35, VIGNETTE: 0.25, BLOOM: 0.25, HAZE: 0.3 }),
   B: Object.freeze({ GRADE_WARMTH: 0.6, VIGNETTE: 0.4, BLOOM: 0.45, HAZE: 0.5 }),

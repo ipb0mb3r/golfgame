@@ -8,9 +8,9 @@ import { BIOMES } from '../src/biomes/index.js';
 
 const tune = over => ({ ...TUNE, ...over });
 
-test('CZL1: the tunables exist, default to preset B, and COZY switches everything', () => {
+test('CZL1: the tunables exist, default to preset C (owner pick, 2026-12-18), and COZY switches everything', () => {
   for (const k of ['COZY', 'GRADE_WARMTH', 'VIGNETTE', 'BLOOM', 'HAZE', 'SHADOW_BLOB']) assert.ok(TUNABLES[k], k);
-  for (const [k, v] of Object.entries(COZY_PRESETS.B)) assert.equal(TUNABLES[k].def, v, k);
+  for (const [k, v] of Object.entries(COZY_PRESETS.C)) assert.equal(TUNABLES[k].def, v, k);
   assert.equal(TUNABLES.COZY.def, 1); assert.equal(TUNABLES.SHADOW_BLOB.def, 1);
   const off = tune({ COZY: 0 });
   assert.deepEqual(finishAt(0, off), { pass: false, grade: 0, vignette: 0, bloom: 0 });
@@ -21,7 +21,7 @@ test('CZL1: the tunables exist, default to preset B, and COZY switches everythin
 
 test('CZL1: the quality ladder: rungs 0-1 full pass, 2 no glow, 3 the grade only', () => {
   assert.deepEqual(QUALITY_RUNGS.map(r => r.finish), ['full', 'full', 'noBloom', 'grade']);
-  const B = COZY_PRESETS.B;
+  const B = COZY_PRESETS.C; // the defaults
   for (const r of [0, 1]) assert.deepEqual(finishAt(r, TUNE), { pass: true, grade: B.GRADE_WARMTH, vignette: B.VIGNETTE, bloom: B.BLOOM });
   assert.deepEqual(finishAt(2, TUNE), { pass: true, grade: B.GRADE_WARMTH, vignette: B.VIGNETTE, bloom: 0 });
   assert.deepEqual(finishAt(3, TUNE), { pass: true, grade: B.GRADE_WARMTH, vignette: 0, bloom: 0 });
@@ -33,8 +33,8 @@ test('CZL1: the haze fog: part of the way to each real set\'s tint by HAZE; othe
   for (const id of Object.keys(HAZE_TINTS)) assert.ok(BIOMES[id] ?? Object.values(BIOMES).some(b => b.id === id), `${id} is a real set`);
   assert.equal(hazeFog('#d2ecfa', 'meadow-day', tune({ HAZE: 1 })), HAZE_TINTS['meadow-day']);
   assert.equal(hazeFog('#d2ecfa', 'meadow-day', tune({ HAZE: 0 })), '#d2ecfa');
-  const half = hazeFog('#d2ecfa', 'meadow-day', TUNE); // B: 0.5
-  assert.equal(half, '#e9eadf');
+  assert.equal(hazeFog('#d2ecfa', 'meadow-day', tune({ HAZE: 0.5 })), '#e9eadf'); // preset B
+  assert.equal(hazeFog('#d2ecfa', 'meadow-day', TUNE), hazeFog('#d2ecfa', 'meadow-day', tune({ HAZE: 0.75 }))); // the default, C
   assert.equal(hazeFog('#aabbcc', 'mtn-default', TUNE), '#aabbcc');
 });
 
