@@ -175,7 +175,12 @@ This is a **world** cue, on top of the HUD wind arrow; the arrow itself is the U
 - `wind-A-B-C.jpg` (7 m/s, blowing away and to the right);
 - `wind.html`, animated: `?opt=A|B|C`, `?wind=0..12`, `?dir=` (0 = away, 90 = right, 180 = towards you, 270 = left), with buttons on the page.
 
-Three options, ⏳ for the owner to pick:
+✅ **Owner pick (2026-12-18): a mix of B and C** (`wind-mix-BC.jpg` at 2 / 5 / 9 m/s; `wind.html?opt=BC`):
+- **Fluff (B):** from 1 m/s, as below.
+- **Grass gusts (C):** fade in from 3 m/s to full at 6 m/s, at 70 % of C's own strength. A light breeze shows only fluff; a windy hole shows both.
+- **Tunables:** `WIND_FX` (overall), `WIND_FLUFF` and `WIND_GUSTS` (each 0–1, so the owner can rebalance the two), `WIND_GUSTS_FROM` (m/s, default 3).
+
+The three options shown:
 
 | | Look | Cost |
 |---|---|---|
@@ -191,7 +196,6 @@ I recommend **B**:
 C pairs well with it on windy holes later.
 - **Rule for B and C:** they never sit on the ball or the aim line (B's specks fade out within about 1 m of the line of play) and never hide the ball in flight.
 
-Tunables: `WIND_FX` (0 = off, 1 = default strength), `WIND_FX_STYLE` (`A|B|C`).
 
 This needs one shared "wind time" for every effect, so they all sway together. Look-only: physics is never touched.
 
