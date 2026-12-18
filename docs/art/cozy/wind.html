@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Wind you can see, in the world (artist tool, not game code). — Agent: artist
+  Three subtle ways to read the wind's speed and direction without looking at the HUD arrow, drawn over a real
+  screenshot with a simple 3D projection (the tee camera: horizon y 325, eye 3.9 m, focal 294 px).
+  ?opt=A|B|C        one option large (default: all three)
+  ?wind=6           wind speed in m/s (0..12)        ?dir=90   where it blows TO, in degrees: 0 = away from you
+                    (tailwind), 90 = to the right, 180 = towards you (headwind), 270 = to the left
+  ?still=4          freeze at that time (s), for screenshots
+  A = wind wisps, B = drifting fluff / petals, C = gusts rolling over the grass. Numbers: SPEC.md §2.2. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wind you can see</title>
+<style>
+  :root { --bg:#f6efe4; --ink:#3b2f25; --card:#fffaf2; --line:#e2d4bf; --accent:#c9703a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#211b16; --ink:#f3e7d6; --card:#2c241d; --line:#4a3d31; --accent:#e89a5c; } }
+  :root[data-theme="dark"] { --bg:#211b16; --ink:#f3e7d6; --card:#2c241d; --line:#4a3d31; --accent:#e89a5c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui, sans-serif; }
+  .wrap { max-width:430px; margin:0 auto; padding:8px 16px 24px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+  .grid.one { grid-template-columns:1fr; }
+  .card { position:relative; border-radius:10px; overflow:hidden; }
+  .card span { position:absolute; left:6px; top:4px; color:#fff; font-weight:600; font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  canvas { display:block; width:100%; height:auto; }
+  .row { display:flex; gap:6px; margin:10px 0; flex-wrap:wrap; }
+  button { flex:1; min-width:56px; padding:8px 0; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:inherit; font-size:14px; }
+  button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .hint { font-size:13px; opacity:.75; margin:4px 0; }
+</style></head><body><div class="wrap">
+<div class="grid" id="grid"></div>
+<p class="hint" id="info"></p>
+<div class="row" id="speeds"></div>
+<div class="row" id="dirs"></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search), STILL = Q.has('still') ? +Q.get('still') : null;
+const OPTS = { A: 'A · Wisps', B: 'B · Fluff', C: 'C · Grass gusts' };
+let wind = Q.has('wind') ? +Q.get('wind') : 6, dir = Q.has('dir') ? +Q.get('dir') : 90;
+const keys = OPTS[Q.get('opt')] ? [Q.get('opt')] : Object.keys(OPTS);
+const grid = document.getElementById('grid'); if (keys.length === 1) grid.classList.add('one');
+const img = new Image(); img.src = 'before-meadow-day.jpg';
+const W = 390, H = 844, HZ = 325, EYE = 3.9, F = 294, CX = 195;
+const cards = keys.map(k => { const c = document.createElement('div'); c.className = 'card'; c.innerHTML = `<canvas></canvas><span>${OPTS[k]}</span>`; grid.appendChild(c); return { k, cv: c.querySelector('canvas') }; });
+// world: x to the right, z away from the camera (m), y up; the camera sits at x 0, z 0, y EYE
+const proj = (x, y, z) => ({ x: CX + F * x / z, y: HZ + F * (EYE - y) / z, s: F / z });
+const rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const wv = () => { const a = dir * Math.PI / 180; return { x: Math.sin(a) * wind, z: Math.cos(a) * wind }; };
+const wrap = (v, lo, hi) => lo + ((((v - lo) % (hi - lo)) + (hi - lo)) % (hi - lo));
+const w01 = () => Math.min(1, wind / 10);
+// Each option draws over the screenshot at time t (s). Nothing at all under 1 m/s (calm = calm).
+const DRAW = {
+  // A: a few soft, thin white streaks with a little curl, sliding with the wind. Count, length and speed grow with it.
+  A(g, t) {
+    const n = Math.round(3 + 7 * w01()), v = wv();
+    for (let i = 0; i < n; i++) {
+      const life = 2.4, ph = rnd(i) * life, age = (t + ph) % life, cyc = Math.floor((t + ph) / life), sd = i * 13 + cyc * 7;
+      const x0 = -10 + 20 * rnd(sd), z0 = 5 + 22 * rnd(sd + 1), y = 1.2 + 3.8 * rnd(sd + 2);
+      const x = x0 + v.x * age, z = Math.max(3, z0 + v.z * age), a = Math.sin(Math.PI * age / life) * (0.35 + 0.3 * w01());
+      const len = 2 + 0.45 * wind; g.strokeStyle = `rgba(255,255,255,${a})`; g.lineCap = 'round';
+      g.beginPath();
+      for (let q = 0; q <= 12; q++) {
+        const u = q / 12, px = x - v.x / wind * len * u, pz = Math.max(3, z - v.z / wind * len * u), py = y + 0.25 * Math.sin(u * 5 + t * 2 + i);
+        const p = proj(px, py, pz); g.lineWidth = Math.max(0.6, 0.06 * p.s * Math.sin(Math.PI * u)); q ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y);
+      }
+      g.stroke();
+    }
+  },
+  // B: dandelion fluff (Meadows; snow-white seeds on Alpine, frangipani petals on Island): small soft dots drifting
+  //    with the wind, bobbing; more of them and faster with more wind
+  B(g, t) {
+    const n = Math.round(14 + 30 * w01()), v = wv();
+    for (let i = 0; i < n; i++) {
+      const x = wrap(-10 + 20 * rnd(i) + v.x * t * 0.9, -10, 10), z = wrap(3 + 22 * rnd(i + 50) + v.z * t * 0.9, 3, 25);
+      const y = 0.6 + 3.6 * rnd(i + 99) + 0.3 * Math.sin(t * 1.7 + i), p = proj(x + 0.2 * Math.sin(t * 2.3 + i * 3), y, z);
+      const r = Math.max(0.9, 0.03 * p.s), edge = Math.min(1, (10 - Math.abs(x)) / 2, (25 - z) / 4, (z - 3) / 1.5);
+      const gl = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.4);
+      gl.addColorStop(0, `rgba(255,253,244,${0.95 * edge})`); gl.addColorStop(0.45, `rgba(255,253,244,${0.5 * edge})`); gl.addColorStop(1, 'rgba(255,253,244,0)');
+      g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y, r * 2.4, 0, 7); g.fill();
+    }
+  },
+  // C: gusts rolling over the grass, like wind over a wheat field: wide, soft, lighter bands moving across the ground
+  //    in the wind's direction (in the game: the rough and long grass only, as a sheen in the ground / grass shader)
+  C(g, t) {
+    const v = wv(), sp = 0.8 * wind, k = 2 * Math.PI / 18, a = 0.1 + 0.12 * w01(), ux = v.x / wind, uz = v.z / wind;
+    const im = g.getImageData(0, 0, W * 2, H * 2), d = im.data;
+    for (let py = Math.ceil((HZ + 6) * 2); py < H * 2; py += 1) {
+      const z = F * EYE / (py / 2 - HZ);
+      for (let px = 0; px < W * 2; px += 1) {
+        const x = (px / 2 - CX) * z / F, ph = (x * ux + z * uz - sp * t) * k;
+        const band = Math.pow(Math.max(0, Math.sin(ph)), 2.5) * (0.6 + 0.4 * Math.sin(x * 0.21 + z * 0.13)); // a gust, broken up
+        const i = (py * W * 2 + px) * 4, g0 = d[i + 1]; if (g0 < d[i] + 10 || g0 < d[i + 2] + 10) continue; // grass only (green wins)
+        const m = a * band * Math.min(1, (py / 2 - HZ) / 40); d[i] += (255 - d[i]) * m * 0.9; d[i + 1] += (255 - d[i + 1]) * m; d[i + 2] += (230 - d[i + 2]) * m * 0.7;
+      }
+    }
+    g.putImageData(im, 0, 0);
+  },
+};
+function draw(card, t) {
+  const { cv, k } = card; cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d');
+  g.drawImage(img, 0, 0, W * 2, H * 2);
+  if (wind < 1) return;
+  if (k === 'C') return DRAW.C(g, t);
+  g.save(); g.scale(2, 2); DRAW[k](g, t); g.restore();
+}
+function ui() {
+  const name = d => ({ 0: 'tailwind (away)', 90: 'to the right', 180: 'headwind (towards you)', 270: 'to the left' }[d] ?? d + '°');
+  document.getElementById('info').textContent = `Wind ${wind} m/s, blowing ${name(dir)}. Tap to change.`;
+  document.getElementById('speeds').innerHTML = [0, 3, 6, 10].map(s => `<button data-w="${s}" class="${s === wind ? 'on' : ''}">${s} m/s</button>`).join('');
+  document.getElementById('dirs').innerHTML = [[270, '←'], [0, '↑ away'], [180, '↓ at you'], [90, '→']].map(([d, l]) => `<button data-d="${d}" class="${d === dir ? 'on' : ''}">${l}</button>`).join('');
+}
+document.addEventListener('click', e => { if (e.target.dataset.w) wind = +e.target.dataset.w; if (e.target.dataset.d) dir = +e.target.dataset.d; ui(); });
+img.onload = () => {
+  ui(); const t0 = performance.now(); let last = 0;
+  (function frame(now) {
+    const t = STILL ?? (now - t0) / 1000;
+    if (STILL !== null || now - last > 40 || keys.length === 1) { for (const c of cards) if (c.k !== 'C' || STILL !== null || now - last > 90) draw(c, t); last = now; }
+    if (document.title !== 'ready') document.title = 'ready';
+    if (STILL === null) requestAnimationFrame(frame);
+  })(t0);
+};
+</script></body></html>
