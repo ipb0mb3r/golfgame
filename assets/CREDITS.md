@@ -21,3 +21,18 @@ All from OpenGameArt, author rubberduck, **CC0 1.0** (public domain, no credit n
 | `click` | `switch_01.ogg`, first 0.12 s | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 1.0 |
 
 Total 14 files, 63 KB. Picked by name and level, not by ear: swap any that sounds wrong. kenney.nl answered 403, so no Kenney files.
+
+## Fonts (CZ1, `assets/fonts/`)
+
+The UI designer's font pair A (`docs/ui/cozy/SPEC.md` §2), self-hosted (no font service is called). From the Fontsource npm packages v5.3.1 (the same files as Google Fonts), latin subset only. **SIL Open Font License 1.1**: free to use, bundle and self-host; the licence files ship next to the fonts. Used by the menus and cards (`@font-face` in `index.html`, `font-display: swap`, so the game never waits for them).
+
+| File | Font | Weight | Licence |
+|---|---|---|---|
+| `fredoka-latin-500-normal.woff2` | Fredoka (The Fredoka Project Authors) | 500 | OFL 1.1, `LICENSE-fredoka.txt` |
+| `fredoka-latin-600-normal.woff2` | Fredoka | 600 (preloaded: logo, buttons, titles) | OFL 1.1, `LICENSE-fredoka.txt` |
+| `nunito-latin-400-normal.woff2` | Nunito (The Nunito Project Authors) | 400 | OFL 1.1, `LICENSE-nunito.txt` |
+| `nunito-latin-600-normal.woff2` | Nunito | 600 (preloaded: body text) | OFL 1.1, `LICENSE-nunito.txt` |
+| `nunito-latin-800-normal.woff2` | Nunito | 800 | OFL 1.1, `LICENSE-nunito.txt` |
+| `LICENSE-fredoka.txt`, `LICENSE-nunito.txt` | the licence texts | | |
+
+Total 5 font files, 82 KB.
