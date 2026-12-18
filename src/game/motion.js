@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { MOTION_LOOK, TUNE } from '../core/config.js';
 import { createRng } from '../core/rng.js';
 import { motionAt, windState, swayAt, gustAt, flagAt, cloudSpeed, fluffCount, gustSheen, fadeNear, segDist, butterflyHole,
-  butterfliesFly, butterflySpots, fluffKind, propPoint } from '../core/motion.js';
+  butterfliesFly, butterflySpots, fluffKind, propPoint, lookWind } from '../core/motion.js';
 
 // The uniforms shared by every patched material of a hole (made before the scene, so scene.js can hand them to
 // the ground material): wind (t = wind clock s, dx, dz, gust share), swayTree / swayGrass (swing, lean, freq),
@@ -212,7 +212,7 @@ export function createMotion({ scene, hole, biome, heightAt, surfaceAt, rung, un
   let fluffShown = 0;
   // view = { camera, ball ({ x, y, z }), from, to (the line of play: the ball → the aim, or null), wind ({ x, z }) }
   function update(dt, { camera, ball, from = null, to = null, wind }) {
-    const ws = windState(wind, TUNE), sway = swayAt(ws.w, on.sway);
+    const ws = windState(lookWind(wind, TUNE.WIND_PREVIEW), TUNE), sway = swayAt(ws.w, on.sway);
     t += dt; clock += dt * sway.speed;
     const gust = gustAt(clock, ws.w, hole.id.length);
     U.wind.value.set(clock, ws.dx, ws.dz, gust);

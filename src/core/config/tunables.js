@@ -97,6 +97,7 @@ export const TUNABLES = Object.freeze({
   FLAG_WAVE:             { def: 1,    min: 0,     max: 1 },    // the flag's wave speed / stretch follow the wind (0 = the wave of before CZL2)
   CLOUD_DRIFT:           { def: 1,    min: 0,     max: 3 },    // the clouds drift with the wind (1 = a screen width per 4 min calm → 1.5 min strong)
   WIND_FULL:             { def: 10,   min: 4,     max: 20 },   // m/s: the wind at which every effect is at full strength (w = 1)
+  WIND_PREVIEW:          { def: 0,    min: 0,     max: 15 },   // m/s: > 0 = the moving world shows this wind (the hole's direction) to preview it; looks only, the ball plays the hole's wind (real holes blow ≤ 4.5 m/s)
   WIND_FX:               { def: 1,    min: 0,     max: 1 },    // wind you can see, overall (fluff and grass gusts)
   WIND_FLUFF:            { def: 1,    min: 0,     max: 1 },    // B: drifting fluff (seeds / pollen / petals), 14 → 44 specks from 1 m/s
   WIND_GUSTS:            { def: 1,    min: 0,     max: 1 },    // C: lighter gust bands rolling over the rough and long grass

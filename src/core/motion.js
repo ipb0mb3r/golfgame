@@ -33,6 +33,14 @@ export function windState(wind, tune) {
   return { speed, w: Math.min(1, speed / tune.WIND_FULL), dx: speed > 1e-6 ? wind.x / speed : 0, dz: speed > 1e-6 ? wind.z / speed : 0 };
 }
 
+// The wind the looks follow: the hole's wind, or with WIND_PREVIEW > 0 (a dev / owner preview, looks only) that speed in
+// the hole's wind direction (across the hole, +x, when it is calm). The physics always plays the hole's own wind.
+export function lookWind(wind, preview) {
+  if (!(preview > 0)) return wind;
+  const s = Math.hypot(wind?.x ?? 0, wind?.z ?? 0);
+  return s > 1e-6 ? { x: wind.x / s * preview, z: wind.z / s * preview } : { x: preview, z: 0 };
+}
+
 // §2.1 the sway at wind share w and strength SWAY: { swing (× a plant's bend), lean (downwind, × its bend), speed (× its freq) }.
 // A calm hole still breathes (swing SWAY × 0.3); it is never frozen while SWAY > 0.
 export function swayAt(w, sway, look = MOTION_LOOK.sway) {
