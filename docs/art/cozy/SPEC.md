@@ -13,7 +13,7 @@ Fonts, menus and the scorecard are the UI designer's job, not this spec.
 - ✅ **Part 1 (warm light and atmosphere) goes first.** Owner, 2026-12-18 ("A").
 - ✅ **Strength: B (medium)**. Owner, 2026-12-18. These are the default values; the tunables stay so the owner can fine-tune on the real game.
 - ✅ **Part 2 (a world that moves):** owner OK, 2026-12-18. The sway follows the wind strength (§2.1). Butterflies are design **A, cabbage white**, on some holes only.
-- ⏳ **Part 3 (reward moments):** not yet discussed; its section below is a proposal.
+- ⏳ **Part 3 (reward moments):** soft ribbon trail on every shot; a **rainbow trail on a "Perfect!" shot** (owner idea, 2026-12-18; style A/B/C to pick); flag wiggle on a holed putt (proposal).
 
 **Mock-ups (all in this folder)**
 - `today-vs-B.jpg`: today next to preset B, on three real holes (mdw-01 Meadows, alp-01 Alpine, mdw-05 shown with `?biome=island-day`).
@@ -169,10 +169,53 @@ This needs one shared "wind time" for every effect, so they all sway together. L
 
 ---
 
-## 3. Reward moments (look only; proposal)
+## 3. Reward moments (look only; owner session 2026-12-18)
 
-- **A soft ball trail:** a short, fading white-cream ribbon behind the ball in flight. It could replace or soften today's flight trail; it shouldn't add a second one. Cheap.
-- **Flag wiggle on a holed putt:** the flag gives a happy wobble (about 0.6 s, damped), and the bloom briefly rises a little. Cheap.
+**Mock-ups:**
+- `trails-A-B-C.jpg`: today, the soft trail and three rainbow styles.
+- `trail.html`: animated (`?opt=today|soft|A|B|C`, `?still=0.75` to freeze).
+
+### 3.1 Soft ball trail (every shot): replaces today's line
+
+Today's trail is a thin 1-pixel white line (`props.js`, a `THREE.Line`: WebGL lines are always 1 px). The new one is a **ribbon**:
+- **Shape:** a strip of triangles facing the camera along the flight samples it already records.
+- **Width:** about 2 × the ball's diameter at the head, tapering to nothing at the tail.
+- **Colour:** cream `#fff8ea`, with opacity 0.85 at the head fading to 0 at the tail (√ of the position along the trail).
+- **Length:** the whole flight.
+- **End:** it fades out over 0.6 s after the ball lands (today it just stays until the next shot).
+
+**Cost: cheap.** One draw call, about 2 triangles per sample (today's `sc.trail` samples).
+
+Tunables:
+- `TRAIL_STYLE` (`line` = today, `ribbon`);
+- `TRAIL_WIDTH` (× ball diameter, default 2);
+- `TRAIL_FADE` (s, 0.6).
+
+### 3.2 Rainbow trail on an absolutely perfect shot (owner idea, 2026-12-18)
+
+**When:**
+- only when the shot's label is **"Perfect!"**: accuracy exactly on the sweet spot **and** power above `PERFECT_POWER` (`shotLabel()` in `src/core/swing.js`);
+- **never on "Nice shot!"** (the sweet spot at lower power), so it stays rare and special;
+- **putts never show it** (they have no label). Chips with a "Perfect!" label do.
+
+**Look:** the same ribbon as §3.1, but in a soft pastel rainbow, never neon:
+- red `#ff8a8a`, orange `#ffb870`, yellow `#ffe27a`, green `#9be08a`, blue `#8cc4ff`, violet `#c4a0ff`;
+- a little warm glow around the ball while it flies.
+
+Three styles, ⏳ for the owner to pick:
+- **A: Bands.** Six thin colour stripes side by side along the ribbon, like a real rainbow. Cost: the same as the soft trail (colour from the ribbon's width coordinate in the shader).
+- **B: Flowing colour.** One ribbon whose colour runs through the rainbow along its length and slowly shifts over time. Cost: the same.
+- **C: Bands + sparkles.** A, plus small rainbow star sparkles that drop off the trail and twinkle out (about 20 alive at once). Cost: cheap, about 40 triangles more, only during a Perfect! shot.
+
+Tunables: `RAINBOW` (0 = off, 1 = on), `RAINBOW_STYLE` (`A|B|C`).
+
+### 3.3 Flag wiggle on a holed putt (proposal)
+
+When the ball drops:
+- the flag gives a happy wobble (about 0.6 s, damped);
+- the glow (§1.3) briefly rises a little.
+
+Cost: cheap.
 
 Sounds, scorecard and text belong to other sessions.
 
