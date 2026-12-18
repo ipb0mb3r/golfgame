@@ -12,7 +12,8 @@ Fonts, menus and the scorecard are the UI designer's job, not this spec.
 **Owner picks so far**
 - ✅ **Part 1 (warm light and atmosphere) goes first.** Owner, 2026-12-18 ("A").
 - ✅ **Strength: B (medium)**. Owner, 2026-12-18. These are the default values; the tunables stay so the owner can fine-tune on the real game.
-- ⏳ **Parts 2 and 3:** not yet discussed. Their sections below are proposals.
+- ✅ **Part 2 (a world that moves):** owner OK, 2026-12-18. The sway follows the wind strength (§2.1). Butterflies are design **A, cabbage white**, on some holes only.
+- ⏳ **Part 3 (reward moments):** not yet discussed; its section below is a proposal.
 
 **Mock-ups (all in this folder)**
 - `today-vs-B.jpg`: today next to preset B, on three real holes (mdw-01 Meadows, alp-01 Alpine, mdw-05 shown with `?biome=island-day`).
@@ -132,7 +133,7 @@ A per-biome strength override would be nice later (Alpine may want less warmth).
 
 ---
 
-## 2. A world that moves (proposal; owner reviewing the clips, 2026-12-18)
+## 2. A world that moves (owner: "looks ok", 2026-12-18; sway follows the wind; butterflies A, on some holes only)
 
 **Clips:** `motion-meadows.mp4` and `motion-alpine.mp4` (today on the left, moving world on the right, 8 s each).
 - They were recorded from the real game, with the motion added on top at run time by `motion.cjs`. That file is an artist tool, so no game code changed.
@@ -149,7 +150,7 @@ Calm, slow motion: one gentle wind for everything, linked to the hole's wind whe
 | Flag flutters | A wave runs along the cloth; faster with stronger wind, pointing downwind | `FLAG_WAVE` | Cheap: one small mesh |
 | Clouds drift | Slowly, **with the wind's direction**: about 1 screen-width per 4 min on a calm day, up to 1 per 1.5 min in strong wind | `CLOUD_DRIFT` | Free (move the cloud group) |
 | Water shimmer | Sparkles that slide and twinkle on the existing water web (X45) | `WATER_SHIMMER` | Cheap, in the existing water shader |
-| Butterflies (Meadows) | 2–4 small ones fluttering near the rough, never on the line of play. **Redesigned** (owner: the first try was ugly): real wing shapes (fore + hind wings), a dark body and antennae, flat cartoon colours, 3 quick beats then a short glide. Designs A / B / C in `butterflies-A-B-C.jpg` and `butterfly.html` (`makeButterfly()`); ⏳ owner to pick. They stay away in strong wind (none above about 6 m/s) | `LIFE` (0 = off) | Cheap: about 12 triangles each, 4 on screen |
+| Butterflies (Meadows) | ✅ **Owner pick (2026-12-18): A, cabbage white**: cream wings (fore `#fdf8ea`, hind `#f6efd9`), charcoal tips and one dot (`#3d3a3a`), body `#4a4440`, wingspan about 0.11 m. They have real wing shapes (fore + hind), a body and antennae, and flat cartoon colours; they beat 3 times quickly, then glide (`butterfly.html?opt=A`, `makeButterfly()`). ✅ **Not on every hole** (owner): only about 1 Meadows hole in 3, chosen by the hole's seed so a hole is always the same, and only when the wind is under about 6 m/s. On those holes: 2–3 butterflies around flower patches / bushes in the rough, never on the line of play | `LIFE` (0 = off), `BUTTERFLY_ODDS` (0–1, default 0.33) | Cheap: about 12 triangles each, 3 at most |
 | A bird crossing | One small flock of 3, far away, every 30–60 s | `LIFE` | Cheap |
 | Chimney smoke (Alpine chalet) | Soft puffs rising and fading | `LIFE` | Cheap: 6–10 sprites |
 
