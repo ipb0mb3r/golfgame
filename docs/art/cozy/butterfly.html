@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- Butterfly redesign sheet (artist tool, not game code). — Agent: artist
+  Close-ups of the first try ("today" in the motion clip) and three new designs, flapping, on a meadow green.
+  ?opt=A|B|C  shows one design large.   ?still=1  freezes the wings half open (for screenshots).
+  Geometry: makeButterfly() below is the reference for the dev (SPEC.md §2, butterflies). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Butterfly designs</title>
+<style>
+  :root { --bg:#f6efe4; --ink:#3b2f25; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#211b16; --ink:#f3e7d6; } }
+  :root[data-theme="dark"] { --bg:#211b16; --ink:#f3e7d6; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui, sans-serif; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; max-width:430px; margin:0 auto; padding:8px 16px; }
+  .grid.one { grid-template-columns:1fr; }
+  .card { position:relative; border-radius:12px; overflow:hidden; aspect-ratio:1; background:#6ea640; }
+  .card span { position:absolute; left:8px; top:6px; color:#fff; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+  .card small { position:absolute; left:8px; bottom:6px; right:8px; color:#fff; font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  canvas { display:block; width:100%; height:100%; }
+</style>
+<script type="importmap">{ "imports": { "three": "../../../vendor/three-0.187.0/three.module.js" } }</script>
+</head><body><div class="grid" id="grid"></div>
+<script type="module">
+import * as THREE from 'three';
+const Q = new URLSearchParams(location.search), still = Q.has('still');
+// Each design: wing colours (fore / hind), a tip or edge colour, body colour, size (wingspan in m in the game)
+const DESIGNS = {
+  today: { label: 'First try', note: 'flat hexagons, no body', old: true },
+  A: { label: 'A · Cabbage white', note: 'cream, small charcoal tips and dot', fore: 0xfdf8ea, hind: 0xf6efd9, tip: 0x3d3a3a, dot: 0x3d3a3a, body: 0x4a4440, span: 0.11 },
+  B: { label: 'B · Buttercup yellow', note: 'leaf-shaped, matches the buttercups', fore: 0xffd84a, hind: 0xffe27a, tip: 0xe2a91c, dot: 0xd98a1a, body: 0x5a4a2a, span: 0.12, leaf: true },
+  C: { label: 'C · Meadow blue', note: 'small sky-blue, white edge', fore: 0x7fb6ff, hind: 0x9cc6ff, tip: 0xffffff, dot: null, body: 0x3a3f55, span: 0.09, edge: true },
+};
+// One wing as a rounded shape in its own plane (x = out from the body, y = forward)
+function wingShape(fore, leaf) {
+  const s = new THREE.Shape();
+  if (fore) { s.moveTo(0.02, 0.08); s.quadraticCurveTo(0.3, 0.62, 0.82, 0.66); s.quadraticCurveTo(leaf ? 1.05 : 0.98, leaf ? 0.5 : 0.56, leaf ? 0.94 : 0.9, 0.26); s.quadraticCurveTo(0.55, 0.0, 0.02, -0.02); }
+  else { s.moveTo(0.02, -0.02); s.quadraticCurveTo(0.55, 0.02, 0.72, -0.26); s.quadraticCurveTo(leaf ? 0.66 : 0.7, -0.62, 0.32, -0.6); s.quadraticCurveTo(0.08, -0.42, 0.02, -0.02); }
+  return s;
+}
+function makeButterfly(d) {
+  const g = new THREE.Group(), L = [], R = [];
+  if (d.old) { // the first try, as in motion.cjs
+    const wing = new THREE.CircleGeometry(0.5, 6); wing.translate(0.5, 0, 0);
+    const m = new THREE.MeshBasicMaterial({ color: 0xfff6d8, side: THREE.DoubleSide });
+    const l = new THREE.Group(), r = new THREE.Group(); l.add(new THREE.Mesh(wing, m)); r.add(new THREE.Mesh(wing, m)); r.rotation.y = Math.PI;
+    g.add(l, r); return { g, L: [l], R: [r] };
+  }
+  const lam = c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }); // flat cartoon colour, same both sides
+  for (const side of [1, -1]) {
+    const pivot = new THREE.Group();
+    for (const fore of [true, false]) {
+      const shp = wingShape(fore, d.leaf), geo = new THREE.ShapeGeometry(shp, 6);
+      const wing = new THREE.Mesh(geo, lam(fore ? d.fore : d.hind)); pivot.add(wing);
+      if (d.edge) { const e = new THREE.Mesh(new THREE.ShapeGeometry(shp, 6), lam(d.tip)); e.scale.setScalar(1.06); e.position.z = -0.004; e.position.x = -0.01; pivot.add(e); }
+      if (fore && !d.edge) { // the tip: the forewing's own outline shrunk towards its outer corner, so it stays inside the wing
+        const tip = new THREE.Mesh(new THREE.ShapeGeometry(shp, 6), lam(d.tip)); const ax = 0.86, ay = 0.6, k = 0.32;
+        tip.scale.set(k, k, 1); tip.position.set(ax * (1 - k), ay * (1 - k), 0.003); pivot.add(tip);
+      }
+      if (fore && d.dot) { const dot = new THREE.Mesh(new THREE.CircleGeometry(0.07, 8), lam(d.dot)); dot.position.set(0.5, 0.36, 0.004); pivot.add(dot); }
+    }
+    if (side < 0) pivot.scale.x = -1;
+    g.add(pivot); (side > 0 ? R : L).push(pivot);
+  }
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.62, 4, 8), lam(d.body)); body.position.y = 0.06; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), lam(d.body)); head.position.y = 0.44; g.add(head);
+  for (const s of [1, -1]) { // antennae
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 4), lam(d.body)); a.position.set(s * 0.06, 0.6, 0); a.rotation.z = -s * 0.35; g.add(a);
+  }
+  return { g, L, R };
+}
+const keys = Q.has('opt') && DESIGNS[Q.get('opt')] ? [Q.get('opt')] : Object.keys(DESIGNS);
+const grid = document.getElementById('grid'); if (keys.length === 1) grid.classList.add('one');
+const views = keys.map(k => {
+  const d = DESIGNS[k], card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<span>${d.label}</span><small>${d.note}</small>`; grid.appendChild(card);
+  const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(devicePixelRatio); card.prepend(r.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x6ea640);
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x4f7a32, 1.6)); const sun = new THREE.DirectionalLight(0xfff0d2, 1.6); sun.position.set(1, 2, 3); scene.add(sun);
+  const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 50); cam.position.set(0, -1.0, 3.3); cam.lookAt(0, 0.05, 0);
+  const b = makeButterfly(d); b.g.rotation.z = 0.25; scene.add(b.g);
+  return { r, scene, cam, b, card };
+});
+function size() { for (const v of views) { const w = v.card.clientWidth; v.r.setSize(w, w, false); } }
+addEventListener('resize', size); size();
+let t0 = performance.now();
+function frame(now) {
+  const t = (now - t0) / 1000;
+  // flap: 3 quick beats, then a short glide with the wings held half up (the real flutter-and-glide)
+  const cyc = t % 1.2, flap = still ? 0.3 : (cyc < 0.75 ? 0.15 + 0.75 * (0.5 + 0.5 * Math.sin(cyc / 0.25 * Math.PI * 2)) : 0.5);
+  for (const v of views) {
+    for (const p of v.b.R) p.rotation.y = -flap * (v.b.R.length && v.b.g.children.length > 3 ? 1 : 1);
+    for (const p of v.b.L) p.rotation.y = v.b.g.children.length > 3 ? flap : Math.PI - flap;
+    v.b.g.position.z = still ? 0 : 0.05 * Math.sin(t * 2.2);
+    v.r.render(v.scene, v.cam);
+  }
+  if (!document.title.startsWith('ready') && t > 0.5) document.title = 'ready';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

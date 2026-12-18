@@ -12,7 +12,8 @@ Fonts, menus and the scorecard are the UI designer's job, not this spec.
 **Owner picks so far**
 - ✅ **Part 1 (warm light and atmosphere) goes first.** Owner, 2026-12-18 ("A").
 - ✅ **Strength: B (medium)**. Owner, 2026-12-18. These are the default values; the tunables stay so the owner can fine-tune on the real game.
-- ⏳ **Parts 2 and 3:** not yet discussed. Their sections below are proposals.
+- ✅ **Part 2 (a world that moves):** owner OK, 2026-12-18. The sway follows the wind strength (§2.1). Butterflies are design **A, cabbage white**, on some holes only.
+- ✅ **Part 3 (reward moments):** soft ribbon trail on every shot; a **rainbow trail on a "Perfect!" shot** (owner idea, 2026-12-18; style **B, flowing**); flag wiggle on a holed putt (proposal).
 
 **Mock-ups (all in this folder)**
 - `today-vs-B.jpg`: today next to preset B, on three real holes (mdw-01 Meadows, alp-01 Alpine, mdw-05 shown with `?biome=island-day`).
@@ -132,7 +133,13 @@ A per-biome strength override would be nice later (Alpine may want less warmth).
 
 ---
 
-## 2. A world that moves (proposal; not yet discussed with the owner)
+## 2. A world that moves (owner: "looks ok", 2026-12-18; sway follows the wind; butterflies A, on some holes only)
+
+**Clips:** `motion-meadows.mp4` and `motion-alpine.mp4` (today on the left, moving world on the right, 8 s each).
+- They were recorded from the real game, with the motion added on top at run time by `motion.cjs`. That file is an artist tool, so no game code changed.
+- Its `addMotion()` is the reference for the dev: the sway bend, the butterflies, the birds and the smoke.
+- The clips use a slightly stronger sway than the default, so it shows at phone size.
+- **Already in the game today:** the flag wave and the windmill sails. The proposal only links the flag to the wind more clearly.
 
 Calm, slow motion: one gentle wind for everything, linked to the hole's wind where it makes sense.
 
@@ -141,20 +148,112 @@ Calm, slow motion: one gentle wind for everything, linked to the hole's wind whe
 | Treetops sway | The canopy leans 1–3° and back over 3–5 s, each tree out of step (a random phase per tree); trunks stay still | `SWAY` (0–1) | Cheap: a few lines in the tree vertex shader, no per-tree update in JavaScript |
 | Long grass / reeds / tufts sway | The tips bend more than the base | `SWAY` | Cheap (same shader trick on the small props) |
 | Flag flutters | A wave runs along the cloth; faster with stronger wind, pointing downwind | `FLAG_WAVE` | Cheap: one small mesh |
-| Clouds drift | Slowly sideways, about 1 screen-width per 3–4 min | `CLOUD_DRIFT` | Free (move the cloud group) |
+| Clouds drift | Slowly, **with the wind's direction**: about 1 screen-width per 4 min on a calm day, up to 1 per 1.5 min in strong wind | `CLOUD_DRIFT` | Free (move the cloud group) |
 | Water shimmer | Sparkles that slide and twinkle on the existing water web (X45) | `WATER_SHIMMER` | Cheap, in the existing water shader |
-| Butterflies (Meadows) | 2–4 small white / yellow ones fluttering near the rough, never on the line of play | `LIFE` (0 = off) | Cheap: a few quads |
+| Butterflies (Meadows) | ✅ **Owner pick (2026-12-18): A, cabbage white**: cream wings (fore `#fdf8ea`, hind `#f6efd9`), charcoal tips and one dot (`#3d3a3a`), body `#4a4440`, wingspan about 0.11 m. They have real wing shapes (fore + hind), a body and antennae, and flat cartoon colours; they beat 3 times quickly, then glide (`butterfly.html?opt=A`, `makeButterfly()`). ✅ **Not on every hole** (owner): only about 1 Meadows hole in 3, chosen by the hole's seed so a hole is always the same, and only when the wind is under about 6 m/s. On those holes: 2–3 butterflies around flower patches / bushes in the rough, never on the line of play | `LIFE` (0 = off), `BUTTERFLY_ODDS` (0–1, default 0.33) | Cheap: about 12 triangles each, 3 at most |
 | A bird crossing | One small flock of 3, far away, every 30–60 s | `LIFE` | Cheap |
 | Chimney smoke (Alpine chalet) | Soft puffs rising and fading | `LIFE` | Cheap: 6–10 sprites |
+
+### 2.1 The sway follows the hole's wind (owner, 2026-12-18)
+
+The owner liked the sway and asked for it to depend on the wind strength. With `w = min(1, wind speed / WIND_FULL)` (`WIND_FULL` ≈ 10 m/s, tunable):
+- **Swing size:** `SWAY × (0.3 + 0.7 × w)`. A calm hole still "breathes" a little; it is never frozen.
+- **Lean:** the trees and grass also lean **downwind** by `SWAY × 0.6 × w²`, and swing around that lean. A windy hole looks windy at a glance, and agrees with the wind arrow.
+- **Speed:** the swing gets a little faster with the wind: `freq × (0.8 + 0.5 × w)`. Grass reacts more than trees.
+- **Gusts:** a slow random gust (every 6–12 s, about 2 s long) adds up to +30 % on windy holes only (`w > 0.4`).
+- **The flag:** already waves. Its wave speed and stretch follow the same `w`, so flag, trees, grass and clouds all agree.
+
+Cost: the same as before. The wind is a few shared numbers per frame (the shader already gets the time).
+
+### 2.2 Wind you can see (owner, 2026-12-18: "a subtle way to see wind, speed and direction")
+
+This is a **world** cue, on top of the HUD wind arrow; the arrow itself is the UI designer's.
+- It **grows with the wind:** nothing under 1 m/s (calm is calm), more and faster up to `WIND_FULL`.
+- It **moves the way the wind blows**, at a speed you can feel (0.8–0.9 × the wind speed).
+
+**Mock-ups:**
+- `wind-A-B-C.jpg` (7 m/s, blowing away and to the right);
+- `wind.html`, animated: `?opt=A|B|C`, `?wind=0..12`, `?dir=` (0 = away, 90 = right, 180 = towards you, 270 = left), with buttons on the page.
+
+✅ **Owner pick (2026-12-18): a mix of B and C** (`wind-mix-BC.jpg` at 2 / 5 / 9 m/s; `wind.html?opt=BC`):
+- **Fluff (B):** from 1 m/s, as below.
+- **Grass gusts (C):** fade in from 3 m/s to full at 6 m/s, at 70 % of C's own strength. A light breeze shows only fluff; a windy hole shows both.
+- **Tunables:** `WIND_FX` (overall), `WIND_FLUFF` and `WIND_GUSTS` (each 0–1, so the owner can rebalance the two), `WIND_GUSTS_FROM` (m/s, default 3).
+
+The three options shown:
+
+| | Look | Cost |
+|---|---|---|
+| **A · Wisps** | 3 → 10 thin, soft white streaks with a little curl, sliding with the wind (Zelda-like "wind lines", kept very faint) | Cheap: ~10 thin ribbons |
+| **B · Fluff** (recommended) | 14 → 44 tiny soft specks drifting and bobbing with the wind. The kind changes by biome: dandelion seeds (Meadows), pale pollen / tiny snow-like seeds (Alpine), little pink-white petals (Island) | Cheap: one instanced draw of small quads |
+| **C · Grass gusts** | Wide, soft, lighter bands rolling across the rough and long grass, like wind over a wheat field | Cheap to medium: a sheen term in the ground / grass shader (no extra objects) |
+
+I recommend **B**:
+- the direction and the speed read at a glance;
+- it is the most "cozy" of the three;
+- it gives each biome its own touch.
+
+C pairs well with it on windy holes later.
+- **Rule for B and C:** they never sit on the ball or the aim line (B's specks fade out within about 1 m of the line of play) and never hide the ball in flight.
+
 
 This needs one shared "wind time" for every effect, so they all sway together. Look-only: physics is never touched.
 
 ---
 
-## 3. Reward moments (look only; proposal)
+## 3. Reward moments (look only; owner session 2026-12-18)
 
-- **A soft ball trail:** a short, fading white-cream ribbon behind the ball in flight. It could replace or soften today's flight trail; it shouldn't add a second one. Cheap.
-- **Flag wiggle on a holed putt:** the flag gives a happy wobble (about 0.6 s, damped), and the bloom briefly rises a little. Cheap.
+**Mock-ups:**
+- `trails-A-B-C.jpg`: today, the soft trail and three rainbow styles.
+- `trail.html`: animated (`?opt=today|soft|A|B|C`, `?still=0.75` to freeze).
+
+### 3.1 Soft ball trail (every shot): replaces today's line
+
+Today's trail is a thin 1-pixel white line (`props.js`, a `THREE.Line`: WebGL lines are always 1 px). The new one is a **ribbon**:
+- **Shape:** a strip of triangles facing the camera along the flight samples it already records.
+- **Width:** about 2 × the ball's diameter at the head, tapering to nothing at the tail.
+- **Colour:** cream `#fff8ea`, with opacity 0.85 at the head fading to 0 at the tail (√ of the position along the trail).
+- **Length:** the whole flight.
+- **End:** it fades out over 0.6 s after the ball lands (today it just stays until the next shot).
+
+**Cost: cheap.** One draw call, about 2 triangles per sample (today's `sc.trail` samples).
+
+Tunables:
+- `TRAIL_STYLE` (`line` = today, `ribbon`);
+- `TRAIL_WIDTH` (× ball diameter, default 2);
+- `TRAIL_FADE` (s, 0.6).
+
+### 3.2 Rainbow trail on an absolutely perfect shot (owner idea, 2026-12-18)
+
+**When:**
+- only when the shot's label is **"Perfect!"**: accuracy exactly on the sweet spot **and** power above `PERFECT_POWER` (`shotLabel()` in `src/core/swing.js`);
+- **never on "Nice shot!"** (the sweet spot at lower power), so it stays rare and special;
+- **putts never show it** (they have no label). Chips with a "Perfect!" label do.
+
+**Look:** the same ribbon as §3.1, but in a soft pastel rainbow, never neon:
+- red `#ff8a8a`, orange `#ffb870`, yellow `#ffe27a`, green `#9be08a`, blue `#8cc4ff`, violet `#c4a0ff`;
+- a little warm glow around the ball while it flies.
+
+Three styles were shown. ✅ **Owner pick (2026-12-18): B, flowing colour.**
+- **A: Bands.** Six thin colour stripes side by side along the ribbon, like a real rainbow. Cost: the same as the soft trail (colour from the ribbon's width coordinate in the shader).
+- **B: Flowing colour (owner pick).** One ribbon whose colour runs through the rainbow along its length and slowly shifts over time. Cost: the same.
+- **C: Bands + sparkles.** A, plus small rainbow star sparkles that drop off the trail and twinkle out (about 20 alive at once). Cost: cheap, about 40 triangles more, only during a Perfect! shot.
+
+Tunables: `RAINBOW` (0 = off, 1 = on), `RAINBOW_STYLE` (default `B`; `A|C` kept for comparison only if cheap to keep, else drop them).
+
+B's numbers (`trail.html`, `k === 'B'`):
+- the colour is a hue that runs through the rainbow about 1.4 times along the trail;
+- it drifts at about 200° per second;
+- saturation 95 %, lightness 74 % (pastel);
+- width 1.1 × the soft trail.
+
+### 3.3 Flag wiggle on a holed putt (proposal)
+
+When the ball drops:
+- the flag gives a happy wobble (about 0.6 s, damped);
+- the glow (§1.3) briefly rises a little.
+
+Cost: cheap.
 
 Sounds, scorecard and text belong to other sessions.
 
