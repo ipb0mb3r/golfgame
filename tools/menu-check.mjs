@@ -222,7 +222,7 @@ for (let hole = 1; hole <= 3; hole++) {
   if (hole === 1) {
     // CZ3: "See scorecard" opens the scorecard so far; Back and Esc return to the summary card (no pause)
     await click('#summaryCardBtn');
-    ok((await visible('scorecard')) && !(await visible('summary')) && (await visible('cardBackBtn')) && !(await visible('cardAgainBtn')),
+    ok((await visible('scorecard')) && !(await visible('summary')) && (await visible('cardBackBtn')) && !(await visible('scoreEnd')),
       'round hole 1: See scorecard opens the scorecard so far (Back, no Play again)');
     await click('#cardBackBtn');
     ok((await visible('summary')) && !(await visible('scorecard')), 'round hole 1: Back returns to the summary card');
