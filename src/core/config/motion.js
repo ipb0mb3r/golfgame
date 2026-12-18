@@ -44,12 +44,13 @@ export const MOTION_LOOK = Object.freeze({
   // [lo, hi]), fading in from WIND_GUSTS_FROM m/s to `full` m/s at `share` of C's own strength; bands `wave` m apart,
   // moving at `speed` × the wind speed; the sheen at most `sheen` toward `tint`
   gusts: Object.freeze({ full: 6, share: 0.7, wave: 18, speed: 0.8, sheen: 0.22, tint: '#fffbe6', grass: Object.freeze([0.42, 0.6]) }),
-  // §2 life: butterflies (option A, cabbage white) on about BUTTERFLY_ODDS of the Meadows holes (by the hole's id),
+  // §2 life: butterflies (owner on #263: light blue, 2.5 × the spec's size; was option A, cabbage white) on about BUTTERFLY_ODDS of the Meadows holes (by the hole's id),
   // only under `maxWind` m/s; `count` around flower patches / bushes in the rough, at least `clear` m from the line of
   // play (tee → cup), `wander` m round their spot, `y` m up; span m; colours from the spec
-  butterfly: Object.freeze({ sets: Object.freeze(['meadow-day']), maxWind: 6, count: 3, clear: 5, wander: 1.4, y: Object.freeze([0.35, 0.9]), span: 0.165, // m wingspan: 1.5 × the spec's 0.11 (PM on #263)
+  butterfly: Object.freeze({ sets: Object.freeze(['meadow-day']), maxWind: 6, count: 3, clear: 5, wander: 1.4, y: Object.freeze([0.35, 0.9]), span: 0.275, // m wingspan: 2.5 × the spec's 0.11 (owner on #263)
     near: Object.freeze([6, 40]), ballClear: 2,
-    fore: '#fdf8ea', hind: '#f6efd9', tip: '#3d3a3a', body: '#4a4440' }),
+    // owner on #263: a light sky blue ("common blue"), a thin white edge (`edge` units of a 1-unit wing), a dark body and antennae
+    fore: '#8ecbf0', hind: '#a9d8f5', rim: '#ffffff', edge: 0.07, body: '#2f2c30' }),
   // a far flock of 3 birds every `every` [min, extra] s, crossing in `cross` s, `dist` m away, `up` m above the camera
   birds: Object.freeze({ count: 3, every: Object.freeze([30, 30]), cross: 12, dist: 150, up: 26, span: 1.6, colour: '#4a4e5a' }),
   // chimney smoke (Alpine chalet): `puffs` soft sprites rising `rise` m over `life` s, growing from size [lo, hi] m;

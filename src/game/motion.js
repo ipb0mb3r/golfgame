@@ -184,17 +184,24 @@ function wispMesh(n, segs) {
 // a number → 0..1, always the same (the wind lines' per-cycle spots)
 const rnd = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-// Butterfly option A (cabbage white): one wing (fore + hind, a charcoal tip and dot) and half the body, flat colours;
+// The butterfly (owner on #263: a light-blue "common blue"): one wing (fore + hind, each a sky-blue fan inside a thin
+// white rim band) with half the body and one antenna, flat colours;
 // x = out from the body, z = backward, y = up. One instanced draw for every wing (a left wing is the right one mirrored).
 function wingGeometry(L) {
   const pos = [], col = [], c = new THREE.Color();
   const tri = (a, b, d, hex) => { for (const [x, y] of [a, b, d]) { pos.push(x, 0, -y); c.set(hex).toArray(col, col.length); } };
   const fan = (pts, hex) => { for (let i = 1; i < pts.length - 1; i++) tri(pts[0], pts[i], pts[i + 1], hex); };
-  fan([[0.02, 0.04], [0.02, -0.02], [0.55, 0.0], [0.9, 0.26], [0.95, 0.5], [0.82, 0.66], [0.4, 0.55]], L.fore);
-  fan([[0.02, -0.02], [0.02, -0.1], [0.32, -0.6], [0.66, -0.5], [0.72, -0.26], [0.5, -0.02]], L.hind);
-  fan([[0.84, 0.64], [0.95, 0.5], [0.92, 0.38], [0.72, 0.6]], L.tip);
-  fan([[0.46, 0.3], [0.56, 0.3], [0.56, 0.4], [0.46, 0.4]], L.tip);
-  fan([[0, 0.48], [0, -0.32], [0.045, -0.3], [0.045, 0.46]], L.body);
+  // a wing: the colour inside, the outline pulled in by `edge` toward its middle, and the white band between (no overlap)
+  const rimmed = (pts, hex) => {
+    const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length, my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const inner = pts.map(([x, y]) => { const d = Math.hypot(x - mx, y - my) || 1, k = Math.max(0, 1 - L.edge / d); return [mx + (x - mx) * k, my + (y - my) * k]; });
+    fan(inner, hex);
+    for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length; tri(pts[i], pts[j], inner[i], L.rim); tri(pts[j], inner[j], inner[i], L.rim); }
+  };
+  rimmed([[0.02, 0.04], [0.02, -0.02], [0.55, 0.0], [0.9, 0.26], [0.95, 0.5], [0.82, 0.66], [0.4, 0.55]], L.fore);
+  rimmed([[0.02, -0.02], [0.02, -0.1], [0.32, -0.6], [0.66, -0.5], [0.72, -0.26], [0.5, -0.02]], L.hind);
+  fan([[0, 0.48], [0, -0.32], [0.05, -0.3], [0.05, 0.46]], L.body);
+  fan([[0.0, 0.46], [0.03, 0.46], [0.2, 0.8], [0.17, 0.81]], L.body); // the antenna
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -244,7 +251,7 @@ export function createMotion({ scene, hole, biome, heightAt, surfaceAt, rung, un
     const spots = butterflySpots(flowerSpots.filter(p => rough(surfaceAt(p.x, p.z))), hole.tee, hole.cup);
     if (spots.length) {
       const mesh = new THREE.InstancedMesh(wingGeometry(B), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), spots.length * 2);
-      mesh.frustumCulled = false; mesh.name = 'butterflies (option A, instanced wings)';
+      mesh.frustumCulled = false; mesh.name = 'butterflies (light blue, instanced wings)';
       scene.add(mesh);
       flies = { mesh, spots: spots.map((s, k) => ({ ...s, ph: k * 1.9 + rng() })) };
     }
@@ -332,7 +339,7 @@ export function createMotion({ scene, hole, biome, heightAt, surfaceAt, rung, un
     }
     // butterflies: a slow wander round their spot, 3 quick beats then a glide; hidden in wind ≥ 6 m/s or near the ball
     if (flies) {
-      const B = L.butterfly, fly = butterfliesFly(ws.speed), sp = B.span / 2;
+      const B = L.butterfly, fly = butterfliesFly(windState(wind, TUNE).speed) /* the hole's real wind (QA #264), never WIND_PREVIEW */, sp = B.span / 2;
       flies.mesh.visible = fly;
       if (fly) flies.spots.forEach((s, k) => {
         const a = t * 0.6 + s.ph, x = s.x + Math.sin(a) * B.wander, z = s.z + Math.cos(a * 0.7) * B.wander * 0.8;

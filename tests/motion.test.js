@@ -98,6 +98,8 @@ test('CZL2 §2: butterflies on about 1 Meadows hole in 3 (by the hole id, always
   assert.equal(mdw.filter(id => butterflyHole(id, 'meadow-day', 0)).length, 0);
   assert.equal(mdw.filter(id => butterflyHole(id, 'meadow-day', 1)).length, mdw.length);
   assert.ok(butterfliesFly(5.9)); assert.ok(!butterfliesFly(6));
+  const BL = MOTION_LOOK.butterfly; // owner on #263: light blue, 2.5 × the spec's 0.11 m
+  assert.equal(BL.span, 0.275); assert.equal(BL.fore, '#8ecbf0'); assert.equal(BL.hind, '#a9d8f5'); assert.equal(BL.rim, '#ffffff');
   for (let i = 0; i < 50; i++) assert.ok(hash01(`k${i}`) >= 0 && hash01(`k${i}`) < 1);
   const tee = { x: 0, z: 0 }, cup = { x: 0, z: -300 };
   const cands = [{ x: 1, z: -10 }, { x: 8, z: -10 }, { x: 9, z: -11 }, { x: -12, z: -20 }, { x: 20, z: -80 }, { x: 5, z: 1 }, { x: 15, z: -30 }];
