@@ -207,7 +207,10 @@
   .card .big.danger { color: var(--cream); background: #b5483a; box-shadow: 0 4px 0 #85322a, var(--sh-1); }
   .card .big.danger:active { box-shadow: 0 1px 0 #85322a, var(--sh-1); }
   .card .big:disabled { color: var(--ink-soft); background: var(--paper-2); box-shadow: 0 4px 0 var(--paper-line); cursor: default; }
-  .card button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  /* CZ2 (PM on #259): the focus ring shows only for keyboard use. A menu focuses its first button when it opens, and
+     the browser can count that as :focus-visible before any tap, so menus.js marks keyboard use with body.kbdNav. */
+  .card button:focus-visible { outline: none; }
+  body.kbdNav .card button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
   .icon { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   #resultTitle { font-size: 38px; text-align: center; margin: 0; color: var(--forest); }
   #resultText { text-align: center; font-size: 16px; color: var(--ink); }
@@ -321,7 +324,6 @@
   .item small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 13px; font-weight: 600; line-height: 1.35; }
   .card .item.small { min-height: 48px; padding: 9px 12px; }
   .item.small b { font-size: 15px; }
-  .card .item:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
   .card .item:disabled { opacity: .55; cursor: default; }
   .tag { display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 1px 8px; border-radius: var(--r-pill); font-size: 12px; font-weight: 500;
     letter-spacing: .3px; background: var(--paper-2); color: var(--ink-soft); }

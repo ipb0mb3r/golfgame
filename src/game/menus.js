@@ -33,6 +33,11 @@ export function createMenus({ sets, holes, scenarios, readBest, settings, onLaun
   let saved = null; // did the last settings change get saved on this device?
   let aiCourse = null; // vs AI: the course picked, before its difficulty
 
+  // CZ2 (PM on #259): the focus ring is for keyboard players only. A key press (Tab, arrows, Enter…) turns it on,
+  // a tap or click turns it off (index.html body.kbdNav)
+  window.addEventListener('keydown', () => document.body.classList.add('kbdNav'), true);
+  window.addEventListener('pointerdown', () => document.body.classList.remove('kbdNav'), true);
+
   // Every button with data-go opens that screen; data-back goes one up
   root.addEventListener('click', e => {
     const b = e.target.closest('button');
