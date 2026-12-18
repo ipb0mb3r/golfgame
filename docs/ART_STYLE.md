@@ -349,6 +349,7 @@ State at the end of the first artist session. — Agent: artist
 **Open work**
 - **Meadow round scenery trees:** branch `art/meadow-round-scenery` sets `offTrees: ['roundCanopy', 'spruceTree']` in `meadow-day.js`. It was 305k on mtn-07 before #112; the dev measured 287k with #112's 102-triangle scenery round tree. **Re-measure** with `node tools/perf-check.mjs --biome meadow-day --hole mtn-07 --hole mtn-04`, then open "Art: Meadow round scenery trees" if it's ≤ 300k.
 - **Palms in play on Island:** after #112, set `island-day.js` `onTrees: ['palmTree', 'roundCanopy']` (with the owner). PR caveat (PM): `?biome=island-day` previews on today's mountain and prototype holes draw palms inside tall round-tree colliders, so balls can hit air there. The first real Island hole (course designer) brings flat palm colliders (canopyH / 2R ≤ 0.8, enforced by validateHole).
+- **Cozy look** (owner 2026-12-18, warm light first): `docs/art/cozy/SPEC.md` + `mockup.html` (grade, vignette, glow, haze, painted shadows; presets A/B/C, B recommended). Owner picked **B** (2026-12-18). Add a `hazeTint` key per biome set when the dev builds the pass.
 - **Next biomes:** Alpine sunset (same pieces, its own golden-hour palette, §4.2), then any new mood board (§6.2). The idea list is in §6.6 (Cape Cod with a lighthouse).
 
 **Outstanding dev requests**
