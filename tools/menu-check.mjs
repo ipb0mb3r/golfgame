@@ -11,7 +11,7 @@
 //      strokes back to 0, no open card, renderer memory back to the same numbers),
 //   4. the pause menu: Esc and the button pause, a swing in progress is cancelled, Restart hole gives
 //      the same hole and wind, quitting a round asks first,
-//   5. a whole round from the menu (Prototype 3): summary cards, the compact hole card starts with
+//   5. a whole round from the menu (Prototype 3): summary cards (CZ3: See scorecard, Back, Esc), the compact hole card starts with
 //      Space, the scorecard, its Menu button,
 //   6. settings are saved (and a page without storage still starts),
 //   7. vs AI (Phase T): every course × difficulty reaches a playable hole; a whole round vs AI shows the
@@ -220,6 +220,15 @@ for (let hole = 1; hole <= 3; hole++) {
   await page.waitForFunction(() => !document.getElementById('summary').classList.contains('hidden'), null, { timeout: 10000 });
   ok(!(await visible('pauseBtn')), `round hole ${hole}: no pause button on the summary card`);
   if (hole === 1) {
+    // CZ3: "See scorecard" opens the scorecard so far; Back and Esc return to the summary card (no pause)
+    await click('#summaryCardBtn');
+    ok((await visible('scorecard')) && !(await visible('summary')) && (await visible('cardBackBtn')) && !(await visible('cardAgainBtn')),
+      'round hole 1: See scorecard opens the scorecard so far (Back, no Play again)');
+    await click('#cardBackBtn');
+    ok((await visible('summary')) && !(await visible('scorecard')), 'round hole 1: Back returns to the summary card');
+    await click('#summaryCardBtn');
+    await page.keyboard.press('Escape');
+    ok((await visible('summary')) && !(await visible('scorecard')) && !(await app()).paused, 'round hole 1: Esc on the scorecard so far returns to the summary card');
     // Owner on PR #40: the compact card's 2.5 s countdown starts only once the next hole is on screen
     const t0 = await ev(() => { document.getElementById('summaryBtn').click(); return window.__golf.app.timers; });
     await frames(3);
