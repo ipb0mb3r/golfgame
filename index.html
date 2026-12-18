@@ -262,6 +262,10 @@
      grain, and a drop-shadow filter on the wrapper (the mask hides a box-shadow). Each group of 9 is a table on ruled lines
      (28 px rows) with the subtotal column on a --paper-2 strip; the scores are pencil marks (core/scorecard.js markKind). */
   #scorecard .paperWrap { width: 100%; max-width: 480px; margin: auto; filter: drop-shadow(0 4px 8px rgba(30, 25, 10, .18)) drop-shadow(0 18px 30px rgba(30, 25, 10, .22)); }
+  /* the Play again / Menu bar sticks flush to the bottom edge (a sticky box stops at the scroller's padding), so the
+     space under the card is the wrapper's padding instead of the overlay's */
+  #scorecard.overlay { padding-bottom: 0; }
+  #scorecard .paperWrap { padding-bottom: 16px; }
   #scorecard .card.paper { max-width: none; padding-top: 28px; box-shadow: none;
     -webkit-mask: radial-gradient(circle 5px at 7px 0, transparent 98%, #000 100%) 0 0 / 14px 100% repeat-x;
             mask: radial-gradient(circle 5px at 7px 0, transparent 98%, #000 100%) 0 0 / 14px 100% repeat-x; }
@@ -437,6 +441,7 @@
     .card ol { font-size: 13px; line-height: 1.4; margin-bottom: 6px; }
     .card p { font-size: 13px; margin: 6px 0; }
     .card .big { margin-top: 8px; padding: 9px; font-size: 17px; min-height: 44px; }
+    #scorecard .paperWrap { padding-bottom: 10px; }
     #resultTitle { font-size: 30px; }
     #menu .card { max-width: 560px; }
     #menu h1.logo { font-size: 28px; }
