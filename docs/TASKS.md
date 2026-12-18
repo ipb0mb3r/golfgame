@@ -103,7 +103,7 @@ Today's menu (Phase 7): Play → Solo / vs AI / Practice, course list from `sets
 - [ ] **AP4** (S) Offline asset prep tool in `tools/`: GLB compression, size checks against the budget (KTX2 later if needed).
 - [ ] **AP9a** (S) Golfer hooks: the ball can leave at an animation's contact frame (game layer; physics and baselines unchanged; Skip / test hits bypass), a grey mannequin by the ball in the aiming view (camera and "never blind" checks include it), stance data per club / putter mirrored by handedness. Before the camera / UI work settles.
 - [ ] **AP9** (M, later) The golfer: **chibi**, rigged low-poly GLB on a standard skeleton, AnimationMixer, ~10 animations, contact-frame launch, camera offset, handedness mirror. Extra golfers = new models on the same skeleton.
-- [ ] **AP10** (S, with Phase U) Self-hosted WOFF2 fonts, SVG icons, a sprite-sheet CSS helper.
+- [ ] **AP10** (S, with Phase U) Self-hosted WOFF2 fonts, SVG icons, a sprite-sheet CSS helper. Fonts ✅ and small inline SVG icons ✅ (CZ1 + CZ2: Fredoka + Nunito in `assets/fonts/`); the sprite-sheet helper is still open.
 - App later (not scheduled): a PWA install is S; a store wrapper (Capacitor-like) is M. Keep saves in one module, safe areas, pause when hidden, store-safe licences.
 
 ### Art requests from ART1 (artist, #90 Meadow, #91 Alpine, #93 Island coast)
