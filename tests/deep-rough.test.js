@@ -180,9 +180,9 @@ test('S24: validateHole accepts deep rough, its surfaceOverrides and a scenario 
     assert.ok(!Object.hasOwn(SCENARIOS, id));
     assert.doesNotThrow(() => validateScenario(id, sc, all));
     assert.equal(resolveScenario(id).scenario.hole, DEV_DEEP_ROUGH_ID);
-    d.push(flatDist(sc.ball, dev.cup));
+    if (id.startsWith('dr-')) d.push(flatDist(sc.ball, dev.cup)); // (CZL3 adds dev-tap-in, a short putt on the same dev hole)
   }
-  assert.deepEqual(Object.values(DEV_SCENARIOS).map(s => s.lie), ['fairway', 'rough', 'deepRough']);
+  assert.deepEqual(Object.entries(DEV_SCENARIOS).filter(([id]) => id.startsWith('dr-')).map(([, s]) => s.lie), ['fairway', 'rough', 'deepRough']);
   assert.ok(Math.max(...d) - Math.min(...d) < 2, d.join(', '));
   // trees may stand in the deep rough
   assert.ok(dev.obstacles.some(o => o.type === 'tree' && dev.surfaceAt(o.x, o.z) === 'deepRough'));
