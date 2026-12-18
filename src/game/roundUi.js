@@ -4,70 +4,112 @@
 // subtotal, then the total. Every group is a small fixed-width table, so it fits a phone in portrait
 // whatever the length; a long round just scrolls (the overlay card scrolls, H1).
 import { SCORECARD_GROUP } from '../core/config.js';
-import { resultText } from '../core/scoring.js';
 import { toParText } from '../core/round.js';
 import { placeText, DIFFICULTIES } from '../core/rivals.js';
 import { esc } from '../core/esc.js';
+import { stampKind, STAMP_COLORS, dotKind, markKind, dotRange } from '../core/scorecard.js';
 
 const $ = id => document.getElementById(id);
 
 // on = { next(), again(), menu() }
 export function createRoundUi(on) {
+  let peekRound = null; // CZ3: the round whose scorecard so far is open over its summary card ("See scorecard")
   $('summaryBtn').addEventListener('click', () => on.next());
+  $('summaryCardBtn').addEventListener('click', () => { if (peekRound) showScorecard(peekRound, null); });
+  $('cardBackBtn').addEventListener('click', () => back());
   $('cardAgainBtn').addEventListener('click', () => on.again());
   $('cardMenuBtn').addEventListener('click', () => on.menu());
 
-  // Between holes: this hole's result, the running total, and the button to the next hole
+  // Between holes (CZ3, UI spec §4): "HOLE 7 OF 9 · PAR 4", the result stamp, strokes and penalties, the round dots,
+  // the round so far, the leaderboard (vs AI), Next hole and a small "See scorecard" link
   function showSummary(row, round) {
     const t = round.totals, last = row.number === round.length;
-    $('summaryTitle').textContent = row.result;
+    peekRound = round;
+    $('summaryLabel').textContent = `Hole ${row.number} of ${round.length} · Par ${row.par}`;
+    const stamp = $('summaryTitle'), [fg, bg] = STAMP_COLORS[stampKind(row)];
+    stamp.textContent = row.result;
+    stamp.style.setProperty('--st-fg', `var(${fg})`);
+    stamp.style.setProperty('--st-bg', `var(${bg})`);
     $('summaryText').textContent = row.pickedUp
       ? `You reached the ${row.strokes}-stroke limit on this par ${row.par}, so you picked up. It counts as ${row.strokes}.`
-      : resultText(row.strokes, row.par);
+      : `${row.strokes} stroke${row.strokes === 1 ? '' : 's'} on a par ${row.par}`;
     $('summaryPen').textContent = row.penalties ? `Includes ${row.penalties} penalty stroke${row.penalties > 1 ? 's' : ''}.` : '';
     $('summaryPen').hidden = !row.penalties;
-    $('summaryRound').innerHTML = `<b>${esc(round.set.name)}</b>: ${toParText(t.toPar)} after ${t.played} of ${round.length} hole${round.length > 1 ? 's' : ''} · ${t.strokes} stroke${t.strokes === 1 ? '' : 's'}`;
+    $('summaryDots').innerHTML = roundDots(round, row.number);
+    $('summaryRound').innerHTML = `Round: <b class="${toParClass(t.toPar)}">${toParText(t.toPar)}</b> after ${t.played} hole${t.played === 1 ? '' : 's'}`;
     // Phase T (T3): vs AI, the leaderboard after this hole
     const board = round.leaderboard();
     $('summaryBoard').innerHTML = board ? boardTable(board, { hole: row.number }) : '';
     $('summaryBoard').hidden = !board;
     const next = last ? null : round.holeAt(row.number);
     $('summaryBtn').textContent = last ? 'See the scorecard' : `Next hole: Hole ${row.number + 1} · par ${next.par}`;
+    $('summaryCardBtn').hidden = last; // the last hole's button already opens the scorecard
+    $('scorecard').classList.add('hidden');
     $('summary').classList.remove('hidden');
     $('summaryBtn').focus({ preventScroll: true });
   }
 
-  // The end of the round: every hole, in groups with subtotals, the total, and the personal best
+  // The end of the round: every hole, in groups with subtotals, the total, and the personal best.
+  // best = null (CZ3): the scorecard so far, opened from the summary card; Back (or Esc) returns to it.
   function showScorecard(round, best) {
-    const t = round.totals, groups = round.groups(SCORECARD_GROUP), many = groups.length > 1;
-    $('scoreSet').textContent = `${round.set.name} · ${round.length} hole${round.length > 1 ? 's' : ''}`;
+    const peek = !best, t = round.totals, groups = round.groups(SCORECARD_GROUP), many = groups.length > 1;
+    const sc = $('scorecard');
+    sc.classList.toggle('peek', peek);
+    $('scoreLabel').textContent = peek ? `Scorecard after ${t.played} of ${round.length}` : 'Round complete';
+    const parAll = groups.reduce((s, g) => s + g.par, 0);
+    $('scoreTitle').innerHTML = esc(round.set.name) + (best?.isNew && best.prev ? ' <span class="pb">New best!</span>' : '');
+    $('scoreSet').textContent = `${round.length} hole${round.length > 1 ? 's' : ''} · par ${parAll}`;
     $('scoreGroups').innerHTML = groups.map(g => groupTable(g, many ? SCORECARD_GROUP : g.rows.length, many)).join('');
-    $('scoreTotal').innerHTML = `Total <b>${t.strokes}</b> · par ${t.par} · <b>${toParText(t.toPar)}</b>`;
+    $('scoreTotal').innerHTML = `<span>${peek ? `After ${t.played} hole${t.played === 1 ? '' : 's'}` : 'Total'}</span><b class="${toParClass(t.toPar)}">${t.strokes} · ${toParText(t.toPar)}</b>`;
     const notes = [];
     if (t.pickedUp) notes.push(`<span class="pu">n</span> = picked up (${t.pickedUp} hole${t.pickedUp > 1 ? 's' : ''})`);
     if (t.penalties) notes.push(`${t.penalties} penalty stroke${t.penalties > 1 ? 's' : ''}`);
     $('scoreNotes').innerHTML = notes.join(' · ');
     $('scoreNotes').hidden = !notes.length;
-    $('scoreBest').textContent = best.isNew
-      ? (best.prev ? `New personal best! (was ${toParText(best.prev.toPar)})` : 'First round on this course: that\'s your personal best.')
-      : `Personal best: ${toParText(best.prev.toPar)} (${best.prev.strokes} strokes)`;
-    $('scoreBest').classList.toggle('new', !!best.isNew);
-    // Phase T (T3): vs AI, the final standings and the player's place
-    const board = round.leaderboard();
+    $('scoreBest').textContent = peek ? ''
+      : best.isNew
+        ? (best.prev ? `New personal best! (was ${toParText(best.prev.toPar)})` : 'First round on this course: that\'s your personal best.')
+        : `Personal best: ${toParText(best.prev.toPar)} (${best.prev.strokes} strokes)`;
+    $('scoreBest').classList.toggle('new', !!best?.isNew);
+    // Phase T (T3): vs AI, the final standings and the player's place (the summary card has the standings so far)
+    const board = peek ? null : round.leaderboard();
     const me = board?.find(r => r.you);
     $('scorePlace').textContent = me ? `${placeText(me, board.length)} (${difficultyName(round.difficulty)})` : '';
     $('scorePlace').hidden = !board;
     $('scorePlace').classList.toggle('won', !!me && me.pos === 1);
     $('scoreStandings').innerHTML = board ? boardTable(board, { caption: 'Final standings' }) : '';
     $('scoreStandings').hidden = !board;
-    $('scorecard').classList.remove('hidden');
-    $('scorecard').scrollTop = 0;
-    $('cardAgainBtn').focus({ preventScroll: true });
+    if (peek) $('summary').classList.add('hidden');
+    sc.classList.remove('hidden');
+    sc.scrollTop = 0;
+    $(peek ? 'cardBackBtn' : 'cardAgainBtn').focus({ preventScroll: true });
   }
 
-  function hide() { $('summary').classList.add('hidden'); $('scorecard').classList.add('hidden'); }
+  // CZ3: Back from the scorecard so far to the summary card. True when it did something (Esc uses it).
+  function back() {
+    const sc = $('scorecard');
+    if (sc.classList.contains('hidden') || !sc.classList.contains('peek')) return false;
+    sc.classList.add('hidden');
+    $('summary').classList.remove('hidden');
+    $('summaryCardBtn').focus({ preventScroll: true });
+    return true;
+  }
 
-  return { showSummary, showScorecard, hide };
+  function hide() { $('summary').classList.add('hidden'); $('scorecard').classList.add('hidden'); peekRound = null; }
+
+  return { showSummary, showScorecard, hide, back };
+}
+
+const toParClass = n => (n < 0 ? 'under' : n > 0 ? 'over' : 'even');
+
+// CZ3: one dot per hole (the group of 9 holding this hole in a longer round), coloured by result; this hole has a sun ring
+function roundDots(round, number) {
+  const { from, to } = dotRange(round.length, number, SCORECARD_GROUP), out = [];
+  for (let n = from; n <= to; n++) {
+    const r = round.cards[n - 1];
+    out.push(`<i class="${dotKind(r)}${n === number ? ' now' : ''}">${n}</i>`);
+  }
+  return out.join('');
 }
 
 const difficultyName = id => DIFFICULTIES.find(d => d.id === id)?.name ?? '';
@@ -90,15 +132,14 @@ function groupTable(g, cols, many) {
   for (let k = 0; k < cols; k++) cells.push(g.rows[k] ?? null);
   const td = (r, f) => (r ? f(r) : '<td class="blank"></td>');
   const score = r => {
-    if (r.strokes == null) return '<td>–</td>';
-    const cls = r.pickedUp ? 'pu' : r.toPar <= -2 ? 'eagle' : r.toPar === -1 ? 'birdie' : r.toPar === 0 ? 'par' : r.toPar === 1 ? 'bogey' : 'worse';
-    return `<td><span class="${cls}" title="${esc(r.result)}">${r.strokes}</span></td>`;
+    const kind = markKind(r);
+    if (kind === 'none') return '<td>–</td>';
+    return `<td><span class="${kind}" title="${esc(r.result)}">${r.strokes}</span></td>`;
   };
   return `<table class="sc"><caption>${esc(g.label)}</caption>
     <tr class="num"><th>Hole</th>${cells.map(r => td(r, r => `<td>${r.number}</td>`)).join('')}<th>${many ? 'Sub' : 'Tot'}</th></tr>
     <tr class="parRow"><th>Par</th>${cells.map(r => td(r, r => `<td>${r.par}</td>`)).join('')}<td class="sum">${g.par}</td></tr>
-    <tr class="scoreRow"><th>Score</th>${cells.map(r => td(r, score)).join('')}<td class="sum">${g.played ? g.strokes : '–'}</td></tr>
-    <tr class="toParRow"><th>±</th>${cells.map(r => td(r, r => `<td>${r.strokes == null ? '' : toParText(r.toPar)}</td>`)).join('')}<td class="sum">${g.played ? toParText(g.toPar) : ''}</td></tr>
+    <tr class="scoreRow"><th>Score</th>${cells.map(r => td(r, score)).join('')}<td class="sum" title="${g.played ? esc(toParText(g.toPar)) : ''}">${g.played ? g.strokes : '–'}</td></tr>
   </table>`;
 }
 

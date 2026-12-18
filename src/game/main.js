@@ -355,6 +355,7 @@ $('resultMenuBtn').addEventListener('click', () => toMenu());
 function escape() {
   if (paused) { if (!$('quitConfirm').hidden) $('quitNoBtn').click(); else resumeGame(); return; }
   if (menus.visible) { menus.back(); return; }
+  if (roundUi.back()) return; // CZ3: the scorecard so far → back to its summary card
   pauseGame();
 }
 
