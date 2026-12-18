@@ -230,7 +230,14 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 ## Sound
 - [x] **SND0** Sound comparison page (owner, 2026-12-14): `tools/sound-compare/` plays 7 sounds as A (recorded file, `assets/sounds/`) vs B (made in code, Web Audio) for the owner's phone, before TL5. A files: 7 CC0 sounds from OpenGameArt (63 KB). Tool only, not part of the game.
 
-## Cozy look (artist spec `docs/art/cozy/SPEC.md`, owner 2026-12-18)
+## Cozy look (owner 2026-12-18: "more premium and cozy"; artist spec `docs/art/cozy/SPEC.md`, UI-designer spec `docs/ui/cozy/SPEC.md`)
 - [x] **CZL1** ✅ (dev) Part 1, warm light and atmosphere, owner preset C as defaults (owner pick C, 2026-12-18; built at B): the finishing pass (grade, vignette, glow; `src/game/finish.js`), haze via the fog, painted soft shadows under scenery trees / props / bunker lips, tunables `COZY, GRADE_WARMTH, VIGNETTE, BLOOM, HAZE, SHADOW_BLOB`, quality ladder (rung 2 no glow, rung 3 grade only). DESIGN §8b "The cozy finishing pass". Artist follow-up: move `HAZE_TINTS` (config/cozy.js) to a `hazeTint` palette key.
 - [x] **CZL1b** ✅ (dev) The scenery trees' (and props') extra soft shadows stay off the minimap (QA #262): the minimap's copy of the map is taken before they are painted (no second paint).
 - [x] **CZL2** ✅ (dev) Part 2, a world that moves (SPEC §2): one shared wind clock; sway (trees, tufts, reeds, bushes), flag and cloud drift follow the wind; wind you can see (owner on #263: wind lines A + grass gusts; fluff off, kept); life (light-blue butterflies, 0.275 m, on ~1 Meadows hole in 3, birds, Alpine chimney smoke); water shimmer; quality ladder; `WIND_PREVIEW` look-only preview wind. DESIGN §8b "A world that moves". `WIND_FULL` 5 (PM on #263). Open: owner to check strengths on a phone.
+- [ ] **CZL3** (S, dev) Reward moments: soft ribbon trail on every shot (`TRAIL_STYLE`), pastel flowing rainbow trail on a "Perfect!" shot (`RAINBOW`, style B), flag wiggle on a holed putt (spec §3).
+- [x] **CZ1** ✅ (dev, #259) Fonts: Fredoka + Nunito self-hosted (5 WOFF2, ~82 KB, OFL), swap, 2 preloaded.
+- [x] **CZ2** ✅ (dev, #259, QA #261) Tokens + restyle of every menu and card (paper cards, pressable buttons, icon chips, switches / segmented controls, grouped Settings); focus ring only for keyboard use.
+- [ ] **CZ3** (M, dev) Paper scorecard + hole-end card: perforated edge, ruled lines, pencil marks, result stamp, round dots, "See scorecard" (UI spec §4).
+- [ ] **CZ4** (S, dev) Transitions + Reduce motion (system + Settings switch), scrim blur measured here (UI spec §5).
+- [ ] **CZ5** (S, dev) Vibration setting (contact tap, holing-out buzz; not on iPhone) (UI spec §6).
+- Later: HUD restyle to match the paper cards (QA #261: the old dark HUD next to the new cards is a visible jump; needs its own mock-up), UI sounds (with SND1), menu backdrop picture (artist), artist `hazeTint` palette key.
