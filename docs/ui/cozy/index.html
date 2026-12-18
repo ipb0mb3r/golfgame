@@ -24,6 +24,7 @@
   --clay: #b4532b; --clay-soft: #f8e1d4;
   --sky: #8fd0ec; --sky-soft: #dff1f8;
   --glass: rgba(34, 46, 38, .78); --cream: #fffaf0;
+  --on-primary: #fffaf0; --sky-ink: #23607a; --eagle-ink: #5a3d06; --seg-on: #fff; --card-hi: rgba(255,255,255,.8);
   --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-pill: 999px;
   --sh-1: 0 1px 2px rgba(60, 45, 15, .10), 0 2px 6px rgba(60, 45, 15, .08);
   --sh-2: 0 2px 4px rgba(60, 45, 15, .10), 0 10px 28px rgba(60, 45, 15, .16);
@@ -127,7 +128,7 @@ button { font: inherit; cursor: pointer; }
 
 /* =================== AFTER (cozy) =================== */
 .after .card { position: relative; width: 100%; max-width: 400px; background: var(--paper); color: var(--ink); border-radius: var(--r-lg);
-  padding: 24px 20px 20px; box-shadow: var(--sh-3), inset 0 1px 0 rgba(255,255,255,.8);
+  padding: 24px 20px 20px; box-shadow: var(--sh-3), inset 0 1px 0 var(--card-hi);
   background-image: var(--grain); }
 :root { --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .2  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 .after h1, .after .logo, .after .stamp, .after caption, .after .groupTitle, .after .eyebrow { font-family: var(--font-head); }
@@ -135,8 +136,8 @@ button { font: inherit; cursor: pointer; }
 .after .logo { text-align: center; font-size: 40px; line-height: 1; font-weight: 600; color: var(--forest); margin: 6px 0 4px; }
 .after .logo .ball { display: inline-block; width: .42em; height: .42em; border-radius: 50%; background: #fff; box-shadow: inset -2px -3px 0 #e2dccb, 0 2px 3px rgba(0,0,0,.15); vertical-align: .02em; margin-left: 5px; }
 .after .tagline { text-align: center; margin: 0 0 20px; color: var(--ink-soft); font-weight: 600; font-size: 15px; }
-.after .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; min-height: 52px; padding: 12px 16px;
-  font-family: var(--font-head); font-size: 19px; font-weight: 600; letter-spacing: .3px; color: var(--cream);
+.after .btn { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; min-height: 52px; padding: 12px 16px;
+  font-family: var(--font-head); font-size: 19px; font-weight: 600; letter-spacing: .3px; color: var(--on-primary);
   background: var(--forest); border: 0; border-radius: var(--r-pill); box-shadow: var(--press) var(--forest-deep), var(--sh-1);
   transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
 .after .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--forest-deep), var(--sh-1); }
@@ -158,9 +159,9 @@ button { font: inherit; cursor: pointer; }
 /* hole-end card */
 .after .eyebrow { text-align: center; font-size: 14px; font-weight: 500; color: var(--ink-soft); letter-spacing: .6px; text-transform: uppercase; margin-bottom: 8px; }
 .after .stamp { display: block; width: max-content; margin: 2px auto 10px; padding: 6px 22px 8px; font-size: 38px; font-weight: 600; line-height: 1;
-  color: var(--forest); background: var(--forest-soft); border-radius: var(--r-pill); box-shadow: inset 0 0 0 2px rgba(47,107,79,.18);
+  color: var(--forest); background: var(--forest-soft); border-radius: var(--r-pill); box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 22%, transparent);
   transform: rotate(-3deg); }
-.after .stamp.sun { color: var(--sun-deep); background: var(--sun-soft); box-shadow: inset 0 0 0 2px rgba(147,96,15,.22); }
+.after .stamp.sun { color: var(--sun-deep); background: var(--sun-soft); }
 .after .before-only { display: none; }
 .before .after-only { display: none; }
 .after .sumText { text-align: center; font-size: 17px; font-weight: 600; margin: 4px 0 2px; }
@@ -169,7 +170,7 @@ button { font: inherit; cursor: pointer; }
 .after .dots { display: flex; justify-content: center; gap: 6px; margin: 6px 0 8px; }
 .after .dots i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 800 11px var(--font-body); font-style: normal;
   background: var(--paper-2); color: var(--ink-faint); }
-.after .dots i.b { background: var(--forest); color: var(--cream); }
+.after .dots i.b { background: var(--forest); color: var(--on-primary); }
 .after .dots i.p { background: var(--paper-line); color: var(--ink); }
 .after .dots i.o { background: var(--clay-soft); color: var(--clay); }
 .after .dots i.now { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--sun); }
@@ -193,7 +194,7 @@ button { font: inherit; cursor: pointer; }
 .after table.sc tr.num td { color: var(--ink-faint); font-size: 12px; font-weight: 700; }
 .after table.sc span { display: inline-grid; place-items: center; width: 1.75em; height: 1.75em; font-weight: 700; }
 .after table.sc .birdie { border-radius: 50%; box-shadow: inset 0 0 0 1.8px var(--forest); color: var(--forest); }
-.after table.sc .eagle { border-radius: 50%; background: var(--sun); color: #5a3d06; }
+.after table.sc .eagle { border-radius: 50%; background: var(--sun); color: var(--eagle-ink); }
 .after table.sc .bogey { border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--clay); color: var(--clay); }
 .after .total { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-radius: var(--r-md); background: var(--paper-2); margin-bottom: 14px; }
 .after .total span { color: var(--ink-soft); font-weight: 700; }
@@ -219,13 +220,100 @@ button { font: inherit; cursor: pointer; }
 .after .seg { display: flex; gap: 0; margin-top: 8px; padding: 3px; background: var(--paper-2); border-radius: var(--r-pill); }
 .after .seg button { flex: 1; min-height: 40px; border: 0; background: none; border-radius: var(--r-pill); color: var(--ink-soft); font-weight: 700; font-size: 14px;
   transition: background var(--t-med) var(--ease-out), color var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease-out); }
-.after .seg button.on { background: #fff; color: var(--ink); box-shadow: var(--sh-1); }
+.after .seg button.on { background: var(--seg-on); color: var(--ink); box-shadow: var(--sh-1); }
 .after .new { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: var(--r-pill); background: var(--sun-soft); color: var(--sun-deep); font-size: 11px; font-weight: 800; vertical-align: 2px; }
-.after .tryBtn { margin-top: 8px; border: 0; background: var(--sky-soft); color: #23607a; border-radius: var(--r-pill); padding: 8px 14px; font-weight: 800; font-size: 14px; min-height: 40px; }
+.after .tryBtn { margin-top: 8px; border: 0; background: var(--sky-soft); color: var(--sky-ink); border-radius: var(--r-pill); padding: 8px 14px; font-weight: 800; font-size: 14px; min-height: 40px; }
 .before .tryBtn { margin-top: 8px; color: #f4f7ef; background: rgba(12,28,20,.72); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; min-height: 40px; }
 .toast { position: absolute; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; z-index: 40; background: #2b2a24; color: #fff; padding: 10px 16px;
   border-radius: 999px; font: 700 14px var(--font-body); box-shadow: var(--sh-2); transition: opacity 200ms, transform 200ms var(--ease-out); pointer-events: none; width: max-content; max-width: calc(100% - 32px); text-align: center; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* =================== Colour palettes (SPEC.md §3.1). Meadow = the :root values above. =================== */
+/* 2. Golden hour: peach paper, teal buttons, coral for over par */
+#stage[data-pal="golden"] {
+  --paper: #fff4ea; --paper-2: #fde3d0; --paper-line: #f2c9ad; --cream: #fffaf4;
+  --ink: #4a2f2a; --ink-soft: #7a5248; --ink-faint: #c09a8c;
+  --forest: #2f7a6e; --forest-deep: #1f5a51; --forest-soft: #dcefe9;
+  --sun: #f4a640; --sun-deep: #8a5508; --sun-soft: #fdebcc;
+  --clay: #b5452a; --clay-soft: #fbdccf; --sky-soft: #fde3d0; --sky-ink: #8a3f2a; --on-primary: #fffaf4;
+}
+#stage.after[data-pal="golden"] .bg.menuBg {
+  background:
+    radial-gradient(120% 60% at 20% 100%, #b9a35a 0 55%, transparent 56%),
+    radial-gradient(110% 55% at 85% 100%, #a08f4c 0 55%, transparent 56%),
+    radial-gradient(140% 50% at 50% 104%, #857a42 0 60%, transparent 61%),
+    radial-gradient(46px 46px at 70% 46%, #fff3d6 0 60%, rgba(255,230,170,.5) 62%, transparent 100%),
+    radial-gradient(90px 22px at 24% 22%, rgba(255,240,225,.9) 0 60%, transparent 62%),
+    linear-gradient(180deg, #f6b08e 0%, #ffcfa6 40%, #ffe7c4 64%);
+}
+/* 3. Evening: dark navy cards, gold buttons (a calm dark mode) */
+#stage[data-pal="evening"] {
+  --paper: #252a43; --paper-2: #30365a; --paper-line: #414872; --cream: #2f3556;
+  --ink: #f4ecda; --ink-soft: #c2b9a6; --ink-faint: #8f8ba8;
+  --forest: #e9b44c; --forest-deep: #a87a22; --forest-soft: rgba(233,180,76,.16);
+  --sun: #f6d27a; --sun-deep: #f6d27a; --sun-soft: rgba(246,210,122,.16); --eagle-ink: #2a2110;
+  --clay: #ff9a7a; --clay-soft: rgba(255,154,122,.16); --sky-soft: rgba(159,211,255,.14); --sky-ink: #9fd3ff;
+  --on-primary: #2a2110; --seg-on: #4a527f; --card-hi: rgba(255,255,255,.08);
+  --sh-1: 0 1px 2px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.2);
+  --sh-3: 0 4px 10px rgba(0,0,0,.3), 0 22px 50px rgba(0,0,0,.45);
+  --grain: none;
+}
+#stage.after[data-pal="evening"] .bg.menuBg {
+  background:
+    radial-gradient(120% 60% at 20% 100%, #1f3d3c 0 55%, transparent 56%),
+    radial-gradient(110% 55% at 85% 100%, #1a3434 0 55%, transparent 56%),
+    radial-gradient(140% 50% at 50% 104%, #142a2b 0 60%, transparent 61%),
+    radial-gradient(2px 2px at 15% 12%, #fff 0 99%, transparent), radial-gradient(2px 2px at 40% 22%, #fff 0 99%, transparent),
+    radial-gradient(1.5px 1.5px at 62% 9%, #fff 0 99%, transparent), radial-gradient(2px 2px at 82% 18%, #fff 0 99%, transparent),
+    radial-gradient(1.5px 1.5px at 28% 34%, #fff 0 99%, transparent), radial-gradient(1.5px 1.5px at 90% 36%, #fff 0 99%, transparent),
+    radial-gradient(30px 30px at 74% 28%, #fff6dc 0 50%, rgba(255,240,200,.25) 60%, transparent 100%),
+    linear-gradient(180deg, #161b36 0%, #2e3466 45%, #8a6a7a 62%, #d99a74 70%);
+}
+#stage.after[data-pal="evening"] .card table.sc tr.num td { color: var(--ink-soft); }
+
+/* 4. Y2K Aqua: glossy sky-blue, lime and white, shiny pill buttons, wavy stripes */
+#stage[data-pal="y2k"] {
+  --paper: #f4fbff; --paper-2: #dcf1fb; --paper-line: #b9e2f5; --cream: #ffffff;
+  --ink: #134a6b; --ink-soft: #3d6a85; --ink-faint: #8bb3c8;
+  --forest: #2f8a0a; --forest-deep: #2a7608; --forest-soft: #e4f8d6;
+  --sun: #ffcc2e; --sun-deep: #7a5600; --sun-soft: #fff4c2; --eagle-ink: #4a3500;
+  --clay: #c8402a; --clay-soft: #fde2dc; --sky-soft: #d6f2ff; --sky-ink: #0f6fa8;
+  --on-primary: #fff; --grain: none;
+  --sh-1: 0 1px 2px rgba(20,90,140,.15), 0 3px 8px rgba(20,90,140,.15);
+  --sh-3: 0 4px 12px rgba(20,90,140,.22), 0 22px 50px rgba(20,90,140,.3);
+}
+#stage.after[data-pal="y2k"] .bg.menuBg {
+  background:
+    radial-gradient(160% 38% at 105% 18%, rgba(255,255,255,.6) 0 42%, transparent 43%),
+    radial-gradient(150% 34% at 105% 22%, rgba(255,255,255,.35) 0 48%, transparent 49%),
+    radial-gradient(170% 40% at -10% 95%, rgba(255,255,255,.45) 0 40%, transparent 41%),
+    repeating-linear-gradient(180deg, rgba(255,255,255,.22) 0 2px, transparent 2px 7px),
+    linear-gradient(165deg, #eefaff 0%, #a9e3f8 42%, #4fbcec 100%);
+}
+#stage.after[data-pal="y2k"] .card { background: linear-gradient(180deg, #ffffff 0%, #e8f7ff 100%); border: 2px solid #fff;
+  box-shadow: var(--sh-3), inset 0 0 0 1px #a8def5; }
+#stage.after[data-pal="y2k"] .card.paper { -webkit-mask: none; mask: none; border-top: 10px solid #4fbcec; }
+#stage.after[data-pal="y2k"] .logo { color: #1186d0; text-shadow: 0 2px 0 #fff, 0 4px 10px rgba(17,134,208,.35); }
+#stage.after[data-pal="y2k"] .groupTitle { color: #1186d0; }
+/* glossy pills: a 4-stop gradient with a hard middle line + a white shine on the top half */
+#stage.after[data-pal="y2k"] .btn { text-shadow: 0 1px 2px rgba(0,40,0,.45);
+  background: linear-gradient(180deg, #86de4e 0%, #4fb816 48%, #3f9e12 52%, #5cc424 100%); box-shadow: var(--press) #2a7608, var(--sh-1); }
+#stage.after[data-pal="y2k"] .btn.alt { color: #fff; text-shadow: 0 1px 2px rgba(0,40,80,.5);
+  background: linear-gradient(180deg, #7fd6fa 0%, #2aa2dc 48%, #1888c0 52%, #36abe2 100%); box-shadow: var(--press) #0f6a98, var(--sh-1); }
+#stage.after[data-pal="y2k"] .btn::after, #stage.after[data-pal="y2k"] .back::after, #stage.after[data-pal="y2k"] .item::after {
+  content: ""; position: absolute; left: 8%; right: 8%; top: 3px; height: 44%; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.08)); }
+#stage.after[data-pal="y2k"] .item { position: relative; background: linear-gradient(180deg, #ffffff 0%, #e4f6fe 50%, #cdeefc 52%, #e2f5fd 100%);
+  box-shadow: var(--press) #9fd3ec, var(--sh-1); border: 1px solid #fff; }
+#stage.after[data-pal="y2k"] .item::after { left: 3%; right: 3%; height: 40%; opacity: .7; }
+#stage.after[data-pal="y2k"] .item .chip { border-radius: 50%; box-shadow: inset 0 0 0 2px #fff, 0 1px 3px rgba(20,90,140,.25); }
+#stage.after[data-pal="y2k"] .back { position: relative; overflow: hidden; color: #fff; background: linear-gradient(180deg, #7fd6fa 0%, #2aa2dc 48%, #1888c0 52%, #36abe2 100%);
+  box-shadow: var(--press) #0f6a98, var(--sh-1); }
+#stage.after[data-pal="y2k"] .group { border: 1px solid #c9ebfa; }
+#stage.after[data-pal="y2k"] .stamp { color: #fff; text-shadow: 0 1px 2px rgba(0,40,0,.45); background: linear-gradient(180deg, #86de4e 0%, #4fb816 48%, #3f9e12 52%, #5cc424 100%);
+  box-shadow: 0 3px 0 #2a7608, var(--sh-1); }
+#stage.after[data-pal="y2k"] .switch.on { background: linear-gradient(180deg, #86de4e, #3f9e12); }
+#stage.after[data-pal="y2k"] .total { background: linear-gradient(180deg, #e6f7ff, #cdeefc); }
 
 /* =================== Transitions (after only) =================== */
 .after .anim-in-card { animation: cardIn var(--t-slow) var(--ease-out) both; }
@@ -262,7 +350,11 @@ body.reduce .after .anim-in-card, body.reduce .after .anim-fwd, body.reduce .aft
     <span class="lbl">Look</span>
     <div class="tg" id="tgLook"><button data-v="before">Before</button><button data-v="after" class="on">After</button></div>
     <span class="lbl" style="margin-left:4px">Font</span>
-    <div class="tg" id="tgFont"><button data-v="a" class="on">A ⭐</button><button data-v="b">B</button><button data-v="c">C</button></div>
+    <div class="tg" id="tgFont"><button data-v="a" class="on">A ✓</button><button data-v="b">B</button><button data-v="c">C</button></div>
+  </div>
+  <div class="row">
+    <span class="lbl">Colours</span>
+    <div class="tg" id="tgPal"><button data-v="meadow" class="on">Meadow</button><button data-v="y2k">Y2K</button><button data-v="golden">Golden</button><button data-v="evening">Evening</button></div>
   </div>
   <div class="row">
     <span class="lbl">Screen</span>
@@ -271,7 +363,7 @@ body.reduce .after .anim-in-card, body.reduce .after .anim-fwd, body.reduce .aft
   <div class="row note" id="fontNote"></div>
 </div>
 
-<div id="stage" class="after">
+<div id="stage" class="after" data-pal="meadow">
   <div class="bg menuBg" id="bg"></div>
   <div class="scrim" id="scrim" hidden></div>
 
@@ -290,9 +382,9 @@ body.reduce .after .anim-in-card, body.reduce .after .anim-fwd, body.reduce .aft
   <section class="screen" data-s="play" hidden>
     <div class="card">
       <div class="head"><button class="back" data-back aria-label="Back">‹</button><h1>Play</h1></div>
-      <button class="item"><span class="chip after-only" style="background:var(--forest-soft)"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#2f6b4f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V4"/><path d="M7 4l10 4-10 4"/></svg></span><span><b>Solo</b><small>Pick a course and beat your best.</small></span></button>
-      <button class="item"><span class="chip after-only" style="background:var(--sun-soft)"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#93600f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8 20h8"/></svg></span><span><b>vs AI</b><small>Five rivals, one leaderboard.</small></span></button>
-      <button class="item"><span class="chip after-only" style="background:var(--sky-soft)"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#23607a" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><span><b>Practice</b><small>One hole, or a test spot.</small></span></button>
+      <button class="item"><span class="chip after-only" style="background:var(--forest-soft)"><svg class="icon" viewBox="0 0 24 24" fill="none" style="stroke:var(--forest)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V4"/><path d="M7 4l10 4-10 4"/></svg></span><span><b>Solo</b><small>Pick a course and beat your best.</small></span></button>
+      <button class="item"><span class="chip after-only" style="background:var(--sun-soft)"><svg class="icon" viewBox="0 0 24 24" fill="none" style="stroke:var(--sun-deep)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8 20h8"/></svg></span><span><b>vs AI</b><small>Five rivals, one leaderboard.</small></span></button>
+      <button class="item"><span class="chip after-only" style="background:var(--sky-soft)"><svg class="icon" viewBox="0 0 24 24" fill="none" style="stroke:var(--sky-ink)" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><span><b>Practice</b><small>One hole, or a test spot.</small></span></button>
     </div>
   </section>
 
@@ -378,7 +470,7 @@ body.reduce .after .anim-in-card, body.reduce .after .anim-fwd, body.reduce .aft
   const inGame = { hole: true, card: true };
   let current = 'main';
   const notes = {
-    a: 'A ⭐ Fredoka titles + Nunito text: round and friendly titles, clean easy-to-read text.',
+    a: 'A ✓ (your pick) Fredoka titles + Nunito text: round and friendly titles, clean easy-to-read text.',
     b: 'B: Baloo 2 titles + Nunito text: chunkier, more playful titles.',
     c: 'C: Nunito only: the calmest and cleanest, the least flavour.'
   };
@@ -416,6 +508,13 @@ body.reduce .after .anim-in-card, body.reduce .after .anim-fwd, body.reduce .aft
   tg('tgLook', v => { stage.className = v; show(current); });
   tg('tgFont', v => { document.body.dataset.font = v; document.getElementById('fontNote').textContent = notes[v]; });
   tg('tgScreen', v => show(v));
+  const palNotes = {
+    meadow: 'Meadow: warm paper, forest green, honey gold. Calm and natural.',
+    y2k: 'Y2K Aqua: glossy sky-blue and lime, shiny pill buttons, wavy stripes. Bright and sporty.',
+    golden: 'Golden hour: peach paper, teal buttons, coral. Warm late-afternoon feel.',
+    evening: 'Evening: dark navy cards with gold. Premium, easy on the eyes at night.'
+  };
+  tg('tgPal', v => { stage.dataset.pal = v; document.getElementById('fontNote').textContent = palNotes[v]; show(current); });
   document.getElementById('fontNote').textContent = notes.a;
 
   stage.addEventListener('click', e => {

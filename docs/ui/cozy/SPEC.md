@@ -2,7 +2,7 @@
 
 Owner's goal: a game that feels **more premium and cozy**: warm, calm, rounded, tactile.
 Mock-up: [`index.html`](index.html) (open it on a phone: <https://raw.githack.com/ipb0mb3r/golfgame/ui/cozy-ui/docs/ui/cozy/index.html>).
-It has a Before / After switch, a font switch (A / B / C) and four screens: main menu (+ Play), hole-end card, scorecard, Settings.
+It has a Before / After switch, a font switch (A / B / C), a colour switch (4 palettes) and four screens: main menu (+ Play), hole-end card, scorecard, Settings.
 
 Scope: the **menus and cards** (main menu and sub-menus, intro / hole card, hole-end summary, final scorecard, pause, Settings). The in-game HUD gets the same fonts and tokens in a later pass (see §8). The 3D course look belongs to the artist and is out of scope.
 
@@ -11,7 +11,8 @@ Scope: the **menus and cards** (main menu and sub-menus, intro / hole card, hole
 |---|---|---|---|
 | 1 | What "premium and cozy" means | **"Clean type, but with flavour"** | 2026-12-18 |
 | 2 | Where to start | **A: fonts + paper scorecard first** (transitions, vibration and softer colours come with it, kept light) | 2026-12-18 |
-| 3 | Font pair | ⏳ open. Recommended: **A, Fredoka titles + Nunito text** | |
+| 3 | Font pair | ✅ **A: Fredoka titles + Nunito text** | 2026-12-18 |
+| 4 | Colour palette | ⏳ open: try 4 in the mock-up (Meadow, **Y2K Aqua** (owner asked for one like a glossy 2000s sports menu), Golden hour, Evening) | |
 
 ## 2. Fonts
 All three fonts are under the **SIL Open Font License 1.1**: free for any use, including a free or paid game, and they may be bundled and self-hosted. The licence file must ship next to the fonts. Source: Fontsource npm packages v5.3.1 (the same files as Google Fonts), **latin subset only**.
@@ -63,6 +64,25 @@ Put these on `:root` in `index.html` (they replace today's `--panel`, `--text`, 
 | `--glass` | `rgba(34, 46, 38, .78)` | Reserved for HUD panels over the 3D view (later) |
 
 Contrast (checked, WCAG AA ≥ 4.5:1 for text): `--ink` on `--paper` 10.6:1, `--ink-soft` on `--paper` 5.1:1, `--cream` on `--forest` 6.1:1, `--clay` on `--paper` 4.6:1, `--sun-deep` on `--sun-soft` 4.7:1, eagle number `#5a3d06` on `--sun` 5.3:1. Danger buttons (Quit round) keep a red: `#b5483a` with `--cream` text.
+
+### 3.1 Palettes (to test; owner picks one, or one + Evening as a dark mode)
+Every palette sets the **same tokens**, so a dev builds the look once and a palette is just a block of values (`#stage[data-pal=…]` in the mock-up → `:root[data-palette=…]` in the game). Meadow is the table above. All text pairs pass WCAG AA (≥ 4.5:1; button labels ≥ 3:1 as large bold text).
+
+| Token | Meadow | Y2K Aqua | Golden hour | Evening |
+|---|---|---|---|---|
+| `--paper` | `#fbf6ea` | `#f4fbff` (card: white → `#e8f7ff` gradient) | `#fff4ea` | `#252a43` |
+| `--paper-2` | `#f3ead3` | `#dcf1fb` | `#fde3d0` | `#30365a` |
+| `--paper-line` | `#e6d9b8` | `#b9e2f5` | `#f2c9ad` | `#414872` |
+| `--cream` | `#fffaf0` | `#ffffff` | `#fffaf4` | `#2f3556` |
+| `--ink` / `--ink-soft` | `#3b3a33` / `#6f6858` | `#134a6b` / `#3d6a85` | `#4a2f2a` / `#7a5248` | `#f4ecda` / `#c2b9a6` |
+| `--forest` (primary, birdie) | `#2f6b4f` | lime `#2f8a0a` (buttons: gloss `#86de4e → #3f9e12`) | teal `#2f7a6e` | gold `#e9b44c` |
+| `--on-primary` | `#fffaf0` | `#fff` + dark text shadow | `#fffaf4` | `#2a2110` |
+| `--sun` (eagle, best) | `#f0b23e` | `#ffcc2e` | `#f4a640` | `#f6d27a` |
+| `--clay` (over par) | `#b4532b` | `#c8402a` | `#b5452a` | `#ff9a7a` |
+| Menu background | sky, cream haze, green hills | pale aqua → blue, thin white stripes, big white swooshes | peach sky, low sun, olive hills | night sky with stars, dusk glow, dark teal hills |
+| Grain | yes | no (clean gloss) | yes | no |
+
+**Y2K Aqua extras** (beyond tokens): buttons, Back and list items are **glossy pills**: a 4-stop vertical gradient with a hard line in the middle, plus a white shine on the top half (`::after`, white 75 % → 8 %). Main buttons lime, secondary buttons aqua (`#7fd6fa → #2aa2dc | #1888c0 → #36abe2`) with white text, list items white-to-pale-aqua gloss with dark blue text, round icon chips with a white ring. The scorecard drops the torn edge and gets a 10 px aqua top band. The idea comes from 2000s console sports menus; no layout, shape, logo or art is copied from any game.
 
 **Radii:** `--r-sm: 10px` (small chips), `--r-md: 16px` (list items, setting groups, total box), `--r-lg: 24px` (cards), `--r-pill: 999px` (buttons, tags, segmented controls, switches).
 
