@@ -64,4 +64,16 @@ export default {
     hole: 'alp-05', ball: { x: 66, z: -306 }, strokes: 2, seed: 3503, lie: 'sand',
     name: 'Edelweiss 5: in the hillside bunker', text: 'In the deep bunker cut into the hill short left of the green: up and out to the flag on the back lobe.',
   },
+  'alp6-at-the-flag': {
+    hole: 'alp-06', ball: { x: 0, z: 0 }, aimAt: { x: 8, z: -194 }, strokes: 0, seed: 3601, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Edelweiss 6: down at the flag', text: 'From the cliff top at the flag on the lower tier: the drop adds a lot of carry, so a 7 Iron at about 95% is enough. Right is the pot bunker and the creek.',
+  },
+  'alp6-apron-chip': {
+    hole: 'alp-06', ball: { x: -8, z: -160 }, strokes: 1, seed: 3602, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 6: from the apron', text: 'Came up short at the foot of the cliff: a chip up onto the green, across the step to the flag on the lower tier.',
+  },
+  'alp6-tier-putt': {
+    hole: 'alp-06', ball: { x: -12, z: -210 }, strokes: 1, seed: 3603, wind: { x: 0, z: 0 }, lie: 'green',
+    name: 'Edelweiss 6: down the step', text: 'On the safe upper tier: a long putt down the step to the flag on the lower front-right tier.',
+  },
 };
