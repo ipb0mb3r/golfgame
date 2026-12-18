@@ -35,7 +35,8 @@ const SCENERY = {
 //   bunkers: [{ cx, cz, rx, rz, depth }]  hollows of sand (depth m, default 0.6)
 //   creek: { pts: [{ x, z, w }], depth, bank, lip: 'rough' | 'rock' }  water in a channel, w = water half-width
 //   ponds: [{ cx, cz, rx, rz, depth, lip, lipW }]  water in a bowl
-//   rocks: [{ cx, cz, rx, rz, h }]  rock outcrops (rock surface, raised by h)
+//   rocks: [{ cx, cz, rx, rz, rot?, h }]  rock outcrops: a rock surface, raised by h (h 0 = a flat patch of rock);
+//                    rot turns the ellipse (radians, as a bunker's rot)
 //   paths: [{ pts, w }]  cart paths (rock surface strip, GENRE_NOTES)
 //   roughs: [blob]   L6: rough patches that bite into the fairway (a blob, see blobR)
 //   deepRoughs: [blob | { pts: [{ x, z }], w }]  S24: deep rough, a blob or a strip along a line (w = half-width m,

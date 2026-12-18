@@ -42,6 +42,8 @@ test('every real kit hole opens as a sketch with its source shapes', async () =>
     assert.equal(of('bunker').length, (s.bunkers ?? []).length, `${id} bunkers`);
     assert.equal(of('water').length, (s.ponds ?? []).length + (s.creek ? 1 : 0), `${id} water`);
     assert.equal(of('deep').length, (s.deepRoughs ?? []).length, `${id} deep rough`);
+    assert.deepEqual(of('rock').map(r => r.blob), (s.rocks ?? []).map(r => ({ ...r, h: r.h ?? 1.2 })), `${id} rocks keep their exact numbers`);
+    assert.equal(sk.meta.skipped.rocks, undefined, `${id} rocks are shapes, not skipped`);
     assert.equal(of('open').length, (s.land?.open ?? []).length, `${id} open`);
     assert.deepEqual(of('fence').map(f => f.pts), (s.scenery?.fences ?? []).map(f => f.points), `${id} fences`);
     assert.deepEqual(sk.markers.filter(m => m.role !== 'tree').map(m => m.piece), (s.scenery?.bigProps ?? []).map(p => p.id), `${id} bigProps`);

@@ -2,7 +2,7 @@
 // engine's terrain helpers. Data only: surfaces are named here, how they play is the engine's (core/surfaces.js).
 // The spec fields are listed in build.js. `spec.ob` is the final OB box (build.js grows it around the green).
 import { ss, ell } from '../../core/terrain.js';
-import { polyDist, smin, blobR, blobBeyond, smoothLine, meander, smoothClosed, outlineGap, isBlobGreen, grownBlob, blobBox, ellBox, lineBox, outsideBox } from './geom.js';
+import { polyDist, smin, blobR, blobBeyond, smoothLine, meander, smoothClosed, outlineGap, isBlobGreen, grownBlob, blobBox, ellBox, rockEll, rockBox, lineBox, outsideBox } from './geom.js';
 
 // S24: a deep-rough strip's default half-width (m)
 export const DEEP_ROUGH_W = 4;
@@ -160,7 +160,7 @@ export function courseTerrain(spec) {
   const ROCK_EDGE2 = 1.25 * 1.25 * (1 + 1e-9);
   // L3: the boxes (beyond them a term adds exactly nothing): a rock's raised ground ends at 1.25 radii, a bunker's
   // hollow at 1.12, a pond's bowl at 1.15; a rock surface at 1, a bunker's sand at 1, a pond with its lip at 1 + lipW
-  const ROCK_H = rocks.map(r => ellBox(r, 1.25 * (1 + 1e-6))), ROCK_S = rocks.map(r => ellBox(r, 1));
+  const ROCK_H = rocks.map(r => rockBox(r, 1.25 * (1 + 1e-6))), ROCK_S = rocks.map(r => rockBox(r, 1));
   const BUNKER_H = bunkers.map(b => blobBox(b, 1.12)), BUNKER_S = bunkers.map(b => blobBox(b, 1));
   const POND_H = ponds.map(p => blobBox(p, 1.15)), POND_S = ponds.map(p => blobBox(p, Math.max(1, 1 + (p.lipW ?? 2.5) / Math.min(p.rx, p.rz))));
   const PATH_S = paths.map(p => lineBox(p.pts, p.w ?? 1.4)), ROUGH_S = roughs.map(r => blobBox(r, 1));
@@ -179,7 +179,7 @@ export function courseTerrain(spec) {
     for (let i = 0; i < rocks.length; i++) {
       const r = rocks[i];
       if (outsideBox(ROCK_H[i], x, z)) continue;
-      const e = ell(x, z, r);
+      const e = rockEll(x, z, r); // turned by r.rot (like a bunker); without rot exactly ell()
       if (e > ROCK_EDGE2) continue;
       h += r.h * (1 - ss(0.4, 1.25, Math.sqrt(e)));
     }
@@ -242,7 +242,7 @@ export function courseTerrain(spec) {
       if (ell(x, z, G) < 1) return 'green';
       if (ell(x, z, G, fringeW) < 1) return 'fringe';
     }
-    for (let i = 0; i < rocks.length; i++) if (!outsideBox(ROCK_S[i], x, z) && ell(x, z, rocks[i]) < 1) return 'rock';
+    for (let i = 0; i < rocks.length; i++) if (!outsideBox(ROCK_S[i], x, z) && rockEll(x, z, rocks[i]) < 1) return 'rock';
     for (let i = 0; i < paths.length; i++) {
       if (outsideBox(PATH_S[i], x, z)) continue;
       const d = polyDist(x, z, paths[i].pts); if (d.d < (paths[i].w ?? 1.4)) return 'rock';

@@ -322,6 +322,8 @@ deepRoughs: [
 ```
 Trees planted by `forest` may stand in deep rough (like rough); small props stand on it when a set's pick lists `'deepRough'` in `on`. Dev spot `?hole=dev-deep-rough` (in no set or menu): fairway, rough (left) and deep rough (right) side by side, with `?scenario=dr-fairway | dr-rough | dr-deep`.
 
+**Rock outcrops in hole data.** Course-kit holes take an optional `rocks` list: `{ cx, cz, rx, rz, rot?, h }`, an ellipse of rock surface (hard bounce, long roll, a thin lie: `surfaces.js` `rock`) whose ground rises by `h` m toward the middle (the rise fades out by 1.25 radii). `rot` (radians) turns the ellipse the same way it turns a bunker (`rx` runs along (cos rot, sin rot)); without it, or 0, it lies along x / z. `h: 0` is a flat patch of rock. The sketch tool shows, moves and draws them (`docs/course/SKETCH_FORMAT.md`).
+
 - **Decision:** one shared base surface table in `surfaces.js`. A hole may override values in `surfaceOverrides` (e.g. a faster green). Holes 1 and 2 keep their own feel through those overrides.
 - **Tunable:** `?tune=<surface>.decel|keep|rest:<value>` (e.g. `green.decel:0.5`; ranges decel 0.2–30, keep and rest 0–1). A tuned value wins over a hole's `surfaceOverrides`. Putt power stays calibrated to the tuned green (`v0 = √(2·decel·D)`).
 - On these greens a full putt can only lip out from about 15 m on hole 1; `CUP_CAPTURE_SPEED` is an open owner pick (TASKS S20).

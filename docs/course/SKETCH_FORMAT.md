@@ -1,4 +1,4 @@
-# Sketch file format (CS1, version 2 since CS1b; CS1c changed no key)
+# Sketch file format (CS1, version 2 since CS1b; CS1c and rocks added keys only)
 
 What the course sketch tool (`tools/sketch/index.html`, served from the repo root or
 https://ipb0mb3r.github.io/golfgame/tools/sketch/) exports with **Copy** or **Download .json**, and reads back
@@ -20,6 +20,7 @@ Field names follow the hole kit (docs/course/HANDBOOK.md §2), so most fields pa
   "fairwayShapes": [{ "pts": … }],  // fairwayShapes, as they are
   "green": shape | null,            // green
   "bunkers": [shape], "ponds": [shape], "deepRoughs": [shape],
+  "rocks": [shape + "h"],           // rock outcrops (below); spec.rocks
   "markers": [{ "role", "piece", "x", "z", … }],                 // trees and props, by role (below)
   "scenery": { "fences": [{ "id": "railFence", "points": [[x, z], …] }] },  // scenery.fences (open polylines)
   "playLine": [[x, z], …],          // the play line's own points (tee and cup not repeated); spec.playLine
@@ -50,7 +51,7 @@ Over a cap the extra is dropped and the toast says so; a point more than 5000 m 
 type, refuses the file. A `blob` or marker field that is not plain numbers / short text is dropped. Every string is
 shown as text, never as HTML (`SKETCH_LIMITS` in `tools/sketch/sketch-core.js`).
 
-**`shape`** (green, bunkers, ponds, deep roughs, open views) = `{ "pts": [[x, z], …], "blob"?, "fit"?, "from"? }`:
+**`shape`** (green, bunkers, ponds, deep roughs, open views, rocks) = `{ "pts": [[x, z], …], "blob"?, "fit"?, "from"? }`:
 - `blob`: the hole file's exact blob (`{ cx, cz, rx, rz, rot, wob, seed, blend, lobes, … }`) when the shape came
   from a real hole and was **not edited**: keep it as it is. `pts` are then points sampled on its edge.
 - `fit`: when the owner drew or edited the outline, the blob that best matches it (`{ cx, cz, rx, rz, rot }`, an
@@ -59,7 +60,7 @@ shown as text, never as HTML (`SKETCH_LIMITS` in `tools/sketch/sketch-core.js`).
 - `from: "strip"`: an approximate outline of a centre line in the hole file (a Mountain 9 `fairways` spine, the creek,
   a deep-rough strip). Fairways with `from` are listed in `fairwayShapes` too.
 
-Not in a sketch (left in the hole file): heights (`base`, `hills`, `teePad`, green `contour`), rocks, paths,
+Not in a sketch (left in the hole file): heights (`base`, `hills`, `teePad`, green `contour`), paths,
 `roughs`, boulders, `forest`, event props. The tool lists what it left out when it opens a hole.
 
 ## CS1c additions (no version bump: no existing key changed)
@@ -71,3 +72,14 @@ Not in a sketch (left in the hole file): heights (`base`, `hills`, `teePad`, gre
   the tool's autosave (`picture`: `{ name, w, h, x, z, scale (m per image pixel), rot (degrees), opacity, locked }`), never the image data.
   Other tool actions (resize, rotate, mirror) just change the points as if he had drawn them that way. A shape that was a hole file's exact `blob`
   becomes an outline (with `fit`) when it is rotated or mirrored; resized with "keep sizes" on, it keeps its `blob` and only moves.
+
+## Rock outcrops (`rocks`, no version bump: a new key only)
+
+- **`rocks`**: `[{ "pts", "blob"?, "fit"?, "h" }]`, one per rock outcrop (`spec.rocks`, rock surface raised by `h`). Same `shape` rules as above:
+  a rock opened from a hole and not edited keeps its exact `blob` (`{ cx, cz, rx, rz, rot?, h }`, the hole file's entry, paste it back as it is);
+  a drawn or edited one has `fit` (`{ cx, cz, rx, rz, rot }`): the hole file's entry is then `{ ...fit, h }`.
+- **`h`** (m, how far it rises) is always on the rock, also when it is an outline. A newly drawn rock gets **1.2 m** (`ROCK_DEFAULT_H`);
+  the owner changes it in the Selected panel. Import refuses an `h` that is not a number up to ±20 m back to 1.2 with a warning.
+- The tool paints rocks in the biome palette's `rock` colour with a dark edge, as the game makes them: an ellipse turned by `rot`
+  (radians, as a bunker's), which is both the raised ground and the rock surface the ball lies on. `h: 0` is a flat patch of rock.
+- An older file without `rocks` reads as before (no rocks).
