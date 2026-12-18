@@ -13,7 +13,7 @@ Fonts, menus and the scorecard are the UI designer's job, not this spec.
 - ✅ **Part 1 (warm light and atmosphere) goes first.** Owner, 2026-12-18 ("A").
 - ✅ **Strength: B (medium)**. Owner, 2026-12-18. These are the default values; the tunables stay so the owner can fine-tune on the real game.
 - ✅ **Part 2 (a world that moves):** owner OK, 2026-12-18. The sway follows the wind strength (§2.1). Butterflies are design **A, cabbage white**, on some holes only.
-- ⏳ **Part 3 (reward moments):** soft ribbon trail on every shot; a **rainbow trail on a "Perfect!" shot** (owner idea, 2026-12-18; style A/B/C to pick); flag wiggle on a holed putt (proposal).
+- ⏳ **Part 3 (reward moments):** soft ribbon trail on every shot; a **rainbow trail on a "Perfect!" shot** (owner idea, 2026-12-18; style **B, flowing**); flag wiggle on a holed putt (proposal).
 
 **Mock-ups (all in this folder)**
 - `today-vs-B.jpg`: today next to preset B, on three real holes (mdw-01 Meadows, alp-01 Alpine, mdw-05 shown with `?biome=island-day`).
@@ -202,12 +202,18 @@ Tunables:
 - red `#ff8a8a`, orange `#ffb870`, yellow `#ffe27a`, green `#9be08a`, blue `#8cc4ff`, violet `#c4a0ff`;
 - a little warm glow around the ball while it flies.
 
-Three styles, ⏳ for the owner to pick:
+Three styles were shown. ✅ **Owner pick (2026-12-18): B, flowing colour.**
 - **A: Bands.** Six thin colour stripes side by side along the ribbon, like a real rainbow. Cost: the same as the soft trail (colour from the ribbon's width coordinate in the shader).
-- **B: Flowing colour.** One ribbon whose colour runs through the rainbow along its length and slowly shifts over time. Cost: the same.
+- **B: Flowing colour (owner pick).** One ribbon whose colour runs through the rainbow along its length and slowly shifts over time. Cost: the same.
 - **C: Bands + sparkles.** A, plus small rainbow star sparkles that drop off the trail and twinkle out (about 20 alive at once). Cost: cheap, about 40 triangles more, only during a Perfect! shot.
 
-Tunables: `RAINBOW` (0 = off, 1 = on), `RAINBOW_STYLE` (`A|B|C`).
+Tunables: `RAINBOW` (0 = off, 1 = on), `RAINBOW_STYLE` (default `B`; `A|C` kept for comparison only if cheap to keep, else drop them).
+
+B's numbers (`trail.html`, `k === 'B'`):
+- the colour is a hue that runs through the rainbow about 1.4 times along the trail;
+- it drifts at about 200° per second;
+- saturation 95 %, lightness 74 % (pastel);
+- width 1.1 × the soft trail.
 
 ### 3.3 Flag wiggle on a holed putt (proposal)
 
