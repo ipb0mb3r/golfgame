@@ -495,6 +495,7 @@ window.__golf = {
   ballQuat: () => session?.scene.getObjectByName('ball')?.quaternion.toArray() ?? null, // X53c: the drawn ball's turn (tools)
   objectNames: () => session?.scene.children.map(o => o.name) ?? [],
   smallProps: () => api().smallProps(), // AP7c: { scattered, drawn, drawCalls, tris, nearestToBall } or null
+  motion: () => api().motion(), // CZL2: { on (strengths), fluff, butterflies, butterfliesVisible, birds, smoke, clouds, wind, gust }
   bigProps: () => api().bigProps(), // AP7e: { drawn, skipped, drawCalls, tris, props: [{ id, x, y, z, turn, scale }] }
   fences: () => api().fences(), // AP7f: { drawn, skipped, drawCalls, tris, posts }
   eventProps: () => api().eventProps(), // AP7g: { drawn, skipped, drawCalls, tris, props: [{ id, x, y, z, turn, scale }] }

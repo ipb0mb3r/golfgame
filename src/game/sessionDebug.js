@@ -54,6 +54,7 @@ export function createTestHooks({ hole, play, meter, events, st, view: v, cam, w
     get warn() { return st.warn; }, get collidersShown() { return colliderOutlines.visible; },
     bigProps: () => ({ drawn: bigProps.drawn.length, skipped: bigProps.skipped.length, drawCalls: bigProps.drawCalls, tris: bigProps.tris, props: bigProps.drawn }), // AP7e (tools)
     smallProps: () => smallProps?.stats(ball.pos) ?? null, // AP7c (tools): scattered / drawn, the drawn prop nearest the ball
+    motion: () => v.motion?.stats() ?? null, // CZL2 (tools): what moves (strengths), fluff drawn, butterflies, birds, smoke
     fences: () => ({ drawn: fences.drawn.length, skipped: fences.skipped.length, drawCalls: fences.drawCalls, tris: fences.tris, posts: fences.posts }), // AP7f (tools)
     eventProps: () => ({ drawn: eventProps.drawn.length, skipped: eventProps.skipped.length, drawCalls: eventProps.drawCalls, tris: eventProps.tris, props: eventProps.drawn }), // AP7g (tools)
   };

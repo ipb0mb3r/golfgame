@@ -299,16 +299,22 @@ export function createHud(play) {
 // when too close to the fairway or rough); the aim line, warning and ball are HUD colours (UI_COLORS).
 // AP6b: shore = the ocean backdrop's drawn shore (scene.js buildScene) or null: the sea
 // beyond OB on the sea side(s) is painted over the course map (core/backdrop.js shoreMapColour).
-export function createMinimap(hole, courseCanvas, cup, obstacles, biome, shore = null) {
+// CZL1b (QA #262): the minimap's base, the painted course map shrunk once (2 × the minimap's pixels). sessionScene.js
+// takes it before the extra soft shadows (scenery trees beyond OB, props) are painted, so they stay off the minimap.
+export function createMinimapBase(hole, courseCanvas) {
+  const mm = $('minimap'), base = document.createElement('canvas');
+  base.width = mm.width * 2; base.height = mm.height * 2;
+  base.getContext('2d').drawImage(courseCanvas, 0, 0, base.width, base.height);
+  return base;
+}
+// base = createMinimapBase(…) (drawn on further here)
+export function createMinimap(hole, base, cup, obstacles, biome, shore = null) {
   const mm = $('minimap'), ctx = mm.getContext('2d'), map = hole.map;
   const flagCss = flagColour(biome, LIBRARY); // AP5: the biome set's flag colour ('#rrggbb')
   const colours = minimapColours(biome, LIBRARY), trees = obstacles.filter(o => o.type === 'tree');
   const looks = new Map(holeTreeLooks(trees, hole.obstacles ?? [], biome.onTrees).map((id, k) => [trees[k], id])); // each tree's look, as in 3D
   const xy = (x, z) => [(x - map.x0) / (map.x1 - map.x0) * mm.width, (z - map.z0) / (map.z1 - map.z0) * mm.height];
-  const base = document.createElement('canvas');
-  base.width = mm.width * 2; base.height = mm.height * 2;
   const bctx = base.getContext('2d');
-  bctx.drawImage(courseCanvas, 0, 0, base.width, base.height);
   const sx = base.width / (map.x1 - map.x0), sz = base.height / (map.z1 - map.z0);
   if (shore) {
     const img = bctx.getImageData(0, 0, base.width, base.height), d = img.data, rgb = new Map();

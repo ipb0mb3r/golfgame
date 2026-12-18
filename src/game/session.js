@@ -69,7 +69,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   $intro().classList.toggle('hidden', compact);
   $holeCard().classList.toggle('hidden', !compact);
   const view = buildHoleScene(hole, play, { renderer, biome, models, green, quality });
-  const { scene, camera, colliderOutlines, smallProps, bigProps, water, props, rig, hud, drawMinimap, slopeGrid } = view;
+  const { scene, camera, colliderOutlines, smallProps, bigProps, water, props, rig, hud, drawMinimap, slopeGrid, motion } = view;
 
   // The session's shared state, read (and, where noted, written) by the parts above:
   //   state: the game state (core/states.js GAME_STATES): intro | flyover | aim | power | grace | nopower | runon | accuracy | contact (TL3) | flight | roll | wait | holed | result
@@ -87,6 +87,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   let treeFlash = false; // one obstacle flash per shot is enough (a ball can rattle through branches)
   let pinFlash = false; // FL1: one "Off the pin!" per shot
   const target = { x: 0, y: 0, z: 0 };
+  const line = { from: { x: 0, z: 0 }, to: { x: 0, z: 0 }, set: false }; // CZL2: the last line of play (the fluff keeps clear of it)
 
   const wiring = createHudWiring(st, { play, meter, hud, props, camera, slopes, disposed: () => disposed });
   const updateHud = wiring.update;
@@ -304,7 +305,9 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     slopeGrid.update({ on: !!slopes.on && isAim, putt: !!play.club.putter, centre: st.marks ?? target, ball: ball.pos, cup, nowMs: performance.now() }); // SG1
 
     props.setPin(pinShown(play.club.putter || (play.isPutt && isBallMoving(st.state)), ball.pos, cup)); // FL1: hidden only near the cup on a putt
-    props.animateFlag(t, wind);
+    if (isAim) { line.from.x = ball.pos.x; line.from.z = ball.pos.z; line.to.x = target.x; line.to.z = target.z; line.set = true; }
+    motion.update(dt, { camera, ball: ball.pos, from: line.set ? line.from : null, to: line.set ? line.to : null, wind }); // CZL2: the shared wind clock
+    props.animateFlag(t, wind, motion.flagLook());
     hud.updateMeter(st.state, meter.value, meter.power);
     rig.update(cam.view(), dt);
     water?.update(ball.pos); // X43: the caustic web stays clear of the white ball
