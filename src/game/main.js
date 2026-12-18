@@ -20,6 +20,8 @@ import { SCENARIOS, resolveScenario } from '../holes/scenarios.js';
 import { parseSeed } from '../core/rng.js';
 import { skipsMenu, PLAY_PARAMS, soloCourses } from '../core/menu.js';
 import { createRenderer } from './scene.js';
+import { createFinish } from './finish.js';
+import { finishAt } from '../core/cozy.js';
 import { bindInput, nowSeconds } from './input.js';
 import { createDebug } from './debug.js';
 import { createPerfMeter } from './perf.js';
@@ -113,7 +115,10 @@ if (biomeOverride) { const b = $('biomeBadge'); b.textContent = `BIOME: ${biomeO
 // Gate A C2: no WebGL → a plain message on the intro card instead of a dead Tee off button
 const canvas = $('game');
 let renderer;
-try { renderer = createRenderer(canvas, msaaAt(msaaRung(qualityPick()), TUNE)); } catch (e) {
+// CZL1: with the cozy finishing pass on, the scene is drawn into a render target that carries the MSAA (finish.js), so
+// the canvas itself needs none (it only receives the full-screen pass)
+const loadRung = msaaRung(qualityPick());
+try { renderer = createRenderer(canvas, msaaAt(loadRung, TUNE) && !finishAt(loadRung, TUNE).pass); } catch (e) {
   window.__golfFail?.("Your browser can't show 3D graphics (WebGL is off or not supported), so the game can't start. Try another browser, or turn on hardware acceleration in the browser settings.", e);
   throw e;
 }
@@ -124,6 +129,9 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); $('glLost
 canvas.addEventListener('webglcontextrestored', () => { $('glLost').classList.add('hidden'); window.__golfContextLost = false; });
 $('glLost').addEventListener('click', () => location.reload());
 // AP0: fps, draw calls, triangles and memory against the phone budget (debug overlay, __golf.perf())
+// CZL1: the cozy finishing pass (grade, vignette, glow), set per hole from its quality rung (core/cozy.js finishAt)
+const finish = createFinish(renderer);
+renderer.info.autoReset = false; // the pass renders more than once a frame: renderSession resets the counts once per frame
 const perf = createPerfMeter(renderer, () => session && { scene: session.scene, camera: session.camera });
 const debug = createDebug($('debug'), perf);
 // AP0: ?debug=perf opens the overlay without the collider outlines (K5), so fps and draw calls are
@@ -161,6 +169,7 @@ const biomeOf = h => resolveBiome(biomeOverride ?? h.biome); // AP5: the look
 function loadHole(h, opts = {}) {
   audio.detach(); // TL5: the old hole's events stop reaching the sounds
   session?.dispose();
+  finish.dispose(); // CZL1: its render targets are made again for the next hole
   session = null;
   const token = ++loadToken;
   const biome = biomeOf(h), files = modelFiles(biome, LIBRARY);
@@ -192,6 +201,8 @@ function buildHole(h, biome, files, opts) {
   audio.attach(session.events); // TL5: this hole's events play the sounds (detached before the hole is disposed)
   // L4: the rung's pixel-ratio cap (rung 0: ?tune=DPR_CAP as before); resize() below applies it
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, dprCapAt(session.quality.rung, TUNE)));
+  // CZL1: the finishing pass at the hole's rung (rungs 0-1 full, 2 no glow, 3 the grade only), MSAA as the rung says
+  finish.configure(finishAt(session.quality.rung, TUNE), msaaAt(session.quality.rung, TUNE));
   fpsNet = { frames: [], t: 0, done: false };
   if (!opts.start) flown.add(h.id);
   // AP3: a file that could not load is named on the card (its fallback piece is drawn)
@@ -269,6 +280,7 @@ function startGame(launch, { fromMenu = true, notices = [] } = {}) {
 function endGame() {
   audio.detach();
   session?.dispose();
+  finish.dispose(); // CZL1
   session = null; round = null; game = null;
   // AP3: the round's model files are freed, and a hole still waiting for its files is dropped
   loadToken++; loading = null; showLoading(false, null); showAssetNotice('');
@@ -437,8 +449,14 @@ function watchFps(dt) {
   fpsNet.done = true;
   if (tooSlow(fpsNet.frames) && q.rung < TOP_RUNG) qualityFloor = Math.max(qualityFloor, q.rung + 1);
 }
-// (tools/baseline.mjs replaces this one line to skip drawing)
-const renderSession = () => { renderer.render(session.scene, session.camera); };
+// (tools/baseline.mjs replaces the renderer.render line to skip drawing). CZL1: finish.begin / end wrap it in the cozy
+// finishing pass (or draw straight to the canvas when it is off); the draw-call counts are reset once per frame.
+const renderSession = () => {
+  renderer.info.reset();
+  finish.begin();
+  renderer.render(session.scene, session.camera);
+  finish.end();
+};
 requestAnimationFrame(frame);
 window.__golfStarted = true; // the boot check in index.html stays quiet from here on (Gate A C2)
 
@@ -488,6 +506,7 @@ window.__golf = {
   nextHole: () => nextHole(),
   playAgain: () => playAgain(),
   renderInfo: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length ?? 0 }),
+  finish: () => ({ active: finish.active }), // CZL1 (tools): whether the cozy finishing pass draws this hole
   // AP0 (tools/perf-check.mjs): fps, draw calls, triangles, memory and their rating against
   // PERF_BUDGET; perfBreakdown() = draw calls by kind of object in the current view (for AP1)
   perf: () => perf.numbers(), perfBreakdown: () => perf.breakdown(), perfResetPeak: () => perf.resetPeak(),

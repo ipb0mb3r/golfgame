@@ -18,6 +18,7 @@ import { addEventProps } from './eventProps.js';
 import { terrainLod, sceneryTreeKept } from '../core/quality.js';
 import { waterSurface, waterColours } from '../core/water.js';
 import { WATER_LOOK } from '../core/config.js';
+import { hazeFog } from '../core/cozy.js';
 
 // Quality (Gate A C4): ?tune=DPR_CAP:1 renders fewer pixels, ?tune=ANTIALIAS:0 turns MSAA off.
 // L4: antialias = MSAA on or off (main.js: core/quality.js msaaAt for the rung the Graphics setting or ?quality= forces);
@@ -63,7 +64,9 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   let ramp = null; const toon = () => (ramp ??= toonRamp()); // AP7a: the gradient trees' toon ramp, made only when one is drawn
   const { heightAt } = terrain;
   const scene = new THREE.Scene();
-  const sky = look('skies', biome.sky);
+  // CZL1 (SPEC §1.4): the distance fog (and the sky dome's horizon band, which fades to it) warmed toward the set's
+  // haze colour by HAZE (core/cozy.js hazeFog; COZY:0 = the set's own fog)
+  const skyLook = look('skies', biome.sky), sky = { ...skyLook, fog: typeof skyLook.fog === 'string' ? hazeFog(skyLook.fog, biome.id, TUNE) : skyLook.fog };
   // AP6a: the ocean backdrop draws the shore (core/backdrop.js oceanShore): the DRAWN ground beyond OB on the
   // sea side(s) slopes under the sea; heightAt (physics) is never changed.
   const layout = sceneLayout(hole, terrain, biome), shore = layout.shore;
