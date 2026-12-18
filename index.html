@@ -187,6 +187,8 @@
   .overlay { z-index: 10; }
   #glLost { z-index: 30; align-items: center; }
   #pause { z-index: 20; }
+  /* QA1 (#259): text that says "green" (hole intros use var(--good)) stays green but readable on paper: --forest, 6:1 */
+  .card { --good: var(--forest); }
   .card { position: relative; background: var(--paper) var(--grain); color: var(--ink); border-radius: var(--r-lg); padding: 24px 20px 20px;
     max-width: 440px; width: 100%; margin: auto; box-shadow: var(--sh-3), inset 0 1px 0 rgba(255,255,255,.8); }
   .card h1, .card h2, .card h3, .card caption, .card .big, .card .tag { font-family: var(--font-head); }
@@ -244,7 +246,7 @@
   table.sc th, table.sc td { padding: 3px 0; text-align: center; border-bottom: 1px solid var(--paper-line); overflow: hidden; white-space: nowrap; }
   table.sc th:first-child { width: 3.6em; text-align: left; color: var(--ink-soft); font-weight: 700; font-size: 12px; }
   table.sc th:last-child, table.sc td.sum { width: 2.6em; font-weight: 800; background: var(--paper-2); }
-  table.sc tr.num td, table.sc tr.num th:last-child { color: var(--ink-faint); font-size: 12px; }
+  table.sc tr.num td, table.sc tr.num th:last-child { color: var(--ink-soft); font-size: 12px; } /* QA2 (#259): ≥ 4.5:1 on paper and paper-2 */
   table.sc tr.toParRow td { font-size: 11px; color: var(--ink-soft); }
   table.sc td.blank { border-bottom-color: transparent; }
   table.sc span { display: inline-block; min-width: 1.6em; line-height: 1.5em; }
@@ -348,12 +350,14 @@
   .setRow small { display: block; color: var(--ink-soft); font-size: 13px; font-weight: 400; margin-top: 2px; line-height: 1.35; }
   .setRow.stack { flex-direction: column; align-items: stretch; }
   /* menus.js writes On / Off in the switch (kept for screen readers and tools); the knob is drawn here */
-  .card .switch { position: relative; width: 56px; height: 34px; flex: 0 0 auto; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--paper-line);
-    color: transparent; font-size: 0; transition: background var(--t-med) var(--ease-out); }
-  .card .switch::before { content: ""; position: absolute; inset: -5px -2px; } /* a 44 px tall tap area */
-  .card .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff;
+  /* QA3 (#259): the button itself is 56 x 44 (a real 44 px tap area); the 56 x 34 track and the knob are drawn inside it */
+  .card .switch { position: relative; width: 56px; height: 44px; flex: 0 0 auto; padding: 0; border: 0; border-radius: var(--r-pill); background: none;
+    color: transparent; font-size: 0; }
+  .card .switch::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 34px; border-radius: var(--r-pill); background: var(--paper-line);
+    transition: background var(--t-med) var(--ease-out); }
+  .card .switch::after { content: ""; position: absolute; top: 8px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff;
     box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform var(--t-med) var(--ease-pop); }
-  .card .switch.on { background: var(--forest); }
+  .card .switch.on::before { background: var(--forest); }
   .card .switch.on::after { transform: translateX(22px); }
   .seg { display: flex; gap: 0; margin-top: 8px; padding: 3px; background: var(--paper-2); border-radius: var(--r-pill); }
   .card .seg button { flex: 1; min-width: 0; min-height: 44px; padding: 6px 4px; border: 0; background: none; border-radius: var(--r-pill); color: var(--ink-soft);
