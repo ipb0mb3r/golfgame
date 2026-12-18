@@ -132,7 +132,13 @@ A per-biome strength override would be nice later (Alpine may want less warmth).
 
 ---
 
-## 2. A world that moves (proposal; not yet discussed with the owner)
+## 2. A world that moves (proposal; owner reviewing the clips, 2026-12-18)
+
+**Clips:** `motion-meadows.mp4` and `motion-alpine.mp4` (today on the left, moving world on the right, 8 s each).
+- They were recorded from the real game, with the motion added on top at run time by `motion.cjs`. That file is an artist tool, so no game code changed.
+- Its `addMotion()` is the reference for the dev: the sway bend, the butterflies, the birds and the smoke.
+- The clips use a slightly stronger sway than the default, so it shows at phone size.
+- **Already in the game today:** the flag wave and the windmill sails. The proposal only links the flag to the wind more clearly.
 
 Calm, slow motion: one gentle wind for everything, linked to the hole's wind where it makes sense.
 
