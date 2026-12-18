@@ -30,9 +30,9 @@ export const MOTION_LOOK = Object.freeze({
     lineFade: Object.freeze([0.4, 1.2]), ballFade: Object.freeze([0.8, 2]) }),
   // what the fluff is, per biome set (colour, size m); a set not listed gets `meadow-day`'s
   fluffKinds: Object.freeze({
-    'meadow-day': Object.freeze({ kind: 'dandelion seeds', colour: '#fffdf4', size: 0.09 }),
-    'alpine-day': Object.freeze({ kind: 'pale pollen', colour: '#fbf6e2', size: 0.07 }),
-    'island-day': Object.freeze({ kind: 'petals', colour: '#ffdbe6', size: 0.1 }),
+    'meadow-day': Object.freeze({ kind: 'dandelion seeds', colour: '#fffdf4', size: 0.16 }),
+    'alpine-day': Object.freeze({ kind: 'pale pollen', colour: '#fbf6e2', size: 0.13 }),
+    'island-day': Object.freeze({ kind: 'petals', colour: '#ffdbe6', size: 0.17 }),
   }),
   // §2.2 C grass gusts: a lighter sheen band rolling over the rough / long grass (ground mask dab share from `grass`
   // [lo, hi]), fading in from WIND_GUSTS_FROM m/s to `full` m/s at `share` of C's own strength; bands `wave` m apart,
