@@ -5,7 +5,7 @@
 // SMALL_PROPS.maxTris triangles, and never one that could hide the ball (owner: no blind shots). Looks only: no physics.
 // Everything is in the hole's scene, so disposeScene frees it with the hole (no timers, no listeners).
 import * as THREE from 'three';
-import { SMALL_PROPS, TUNE, COZY_LOOK } from '../core/config.js';
+import { SMALL_PROPS, TUNE, COZY_LOOK, MOTION_LOOK } from '../core/config.js';
 import { mixHex } from '../core/backdrop.js';
 import { scatterSmallProps, smallPropPart, visibleSmallProps } from '../core/smallProps.js';
 import { LIBRARY } from '../biomes/library.js';
@@ -44,6 +44,7 @@ export function addSmallProps({ scene, hole, terrain, biome, look, toon, rung = 
     mesh.count = 0;
     mesh.frustumCulled = false; // its copies change with the camera: the bounding sphere would be stale
     mesh.name = `small props: ${pick.id}${rule.pieces.filter(p => p.id === pick.id).length > 1 ? ` #${k + 1}` : ''} (toon, instanced)`;
+    if (MOTION_LOOK.sway.props.includes(pick.id)) mesh.userData.sway = { kind: 'grass' }; // CZL2: bent by motion.js (looks only)
     scene.add(mesh);
     return mesh;
   });
@@ -82,7 +83,9 @@ export function addSmallProps({ scene, hole, terrain, biome, look, toon, rung = 
   }
   // CZL1: the pieces that get a painted soft shadow (config COZY_LOOK.shadow.smallR: bushes, stones), as [{ x, z, r }]
   const R = COZY_LOOK.shadow.smallR, shadowThings = props.flatMap(p => { const r = R[rule.pieces[p.pick].id]; return r ? [{ x: p.x, z: p.z, r: r * p.scale }] : []; });
-  return { update, stats, shadowThings };
+  // CZL2: where the flowers are (the butterflies' spots, motion.js), as [{ x, z }]
+  const flowerSpots = props.filter(p => /^flower/.test(rule.pieces[p.pick].id)).map(p => ({ x: p.x, z: p.z }));
+  return { update, stats, shadowThings, flowerSpots };
 }
 
 // A copy's tint colour (a multiplier on the green slots): the library's tint draw (as the trees' TREE_TINT) taken

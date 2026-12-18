@@ -19,7 +19,7 @@ import { terrainLod, sceneryTreeKept } from '../core/quality.js';
 import { waterSurface, waterColours } from '../core/water.js';
 import { WATER_LOOK } from '../core/config.js';
 import { hazeFog } from '../core/cozy.js';
-import { COZY_LOOK } from '../core/config.js';
+import { COZY_LOOK, MOTION_LOOK } from '../core/config.js';
 import { footprintOf } from '../core/bigProps.js';
 
 // Quality (Gate A C4): ?tune=DPR_CAP:1 renders fewer pixels, ?tune=ANTIALIAS:0 turns MSAA off.
@@ -60,7 +60,9 @@ const FIXED_WHITE = 0xffffff; // the OB stakes (the golf rule colour, library wh
 // file is not there is drawn as its procedural fallback (library `fallback`).
 // painted (AP6) = the painted ground (coursePainter.js paintGround): { canvas, mask, level, stripe, green }
 // quality (L4) = { rung (core/quality.js, 0 = today's look), mesh (that rung's terrain mesh if already built, else null) }
-export function buildScene(renderer, hole, terrain, painted, obstacles, biome, models = () => null, quality = { rung: 0, mesh: null }) {
+// windU (CZL2) = the hole's shared wind uniforms (motion.js createWindUniforms), or null: the ground's grass gusts and
+// the water shimmer read them; the sway and the clouds' drift are added after the build (motion.js createMotion)
+export function buildScene(renderer, hole, terrain, painted, obstacles, biome, models = () => null, quality = { rung: 0, mesh: null }, windU = null) {
   const sc = hole.scenery, map = hole.map, P = biome.palette, look = pieceColours(biome, LIBRARY);
   const shapeOf = pieceShape(models);
   let ramp = null; const toon = () => (ramp ??= toonRamp()); // AP7a: the gradient trees' toon ramp, made only when one is drawn
@@ -81,7 +83,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   //   ground, see above), biome (the resolved set), P (its palette), look(group, id) (the piece's colours by slot),
   //   toon() (the scene's 3-band toon ramp, made on first use), shapeOf (AP3: a piece's model or procedural shape),
   //   shore (AP6a: the ocean's shore, or null), rung (L4: the quality rung the hole is drawn at)
-  const ctx = { scene, hole, sc, terrain, heightAt, drawnY, biome, P, look, toon, shapeOf, shore, rung: quality.rung };
+  const ctx = { scene, hole, sc, terrain, heightAt, drawnY, biome, P, look, toon, shapeOf, shore, rung: quality.rung, windU };
   scene.background = new THREE.Color(sky.sky);
   scene.fog = new THREE.Fog(sky.fog, sc.fog[0], sc.fog[1]);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.05, sc.cameraFar);
@@ -115,7 +117,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     tex.userData.courseMap = true; // AP1: the perf overlay shows this one apart ("map (AP6)"), unrated until AP6
     const mat = new THREE.MeshLambertMaterial({ map: tex });
-    groundMaterial(mat, renderer, painted, P, tint);
+    groundMaterial(mat, renderer, painted, P, tint, windU?.on.gusts > 0 ? windU.gust : null);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = 'terrain'; // AP0: names only label the draw-call breakdown (window.__golf.perfBreakdown)
     scene.add(mesh);
@@ -174,10 +176,10 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
 // faded only in the fog and near the ball. No depth written;
 // drawn first of the see-through things (WATER_LOOK.renderOrder). Returns { update(ballPos) } (or null: no water).
 // ctx = buildScene's scene-building context (scene, hole, terrain, P)
-function addWaterSurface({ scene, hole, terrain, P }) {
+function addWaterSurface({ scene, hole, terrain, P, windU }) {
   const w = waterSurface(hole, terrain);
   if (!w) return null;
-  const L = WATER_LOOK, c = waterColours(P);
+  const L = WATER_LOOK, c = waterColours(P), SH = MOTION_LOOK.shimmer;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(w.positions, 3));
   geo.setAttribute('shore', new THREE.BufferAttribute(w.shore, 1));
@@ -191,7 +193,9 @@ function addWaterSurface({ scene, hole, terrain, P }) {
       uLod: { value: new THREE.Vector4(...L.coarse, ...L.cellPx) }, uDim: { value: new THREE.Vector2(...L.dim) }, uEdge: { value: new THREE.Vector2(...L.edge) },
       uBall: { value: new THREE.Vector3(0, -1e4, 0) }, uBallClear: { value: new THREE.Vector2(...L.ballClear) },
       uTime: { value: 0 }, uDpr: { value: 1 },
+      uShimmer: { value: new THREE.Vector4(windU?.on.shimmer ?? 0, SH.cell, SH.speed, SH.twinkle) }, uShimmerK: { value: new THREE.Vector2(SH.size, SH.gain) },
     }]),
+    defines: windU?.on.shimmer > 0 ? { WATER_SHIMMER: 1 } : {}, // CZL2: the sparkles' code only when they are on
     vertexShader: WATER_VERT, fragmentShader: WATER_FRAG,
     transparent: true, depthWrite: false, fog: true,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
@@ -228,6 +232,7 @@ void main() {
 // derivatives are built in.
 const WATER_FRAG = /* glsl */ `
 uniform vec3 uLine, uLayer2, uBall;
+uniform vec4 uShimmer; uniform vec2 uShimmerK;
 uniform vec4 uLod;
 uniform float uLines, uCell, uTime, uRound, uDpr, uTint;
 uniform vec2 uWidth, uWander, uWarp, uEdge, uBallClear, uDim;
@@ -284,6 +289,15 @@ void main() {
   float a1 = uLod.y * waterWeb(vWorld.xz, coarse, uTime * 0.5 + 5.0, mpp);
   float a = max(a0 * waterShown(px0), a1 * (1.0 - near) * waterShown(coarse / cssM));
   float web = a * uLines * ball;
+  #ifdef WATER_SHIMMER
+    // CZL2: small sparkles sliding with the water and twinkling (one per cell, at a seeded spot), clear of the ball
+    vec2 sq = vWorld.xz / uShimmer.y + vec2(0.7, 0.4) * uShimmer.z * uTime;
+    vec2 sc = floor(sq), sh = waterHash(sc + 31.0);
+    float sd = length(fract(sq) - 0.5 - (sh - 0.5) * 0.6) * uShimmer.y;           // m to the cell's sparkle
+    float sr = max(uShimmerK.x, 1.5 * fwidth(sd));                                 // never thinner than ~1.5 px
+    float tw = pow(max(0.0, sin(uTime * uShimmer.w + 6.2831 * sh.x)), 6.0);
+    web = max(web, (1.0 - smoothstep(0.0, sr, sd)) * tw * uShimmer.x * uShimmerK.y * ball);
+  #endif
   gl_FragColor = vec4(uLine, clamp(max(web, uTint) * edge, 0.0, 1.0)); // the web, over an even faint sheen
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -437,12 +451,12 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
     if (LIBRARY.onTrees[id].gradient) { // AP7a: toon, painted per vertex (core/trees.js)
       const parts = treeParts(id, aspect), ramp = toon();
       scene.add(instanced(treeGeometry(parts.trunk, g.colours, true), toonTreeMaterial(ramp), g.trunks, `tree trunks (in play, toon, instanced${tag})`, g.leafColors));
-      scene.add(instanced(treeGeometry(parts.canopy, g.colours, false), toonTreeMaterial(ramp, parts.doubleSide), g.leaves, `tree canopies (in play, toon, instanced${tag})`, g.leafColors));
+      scene.add(swaying(instanced(treeGeometry(parts.canopy, g.colours, false), toonTreeMaterial(ramp, parts.doubleSide), g.leaves, `tree canopies (in play, toon, instanced${tag})`, g.leafColors), undefined, true));
       continue;
     }
     const b = builder(ON_TREES, id);
     scene.add(instanced(b.trunk(), new THREE.MeshLambertMaterial({ color: g.colours.trunk }), g.trunks, `tree trunks (in play, instanced${tag})`));
-    scene.add(instanced(b.canopy(), shadedMaterial(LIBRARY.onTrees[id].shade, g.colours.canopy, { flatShading: true }), g.leaves, `tree canopies (in play, instanced${tag})`, g.leafColors));
+    scene.add(swaying(instanced(b.canopy(), shadedMaterial(LIBRARY.onTrees[id].shade, g.colours.canopy, { flatShading: true }), g.leaves, `tree canopies (in play, instanced${tag})`, g.leafColors), undefined, true));
   }
   if (rocks.length) {
     // AP3: a model boulder is fitted to the unit sphere's box (largest side 2), scaled by the collider like the procedural one
@@ -489,8 +503,12 @@ function addTrees(ctx, { spots, rng: r }) {
     i++;
   }
   trunks.name = 'scenery trees: trunks (instanced)'; leaves.name = 'scenery trees: leaves (instanced)';
-  scene.add(trunks, leaves);
+  scene.add(trunks, swaying(leaves));
 }
+// CZL2: tag a mesh for the sway (motion.js createMotion bends it in its vertex shader; from = the local y where the bend
+// starts, default the mesh's lowest point). Drawing only: the colliders never move.
+// canopy: a canopy drawn apart from its trunk (the in-play trees), whose lever is about the whole tree's height
+function swaying(mesh, from = undefined, canopy = false) { mesh.userData.sway = { kind: 'tree', from, canopy }; return mesh; }
 
 // ---- AP7a: the gradient trees (core/trees.js builds the shapes, config TREE_LOOK / TREE_VARIETY) ----
 const TAU = Math.PI * 2;
@@ -530,7 +548,9 @@ function gradientScenery({ scene, sc: { trees: t, stakes }, heightAt, biome, loo
   for (const { id, far, ...g } of by.values()) {
     if (!g.matrices.length) continue;
     const part = sceneryTree(id, far), mat = toonTreeMaterial(toon(), part.doubleSide);
-    scene.add(instanced(treeGeometry(part, look('offTrees', id), false, i => part.trunk[i]), mat, g.matrices, `scenery trees: ${id}${far ? ' far' : ''} (toon, instanced)`, g.tints));
+    let trunkTop = 0; // CZL2: the bend starts at the trunk's top, so the trunk stays still
+    for (let i = 0; i < part.positions.length / 3; i++) if (part.trunk[i]) trunkTop = Math.max(trunkTop, part.positions[i * 3 + 1]);
+    scene.add(swaying(instanced(treeGeometry(part, look('offTrees', id), false, i => part.trunk[i]), mat, g.matrices, `scenery trees: ${id}${far ? ' far' : ''} (toon, instanced)`, g.tints), trunkTop));
   }
 }
 
@@ -564,7 +584,7 @@ function addBackdrop({ scene, sc, biome, shore }, backdrop, sky) {
       puffs.push(matrixOf(pose));
     }
   }
-  if (biome.sky === 'flatSky' && puffs.length) scene.add(instanced(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: sky.clouds, fog: false }), puffs, 'cloud puffs (instanced)'));
+  if (biome.sky === 'flatSky' && puffs.length) scene.add(drifting(instanced(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: sky.clouds, fog: false }), puffs, 'cloud puffs (instanced)')));
   // AP6a: the new pieces. frame = the hole's backdrop frame (the `ctx` of SKIES / BACKDROP_PIECES below, not
   // buildScene's): centre (0, cz), scale k (BACKDROP_FIT), base height (the far ground plane), the palette, the
   // toon ramp (the backdrop's own), the ocean's shore
@@ -576,6 +596,8 @@ function addBackdrop({ scene, sc, biome, shore }, backdrop, sky) {
 
 // ---- AP6a: the gradient sky, horn peaks, haze hills and ocean (core/backdrop.js has the shapes) ----
 // Toon shading in 3 bands (ART_STYLE §3, the mock-ups' gradient map): one tiny texture per scene, freed with it.
+// CZL2: tag the cloud puffs for the drift with the wind (motion.js createMotion)
+function drifting(mesh) { mesh.userData.cloudDrift = true; return mesh; }
 function toonRamp() {
   const t = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]), 3, 1);
   t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
@@ -637,7 +659,7 @@ const SKIES = {
     const cloudMat = new THREE.MeshToonMaterial({ color: sky.clouds, emissive: sky.clouds, emissiveIntensity: L.clouds.emissive, fog: false, gradientMap: ctx.toon, depthWrite: false });
     const clouds = instanced(new THREE.IcosahedronGeometry(1, 2), cloudMat, puffs, 'cloud puffs (toon, instanced)');
     clouds.renderOrder = -0.5; // after the dome (−1), before everything else (0)
-    scene.add(clouds);
+    scene.add(drifting(clouds));
   },
 };
 const BACKDROP_PIECES = {
@@ -685,8 +707,11 @@ function lowerShore(m, shore, P) {
 // the green's stripes or putting grid (box-filtered, so they stay crisp near and smooth far away) and the shared
 // tiling detail texture (speckle + brush dabs, amounts per kind from the surface mask); with the ocean backdrop,
 // the shore tint (the beach's sand and lava rock) is painted over it all. Levels 0 and 1 draw the map as it is.
-function groundMaterial(mat, renderer, ground, P, tint) {
+// CZL2 (SPEC §2.2 C): gust = the shared wind uniform (dx, dz, band travel m, sheen strength) or null: at level 2 a soft,
+// lighter sheen band rolls downwind over the rough and long grass (the mask's dab share, config MOTION_LOOK.gusts)
+function groundMaterial(mat, renderer, ground, P, tint, gust = null) {
   const full = ground.level === 2 && !!ground.mask;
+  if (!full) gust = null;
   if (!full && !tint) return;
   const uniforms = {};
   if (full) {
@@ -708,6 +733,7 @@ function groundMaterial(mat, renderer, ground, P, tint) {
       groundGrid: { value: ground.green === 'grid' ? 1 : 0 }, groundGridLine: { value: new THREE.Vector3(gl.r, gl.g, gl.b) },
       groundTile: { value: t.tile }, groundTurn: { value: new THREE.Vector2(Math.cos(t.turn), Math.sin(t.turn)) },
     });
+    if (gust) Object.assign(uniforms, { groundGust: gust, groundGustTint: { value: lin2(MOTION_LOOK.gusts.tint) } });
   }
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, uniforms);
@@ -717,7 +743,7 @@ function groundMaterial(mat, renderer, ground, P, tint) {
       fh += `varying vec2 vGroundXZ;
 uniform sampler2D groundDetail; uniform sampler2D groundMask; uniform float groundStripe; uniform vec3 groundFairwayRatio;
 uniform vec3 groundGreenRatio; uniform float groundGrid; uniform vec3 groundGridLine; uniform float groundTile; uniform vec2 groundTurn;
-float groundOddF(float t) { return floor(t * 0.5) + clamp(t - 2.0 * floor(t * 0.5) - 1.0, 0.0, 1.0); }
+${gust ? 'uniform vec4 groundGust; uniform vec3 groundGustTint;\n' : ''}float groundOddF(float t) { return floor(t * 0.5) + clamp(t - 2.0 * floor(t * 0.5) - 1.0, 0.0, 1.0); }
 float groundOdd(float t) { float w = max(fwidth(t), 1e-4) * 0.5; return (groundOddF(t + w) - groundOddF(t - w)) / (2.0 * w); }
 float groundLineF(float u, float a) { return floor(u) * a + min(fract(u), a); }
 float groundLine(float u, float a) { float w = max(fwidth(u), 1e-4) * 0.5; return (groundLineF(u + w, a) - groundLineF(u - w, a)) / (2.0 * w); }
@@ -735,7 +761,7 @@ float groundLine(float u, float a) { float w = max(fwidth(u), 1e-4) * 0.5; retur
     float gl = max(groundLine(gw.x / ${GRID.step.toFixed(1)}, ga), groundLine(gw.y / ${GRID.step.toFixed(1)}, ga));
     diffuseColor.rgb = mix(diffuseColor.rgb, groundGridLine, clamp(gl, 0.0, 1.0) * gm.g);
   }
-}
+${gust ? GUST_GLSL : ''}}
 `;
     }
     if (tint) {
@@ -745,5 +771,16 @@ float groundLine(float u, float a) { float w = max(fwidth(u), 1e-4) * 0.5; retur
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${vh}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${vb}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${fh}`).replace('#include <map_fragment>', `#include <map_fragment>\n${fb}`);
   };
-  mat.customProgramCacheKey = () => `ground${full ? 2 : 0}${tint ? '+shore' : ''}`;
+  mat.customProgramCacheKey = () => `ground${full ? 2 : 0}${tint ? '+shore' : ''}${gust ? '+gust' : ''}`;
 }
+const lin2 = hex => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r, c.g, c.b); };
+// CZL2: the grass gusts (wind.html ?opt=C, × 0.7 in the owner's B + C mix): a band crest every `wave` m, moving downwind,
+// broken up a little, only on long grass (the mask's dab share: rough, deep rough, OB; not the fairway or green)
+const G = MOTION_LOOK.gusts; // (CZL2)
+const GUST_GLSL = `  if (groundGust.w > 0.0) {
+    float gg = smoothstep(${G.grass[0].toFixed(3)}, ${G.grass[1].toFixed(3)}, gm.a);
+    float gp = (dot(gw, groundGust.xy) - groundGust.z) * ${(2 * Math.PI / G.wave).toFixed(5)};
+    float gb = pow(max(0.0, sin(gp)), 2.5) * (0.6 + 0.4 * sin(gw.x * 0.21 + gw.y * 0.13));
+    diffuseColor.rgb = mix(diffuseColor.rgb, groundGustTint, gb * gg * groundGust.w * ${G.sheen.toFixed(3)});
+  }
+`;

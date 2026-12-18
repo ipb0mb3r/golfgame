@@ -7,6 +7,8 @@ import { LIBRARY } from '../biomes/library.js';
 import { GOLDEN_ANGLE } from '../core/vec.js';
 
 // biome = the hole's biome set (AP5): the flag cloth is the furniture.flag piece's colour (the accent)
+const FLAG_STILL = Object.freeze({ speed: 1, amp: 1, droop: 0 }); // CZL2: the flag of before (core/motion.js flagAt at strength 0)
+
 export function createProps(scene, hole, terrain, cup, biome) {
   const { heightAt, normalAt } = terrain;
   const sc = hole.scenery;
@@ -39,6 +41,7 @@ export function createProps(scene, hole, terrain, cup, biome) {
   flag.position.y = stickH - FLAG_FX.clothDrop;
   stick.add(flag);
   let stickShown = hasStick, wobbleT0 = -1, wobbleX = 0, wobbleZ = 0; // wobble: start time, direction the top leans
+  let flagPhase = 0, flagT = 0; // CZL2: the wave's phase (its speed follows the wind)
 
   // Ball, shadow, flight trail
   // X43: the ball is drawn after the see-through water surface (a see-through draw of its own, opacity 1),
@@ -252,15 +255,18 @@ export function createProps(scene, hole, terrain, cup, biome) {
         warnPole.position.set(warn.x, (gy + y) / 2, warn.z); warnPole.scale.set(1, Math.max(0.01, y - gy), 1);
       }
     },
-    // Waving flag, pointing downwind
-    animateFlag(t, wind) {
+    // Waving flag, pointing downwind. CZL2: look = core/motion.js flagAt (the wave's speed and size × by the wind, a
+    // droop at calm); { speed: 1, amp: 1, droop: 0 } = the wave of before CZL2 (FLAG_WAVE:0 or COZY:0)
+    animateFlag(t, wind, look = FLAG_STILL) {
       const fp = flagGeo.attributes.position.array;
+      flagPhase += (t - flagT) * 6 * look.speed; flagT = t;
       for (let i = 0; i < fp.length; i += 3) {
         const x = flagBase[i];
-        fp[i + 2] = Math.sin(x * 6 - t * 6) * 0.07 * x;
+        fp[i + 2] = Math.sin(x * 6 - flagPhase) * 0.07 * look.amp * x;
       }
       flagGeo.attributes.position.needsUpdate = true;
       flag.rotation.y = Math.atan2(-wind.z, wind.x) || 0;
+      flag.rotation.z = -look.droop;
       // FL1: after a hit the stick rocks away from the ball and settles (a damped swing around its base)
       if (wobbleT0 >= 0) {
         const s = t - wobbleT0;

@@ -91,6 +91,19 @@ export const TUNABLES = Object.freeze({
   BLOOM:                 { def: 0.7,  min: 0,     max: 1 },    // glow round the bright parts (¼ resolution); off on quality rungs 2-3
   HAZE:                  { def: 0.75, min: 0,     max: 1 },    // the distance fog blended this far toward the set's warm haze colour
   SHADOW_BLOB:           { def: 1,    min: 0,     max: 2 },    // darkness of the painted soft shadows (1 = today's tree shadows); with COZY also under scenery trees, props, bunker lips
+  // CZL2: a world that moves (config/motion.js MOTION_LOOK, SPEC docs/art/cozy §2, DESIGN §8b "A world that moves"). Looks
+  // only, 0 = off; all follow the hole's wind (w = min(1, speed / WIND_FULL)); COZY:0 turns them all off
+  SWAY:                  { def: 1,    min: 0,     max: 2 },    // treetops, grass tufts, reeds and bushes bend and lean downwind in the vertex shader (trunks still)
+  FLAG_WAVE:             { def: 1,    min: 0,     max: 1 },    // the flag's wave speed / stretch follow the wind (0 = the wave of before CZL2)
+  CLOUD_DRIFT:           { def: 1,    min: 0,     max: 3 },    // the clouds drift with the wind (1 = a screen width per 4 min calm → 1.5 min strong)
+  WIND_FULL:             { def: 10,   min: 4,     max: 20 },   // m/s: the wind at which every effect is at full strength (w = 1)
+  WIND_FX:               { def: 1,    min: 0,     max: 1 },    // wind you can see, overall (fluff and grass gusts)
+  WIND_FLUFF:            { def: 1,    min: 0,     max: 1 },    // B: drifting fluff (seeds / pollen / petals), 14 → 44 specks from 1 m/s
+  WIND_GUSTS:            { def: 1,    min: 0,     max: 1 },    // C: lighter gust bands rolling over the rough and long grass
+  WIND_GUSTS_FROM:       { def: 3,    min: 0,     max: 10 },   // m/s: the grass gusts fade in from this wind (full at 6 m/s)
+  LIFE:                  { def: 1,    min: 0,     max: 1 },    // butterflies (some Meadows holes), a far bird flock, Alpine chimney smoke
+  BUTTERFLY_ODDS:        { def: 0.33, min: 0,     max: 1 },    // share of the Meadows holes with butterflies (picked by the hole's id)
+  WATER_SHIMMER:         { def: 0.5,  min: 0,     max: 1 },    // sparkles sliding and twinkling on the water web
   // AP6 (looks only): the ground material. 0 = the flat painted course of before AP6, 1 = low (edge lines, lip, bank,
   // water, rough patches and tree shadows painted into the course map, no extra texture or shader work), 2 = full
   // (1 + the tiling detail texture, mowing stripes and putting grid drawn by the shader). Rounded to a whole level.
