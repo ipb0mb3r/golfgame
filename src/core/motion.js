@@ -133,6 +133,20 @@ export function butterflySpots(candidates, tee, cup, look = MOTION_LOOK.butterfl
   return out;
 }
 
+// PM on #263: up to look.tee.count butterfly spots near the tee, one per side of the aim (tee → aimAt): `ahead` m along
+// it and `side` m off it, on a surface ok(x, z) allows (the rough), 6–15 m from the tee. [{ x, z, near: true }]
+export function teeButterflySpots(tee, aimAt, ok, look = MOTION_LOOK.butterfly) {
+  const L = Math.hypot(aimAt.x - tee.x, aimAt.z - tee.z) || 1, fx = (aimAt.x - tee.x) / L, fz = (aimAt.z - tee.z) / L, out = [];
+  for (const sgn of [1, -1]) {
+    if (out.length >= look.tee.count) break;
+    search: for (const a of look.tee.ahead) for (const s of look.tee.side) {
+      const x = tee.x + fx * a - fz * s * sgn, z = tee.z + fz * a + fx * s * sgn, d = Math.hypot(x - tee.x, z - tee.z);
+      if (d >= 6 && d <= 15 && ok(x, z)) { out.push({ x, z, near: true }); break search; }
+    }
+  }
+  return out;
+}
+
 // The fluff look for a biome set (config MOTION_LOOK.fluffKinds; an unlisted set gets Meadows')
 export const fluffKind = (setId, kinds = MOTION_LOOK.fluffKinds) => kinds[setId] ?? kinds['meadow-day'];
 

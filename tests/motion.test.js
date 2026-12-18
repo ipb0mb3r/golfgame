@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TUNABLES, TUNE, MOTION_LOOK, QUALITY_RUNGS } from '../src/core/config.js';
 import { motionAt, windState, swayAt, gustAt, flagAt, cloudSpeed, fluffCount, gustSheen, fadeNear, segDist, hash01,
-  butterflyHole, butterfliesFly, butterflySpots, fluffKind, propPoint, lookWind, wispCount } from '../src/core/motion.js';
+  butterflyHole, butterfliesFly, butterflySpots, fluffKind, propPoint, lookWind, wispCount, teeButterflySpots } from '../src/core/motion.js';
 import { HOLES } from '../src/holes/sets.js';
 
 const tune = over => ({ ...TUNE, ...over });
@@ -106,6 +106,11 @@ test('CZL2 §2: butterflies on about 1 Meadows hole in 3 (by the hole id, always
   const spots = butterflySpots(cands, tee, cup);
   assert.deepEqual(spots, [{ x: 8, z: -10 }, { x: -12, z: -20 }, { x: 15, z: -30 }]); // not on the line, not too near / far, 3 m apart
   for (const s of spots) assert.ok(segDist(s.x, s.z, tee.x, tee.z, cup.x, cup.z) >= MOTION_LOOK.butterfly.clear);
+  // PM on #263: 1–2 beside the tee, ahead of it (never between the ball and the camera), off the aim line, 6–15 m away
+  const nearTee = teeButterflySpots(tee, cup, () => true);
+  assert.equal(nearTee.length, 2); assert.ok(nearTee[0].x * nearTee[1].x < 0); // one each side
+  for (const s of nearTee) { const d = Math.hypot(s.x, s.z); assert.ok(d >= 6 && d <= 15 && s.z < 0 && Math.abs(s.x) >= 2, JSON.stringify(s)); }
+  assert.equal(teeButterflySpots(tee, cup, x => x > 0).length, 1); assert.equal(teeButterflySpots(tee, cup, () => false).length, 0);
 });
 
 test('CZL2: a big prop\'s own point → the world (the chalet chimney, as bigProps.js composes it)', () => {

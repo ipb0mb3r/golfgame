@@ -49,8 +49,12 @@ export const MOTION_LOOK = Object.freeze({
   // play (tee → cup), `wander` m round their spot, `y` m up; span m; colours from the spec
   butterfly: Object.freeze({ sets: Object.freeze(['meadow-day']), maxWind: 6, count: 3, clear: 5, wander: 1.4, y: Object.freeze([0.35, 0.9]), span: 0.275, // m wingspan: 2.5 × the spec's 0.11 (owner on #263)
     near: Object.freeze([6, 40]), ballClear: 2,
+    // PM on #263: up to `tee.count` of them flutter in the rough beside the tee, where the player sees them: `ahead` m
+    // along the tee's aim (6–15 m from the ball, never behind it, so never between it and the camera), `side` m off
+    // the aim line (inside the narrow portrait view, clear of the line), wandering only `wander` m
+    tee: Object.freeze({ count: 2, ahead: Object.freeze([7, 8, 10, 12]), side: Object.freeze([2.2, 2.8, 3.4]), wander: 0.6 }),
     // owner on #263: a light sky blue ("common blue"), a thin white edge (`edge` units of a 1-unit wing), a dark body and antennae
-    fore: '#8ecbf0', hind: '#a9d8f5', rim: '#ffffff', edge: 0.07, body: '#2f2c30' }),
+    fore: '#8ecbf0', hind: '#a9d8f5', rim: '#ffffff', edge: 0.04, body: '#2f2c30' }),
   // a far flock of 3 birds every `every` [min, extra] s, crossing in `cross` s, `dist` m away, `up` m above the camera
   birds: Object.freeze({ count: 3, every: Object.freeze([30, 30]), cross: 12, dist: 150, up: 26, span: 1.6, colour: '#4a4e5a' }),
   // chimney smoke (Alpine chalet): `puffs` soft sprites rising `rise` m over `life` s, growing from size [lo, hi] m;

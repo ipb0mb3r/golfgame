@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { MOTION_LOOK, TUNE } from '../core/config.js';
 import { createRng } from '../core/rng.js';
 import { motionAt, windState, swayAt, gustAt, flagAt, cloudSpeed, fluffCount, gustSheen, fadeNear, segDist, butterflyHole,
-  butterfliesFly, butterflySpots, fluffKind, propPoint, lookWind, wispCount } from '../core/motion.js';
+  butterfliesFly, butterflySpots, teeButterflySpots, fluffKind, propPoint, lookWind, wispCount } from '../core/motion.js';
 
 // The uniforms shared by every patched material of a hole (made before the scene, so scene.js can hand them to
 // the ground material): wind (t = wind clock s, dx, dz, gust share), swayTree / swayGrass (swing, lean, freq),
@@ -248,7 +248,9 @@ export function createMotion({ scene, hole, biome, heightAt, surfaceAt, rung, un
   let flies = null;
   if (life && butterflyHole(hole.id, biome.id, TUNE.BUTTERFLY_ODDS)) {
     const B = L.butterfly, rough = s => s === 'rough' || s === 'deepRough';
-    const spots = butterflySpots(flowerSpots.filter(p => rough(surfaceAt(p.x, p.z))), hole.tee, hole.cup);
+    // PM on #263: 1–2 beside the tee (where the player looks), the rest at the flower patches
+    const near = teeButterflySpots(hole.tee, hole.teeFacing ?? hole.aimTarget ?? hole.cup, (x, z) => rough(surfaceAt(x, z)));
+    const spots = [...near, ...butterflySpots(flowerSpots.filter(p => rough(surfaceAt(p.x, p.z))), hole.tee, hole.cup)].slice(0, B.count);
     if (spots.length) {
       const mesh = new THREE.InstancedMesh(wingGeometry(B), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), spots.length * 2);
       mesh.frustumCulled = false; mesh.name = 'butterflies (light blue, instanced wings)';
@@ -342,7 +344,7 @@ export function createMotion({ scene, hole, biome, heightAt, surfaceAt, rung, un
       const B = L.butterfly, fly = butterfliesFly(windState(wind, TUNE).speed) /* the hole's real wind (QA #264), never WIND_PREVIEW */, sp = B.span / 2;
       flies.mesh.visible = fly;
       if (fly) flies.spots.forEach((s, k) => {
-        const a = t * 0.6 + s.ph, x = s.x + Math.sin(a) * B.wander, z = s.z + Math.cos(a * 0.7) * B.wander * 0.8;
+        const a = t * 0.6 + s.ph, wd = s.near ? B.tee.wander : B.wander, x = s.x + Math.sin(a) * wd, z = s.z + Math.cos(a * 0.7) * wd * 0.8;
         const y = heightAt(x, z) + B.y[0] + (B.y[1] - B.y[0]) * (0.5 + 0.5 * Math.sin(t * 1.3 + s.ph));
         const hide = Math.hypot(x - ball.x, z - ball.z) < B.ballClear ? 0 : 1;
         const head = Math.atan2(Math.cos(a) * B.wander, -Math.sin(a * 0.7) * 0.7 * B.wander * 0.8); // along its path
