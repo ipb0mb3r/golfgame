@@ -165,6 +165,34 @@ The owner liked the sway and asked for it to depend on the wind strength. With `
 
 Cost: the same as before. The wind is a few shared numbers per frame (the shader already gets the time).
 
+### 2.2 Wind you can see (owner, 2026-12-18: "a subtle way to see wind, speed and direction")
+
+This is a **world** cue, on top of the HUD wind arrow; the arrow itself is the UI designer's.
+- It **grows with the wind:** nothing under 1 m/s (calm is calm), more and faster up to `WIND_FULL`.
+- It **moves the way the wind blows**, at a speed you can feel (0.8–0.9 × the wind speed).
+
+**Mock-ups:**
+- `wind-A-B-C.jpg` (7 m/s, blowing away and to the right);
+- `wind.html`, animated: `?opt=A|B|C`, `?wind=0..12`, `?dir=` (0 = away, 90 = right, 180 = towards you, 270 = left), with buttons on the page.
+
+Three options, ⏳ for the owner to pick:
+
+| | Look | Cost |
+|---|---|---|
+| **A · Wisps** | 3 → 10 thin, soft white streaks with a little curl, sliding with the wind (Zelda-like "wind lines", kept very faint) | Cheap: ~10 thin ribbons |
+| **B · Fluff** (recommended) | 14 → 44 tiny soft specks drifting and bobbing with the wind. The kind changes by biome: dandelion seeds (Meadows), pale pollen / tiny snow-like seeds (Alpine), little pink-white petals (Island) | Cheap: one instanced draw of small quads |
+| **C · Grass gusts** | Wide, soft, lighter bands rolling across the rough and long grass, like wind over a wheat field | Cheap to medium: a sheen term in the ground / grass shader (no extra objects) |
+
+I recommend **B**:
+- the direction and the speed read at a glance;
+- it is the most "cozy" of the three;
+- it gives each biome its own touch.
+
+C pairs well with it on windy holes later.
+- **Rule for B and C:** they never sit on the ball or the aim line (B's specks fade out within about 1 m of the line of play) and never hide the ball in flight.
+
+Tunables: `WIND_FX` (0 = off, 1 = default strength), `WIND_FX_STYLE` (`A|B|C`).
+
 This needs one shared "wind time" for every effect, so they all sway together. Look-only: physics is never touched.
 
 ---
