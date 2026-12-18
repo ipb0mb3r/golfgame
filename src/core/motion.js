@@ -20,6 +20,8 @@ export function motionAt(rung, tune) {
     clouds: on * tune.CLOUD_DRIFT,
     fluff: Math.min(1, fx * tune.WIND_FLUFF), // the specks' strength (alpha)
     fluffShare: fx * tune.WIND_FLUFF > 0 ? m.fluff : 0, // × the speck count (the rung)
+    wisps: Math.min(1, fx * tune.WIND_WISPS), // the wind lines' strength (alpha)
+    wispShare: fx * tune.WIND_WISPS > 0 ? m.wisps : 0, // × the wind-line count (the rung)
     gusts: fx * tune.WIND_GUSTS * m.gusts,
     life: m.life ? on * tune.LIFE : 0,
     shimmer: m.shimmer ? on * tune.WATER_SHIMMER : 0,
@@ -75,6 +77,12 @@ export function cloudSpeed(w, dist, drift, look = MOTION_LOOK.cloud) {
 export function fluffCount(speed, w, rungShare, look = MOTION_LOOK.fluff) {
   if (speed < look.from || !(rungShare > 0)) return 0;
   return Math.round((look.min + (look.max - look.min) * clamp01(w)) * rungShare);
+}
+
+// §2.2 A wisps: how many wind lines at wind `speed` (m/s) and share w, × the rung's share; 0 under `from` m/s
+export function wispCount(speed, w, rungShare, look = MOTION_LOOK.wisps) {
+  if (speed < look.from || !(rungShare > 0)) return 0;
+  return Math.max(1, Math.round((look.min + (look.max - look.min) * clamp01(w)) * rungShare));
 }
 
 // §2.2 C grass gusts: the sheen's strength (0..share × strength) at wind `speed`, fading in from `from` (WIND_GUSTS_FROM)

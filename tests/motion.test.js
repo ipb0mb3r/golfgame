@@ -3,28 +3,31 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TUNABLES, TUNE, MOTION_LOOK, QUALITY_RUNGS } from '../src/core/config.js';
 import { motionAt, windState, swayAt, gustAt, flagAt, cloudSpeed, fluffCount, gustSheen, fadeNear, segDist, hash01,
-  butterflyHole, butterfliesFly, butterflySpots, fluffKind, propPoint, lookWind } from '../src/core/motion.js';
+  butterflyHole, butterfliesFly, butterflySpots, fluffKind, propPoint, lookWind, wispCount } from '../src/core/motion.js';
 import { HOLES } from '../src/holes/sets.js';
 
 const tune = over => ({ ...TUNE, ...over });
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} ≉ ${b}`);
 
 test('CZL2: every effect is a tunable (0 = off), and COZY:0 turns them all off', () => {
-  for (const k of ['SWAY', 'FLAG_WAVE', 'CLOUD_DRIFT', 'WIND_FULL', 'WIND_FX', 'WIND_FLUFF', 'WIND_GUSTS', 'WIND_GUSTS_FROM', 'LIFE', 'BUTTERFLY_ODDS', 'WATER_SHIMMER', 'WIND_PREVIEW']) assert.ok(TUNABLES[k], k);
+  for (const k of ['SWAY', 'FLAG_WAVE', 'CLOUD_DRIFT', 'WIND_FULL', 'WIND_FX', 'WIND_FLUFF', 'WIND_GUSTS', 'WIND_GUSTS_FROM', 'LIFE', 'BUTTERFLY_ODDS', 'WATER_SHIMMER', 'WIND_PREVIEW', 'WIND_WISPS']) assert.ok(TUNABLES[k], k);
+  assert.equal(TUNABLES.WIND_FLUFF.def, 0); assert.equal(TUNABLES.WIND_WISPS.def, 1); // owner on #263: wind lines, no fluff (it read as snow)
   assert.equal(TUNABLES.WIND_FULL.def, 10); assert.equal(TUNABLES.WIND_GUSTS_FROM.def, 3); assert.equal(TUNABLES.BUTTERFLY_ODDS.def, 0.33);
   const off = motionAt(0, tune({ COZY: 0 }));
   for (const [k, v] of Object.entries(off)) assert.equal(v, 0, k);
   const on = motionAt(0, TUNE);
-  for (const k of ['sway', 'flag', 'clouds', 'fluff', 'fluffShare', 'gusts', 'life', 'shimmer']) assert.ok(on[k] > 0, k);
+  for (const k of ['sway', 'flag', 'clouds', 'wisps', 'wispShare', 'gusts', 'life', 'shimmer']) assert.ok(on[k] > 0, k);
+  assert.equal(on.fluffShare, 0); assert.ok(motionAt(0, tune({ WIND_FLUFF: 1 })).fluffShare > 0); // the fluff's code stays, to compare
   assert.equal(motionAt(0, tune({ WIND_FX: 0 })).fluff, 0); assert.equal(motionAt(0, tune({ WIND_FX: 0 })).gusts, 0);
   assert.equal(motionAt(0, tune({ WIND_FLUFF: 0 })).fluffShare, 0);
+  assert.equal(motionAt(0, tune({ WIND_WISPS: 0 })).wispShare, 0); assert.equal(motionAt(0, tune({ WIND_FX: 0 })).wisps, 0);
   assert.equal(motionAt(0, tune({ LIFE: 0 })).life, 0);
 });
 
 test('CZL2: the quality ladder: rung 2 halves the fluff and drops the gusts, rung 3 drops fluff, gusts, life (sway stays)', () => {
   assert.equal(QUALITY_RUNGS.length, 4);
-  const r2 = motionAt(2, TUNE), r3 = motionAt(3, TUNE);
-  assert.equal(r2.fluffShare, 0.5); assert.equal(r2.gusts, 0); assert.ok(r2.life > 0);
+  const r2 = motionAt(2, tune({ WIND_FLUFF: 1 })), r3 = motionAt(3, tune({ WIND_FLUFF: 1 }));
+  assert.equal(r2.fluffShare, 0.5); assert.equal(r2.wispShare, 0.5); assert.equal(r3.wispShare, 0); assert.equal(r2.gusts, 0); assert.ok(r2.life > 0);
   assert.equal(r3.fluffShare, 0); assert.equal(r3.gusts, 0); assert.equal(r3.life, 0); assert.equal(r3.shimmer, 0);
   for (const r of [0, 1, 2, 3]) { const m = motionAt(r, TUNE); assert.ok(m.sway > 0 && m.flag > 0 && m.clouds > 0, `rung ${r}`); }
 });
@@ -72,7 +75,8 @@ test('CZL2 §2: the clouds drift a screen width per 4 min calm → 1.5 min stron
   assert.equal(cloudSpeed(0.5, d, 0), 0);
 });
 
-test('CZL2 §2.2: fluff 14 → 44 specks by w from 1 m/s; grass gusts fade in from WIND_GUSTS_FROM to 6 m/s at 70 %', () => {
+test('CZL2 §2.2: wisps 3 → 10 and fluff 14 → 44 specks by w from 1 m/s; grass gusts fade in from WIND_GUSTS_FROM to 6 m/s at 70 %', () => {
+  assert.equal(wispCount(0.9, 0.2, 1), 0); assert.equal(wispCount(1, 0, 1), 3); assert.equal(wispCount(9, 1, 1), 10); assert.equal(wispCount(9, 1, 0.5), 5); assert.equal(wispCount(9, 1, 0), 0);
   assert.equal(fluffCount(0.9, 0.09, 1), 0); // calm is calm
   assert.equal(fluffCount(1, 0, 1), 14); assert.equal(fluffCount(10, 1, 1), 44); assert.equal(fluffCount(5, 0.5, 1), 29);
   assert.equal(fluffCount(10, 1, 0.5), 22); assert.equal(fluffCount(10, 1, 0), 0);

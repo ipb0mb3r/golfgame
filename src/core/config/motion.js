@@ -34,6 +34,12 @@ export const MOTION_LOOK = Object.freeze({
     'alpine-day': Object.freeze({ kind: 'pale pollen', colour: '#fbf6e2', size: 0.13 }),
     'island-day': Object.freeze({ kind: 'petals', colour: '#ffdbe6', size: 0.17 }),
   }),
+  // §2.2 A wisps (owner pick on #263, wind.html ?opt=A): none under `from` m/s; `min` → `max` streaks by w, each
+  // living `life` s (faint in and out), `len0` + `lenK` × the wind m long, curling `curl` m, `width` m wide at the middle;
+  // sliding at `drift` [lo, hi] × the wind; born in the view: `near` → `far` m ahead of the camera, ± `spread` × the depth across, `y` [lo, hi] m over the
+  // ground; at most `alpha` [calm, +w] opaque; the same fades as the fluff (line of play, ball, camera)
+  wisps: Object.freeze({ from: 1, min: 3, max: 10, life: 2.4, len0: 2, lenK: 0.45, curl: 0.25, width: 0.05, drift: Object.freeze([0.8, 0.9]),
+    near: 6, far: 34, spread: 0.3, y: Object.freeze([1.2, 5]), alpha: Object.freeze([0.3, 0.25]), segs: 12 }),
   // §2.2 C grass gusts: a lighter sheen band rolling over the rough / long grass (ground mask dab share from `grass`
   // [lo, hi]), fading in from WIND_GUSTS_FROM m/s to `full` m/s at `share` of C's own strength; bands `wave` m apart,
   // moving at `speed` × the wind speed; the sheen at most `sheen` toward `tint`

@@ -99,7 +99,8 @@ export const TUNABLES = Object.freeze({
   WIND_FULL:             { def: 10,   min: 4,     max: 20 },   // m/s: the wind at which every effect is at full strength (w = 1)
   WIND_PREVIEW:          { def: 0,    min: 0,     max: 15 },   // m/s: > 0 = the moving world shows this wind (the hole's direction) to preview it; looks only, the ball plays the hole's wind (real holes blow ≤ 4.5 m/s)
   WIND_FX:               { def: 1,    min: 0,     max: 1 },    // wind you can see, overall (fluff and grass gusts)
-  WIND_FLUFF:            { def: 1,    min: 0,     max: 1 },    // B: drifting fluff (seeds / pollen / petals), 14 → 44 specks from 1 m/s
+  WIND_FLUFF:            { def: 0,    min: 0,     max: 1 },    // B: drifting fluff (seeds / pollen / petals), 14 → 44 specks from 1 m/s (owner on #263: off, it read as snow; kept to compare)
+  WIND_WISPS:            { def: 1,    min: 0,     max: 1 },    // A: faint white wind lines with a little curl, 3 → 10 from 1 m/s, sliding with the wind (owner pick on #263)
   WIND_GUSTS:            { def: 1,    min: 0,     max: 1 },    // C: lighter gust bands rolling over the rough and long grass
   WIND_GUSTS_FROM:       { def: 3,    min: 0,     max: 10 },   // m/s: the grass gusts fade in from this wind (full at 6 m/s)
   LIFE:                  { def: 1,    min: 0,     max: 1 },    // butterflies (some Meadows holes), a far bird flock, Alpine chimney smoke

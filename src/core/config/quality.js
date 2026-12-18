@@ -19,14 +19,14 @@
 //            Graphics setting or ?quality= forces when the page loads (Auto keeps it on).
 //   finish:  CZL1, the cozy finishing pass (config/cozy.js): 'full' = grade + vignette + glow, 'noBloom' = no glow (its
 //            ¼-resolution passes are skipped), 'grade' = the warm grade only (no vignette, no glow). COZY:0 = no pass.
-//   motion:  CZL2, a world that moves (config/motion.js): × on the fluff count, × on the grass gusts, life (butterflies,
+//   motion:  CZL2, a world that moves (config/motion.js): × on the fluff and wind-line counts, × on the grass gusts, life (butterflies,
 //            birds, smoke) and the water shimmer on / off. The sway, flag and clouds stay on every rung (they are cheap).
 const rung = r => Object.freeze({ ...r, trees: Object.freeze(r.trees), props: Object.freeze(r.props), terrain: Object.freeze(r.terrain), motion: Object.freeze(r.motion) });
 export const QUALITY_RUNGS = Object.freeze([
-  rung({ name: 'High', trees: { from: Infinity, keep: 1 }, props: { maxTris: 1, farKeep: 1, drawDist: 1 }, terrain: { tol: 0.01, roughTol: 0.12, farScale: 1 }, dprCap: null, msaa: true, finish: 'full', motion: { fluff: 1, gusts: 1, life: true, shimmer: true } }),
-  rung({ name: 'Tall trees thinned', trees: { from: 15, keep: 0.6 }, props: { maxTris: 1, farKeep: 1, drawDist: 1 }, terrain: { tol: 0.01, roughTol: 0.12, farScale: 1 }, dprCap: null, msaa: true, finish: 'full', motion: { fluff: 1, gusts: 1, life: true, shimmer: true } }),
-  rung({ name: 'Medium', trees: { from: 10, keep: 0.45 }, props: { maxTris: 0.6, farKeep: 0.6, drawDist: 0.85 }, terrain: { tol: 0.02, roughTol: 0.2, farScale: 1.5 }, dprCap: null, msaa: true, finish: 'noBloom', motion: { fluff: 0.5, gusts: 0, life: true, shimmer: true } }),
-  rung({ name: 'Low', trees: { from: 5, keep: 0.3 }, props: { maxTris: 0.35, farKeep: 0.4, drawDist: 0.7 }, terrain: { tol: 0.03, roughTol: 0.3, farScale: 2 }, dprCap: 1.5, msaa: false, finish: 'grade', motion: { fluff: 0, gusts: 0, life: false, shimmer: false } }),
+  rung({ name: 'High', trees: { from: Infinity, keep: 1 }, props: { maxTris: 1, farKeep: 1, drawDist: 1 }, terrain: { tol: 0.01, roughTol: 0.12, farScale: 1 }, dprCap: null, msaa: true, finish: 'full', motion: { fluff: 1, wisps: 1, gusts: 1, life: true, shimmer: true } }),
+  rung({ name: 'Tall trees thinned', trees: { from: 15, keep: 0.6 }, props: { maxTris: 1, farKeep: 1, drawDist: 1 }, terrain: { tol: 0.01, roughTol: 0.12, farScale: 1 }, dprCap: null, msaa: true, finish: 'full', motion: { fluff: 1, wisps: 1, gusts: 1, life: true, shimmer: true } }),
+  rung({ name: 'Medium', trees: { from: 10, keep: 0.45 }, props: { maxTris: 0.6, farKeep: 0.6, drawDist: 0.85 }, terrain: { tol: 0.02, roughTol: 0.2, farScale: 1.5 }, dprCap: null, msaa: true, finish: 'noBloom', motion: { fluff: 0.5, wisps: 0.5, gusts: 0, life: true, shimmer: true } }),
+  rung({ name: 'Low', trees: { from: 5, keep: 0.3 }, props: { maxTris: 0.35, farKeep: 0.4, drawDist: 0.7 }, terrain: { tol: 0.03, roughTol: 0.3, farScale: 2 }, dprCap: 1.5, msaa: false, finish: 'grade', motion: { fluff: 0, wisps: 0, gusts: 0, life: false, shimmer: false } }),
 ]);
 
 // The Graphics setting (Settings, core/menu.js GRAPHICS) and ?quality= (one visit):

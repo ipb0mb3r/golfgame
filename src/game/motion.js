@@ -5,7 +5,8 @@
 //            tag with userData.sway); no per-tree JS. Colliders never move (this is drawing only).
 //   clouds   the cloud puffs drift with the wind (the mesh tagged userData.cloudDrift), wrapping round softly.
 //   flag     the wave's speed / stretch (props.js animateFlag reads flagLook()).
-//   fluff    B: one instanced draw of soft specks drifting with the wind, clear of the line of play and the ball.
+//   wisps    A: one instanced draw of faint curling wind lines sliding with the wind, clear of the line of play and the ball.
+//   fluff    B: one instanced draw of soft specks drifting with the wind (off by default since #263; kept to compare).
 //   gusts    C: a sheen band rolling over the rough in the ground shader (scene.js groundMaterial reads `uniforms.gust`).
 //   life     butterflies (some Meadows holes), a far flock of 3 birds, Alpine chimney smoke.
 // Everything it makes is in the hole's scene (disposeScene frees it); no timers, no listeners.
@@ -14,7 +15,7 @@ import * as THREE from 'three';
 import { MOTION_LOOK, TUNE } from '../core/config.js';
 import { createRng } from '../core/rng.js';
 import { motionAt, windState, swayAt, gustAt, flagAt, cloudSpeed, fluffCount, gustSheen, fadeNear, segDist, butterflyHole,
-  butterfliesFly, butterflySpots, fluffKind, propPoint, lookWind } from '../core/motion.js';
+  butterfliesFly, butterflySpots, fluffKind, propPoint, lookWind, wispCount } from '../core/motion.js';
 
 // The uniforms shared by every patched material of a hole (made before the scene, so scene.js can hand them to
 // the ground material): wind (t = wind clock s, dx, dz, gust share), swayTree / swayGrass (swing, lean, freq),
@@ -123,6 +124,66 @@ function sprites(n, colour, soft, name) {
   return { mesh, speck, alpha, set(i, x, y, z, s, a) { speck.setXYZW(i, x, y, z, s); alpha.setX(i, a); }, show(count) { geo.instanceCount = count; speck.needsUpdate = true; alpha.needsUpdate = true; } };
 }
 
+// §2.2 A: the wind lines. One instanced ribbon per line (segs + 1 pairs of vertices along u), bent in the vertex shader:
+// back from its head along the wind by its length, with a little curl up and sideways; as wide as `uWidth` m (never under
+// ~1.2 screen px) × sin(πu), soft across. Per copy aHead = (x, y, z, alpha), aParam = (dx, dz, length m, phase).
+const WISP_VERT = /* glsl */ `
+attribute float aU;
+attribute float aSide;
+attribute vec4 aHead;
+attribute vec4 aParam;
+uniform float uTime, uWidth, uCurl, uPxM;
+varying float vA, vSide;
+#include <fog_pars_vertex>
+vec3 wispAt(float u) {
+  vec3 p = aHead.xyz - vec3(aParam.x, 0.0, aParam.y) * aParam.z * u;
+  p.y += uCurl * sin(u * 5.0 + uTime * 2.0 + aParam.w);
+  p.xz += vec2(-aParam.y, aParam.x) * uCurl * 0.6 * sin(u * 3.0 + aParam.w * 1.3);
+  return p;
+}
+void main() {
+  vec4 a = viewMatrix * vec4(wispAt(aU), 1.0), b = viewMatrix * vec4(wispAt(aU + 0.02), 1.0);
+  vec2 t = b.xy - a.xy; t = dot(t, t) > 1e-12 ? normalize(t) : vec2(1.0, 0.0);
+  float s = sin(3.14159 * aU), w = max(uWidth, 1.2 * uPxM * -a.z) * s;
+  vec4 mvPosition = a; mvPosition.xy += vec2(-t.y, t.x) * aSide * w;
+  gl_Position = projectionMatrix * mvPosition;
+  vA = aHead.w * s; vSide = aSide;
+  #include <fog_vertex>
+}`;
+const WISP_FRAG = /* glsl */ `
+uniform vec3 uColour;
+varying float vA, vSide;
+#include <fog_pars_fragment>
+void main() {
+  float a = vA * (1.0 - vSide * vSide);
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(uColour, a);
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`;
+function wispMesh(n, segs) {
+  const base = new THREE.BufferGeometry(), us = [], sides = [], idx = [];
+  for (let k = 0; k <= segs; k++) for (const side of [-1, 1]) { us.push(k / segs); sides.push(side); }
+  for (let k = 0; k < segs; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  base.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(us.length * 3), 3));
+  base.setAttribute('aU', new THREE.Float32BufferAttribute(us, 1)); base.setAttribute('aSide', new THREE.Float32BufferAttribute(sides, 1));
+  base.setIndex(idx);
+  const geo = new THREE.InstancedBufferGeometry().copy(base); base.dispose();
+  const head = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), param = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
+  head.setUsage(THREE.DynamicDrawUsage); param.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aHead', head); geo.setAttribute('aParam', param); geo.instanceCount = 0;
+  const L = MOTION_LOOK.wisps;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uColour: { value: new THREE.Color('#ffffff') }, uTime: { value: 0 }, uWidth: { value: L.width }, uCurl: { value: L.curl }, uPxM: { value: 0.002 } }]),
+    vertexShader: WISP_VERT, fragmentShader: WISP_FRAG, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false; mesh.name = 'wind lines (instanced ribbons)';
+  return { mesh, mat, set(i, x, y, z, a, dx, dz, len, ph) { head.setXYZW(i, x, y, z, a); param.setXYZW(i, dx, dz, len, ph); }, show(c) { geo.instanceCount = c; head.needsUpdate = true; param.needsUpdate = true; } };
+}
+// a number → 0..1, always the same (the wind lines' per-cycle spots)
+const rnd = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
 // Butterfly option A (cabbage white): one wing (fore + hind, a charcoal tip and dot) and half the body, flat colours;
 // x = out from the body, z = backward, y = up. One instanced draw for every wing (a left wing is the right one mirrored).
 function wingGeometry(L) {
@@ -171,6 +232,9 @@ export function createMotion({ scene, hole, biome, heightAt, surfaceAt, rung, un
   const fluff = on.fluff > 0 && on.fluffShare > 0 ? sprites(fl.max, kind.colour, 1, `wind fluff: ${kind.kind} (instanced sprites)`) : null;
   const seeds = Array.from({ length: fl.max }, () => [rng(), rng(), rng(), rng()]);
   if (fluff) scene.add(fluff.mesh);
+  // 3b. wind lines (A, the owner's pick on #263)
+  const WL = L.wisps, wisps = on.wisps > 0 && on.wispShare > 0 ? wispMesh(WL.max, WL.segs) : null;
+  if (wisps) scene.add(wisps.mesh);
   // 4. life
   const life = on.life > 0;
   // 4a. butterflies (some Meadows holes)
@@ -209,7 +273,7 @@ export function createMotion({ scene, hole, biome, heightAt, surfaceAt, rung, un
   let t = 0, clock = 0, gustTravel = 0, cloudTravel = 0, flag = flagAt(0, on.flag);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), fz = new THREE.Vector3(0, 0, 1);
   const fwd = new THREE.Vector3();
-  let fluffShown = 0;
+  let fluffShown = 0, wispsShown = 0;
   // view = { camera, ball ({ x, y, z }), from, to (the line of play: the ball → the aim, or null), wind ({ x, z }) }
   function update(dt, { camera, ball, from = null, to = null, wind }) {
     const ws = windState(lookWind(wind, TUNE.WIND_PREVIEW), TUNE), sway = swayAt(ws.w, on.sway);
@@ -246,6 +310,25 @@ export function createMotion({ scene, hole, biome, heightAt, surfaceAt, rung, un
         fluff.set(i, x, y, z, kind.size, alpha);
       }
       fluff.show(n); fluffShown = n;
+    }
+    // wind lines: each lives WL.life s, born at a fresh spot in the view ahead of the camera, sliding downwind, faint in and out
+    if (wisps) {
+      const n = Math.min(WL.max, wispCount(ws.speed, ws.w, on.wispShare));
+      const len = WL.len0 + WL.lenK * ws.speed, peak = on.wisps * (WL.alpha[0] + WL.alpha[1] * ws.w);
+      for (let i = 0; i < n; i++) {
+        const ph = rnd(i) * WL.life, age = (t + ph) % WL.life, cyc = Math.floor((t + ph) / WL.life), sd = i * 13 + cyc * 7;
+        const k = WL.drift[0] + (WL.drift[1] - WL.drift[0]) * rnd(sd + 3), d = WL.near + (WL.far - WL.near) * rnd(sd + 1), lat = (rnd(sd) - 0.5) * 2 * WL.spread * d;
+        const x0 = cam.x + fwd.x * d - fwd.z * lat, z0 = cam.z + fwd.z * d + fwd.x * lat;
+        const x = x0 + ws.dx * ws.speed * k * age, z = z0 + ws.dz * ws.speed * k * age, y = heightAt(x0, z0) + WL.y[0] + (WL.y[1] - WL.y[0]) * rnd(sd + 2);
+        const mx = x - ws.dx * len / 2, mz = z - ws.dz * len / 2; // its middle
+        let alpha = peak * Math.sin(Math.PI * age / WL.life) * fadeNear(Math.hypot(mx - cam.x, y - cam.y, mz - cam.z), [2, 5]);
+        alpha *= Math.min(fadeNear(Math.hypot(x - ball.x, y - ball.y, z - ball.z), fl.ballFade), fadeNear(Math.hypot(mx - ball.x, y - ball.y, mz - ball.z), fl.ballFade));
+        if (from && to) alpha *= Math.min(fadeNear(segDist(x, z, from.x, from.z, to.x, to.z), fl.lineFade), fadeNear(segDist(mx, mz, from.x, from.z, to.x, to.z), fl.lineFade));
+        wisps.set(i, x, y, z, alpha, ws.dx, ws.dz, len, i * 2.1);
+      }
+      wisps.show(n); wispsShown = n;
+      wisps.mat.uniforms.uTime.value = t;
+      wisps.mat.uniforms.uPxM.value = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.max(1, globalThis.innerHeight || 844); // CSS px: the ~1.2 px floor
     }
     // butterflies: a slow wander round their spot, 3 quick beats then a glide; hidden in wind ≥ 6 m/s or near the ball
     if (flies) {
@@ -300,6 +383,6 @@ export function createMotion({ scene, hole, biome, heightAt, surfaceAt, rung, un
     }
   }
   // For tools / tests (window.__golf.motion()): what is on and drawn
-  const stats = () => ({ on: { ...on }, fluff: fluffShown, butterflies: flies ? flies.spots.length : 0, butterfliesVisible: !!flies?.mesh.visible, birds: !!birds, smoke: !!smoke, clouds: !!clouds, wind: U.wind.value.toArray(), gust: U.gust.value.w });
+  const stats = () => ({ on: { ...on }, fluff: fluffShown, wisps: wispsShown,  butterflies: flies ? flies.spots.length : 0, butterfliesVisible: !!flies?.mesh.visible, birds: !!birds, smoke: !!smoke, clouds: !!clouds, wind: U.wind.value.toArray(), gust: U.gust.value.w });
   return { update, flagLook: () => flag, stats };
 }
