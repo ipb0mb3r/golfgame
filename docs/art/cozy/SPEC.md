@@ -11,7 +11,7 @@ Fonts, menus and the scorecard are the UI designer's job, not this spec.
 
 **Owner picks so far**
 - ✅ **Part 1 (warm light and atmosphere) goes first.** Owner, 2026-12-18 ("A").
-- ⏳ **Strength:** the owner is choosing between A, B and C. I recommend **B**.
+- ✅ **Strength: B (medium)**. Owner, 2026-12-18. These are the default values; the tunables stay so the owner can fine-tune on the real game.
 - ⏳ **Parts 2 and 3:** not yet discussed. Their sections below are proposals.
 
 **Mock-ups (all in this folder)**
@@ -115,7 +115,7 @@ The proposal:
 |---|---|---|---|---|
 | Today | 0 | 0 | 0 | 0 |
 | A, soft | 0.35 | 0.25 | 0.25 | 0.30 |
-| **B, medium (recommended)** | **0.60** | **0.40** | **0.45** | **0.50** |
+| **B, medium (owner pick)** | **0.60** | **0.40** | **0.45** | **0.50** |
 | C, strong | 0.90 | 0.60 | 0.70 | 0.75 |
 
 **Tunables the dev should expose** (`?tune=`, 0 = off):
