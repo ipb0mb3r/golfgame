@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Cozy look mock-up (artist tool, not game code). — Agent: artist
+  Paints the AP8 "finishing layer" (colour grade, vignette, glow, horizon haze) on a real game screenshot,
+  so the owner can compare strengths on his phone. The same maths is written up in SPEC.md for the dev.
+  ?biome=meadow-day|alpine-day|island-day   which screenshot
+  ?set=off|A|B|C                             preset strength (A soft, B medium, C strong)
+  ?warm=&vig=&bloom=&haze=                   override one tunable (0..1), e.g. ?set=B&vig=0.2
+  ?split=0.5                                 before (left) / after (right) split; drag the line. split=0 = after only
+  Sets document.title to "ready" when painted (docs/art/shot.cjs waits for it). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cozy look mock-up</title>
+<style>
+  :root { --bg:#f6efe4; --ink:#3b2f25; --card:#fffaf2; --line:#e2d4bf; --accent:#c9703a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#211b16; --ink:#f3e7d6; --card:#2c241d; --line:#4a3d31; --accent:#e89a5c; } }
+  :root[data-theme="dark"] { --bg:#211b16; --ink:#f3e7d6; --card:#2c241d; --line:#4a3d31; --accent:#e89a5c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui, sans-serif; }
+  .wrap { max-width:430px; margin:0 auto; padding:0 16px 24px; }
+  .stage { position:relative; margin:0 -16px; touch-action:none; }
+  canvas { display:block; width:100%; height:auto; }
+  #after { position:absolute; inset:0; }
+  .bar { position:absolute; top:0; bottom:0; width:2px; background:#fff; box-shadow:0 0 4px rgba(0,0,0,.4); }
+  .tag { position:absolute; top:10px; padding:2px 8px; border-radius:10px; background:rgba(0,0,0,.45); color:#fff; font-size:12px; }
+  .row { display:flex; gap:6px; margin:10px 0; flex-wrap:wrap; }
+  button { flex:1; min-width:60px; padding:9px 0; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:inherit; }
+  button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  label { display:grid; grid-template-columns:90px 1fr 34px; align-items:center; gap:8px; margin:6px 0; }
+  input[type=range] { width:100%; }
+  .hint { font-size:13px; opacity:.75; }
+</style></head><body><div class="wrap">
+<div class="stage" id="stage"><canvas id="before"></canvas><canvas id="after"></canvas><div class="bar" id="bar"></div>
+  <span class="tag" style="left:10px">before</span><span class="tag" style="right:10px">after</span></div>
+<div class="row" id="biomes"></div>
+<div class="row" id="sets"></div>
+<div id="sliders"></div>
+<p class="hint">Drag the white line to compare. Sliders go from 0 (off) to 1 (strongest).</p>
+</div>
+<script>
+const Q = new URLSearchParams(location.search);
+// Horizon height (fraction of the screen) and the warm haze colour per biome set: SPEC.md §1.4
+const BIOMES = {
+  'meadow-day': { label:'Meadows', horizon:0.385, haze:[255,232,196], name:'before-meadow-day.jpg' },
+  'alpine-day': { label:'Alpine',  horizon:0.385, haze:[250,234,214], name:'before-alpine-day.jpg' },
+  'island-day': { label:'Island',  horizon:0.39, haze:[255,236,204], name:'before-island-day.jpg' },
+};
+const SETS = { off:{warm:0,vig:0,bloom:0,haze:0}, A:{warm:.35,vig:.25,bloom:.25,haze:.3}, B:{warm:.6,vig:.4,bloom:.45,haze:.5}, C:{warm:.9,vig:.6,bloom:.7,haze:.75} };
+const KEYS = { warm:'Warm grade', vig:'Vignette', bloom:'Glow', haze:'Haze' };
+let biome = BIOMES[Q.get('biome')] ? Q.get('biome') : 'meadow-day', set = SETS[Q.get('set')] ? Q.get('set') : 'B';
+const T = { ...SETS[set] }; for (const k in KEYS) if (Q.has(k)) T[k] = +Q.get(k);
+let split = Q.has('split') ? +Q.get('split') : 0.5, img = null;
+const bc = document.getElementById('before'), ac = document.getElementById('after');
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+function paint() {
+  const W = img.width, H = img.height, B = BIOMES[biome];
+  for (const c of [bc, ac]) { c.width = W; c.height = H; }
+  bc.getContext('2d').drawImage(img, 0, 0);
+  const ctx = ac.getContext('2d'); ctx.drawImage(img, 0, 0);
+  const d = ctx.getImageData(0, 0, W, H), p = d.data;
+  // Glow source: the bright parts only (snow, sand, clouds, water sparkle), blurred small and added back (SPEC §1.3)
+  const gw = Math.round(W / 4), gh = Math.round(H / 4), g = document.createElement('canvas'); g.width = gw; g.height = gh;
+  const gx = g.getContext('2d'); gx.drawImage(img, 0, 0, gw, gh);
+  const gd = gx.getImageData(0, 0, gw, gh), gp = gd.data;
+  for (let i = 0; i < gp.length; i += 4) { const l = (0.3 * gp[i] + 0.59 * gp[i + 1] + 0.11 * gp[i + 2]) / 255, k = sm(0.72, 0.95, l); gp[i] *= k; gp[i + 1] *= k; gp[i + 2] *= k * 0.9; }
+  gx.putImageData(gd, 0, 0);
+  const g2 = document.createElement('canvas'); g2.width = gw; g2.height = gh; const g2x = g2.getContext('2d');
+  g2x.filter = 'blur(5px)'; g2x.drawImage(g, 0, 0); const glow = g2x.getImageData(0, 0, gw, gh).data;
+  const hy = B.horizon * H;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4; let r = p[i], gg = p[i + 1], b = p[i + 2];
+    // 1. Warm grade (split tone): gold into the highlights, a little warm brown into the shadows, mid greens left fresh, blue sky
+    //    mostly spared (warming blue turns it grey);
+    //    a small saturation lift so nothing goes muted
+    const sky = sm(0.04, 0.2, (b - Math.max(r, gg)) / 255), w = T.warm * (1 - 0.85 * sky), l = (0.3 * r + 0.59 * gg + 0.11 * b) / 255, sh = (1 - l) * (1 - l), hl = sm(0.45, 1, l);
+    r += w * (20 * hl + 10 * sh); gg += w * (9 * hl + 4 * sh); b += w * (-16 * hl - 2 * sh); b *= 1 - 0.03 * w;
+    const m = (r + gg + b) / 3, s = 1 + 0.08 * w; r = m + (r - m) * s; gg = m + (gg - m) * s; b = m + (b - m) * s;
+    // 2. Horizon haze: a warm cream band, strongest at the horizon, fading up into the sky and faster down the ground
+    const dy = (y - hy) / H, hm = dy < 0 ? Math.exp(-((dy / 0.14) ** 2)) : Math.exp(-((dy / 0.035) ** 2)), ha = 0.4 * T.haze * hm;
+    r += (B.haze[0] - r) * ha; gg += (B.haze[1] - gg) * ha; b += (B.haze[2] - b) * ha;
+    // 3. Glow (screen blend of the blurred bright parts)
+    const gi = (Math.min(gh - 1, y >> 2) * gw + Math.min(gw - 1, x >> 2)) * 4, gs = 1.1 * T.bloom;
+    r = 255 - (255 - r) * (1 - gs * glow[gi] / 255); gg = 255 - (255 - gg) * (1 - gs * glow[gi + 1] / 255); b = 255 - (255 - b) * (1 - gs * glow[gi + 2] / 255);
+    // 4. Vignette: soft warm-brown darkening of the corners (blue darkens most, so the edge reads warm, not grey)
+    const nx = (x / W - 0.5) * 2, ny = (y / H - 0.5) * 2 * (H / W) * 0.55, dd = Math.sqrt(nx * nx + ny * ny), v = 0.5 * T.vig * sm(0.55, 1.45, dd) * (0.35 + 0.65 * sm(0.1, 0.5, y / H)); // lighter at the top: keep the sky blue
+    r *= 1 - v * 0.8; gg *= 1 - v * 0.9; b *= 1 - v;
+    p[i] = r; p[i + 1] = gg; p[i + 2] = b;
+  }
+  ctx.putImageData(d, 0, 0); setSplit(split); document.title = 'ready';
+}
+function setSplit(s) {
+  split = s; const on = s > 0 && s < 1;
+  ac.style.clipPath = on ? `inset(0 0 0 ${s * 100}%)` : 'none';
+  bc.style.visibility = s === 0 ? 'hidden' : 'visible';
+  document.getElementById('bar').style.cssText = on ? `left:calc(${s * 100}% - 1px)` : 'display:none';
+  document.querySelectorAll('.tag').forEach(t => t.style.display = on ? '' : 'none');
+}
+function load() { document.title = 'Cozy look mock-up'; img = new Image(); img.onload = paint; img.src = BIOMES[biome].name; ui(); }
+function ui() {
+  document.getElementById('biomes').innerHTML = Object.entries(BIOMES).map(([k, b]) => `<button data-b="${k}" class="${k === biome ? 'on' : ''}">${b.label}</button>`).join('');
+  document.getElementById('sets').innerHTML = Object.keys(SETS).map(k => `<button data-s="${k}" class="${k === set ? 'on' : ''}">${k === 'off' ? 'Today' : k}</button>`).join('');
+  document.getElementById('sliders').innerHTML = Object.entries(KEYS).map(([k, n]) => `<label>${n}<input type="range" min="0" max="1" step="0.05" value="${T[k]}" data-k="${k}"><span>${T[k].toFixed(2)}</span></label>`).join('');
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.b) { biome = t.dataset.b; load(); }
+  if (t.dataset.s) { set = t.dataset.s; Object.assign(T, SETS[set]); ui(); paint(); }
+});
+let timer; document.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; T[k] = +e.target.value; e.target.nextElementSibling.textContent = T[k].toFixed(2); clearTimeout(timer); timer = setTimeout(paint, 120); });
+const st = document.getElementById('stage'), drag = e => { const r = st.getBoundingClientRect(); setSplit(Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width))); };
+st.addEventListener('pointerdown', e => { if (split === 0) return; st.setPointerCapture(e.pointerId); drag(e); st.onpointermove = drag; });
+st.addEventListener('pointerup', () => st.onpointermove = null);
+load();
+</script></body></html>
