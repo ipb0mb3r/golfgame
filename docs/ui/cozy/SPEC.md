@@ -1,4 +1,4 @@
-# Cozy UI: spec (draft 1)
+# Cozy UI: spec (draft 2: font A and the Meadow palette picked)
 
 Owner's goal: a game that feels **more premium and cozy**: warm, calm, rounded, tactile.
 Mock-up: [`index.html`](index.html) (open it on a phone: <https://raw.githack.com/ipb0mb3r/golfgame/ui/cozy-ui/docs/ui/cozy/index.html>).
@@ -12,7 +12,7 @@ Scope: the **menus and cards** (main menu and sub-menus, intro / hole card, hole
 | 1 | What "premium and cozy" means | **"Clean type, but with flavour"** | 2026-12-18 |
 | 2 | Where to start | **A: fonts + paper scorecard first** (transitions, vibration and softer colours come with it, kept light) | 2026-12-18 |
 | 3 | Font pair | ✅ **A: Fredoka titles + Nunito text** | 2026-12-18 |
-| 4 | Colour palette | ⏳ open: try 4 in the mock-up (Meadow, **Y2K Aqua** (owner asked for one like a glossy 2000s sports menu), Golden hour, Evening) | |
+| 4 | Colour palette | ✅ **Meadow** (the §3 tokens). Y2K Aqua, Golden hour and Evening were tried and not picked; §3.1 keeps them for reference (Evening could come back later as a dark mode) | 2026-12-18 |
 
 ## 2. Fonts
 All three fonts are under the **SIL Open Font License 1.1**: free for any use, including a free or paid game, and they may be bundled and self-hosted. The licence file must ship next to the fonts. Source: Fontsource npm packages v5.3.1 (the same files as Google Fonts), **latin subset only**.
@@ -65,7 +65,7 @@ Put these on `:root` in `index.html` (they replace today's `--panel`, `--text`, 
 
 Contrast (checked, WCAG AA ≥ 4.5:1 for text): `--ink` on `--paper` 10.6:1, `--ink-soft` on `--paper` 5.1:1, `--cream` on `--forest` 6.1:1, `--clay` on `--paper` 4.6:1, `--sun-deep` on `--sun-soft` 4.7:1, eagle number `#5a3d06` on `--sun` 5.3:1. Danger buttons (Quit round) keep a red: `#b5483a` with `--cream` text.
 
-### 3.1 Palettes (to test; owner picks one, or one + Evening as a dark mode)
+### 3.1 Palettes tried (owner picked **Meadow**; the dev builds Meadow only)
 Every palette sets the **same tokens**, so a dev builds the look once and a palette is just a block of values (`#stage[data-pal=…]` in the mock-up → `:root[data-palette=…]` in the game). Meadow is the table above. All text pairs pass WCAG AA (≥ 4.5:1; button labels ≥ 3:1 as large bold text).
 
 | Token | Meadow | Y2K Aqua | Golden hour | Evening |
@@ -157,7 +157,7 @@ Rules:
 - "Try it" plays the contact tap and then the holing-out buzz.
 
 ## 7. What the dev builds (proposed task list)
-1. **CZ1 (S)** Fonts: self-host option A (or the owner's pick) with licences, `@font-face`, preload, font tokens; menus and cards switch to them. (Covers AP10's fonts part.)
+1. **CZ1 (S)** Fonts: self-host option A (owner's pick: Fredoka + Nunito, 5 files) with licences, `@font-face`, preload, font tokens; menus and cards switch to them. (Covers AP10's fonts part.)
 2. **CZ2 (M)** Tokens + restyle of every menu and card (§3, §4): paper cards, pressable buttons, list items with icon chips, switches and segmented controls, grouped Settings. Small inline SVG icons (flag, question mark, sliders, trophy, target, back chevron).
 3. **CZ3 (M)** Paper scorecard + hole-end card (§4): perforated edge, ruled lines, pencil marks, result stamp, round dots, "See scorecard" link.
 4. **CZ4 (S)** Transitions (§5) with reduce motion (system + Settings switch).
