@@ -147,11 +147,22 @@ Calm, slow motion: one gentle wind for everything, linked to the hole's wind whe
 | Treetops sway | The canopy leans 1–3° and back over 3–5 s, each tree out of step (a random phase per tree); trunks stay still | `SWAY` (0–1) | Cheap: a few lines in the tree vertex shader, no per-tree update in JavaScript |
 | Long grass / reeds / tufts sway | The tips bend more than the base | `SWAY` | Cheap (same shader trick on the small props) |
 | Flag flutters | A wave runs along the cloth; faster with stronger wind, pointing downwind | `FLAG_WAVE` | Cheap: one small mesh |
-| Clouds drift | Slowly sideways, about 1 screen-width per 3–4 min | `CLOUD_DRIFT` | Free (move the cloud group) |
+| Clouds drift | Slowly, **with the wind's direction**: about 1 screen-width per 4 min on a calm day, up to 1 per 1.5 min in strong wind | `CLOUD_DRIFT` | Free (move the cloud group) |
 | Water shimmer | Sparkles that slide and twinkle on the existing water web (X45) | `WATER_SHIMMER` | Cheap, in the existing water shader |
-| Butterflies (Meadows) | 2–4 small white / yellow ones fluttering near the rough, never on the line of play | `LIFE` (0 = off) | Cheap: a few quads |
+| Butterflies (Meadows) | 2–4 small ones fluttering near the rough, never on the line of play. **Redesigned** (owner: the first try was ugly): real wing shapes (fore + hind wings), a dark body and antennae, flat cartoon colours, 3 quick beats then a short glide. Designs A / B / C in `butterflies-A-B-C.jpg` and `butterfly.html` (`makeButterfly()`); ⏳ owner to pick. They stay away in strong wind (none above about 6 m/s) | `LIFE` (0 = off) | Cheap: about 12 triangles each, 4 on screen |
 | A bird crossing | One small flock of 3, far away, every 30–60 s | `LIFE` | Cheap |
 | Chimney smoke (Alpine chalet) | Soft puffs rising and fading | `LIFE` | Cheap: 6–10 sprites |
+
+### 2.1 The sway follows the hole's wind (owner, 2026-12-18)
+
+The owner liked the sway and asked for it to depend on the wind strength. With `w = min(1, wind speed / WIND_FULL)` (`WIND_FULL` ≈ 10 m/s, tunable):
+- **Swing size:** `SWAY × (0.3 + 0.7 × w)`. A calm hole still "breathes" a little; it is never frozen.
+- **Lean:** the trees and grass also lean **downwind** by `SWAY × 0.6 × w²`, and swing around that lean. A windy hole looks windy at a glance, and agrees with the wind arrow.
+- **Speed:** the swing gets a little faster with the wind: `freq × (0.8 + 0.5 × w)`. Grass reacts more than trees.
+- **Gusts:** a slow random gust (every 6–12 s, about 2 s long) adds up to +30 % on windy holes only (`w > 0.4`).
+- **The flag:** already waves. Its wave speed and stretch follow the same `w`, so flag, trees, grass and clouds all agree.
+
+Cost: the same as before. The wind is a few shared numbers per frame (the shader already gets the time).
 
 This needs one shared "wind time" for every effect, so they all sway together. Look-only: physics is never touched.
 
