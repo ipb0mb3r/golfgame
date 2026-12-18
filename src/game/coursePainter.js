@@ -1,9 +1,10 @@
 // Paints the course onto a canvas: used as the ground texture and for the minimap.
 import { createRng } from '../core/rng.js';
 import { parseColour, sceneLight, fullPalette } from '../core/biome.js';
-import { TUNE, GROUND_LOOK } from '../core/config.js';
+import { TUNE, GROUND_LOOK, COZY_LOOK } from '../core/config.js';
+import { shadowLook, warmShadow } from '../core/cozy.js';
 import { SURFACE_LOOKS } from '../core/surfaces.js';
-import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, shadowColour } from '../core/ground.js';
+import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, blobShadows, shadowColour, landNear } from '../core/ground.js';
 
 // AP5: every colour comes from the hole's biome set (DESIGN §8b): surface → palette key (L3: from the surface registry,
 // core/surfaces.js look.paint; fairway and green are striped, painted by their own rule below).
@@ -56,23 +57,57 @@ export function paintGround(hole, surfaceAt, biome, { green: greenOverride = nul
       img.data[k * 4] = c[0]; img.data[k * 4 + 1] = c[1]; img.data[k * 4 + 2] = c[2]; img.data[k * 4 + 3] = 255;
     }
   }
+  const shade = shadowLook(TUNE);
+  if (shade.extend) lipBand(img.data, kinds, W, H, res, shade.blob);
   ctx.putImageData(img, 0, 0);
   // soft shadows under the trees in play, multiplied into the ground (no real-time shadows: phone budget)
   const spots = treeShadows(hole.obstacles, sceneLight(biome, hole.scenery).sunPos);
-  if (spots.length) {
-    const [sr, sg, sb] = shadowColour(p), { centre, mid, midAt } = GROUND_LOOK.shadow;
-    ctx.globalCompositeOperation = 'multiply';
-    for (const t of spots) {
-      ctx.save();
-      ctx.translate((t.x - map.x0) * res, (t.z - map.z0) * res); ctx.rotate(t.angle); ctx.scale(t.rx * res, t.rz * res);
-      const gr = ctx.createRadialGradient(0, 0, 0.2, 0, 0, 1);
-      gr.addColorStop(0, `rgba(${sr},${sg},${sb},${centre})`); gr.addColorStop(midAt, `rgba(${sr},${sg},${sb},${mid})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-    ctx.globalCompositeOperation = 'source-over';
+  paintShadowSpots(ctx, spots, { map, res, p, shade });
+  return { canvas, mask: level === 2 ? surfaceMask(kinds, W, H, undefined, mix) : null, level, stripe, green, res };
+}
+
+// The soft shadows (core/ground.js treeShadows / blobShadows ellipses), multiplied into the painted map. CZL1: shade =
+// core/cozy.js shadowLook (the warmer tint, × SHADOW_BLOB on the strength; COZY:0 = today's look)
+function paintShadowSpots(ctx, spots, { map, res, p, shade }) {
+  if (!spots.length || !(shade.blob > 0)) return;
+  const [sr, sg, sb] = warmShadow(shadowColour(p), shade.warm), { centre, mid, midAt } = GROUND_LOOK.shadow;
+  const a = v => Math.min(1, v * shade.blob);
+  ctx.globalCompositeOperation = 'multiply';
+  for (const t of spots) {
+    ctx.save();
+    ctx.translate((t.x - map.x0) * res, (t.z - map.z0) * res); ctx.rotate(t.angle); ctx.scale(t.rx * res, t.rz * res);
+    const gr = ctx.createRadialGradient(0, 0, 0.2, 0, 0, 1);
+    gr.addColorStop(0, `rgba(${sr},${sg},${sb},${a(centre)})`); gr.addColorStop(midAt, `rgba(${sr},${sg},${sb},${a(mid)})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
-  return { canvas, mask: level === 2 ? surfaceMask(kinds, W, H, undefined, mix) : null, level, stripe, green };
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// CZL1 (SPEC §1.5): the sand just under a bunker's grass edge darkened by up to COZY_LOOK.shadow.lipDark × blob, fading
+// over lipBand m into the sand, so the bunker sits in the ground
+function lipBand(data, kinds, W, H, res, blob) {
+  const S = COZY_LOOK.shadow, sand = KIND.sand, lip = KIND.lip, n = W * H;
+  if (!(blob > 0) || !kinds.some(k => k === sand || k === lip)) return;
+  const land = new Uint8Array(n), wet = [KIND.water, KIND.bank, sand, lip];
+  for (let k = 0; k < n; k++) land[k] = wet.includes(kinds[k]) ? 0 : 1;
+  const near = landNear(land, W, H, S.lipBand * res);
+  for (let k = 0; k < n; k++) {
+    if (kinds[k] !== sand && kinds[k] !== lip) continue;
+    const f = 1 - Math.min(1, S.lipDark * blob * Math.min(1, 2 * near[k]));
+    data[k * 4] *= f; data[k * 4 + 1] *= f; data[k * 4 + 2] *= f;
+  }
+}
+
+// CZL1 (SPEC §1.5): the soft shadows under the scenery trees, the big props and some small props (things = [{ x, z, r }],
+// scene.js buildScene's shadowThings), painted onto the course map at hole load, before its first upload. Only with
+// COZY on (core/cozy.js shadowLook extend); the minimap shows them too, as it does the in-play trees' shadows.
+export function paintMoreShadows(ground, hole, biome, things) {
+  const shade = shadowLook(TUNE);
+  if (!shade.extend || !things.length || !ground.res) return;
+  const p = Object.fromEntries(Object.entries(fullPalette(biome.palette)).map(([k, c]) => [k, parseColour(c)]));
+  const spots = blobShadows(things, sceneLight(biome, hole.scenery).sunPos);
+  paintShadowSpots(ground.canvas.getContext('2d'), spots, { map: hole.map, res: ground.res, p, shade });
 }
 
 // The flat painted course of before AP6 (GROUND_DETAIL 0), unchanged.

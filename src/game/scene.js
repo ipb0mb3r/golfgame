@@ -19,6 +19,8 @@ import { terrainLod, sceneryTreeKept } from '../core/quality.js';
 import { waterSurface, waterColours } from '../core/water.js';
 import { WATER_LOOK } from '../core/config.js';
 import { hazeFog } from '../core/cozy.js';
+import { COZY_LOOK } from '../core/config.js';
+import { footprintOf } from '../core/bigProps.js';
 
 // Quality (Gate A C4): ?tune=DPR_CAP:1 renders fewer pixels, ?tune=ANTIALIAS:0 turns MSAA off.
 // L4: antialias = MSAA on or off (main.js: core/quality.js msaaAt for the rung the Graphics setting or ?quality= forces);
@@ -153,7 +155,15 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   // AP7f / AP7g: the fences (one merged mesh per look) and the event props (one instanced draw call per piece), looks only
   const fences = addFences(ctx, fenceAsked, TUNE.FENCE_SCALE);
   const eventProps = addEventProps(ctx, eventAsked);
-  return { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, eventProps, water }; // X43: water (or null) follows the ball; AP6b: shore (or null) for the minimap's sea
+  // CZL1 (SPEC §1.5): what gets a painted soft shadow besides the trees in play: the scenery trees drawn at this rung,
+  // the big props (cows too, where they stand at load) and some small props ([{ x, z, r }], coursePainter.js paintMoreShadows)
+  const SH = COZY_LOOK.shadow, keptTree = sceneryTreeKept(quality.rung, sc.stakes);
+  const shadowThings = [
+    ...trees.spots.filter(([x, z]) => keptTree(x, z)).map(([x, z, s]) => ({ x, z, r: SH.sceneryR * s })),
+    ...(bigProps?.drawn ?? []).map(p => ({ x: p.x, z: p.z, r: SH.bigK * footprintOf(p) })),
+    ...(smallProps?.shadowThings ?? []),
+  ];
+  return { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, eventProps, water, shadowThings }; // X43: water (or null) follows the ball; AP6b: shore (or null) for the minimap's sea
 }
 
 // X43 (DESIGN §8b "The water surface"): one see-through mesh over every water area of the hole (core/water.js:
