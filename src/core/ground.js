@@ -379,12 +379,40 @@ export function surfaceMask(kinds, W, H, look = GROUND_LOOK, mix = null) {
 // The soft shadows under the trees in play (hole obstacles of type tree): one ellipse per tree, pushed away from
 // the sun (sunPos = toward the sun) and stretched along that way. → [{ x, z, rx, rz, angle }] in m / rad.
 export function treeShadows(obstacles, sunPos, look = GROUND_LOOK) {
+  return blobShadows((obstacles ?? []).filter(o => o.type === 'tree').map(o => ({ x: o.x, z: o.z, r: o.canopyR })), sunPos, look);
+}
+// CZL1: the same soft shadow under anything round of radius r (m) standing at (x, z): [{ x, z, r }] → as treeShadows
+export function blobShadows(things, sunPos, look = GROUND_LOOK) {
   const s = look.shadow, L = Math.hypot(sunPos[0], sunPos[2]);
   const ux = L > 1e-6 ? -sunPos[0] / L : 0, uz = L > 1e-6 ? -sunPos[2] / L : 0;
-  return (obstacles ?? []).filter(o => o.type === 'tree').map(o => {
-    const r = o.canopyR * s.radius;
-    return { x: o.x + ux * o.canopyR * s.offset, z: o.z + uz * o.canopyR * s.offset, rx: r * s.stretch, rz: r * s.squash, angle: Math.atan2(uz, ux) };
+  return things.map(o => {
+    const r = o.r * s.radius;
+    return { x: o.x + ux * o.r * s.offset, z: o.z + uz * o.r * s.offset, rx: r * s.stretch, rz: r * s.squash, angle: Math.atan2(uz, ux) };
   });
+}
+// CZL1 (SPEC §1.5): the darker band on the sand under a bunker's grass edge. land = 1 per pixel of land (not sand, lip,
+// water or bank), W × H; R = the band's width in px. → per pixel, the share of land within R px (a 2-pass box blur, so
+// about 0.5 on the edge, falling to 0 at R px inside the sand), or null when there is no land / sand edge.
+export function landNear(land, W, H, R) {
+  R = Math.max(1, Math.round(R));
+  const tmp = new Float32Array(W * H), out = new Float32Array(W * H), n = 2 * R + 1;
+  for (let j = 0; j < H; j++) { // rows
+    let acc = 0; const o = j * W;
+    for (let i = -R; i <= R; i++) acc += land[o + Math.min(W - 1, Math.max(0, i))];
+    for (let i = 0; i < W; i++) {
+      tmp[o + i] = acc / n;
+      acc += land[o + Math.min(W - 1, i + R + 1)] - land[o + Math.max(0, i - R)];
+    }
+  }
+  for (let i = 0; i < W; i++) { // columns
+    let acc = 0;
+    for (let j = -R; j <= R; j++) acc += tmp[Math.min(H - 1, Math.max(0, j)) * W + i];
+    for (let j = 0; j < H; j++) {
+      out[j * W + i] = acc / n;
+      acc += tmp[Math.min(H - 1, j + R + 1) * W + i] - tmp[Math.max(0, j - R) * W + i];
+    }
+  }
+  return out;
 }
 // The shadow's colour: `shadow` mixed toward white (multiplied into the ground)
 export const shadowColour = (P, look = GROUND_LOOK) => P.shadow.map(v => Math.round(v + (255 - v) * look.shadow.light));

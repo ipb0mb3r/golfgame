@@ -5,7 +5,7 @@
 // SMALL_PROPS.maxTris triangles, and never one that could hide the ball (owner: no blind shots). Looks only: no physics.
 // Everything is in the hole's scene, so disposeScene frees it with the hole (no timers, no listeners).
 import * as THREE from 'three';
-import { SMALL_PROPS, TUNE } from '../core/config.js';
+import { SMALL_PROPS, TUNE, COZY_LOOK } from '../core/config.js';
 import { mixHex } from '../core/backdrop.js';
 import { scatterSmallProps, smallPropPart, visibleSmallProps } from '../core/smallProps.js';
 import { LIBRARY } from '../biomes/library.js';
@@ -80,7 +80,9 @@ export function addSmallProps({ scene, hole, terrain, biome, look, toon, rung = 
     }
     return { scattered: props.length, drawn, drawCalls: meshes.filter(Boolean).length, nearestToBall: nearest, farthestFromCamera: farthest, tris: meshes.reduce((n, mesh, k) => n + (mesh?.count ?? 0) * parts[k].tris, 0) };
   }
-  return { update, stats };
+  // CZL1: the pieces that get a painted soft shadow (config COZY_LOOK.shadow.smallR: bushes, stones), as [{ x, z, r }]
+  const R = COZY_LOOK.shadow.smallR, shadowThings = props.flatMap(p => { const r = R[rule.pieces[p.pick].id]; return r ? [{ x: p.x, z: p.z, r: r * p.scale }] : []; });
+  return { update, stats, shadowThings };
 }
 
 // A copy's tint colour (a multiplier on the green slots): the library's tint draw (as the trees' TREE_TINT) taken

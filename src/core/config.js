@@ -25,4 +25,5 @@ export * from './config/ground.js';    // painted map, ground material, terrain 
 export * from './config/water.js';     // the see-through water surface
 export * from './config/slopeGrid.js'; // the slope grid
 export * from './config/props.js';     // small props, big props, the cow, fences, event props
+export * from './config/cozy.js';     // CZL1: the cozy finishing pass (grade, vignette, glow), haze tints, painted shadows
 export * from './config/audio.js';     // TL5: the sound files, the event → sound rules, the Sound setting's levels

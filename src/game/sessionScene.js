@@ -1,7 +1,7 @@
 // L2: everything a hole session draws, built in one place (split out of session.js): the painted course map
 // and ground mask (AP6), the Three.js scene (scene.js), the props, the camera rig, the HUD, the minimap and the
 // slope grid. session.js's dispose() frees it (disposeScene, hud.dispose, slopeGrid.dispose).
-import { paintGround } from './coursePainter.js';
+import { paintGround, paintMoreShadows } from './coursePainter.js';
 import { buildScene } from './scene.js';
 import { createProps } from './props.js';
 import { createCameraRig } from './camera.js';
@@ -17,7 +17,9 @@ export function buildHoleScene(hole, play, { renderer, biome, models, green, qua
   const pick = pickHoleRung(hole, play, biome, quality);
   // AP6: the course map + the shader's surface mask; GB4: never larger than the GPU's texture limit
   const ground = paintGround(hole, terrain.surfaceAt, biome, { green, maxTexture: renderer.capabilities?.maxTextureSize ?? 0 });
-  const { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, eventProps, water } = buildScene(renderer, hole, terrain, ground, play.obstacles, biome, models, { rung: pick.rung, mesh: pick.mesh });
+  const { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, eventProps, water, shadowThings } = buildScene(renderer, hole, terrain, ground, play.obstacles, biome, models, { rung: pick.rung, mesh: pick.mesh });
+  // CZL1: the scenery trees' and the props' soft shadows, painted before the map's first upload (COZY on only)
+  paintMoreShadows(ground, hole, biome, shadowThings);
   const props = createProps(scene, hole, terrain, cup, biome);
   const rig = createCameraRig(camera, terrain.heightAt);
   const hud = createHud(play);
