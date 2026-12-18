@@ -11,7 +11,8 @@ import { rate, textureBytes, screenBytes, MB } from '../core/perf.js';
 
 const FPS_SMOOTH_S = 0.5; // s: time constant of the smoothed frame time (fps shown = 1 / that)
 
-export function createPerfMeter(renderer, view) {
+// extraScreen() = bytes of other screen-size buffers (CZL1: the finishing pass's render targets, finish.js bytes)
+export function createPerfMeter(renderer, view, extraScreen = () => 0) {
   const info = renderer.info;
   let frameS = 0, calls = 0, triangles = 0, peakCalls = 0, peakTriangles = 0;
   let memKey = '', mem = { geoMB: 0, texMB: 0, gpuMB: 0, textureSize: 0, mapSize: 0, textures: 0 };
@@ -69,7 +70,7 @@ export function createPerfMeter(renderer, view) {
   function screenMB() {
     if (samples === null) { try { const gl = renderer.getContext(); samples = gl.getParameter(gl.SAMPLES) | 0; } catch { samples = 0; } }
     const c = renderer.domElement;
-    return screenBytes(c.width, c.height, samples) / MB;
+    return (screenBytes(c.width, c.height, samples) + extraScreen()) / MB;
   }
 
   // Everything, as plain numbers (allocates; on demand only)

@@ -132,7 +132,7 @@ $('glLost').addEventListener('click', () => location.reload());
 // CZL1: the cozy finishing pass (grade, vignette, glow), set per hole from its quality rung (core/cozy.js finishAt)
 const finish = createFinish(renderer);
 renderer.info.autoReset = false; // the pass renders more than once a frame: renderSession resets the counts once per frame
-const perf = createPerfMeter(renderer, () => session && { scene: session.scene, camera: session.camera });
+const perf = createPerfMeter(renderer, () => session && { scene: session.scene, camera: session.camera }, () => finish.bytes());
 const debug = createDebug($('debug'), perf);
 // AP0: ?debug=perf opens the overlay without the collider outlines (K5), so fps and draw calls are
 // the game's own (the owner's phone check); ?debug=1 as before

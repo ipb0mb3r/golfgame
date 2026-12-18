@@ -783,6 +783,14 @@ One flat, see-through surface over **every water area** of a hole (surface `wate
 - **A missing or broken file** never crashes and never leaves a blank scene: the piece is drawn as its **fallback** and the card says so ("Couldn't load a model (assets/models/…), so simple stand-ins are drawn instead."). A failed file is not fetched again in the same round.
 - **Proof:** dev set `test-models` (Meadow with the tee markers from `assets/models/test-cube.glb`, library `testCubeMarkers`): `?hole=pl-01&biome=test-models`. Every file under `assets/` is listed in `assets/CREDITS.md`.
 
+### The cozy finishing pass ✅ (CZL1, the artist's owner-approved spec `docs/art/cozy/SPEC.md` §1, owner strength B)
+Looks only: no shot moves (baselines untouched). Every strength is a `?tune=` tunable (`config/tunables.js`, defaults = preset B; recipe numbers in `config/cozy.js` `COZY_LOOK`; rules in `core/cozy.js`); **`?tune=COZY:0`** draws everything exactly as before CZL1 (owner before / after).
+- **The pass** (`src/game/finish.js`, AP8's post-processing hook): the scene is drawn into one screen-size render target (sRGB, carrying the MSAA the rung allows; the canvas then has no MSAA of its own), then one full-screen pass draws it to the canvas with the **warm grade** `GRADE_WARMTH` 0.6 (split tone: gold highlights, warm shade, the blue sky gets 15 %, mid greens almost untouched, small saturation lift), the **glow** `BLOOM` 0.45 (bright parts, luma 0.72 → 0.95, at ¼ resolution, 2 × 9-tap blur, screen blend) and the **vignette** `VIGNETTE` 0.4 (up to 20 % darker, wide ellipse, 35 % at the top, warm brown). The HUD is HTML, never graded. The targets are freed at each hole change and quit (renderer memory back to the menu's level).
+- **Quality ladder:** rungs 0–1 the full pass; rung 2 no glow (its ¼-resolution passes skipped); rung 3 the grade only (`QUALITY_RUNGS[r].finish`). The fps safety net is unchanged and now also steps the pass down.
+- **Haze:** the distance fog (and the sky dome's horizon band) is blended toward the set's warm haze colour by `HAZE` 0.5 (`config/cozy.js` `HAZE_TINTS`, keyed by set id until the artist moves them to a `hazeTint` palette key): meadow `#ffe8c4`, alpine `#fae9d6`, island `#ffecca`; other sets keep their fog. Free per frame.
+- **Painted soft shadows** (`coursePainter.js`, at hole load, free per frame): the in-play tree shadows get a warmer tint (the set's `shadow` × 0.89 / 0.85 / 0.80, meadow → ~`#2f5a33`), and the same soft blob is painted under the scenery trees drawn at the rung, the big props (cows where they stand at load) and the bushes / flat stones; a thin darker band (≤ 15 %, 0.9 m) on the sand under a bunker's grass edge. `SHADOW_BLOB` scales them all (1 = today's darkness). The minimap shows them, as it already did the in-play trees'.
+- **Cost** (measured with `tools/perf-check.mjs --tune COZY:0` vs default, 390 × 844, headless): **+4 draw calls** (bright pass, 2 blur passes, final pass; +2 tris), +3 textures, screen buffers **11.3 → 15.2 MB** (the scene target + 2 glow targets; at DPR 1 in headless; × DPR² on a phone), triangles unchanged. The full-screen pass is one texture read + a few dozen multiply-adds per pixel; the glow adds 3 passes over 1/16 of the pixels. Headless (software GL) frame time grows ~20–40 %, which says little about a phone's GPU: **the real cost must be checked on a phone** (`?debug=perf`, `?tune=BLOOM:0` vs default).
+
 ### Phone performance budget ✅ (AP0, from `reviews/art-tech-lead-followup.md` + owner decisions 2026-11-19)
 - `node --test` checks every hole's triangles (tee view and flyover peak) with a pure estimate, `src/core/triEstimate.js`, calibrated within 0.4 % of perf-check (GB8); the scenery placement it counts is `src/core/sceneLayout.js`, which the game draws from. Since L4 a hole fails the tests only when it is over the budget even at the lightest quality rung (owner rule: the budget is the hard limit); the test reports the rung each hole needs.
 - ✅ **Quality ladder (L4, #216, QA #217; 2026-12-05).** Looks and performance only: no rung touches colliders, `heightAt`, `surfaceAt`, the aim or the warnings, so no shot moves. Rungs 0 (today's look) → 3 (lightest), one table `QUALITY_RUNGS` (`src/core/config/quality.js`); rules in `src/core/quality.js` (`pickRung`, `pickHoleRung`), estimate per rung `triEstimate.js` `estimateTriangles(…, { rung })`.
@@ -823,7 +831,7 @@ assets/                    ✅ files the game loads (§8b "Model pieces"): model
 src/
   core/                    ← PURE JS. No Three.js, no DOM. Tested in Node.
     config.js              ✅ every tunable, one import point (a re-export barrel; import only from here); TUNABLES = one entry per ?tune= name { def, min, max }, live values in TUNE
-    config/                ✅ the tunables by concern (L2). Can move the baselines: world, swing, shots, physics, tunables. Looks / game layer only: perf, quality (the L4 rungs), audio (TL5: sound files, event → sound rules, Sound levels; loudness = SOUND_* tunables), ui, camera, backdrop, trees, ground, water, slopeGrid, props
+    config/                ✅ the tunables by concern (L2). Can move the baselines: world, swing, shots, physics, tunables. Looks / game layer only: perf, quality (the L4 rungs), cozy (CZL1: the finishing pass recipe, haze tints, painted shadows), audio (TL5: sound files, event → sound rules, Sound levels; loudness = SOUND_* tunables), ui, camera, backdrop, trees, ground, water, slopeGrid, props
     tune.js                ✅ parses and applies ?tune= overrides (lie / surface values go to a layer, the tables stay frozen)
     states.js              ✅ meter phases, game states and the predicates everyone uses
     validate.js            ✅ validateHole / validateScenario (the page skips the shot simulations: `shots: false`)
@@ -832,6 +840,7 @@ src/
     esc.js                 ✅ the one HTML escape for strings put into innerHTML
     perf.js                ✅ phone budget check: rate(numbers) → ok / over per item against PERF_BUDGET
     quality.js             ✅ the quality ladder (L4): pickRung, pickHoleRung, treeRank, the per-rung settings
+    cozy.js                ✅ CZL1: the cozy look's pure part: finishAt (strengths per rung), hazeFog, shadowLook, the grade / vignette / glow maths in JS
     clubs.js               ✅ club table, bag, lieFor (cap + window), pickClub (auto-pick)
     surfaces.js            ✅ SURFACE_REGISTRY (L3: each surface's physics + look: ground kind, palette key, striped, minimap ring; BASE_SURFACES, ground.js KINDS and the painter's keys derive from it) + getEffectiveSurface(id, hole, weather) + the lie-tune layer
     terrain.js             ✅ ss, ell, bump, makeTerrain(hole) → { heightAt, gradAt, normalAt, surfaceAt }
@@ -909,6 +918,7 @@ src/
     roundUi.js             ✅ summary card, final scorecard (groups of 9), personal best, leaderboard and standings
     debug.js               ✅ debug overlay (backtick, or ?debug=1 on phones)
     perf.js                ✅ fps, draw calls, triangles, memory from renderer.info, no per-frame allocation (window.__golf.perf())
+    finish.js              ✅ CZL1: the cozy finishing pass (AP8's post-processing hook): scene render target, ¼-res glow, grade + glow + vignette pass; freed per hole
     assets.js              ✅ the asset loader: .glb files (GLTFLoader + Meshopt), cached for the round, freed at the end, fallbacks
     audio.js               ✅ TL5 sound v0: one Web Audio context made / resumed on the first tap or key (iOS), the 7 set-A files (.ogg, or .mp3 by canPlayType) fetched after that gesture, attached to each hole's session events (detached before dispose), one page listener for button clicks (not SWING), suspended while the tab is hidden; Sound Off / ?sound=0 = nothing made or fetched; a missing file is silent
     menus.js               ✅ main menu, Play, Solo, vs AI, Practice, How to Play, Settings screens

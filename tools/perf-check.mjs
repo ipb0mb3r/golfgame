@@ -35,6 +35,8 @@ const only = args.flatMap((a, i) => (a === '--hole' ? [args[i + 1]] : []));
 const biomeArg = args.flatMap((a, i) => (a === '--biome' ? [args[i + 1]] : []))[0];
 const biomeQuery = biomeArg ? `&biome=${encodeURIComponent(biomeArg)}` : '';
 const qualityArg = args.flatMap((a, i) => (a === '--quality' ? [args[i + 1]] : []))[0];
+// CZL1: --tune <list> adds ?tune=<list> (e.g. --tune COZY:0 measures without the cozy finishing pass)
+const tuneArg = args.flatMap((a, i) => (a === '--tune' ? [args[i + 1]] : []))[0];
 const qualityQuery = qualityArg ? `&quality=${encodeURIComponent(qualityArg)}` : '';
 const ids = only.length ? only : Object.keys(HOLES);
 // Not rated here: headless fps is not a phone's. (The painted course map, one big canvas per hole of
@@ -62,7 +64,7 @@ async function measure(id) {
   page.on('pageerror', e => errors.push(e.message));
   const t0 = Date.now();
   // Antialias / DPR as on a phone don't change draw calls or triangles; the defaults are kept.
-  await page.goto(`http://golf.test/index.html?hole=${id}&seed=7${biomeQuery}${qualityQuery}`);
+  await page.goto(`http://golf.test/index.html?hole=${id}&seed=7${biomeQuery}${qualityQuery}${tuneArg ? `&tune=${encodeURIComponent(tuneArg)}` : ''}`);
   await page.waitForFunction(() => window.__golf?.state === 'intro' && !document.getElementById('startBtn')?.disabled, null, { timeout: 60000 });
   const teeOffMs = Date.now() - t0;
   await page.evaluate(() => { window.__golf.perfResetPeak(); document.getElementById('startBtn').click(); });

@@ -11,6 +11,7 @@
 // spec's recipe (mockup.html paint()) does, and the final pass writes sRGB straight to the canvas.
 import * as THREE from 'three';
 import { COZY_LOOK } from '../core/config.js';
+import { screenBytes } from '../core/perf.js';
 
 const VERT = 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const SRGB = `
@@ -114,6 +115,12 @@ export function createFinish(renderer) {
       samples = msaa ? 4 : 0;
     },
     get active() { return !!on; },
+    // The targets' graphics memory, estimated (the debug overlay's "screen" line, core/perf.js screenBytes): the scene
+    // target as a screen (colour + depth, × MSAA samples, + the resolved texture) and the two glow targets
+    bytes() {
+      if (!scene) return 0;
+      return screenBytes(w, h, samples) + (samples > 1 ? w * h * 4 : 0) + (glowA ? 2 * glowA.width * glowA.height * 4 : 0);
+    },
     // Before the scene render: draw into the scene target (or straight to the canvas when the pass is off)
     begin() {
       if (!on) { renderer.setRenderTarget(null); return; }
