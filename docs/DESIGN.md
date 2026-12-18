@@ -465,9 +465,11 @@ Random per hole, 0–5.5 m/s, shown with an arrow; it only affects the ball in t
   - **Holes 2+ open with a compact hole card:** "Hole 4 of 9", par, distance ("· plays N yd" when the play line is longer) and the hole's one-line `intro.tagline`. It closes by itself after `TIMING.holeCard` (2.5 s, counted from when the hole is on screen) or on a tap.
   - Space and Enter start the hole from the intro card and the compact hole card. The wind on a hole's first card is the wind you play (Tee off doesn't re-roll it).
 - ✅ **Between holes:** a summary card (result, penalty strokes, running total vs par) with a **Next hole** button (and the leaderboard in vs AI). The next hole loads in the same page as a new hole session (no reload).
+  - **Hole-end card (CZ3, UI spec §4):** "HOLE 7 OF 9 · PAR 4"; the result in a stamp (a pill tilted −3°: eagle / hole in one sun, birdie green, par ink, bogey and worse clay, "Picked up" clay; `core/scorecard.js` `stampKind`, `STAMP_COLORS`); "3 strokes on a par 4" (the picked-up line and the penalty line as before); **round dots**, one per hole coloured by result (green under par, beige par, clay over, picked up counts as over, faint to come; the hole just played has a sun ring; a round over 9 holes shows only the current group of 9, `dotRange`); "Round: −1 after 7 holes"; the vs AI leaderboard as cream rows (yours sun); **Next hole**, and under it a small **See scorecard** link (not on the last hole): the scorecard so far, with **Back** (or Esc) returning to the card.
 - ✅ **At the end:** the full scorecard with **Play again** (a new round, everything cleared) and **Menu** (back to the main menu, no reload).
   - **Holes in groups of 9** (`SCORECARD_GROUP`): a full first group is **"Out"**, a full second group **"In"**, every other group by its numbers ("Holes 19–27", "Holes 10–12"); the last group may be shorter; a round shorter than 9 is one group named by its holes ("Holes 1–3"); a 9-hole round is one "Out" group.
-  - Each group has Par, Score and ± rows and a subtotal column, then the round total. It fits a phone in portrait (320 px) for any length; a long round scrolls. vs AI adds the final place.
+  - Each group has Hole, Par and Score rows on ruled lines and a subtotal column (its ± in the cell's tooltip), then the round total. It fits a phone in portrait (320 px) for any length; a long round scrolls. vs AI adds the final place.
+  - **Paper scorecard (CZ3, UI spec §4):** a paper card with a perforated top edge, the grain and a drop shadow; "ROUND COMPLETE", the course name (+ a "New best!" pill when a previous best was beaten), "18 holes · par 72"; **pencil marks** (`core/scorecard.js` `markKind`): birdie a green circle, eagle and better (a hole in one) a filled sun circle, bogey a clay square, double bogey and worse a clay double square, picked up clay italic with a dotted underline, par plain; a total box ("Total · 34 · −2", green under par, clay over); Play again and Menu side by side, sticking to the bottom of the screen while the card scrolls.
 - ✅ **Personal best** per course **and mode** (lowest to par) in localStorage (Solo `pocketlinks.best.v1.<set>`; vs AI `….<set>.ai`, one for all difficulties), read and written in try/catch (the game works without storage).
 - ✅ Rounds start from the Solo menu. Dev links: `?set=<id>` starts a round; `?hole=` and `?scenario=` play one hole with no round. Test sets `prototype3` (holes 1–3) and `test9` (holes 1–3 three times) are listed on the Solo menu with a "Prototype" tag.
 - Saving a round in progress: **later** (owner: not a priority).
@@ -872,6 +874,7 @@ src/
     play.js                ✅ one hole's rules: strokes, lie, auto club, aim marks, accumulator, the hole flow (swing / next / proceed / finished)
     scoring.js             ✅ score names and result text
     round.js               ✅ a round of any length: hole order, per-hole seeds, scorecard rows, totals, groups of 9; mode solo / ai, rivals, leaderboard, bestId
+    scorecard.js           ✅ CZ3: how a result is drawn on the cards (stamp kind + colours, round dots, pencil marks)
     rivals.js              ✅ the 5 rivals, difficulties, seeded per-hole scores, leaderboard with ties
     views.js               ✅ camera views: aiming, landing and green-reading views, flight view choice (seeded), flyover route and path
     menu.js                ✅ what the menus list (from SETS / HOLES / SCENARIOS), launches, dev links that skip the menu, settings parsing
@@ -932,7 +935,7 @@ src/
     camera.js              ✅ eases the camera toward the view core/views.js gives
     hud.js                 ✅ HUD panel, meter, minimap, cards, flash
     input.js               ✅ keyboard, mouse, touch (primary press only, button guard)
-    roundUi.js             ✅ summary card, final scorecard (groups of 9), personal best, leaderboard and standings
+    roundUi.js             ✅ hole-end card (stamp, round dots, See scorecard), paper scorecard (groups of 9, pencil marks), personal best, leaderboard and standings
     debug.js               ✅ debug overlay (backtick, or ?debug=1 on phones)
     perf.js                ✅ fps, draw calls, triangles, memory from renderer.info, no per-frame allocation (window.__golf.perf())
     finish.js              ✅ CZL1: the cozy finishing pass (AP8's post-processing hook): scene render target, ¼-res glow, grade + glow + vignette pass; freed per hole

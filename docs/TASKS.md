@@ -237,7 +237,7 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [ ] **CZL3** (S, dev) Reward moments: soft ribbon trail on every shot (`TRAIL_STYLE`), pastel flowing rainbow trail on a "Perfect!" shot (`RAINBOW`, style B), flag wiggle on a holed putt (spec §3).
 - [x] **CZ1** ✅ (dev, #259) Fonts: Fredoka + Nunito self-hosted (5 WOFF2, ~82 KB, OFL), swap, 2 preloaded.
 - [x] **CZ2** ✅ (dev, #259, QA #261) Tokens + restyle of every menu and card (paper cards, pressable buttons, icon chips, switches / segmented controls, grouped Settings); focus ring only for keyboard use.
-- [ ] **CZ3** (M, dev) Paper scorecard + hole-end card: perforated edge, ruled lines, pencil marks, result stamp, round dots, "See scorecard" (UI spec §4).
+- [x] **CZ3** ✅ (dev) Paper scorecard + hole-end card: perforated edge, ruled lines, pencil marks, result stamp, round dots, "See scorecard" (UI spec §4). Pure parts in `src/core/scorecard.js`.
 - [ ] **CZ4** (S, dev) Transitions + Reduce motion (system + Settings switch), scrim blur measured here (UI spec §5).
 - [ ] **CZ5** (S, dev) Vibration setting (contact tap, holing-out buzz; not on iPhone) (UI spec §6).
 - Later: HUD restyle to match the paper cards (QA #261: the old dark HUD next to the new cards is a visible jump; needs its own mock-up), UI sounds (with SND1), menu backdrop picture (artist), artist `hazeTint` palette key.
