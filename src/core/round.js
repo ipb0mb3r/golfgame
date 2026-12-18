@@ -31,6 +31,8 @@ export function holeSeed(roundSeed, index) {
 
 // "+3", "-2", "E" (even par)
 export const toParText = n => (n === 0 ? 'E' : n > 0 ? `+${n}` : `${n}`);
+// CZP1: the same with a true minus sign (U+2212) for display, e.g. the scorecard's per-group ±
+export const toParDisplay = n => (n < 0 ? `\u2212${-n}` : toParText(n));
 
 export const ROUND_MODES = Object.freeze(['solo', 'ai']);
 
