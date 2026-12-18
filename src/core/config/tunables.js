@@ -96,7 +96,7 @@ export const TUNABLES = Object.freeze({
   SWAY:                  { def: 1,    min: 0,     max: 2 },    // treetops, grass tufts, reeds and bushes bend and lean downwind in the vertex shader (trunks still)
   FLAG_WAVE:             { def: 1,    min: 0,     max: 1 },    // the flag's wave speed / stretch follow the wind (0 = the wave of before CZL2)
   CLOUD_DRIFT:           { def: 1,    min: 0,     max: 3 },    // the clouds drift with the wind (1 = a screen width per 4 min calm → 1.5 min strong)
-  WIND_FULL:             { def: 10,   min: 4,     max: 20 },   // m/s: the wind at which every effect is at full strength (w = 1)
+  WIND_FULL:             { def: 5,    min: 4,     max: 20 },   // m/s: the wind at which every effect is at full strength (w = 1); 5 (PM on #263, was the spec's 10) so real holes (≤ 4.5 m/s) look windy
   WIND_PREVIEW:          { def: 0,    min: 0,     max: 15 },   // m/s: > 0 = the moving world shows this wind (the hole's direction) to preview it; looks only, the ball plays the hole's wind (real holes blow ≤ 4.5 m/s)
   WIND_FX:               { def: 1,    min: 0,     max: 1 },    // wind you can see, overall (fluff and grass gusts)
   WIND_FLUFF:            { def: 0,    min: 0,     max: 1 },    // B: drifting fluff (seeds / pollen / petals), 14 → 44 specks from 1 m/s (owner on #263: off, it read as snow; kept to compare)

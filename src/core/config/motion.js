@@ -10,7 +10,7 @@ export const MOTION_LOOK = Object.freeze({
   // Trees bend from the canopy's foot (their trunks stay still); grass, reeds and bushes from the ground.
   sway: Object.freeze({
     calm: 0.3, windK: 0.7, lean: 0.6, speedFrom: 0.8, speedK: 0.5,
-    tree: Object.freeze({ bend: 0.05, freq: 1.4 }),   // ≈ 1–3° at the top, a 3–5 s swing
+    tree: Object.freeze({ bend: 0.04, freq: 1.4 }),   // ≈ 1–3° at the top (WIND_FULL 5: ~3° at 4.5 m/s with a gust), a 3–5 s swing
     grass: Object.freeze({ bend: 0.16, freq: 2.2 }),  // grass reacts more than trees
     props: Object.freeze(['grassTuft', 'reeds', 'flowerBush']), // the small props that sway (library ids)
     canopyLever: 1.6, // an in-play canopy is drawn apart from its trunk: it bends over this × its own height (≈ the tree's)

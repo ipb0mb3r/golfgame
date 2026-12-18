@@ -12,7 +12,7 @@ const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} ≉ ${b}`
 test('CZL2: every effect is a tunable (0 = off), and COZY:0 turns them all off', () => {
   for (const k of ['SWAY', 'FLAG_WAVE', 'CLOUD_DRIFT', 'WIND_FULL', 'WIND_FX', 'WIND_FLUFF', 'WIND_GUSTS', 'WIND_GUSTS_FROM', 'LIFE', 'BUTTERFLY_ODDS', 'WATER_SHIMMER', 'WIND_PREVIEW', 'WIND_WISPS']) assert.ok(TUNABLES[k], k);
   assert.equal(TUNABLES.WIND_FLUFF.def, 0); assert.equal(TUNABLES.WIND_WISPS.def, 1); // owner on #263: wind lines, no fluff (it read as snow)
-  assert.equal(TUNABLES.WIND_FULL.def, 10); assert.equal(TUNABLES.WIND_GUSTS_FROM.def, 3); assert.equal(TUNABLES.BUTTERFLY_ODDS.def, 0.33);
+  assert.equal(TUNABLES.WIND_FULL.def, 5); assert.equal(TUNABLES.WIND_GUSTS_FROM.def, 3); assert.equal(TUNABLES.BUTTERFLY_ODDS.def, 0.33);
   const off = motionAt(0, tune({ COZY: 0 }));
   for (const [k, v] of Object.entries(off)) assert.equal(v, 0, k);
   const on = motionAt(0, TUNE);
@@ -33,9 +33,10 @@ test('CZL2: the quality ladder: rung 2 halves the fluff and drops the gusts, run
 });
 
 test('CZL2: one shared wind clock: w = min(1, speed / WIND_FULL), the direction a unit vector', () => {
-  const ws = windState({ x: 3, z: -4 }, TUNE);
+  const ws = windState({ x: 3, z: -4 }, tune({ WIND_FULL: 10 }));
+  near(windState({ x: 3, z: -4 }, TUNE).w, 1); near(windState({ x: 2.25, z: 0 }, TUNE).w, 0.45); // default WIND_FULL 5
   near(ws.speed, 5); near(ws.w, 0.5); near(ws.dx, 0.6); near(ws.dz, -0.8);
-  assert.equal(windState({ x: 30, z: 0 }, TUNE).w, 1);
+  assert.equal(windState({ x: 30, z: 0 }, TUNE).w, 1); near(windState({ x: 4.5, z: 0 }, TUNE).w, 0.9); // the windiest real hole
   assert.deepEqual(windState({ x: 0, z: 0 }, TUNE), { speed: 0, w: 0, dx: 0, dz: 0 });
   near(windState({ x: 5, z: 0 }, tune({ WIND_FULL: 5 })).w, 1);
   // the preview (looks only) keeps the hole's direction
