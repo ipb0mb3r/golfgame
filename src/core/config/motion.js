@@ -41,7 +41,7 @@ export const MOTION_LOOK = Object.freeze({
   // §2 life: butterflies (option A, cabbage white) on about BUTTERFLY_ODDS of the Meadows holes (by the hole's id),
   // only under `maxWind` m/s; `count` around flower patches / bushes in the rough, at least `clear` m from the line of
   // play (tee → cup), `wander` m round their spot, `y` m up; span m; colours from the spec
-  butterfly: Object.freeze({ sets: Object.freeze(['meadow-day']), maxWind: 6, count: 3, clear: 5, wander: 1.4, y: Object.freeze([0.35, 0.9]), span: 0.11,
+  butterfly: Object.freeze({ sets: Object.freeze(['meadow-day']), maxWind: 6, count: 3, clear: 5, wander: 1.4, y: Object.freeze([0.35, 0.9]), span: 0.165, // m wingspan: 1.5 × the spec's 0.11 (PM on #263)
     near: Object.freeze([6, 40]), ballClear: 2,
     fore: '#fdf8ea', hind: '#f6efd9', tip: '#3d3a3a', body: '#4a4440' }),
   // a far flock of 3 birds every `every` [min, extra] s, crossing in `cross` s, `dist` m away, `up` m above the camera
