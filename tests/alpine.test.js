@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { HOLES } from '../src/holes/sets.js';
 import ALPINE from '../src/holes/alpine/index.js';
 import { shot, startAt } from './course-shots.js';
+import { blobR, grownBlob } from '../src/holes/kit/geom.js';
 
 test('Edelweiss Peaks: the default first shot stays out of trouble, and the safe line makes par or better', () => {
   for (const h of ALPINE.holes) {
@@ -77,4 +78,36 @@ test('alp-04: the creek crosses at the lay-up zone; the default lays up short of
   const two = shot(q, { at: h.cup, club: '3w', power: 1 });
   assert.ok(two.ev !== 'penalty' && two.toCup < 40, `the second reaches the green's front: ${two.surface}, ${two.toCup.toFixed(0)} m`);
   assert.equal(h.surfaceAt(-12, -508), 'water', 'the glacier pond on the green\'s left');
+});
+
+test('alp-05: a dogleg right up a hill; the corner cut is a narrow window (owner), short of it is sand or deep rough', () => {
+  const h = HOLES['alp-05'];
+  assert.ok(h.heightAt(90, -305) - h.heightAt(0, 0) > 8, 'the green is on a hilltop');
+  const safe = shot(startAt(h));
+  assert.equal(safe.surface, 'fairway');
+  const brave = shot(startAt(h), { at: { x: 45, z: -240 }, club: 'driver', power: 1 });
+  assert.equal(brave.surface, 'fairway');
+  assert.ok(brave.toCup < 105 && safe.toCup > 130, `brave ${brave.toCup.toFixed(0)} m, safe ${safe.toCup.toFixed(0)} m`);
+  // possible, not easy (owner, 2026-12-16): a little less, or a little right, misses the fairway
+  assert.notEqual(shot(startAt(h), { at: { x: 45, z: -240 }, club: 'driver', power: 0.95 }).surface, 'fairway');
+  assert.notEqual(shot(startAt(h), { at: { x: 62, z: -240 }, club: 'driver', power: 1 }).surface, 'fairway');
+  const short = shot(startAt(h), { at: { x: 45, z: -240 }, club: 'driver', power: 0.8 });
+  assert.ok(['rough', 'deepRough'].includes(short.surface) && short.ev !== 'penalty', `well short: ${short.surface}`);
+  assert.notEqual(shot(startAt(h), { at: { x: 0, z: -260 }, club: 'driver', power: 1 }).ev, 'penalty');
+  for (const [x, z] of [[62, -146], [32, -94], [108, -268]]) assert.equal(h.surfaceAt(x, z), 'rock', `a rock at (${x}, ${z})`);
+});
+
+// L19 (owner, 2026-11-24, again twice on 2026-12-17 on Edelweiss 5: "one of the bunkers overlaps the green", "still
+// overlapping the fringe a bit"): no bunker touches the green or its fringe (the fringe is the green's blob grown by
+// its width, so it can reach further than the width where lobes blend); Alpine keeps 0.3 m of rough at least
+test('Edelweiss Peaks: no bunker overlaps a green or its fringe (L19)', () => {
+  for (const h of ALPINE.holes) {
+    const F = grownBlob(h.features.green, 2.2 + 0.3);
+    h.features.bunkers.forEach((b, i) => {
+      const R = Math.max(b.rx, b.rz) + 10;
+      for (let x = b.cx - R; x <= b.cx + R; x += 0.25) for (let z = b.cz - R; z <= b.cz + R; z += 0.25) {
+        if (blobR(x, z, b) < 1) assert.ok(blobR(x, z, F) >= 1, `${h.id} bunker ${i} reaches the fringe near (${x}, ${z})`);
+      }
+    });
+  }
 });

@@ -52,4 +52,16 @@ export default {
     hole: 'alp-04', ball: { x: 46, z: -536 }, strokes: 2, seed: 3403, lie: 'sand',
     name: 'Edelweiss 4: the bunker behind', text: 'In the big bowl wrapping the back right of the green: a short splash to the flag, toward the pond.',
   },
+  'alp5-over-the-corner': {
+    hole: 'alp-05', ball: { x: 0, z: 0 }, aimAt: { x: 45, z: -240 }, strokes: 0, seed: 3501, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Edelweiss 5: over the corner', text: 'A full Driver over the corner, between the pines: it reaches the fairway at the foot of the climb and leaves a wedge. A little short is the corner bunker or the deep rough; a little right is rough.',
+  },
+  'alp5-deep-rough': {
+    hole: 'alp-05', ball: { x: 46, z: -170 }, strokes: 1, seed: 3502, wind: { x: 0, z: 0 }, lie: 'deepRough',
+    name: 'Edelweiss 5: caught in the corner', text: 'A brave drive that came up short, in the deep rough inside the corner: punch out to the fairway, or try the long shot up the hill.',
+  },
+  'alp5-hill-bunker': {
+    hole: 'alp-05', ball: { x: 66, z: -306 }, strokes: 2, seed: 3503, lie: 'sand',
+    name: 'Edelweiss 5: in the hillside bunker', text: 'In the deep bunker cut into the hill short left of the green: up and out to the flag on the back lobe.',
+  },
 };
