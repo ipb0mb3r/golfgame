@@ -20,6 +20,12 @@ const GRID_TEXT = { hole: 'Hole default', on: 'Every green', off: 'Off' };
 const CAM_TEXT = { varied: 'Varied', classic: 'Classic' };
 const GRAPHICS_TEXT = { auto: 'Auto', high: 'High', medium: 'Medium', low: 'Low' };
 const SOUND_TEXT = { off: 'Off', low: 'Low', medium: 'Medium', high: 'High' };
+// CZ2: the Play menu's icon chips (inline SVG paths, 24 x 24): a flag, a trophy, a target
+const MODE_ICON = {
+  solo: '<path d="M7 21V4"/><path d="M7 4l10 4-10 4"/>',
+  ai: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8 20h8"/>',
+  practice: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+};
 
 export function createMenus({ sets, holes, scenarios, readBest, settings, onLaunch, onSettings }) {
   const root = $('menu');
@@ -39,9 +45,11 @@ export function createMenus({ sets, holes, scenarios, readBest, settings, onLaun
   });
 
   // The Play menu: Solo, vs AI (Phase T), Practice. A mode can still be shown disabled ("Coming soon").
+  // CZ2: each mode has a coloured icon chip (UI spec §4); a mode with no icon gets none.
   $('menuModes').innerHTML = MODES.map(m => `
     <button class="item mode" ${m.enabled ? `data-go="${m.id}"` : 'disabled aria-disabled="true"'} id="mode-${m.id}">
-      <b>${esc(m.name)}</b>${m.enabled ? '' : ' <span class="tag soon">Coming soon</span>'}<small>${esc(m.line)}</small>
+      ${MODE_ICON[m.id] ? `<span class="chip ${m.id}" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24">${MODE_ICON[m.id]}</svg></span>` : ''}
+      <span class="itemText"><b>${esc(m.name)}</b>${m.enabled ? '' : ' <span class="tag soon">Coming soon</span>'}<small>${esc(m.line)}</small></span>
     </button>`).join('');
 
   const launchAttr = l => esc(JSON.stringify(l));

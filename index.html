@@ -11,7 +11,34 @@
     --muted: #b9cbb4;
     --accent: #ffd447;
     --good: #57e07a;
+    /* CZ2: the cozy tokens (UI spec docs/ui/cozy/SPEC.md §3, the owner's Meadow palette) for the menus and cards.
+       The HUD above still uses --panel / --text / --muted / --accent / --good until its own pass (spec §8). */
+    --paper: #fbf6ea; --paper-2: #f3ead3; --paper-line: #e6d9b8; --cream: #fffaf0;
+    --ink: #3b3a33; --ink-soft: #6f6858; --ink-faint: #a89f8a;
+    --forest: #2f6b4f; --forest-deep: #22503a; --forest-soft: #e3efe4;
+    --sun: #f0b23e; --sun-deep: #93600f; --sun-soft: #fdf0cf; --eagle-ink: #5a3d06;
+    --clay: #b4532b; --clay-soft: #f8e1d4;
+    --sky-soft: #dff1f8; --sky-ink: #23607a;
+    --glass: rgba(34, 46, 38, .78); /* reserved for the HUD pass */
+    --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-pill: 999px;
+    --sh-1: 0 1px 2px rgba(60, 45, 15, .10), 0 2px 6px rgba(60, 45, 15, .08);
+    --sh-2: 0 2px 4px rgba(60, 45, 15, .10), 0 10px 28px rgba(60, 45, 15, .16);
+    --sh-3: 0 4px 10px rgba(30, 25, 10, .16), 0 22px 50px rgba(30, 25, 10, .24);
+    --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+    --t-fast: 140ms; --t-med: 240ms;
+    /* CZ1: font pair A, self-hosted (assets/fonts/, OFL 1.1); system fonts until they arrive (font-display: swap) */
+    --font-head: "Fredoka", "Nunito", system-ui, sans-serif;
+    --font-body: "Nunito", system-ui, sans-serif;
+    /* paper grain: a very faint noise (inline SVG feTurbulence, no image file) */
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .2  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
+  @media (prefers-reduced-motion: reduce) { :root { --t-fast: 1ms; --t-med: 1ms; } }
+  /* CZ1: self-hosted fonts (font pair A, docs/ui/cozy/SPEC.md §2). swap = text shows at once in a system font */
+  @font-face { font-family: "Fredoka"; src: url(assets/fonts/fredoka-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Fredoka"; src: url(assets/fonts/fredoka-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Nunito"; src: url(assets/fonts/nunito-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Nunito"; src: url(assets/fonts/nunito-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Nunito"; src: url(assets/fonts/nunito-latin-800-normal.woff2) format("woff2"); font-weight: 800; font-display: swap; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd3ff; color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -150,130 +177,187 @@
   /* Overlays */
   /* H1: a card taller than the screen scrolls (margin: auto centres it only while it fits, so its
      title is never pushed above the screen), and its main button sticks to the bottom edge */
-  .overlay { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; background: rgba(5, 20, 12, .55); padding: 16px;
-    overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  /* CZ2 (UI spec docs/ui/cozy/SPEC.md §3-§4): every menu and card is a warm paper card on the cozy tokens.
+     The in-game HUD keeps its own look for now (spec §8). */
+  .overlay { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; background: rgba(40, 30, 10, .32); padding: 16px;
+    overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    font-family: var(--font-body); color: var(--ink); -webkit-tap-highlight-color: transparent; }
   .overlay.hidden { display: none; }
   /* Phase 7: cards and menus sit above the debug overlay (z 5) and the pause button; the pause menu above every card */
   .overlay { z-index: 10; }
   #glLost { z-index: 30; align-items: center; }
   #pause { z-index: 20; }
-  .card { background: #13291d; border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 22px 26px; max-width: 460px; width: 100%; margin: auto; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
-  .card .big { position: sticky; bottom: 0; box-shadow: 0 -6px 14px #13291d; }
-  .card h1 { margin: 0 0 4px; color: var(--accent); font-size: 28px; }
-  .card h2 { margin: 0 0 14px; font-size: 15px; color: var(--muted); font-weight: 500; }
-  .card ol { padding-left: 20px; margin: 0 0 12px; line-height: 1.55; font-size: 15px; }
-  .card p { font-size: 14px; color: var(--muted); line-height: 1.5; }
-  .card .big { display: block; width: 100%; margin-top: 10px; padding: 12px; font-size: 18px; font-weight: 800; background: #2f8f46; border-color: #8ef0a5; }
-  #resultTitle { font-size: 40px; text-align: center; margin: 0; color: var(--accent); }
-  #resultText { text-align: center; font-size: 16px; color: var(--text); }
-  .card a { color: var(--accent); }
-  .card .notice { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: rgba(255,212,71,.15); color: var(--accent); font-size: 14px; }
+  .card { position: relative; background: var(--paper) var(--grain); color: var(--ink); border-radius: var(--r-lg); padding: 24px 20px 20px;
+    max-width: 440px; width: 100%; margin: auto; box-shadow: var(--sh-3), inset 0 1px 0 rgba(255,255,255,.8); }
+  .card h1, .card h2, .card h3, .card caption, .card .big, .card .tag { font-family: var(--font-head); }
+  .card h1 { margin: 0 0 4px; color: var(--ink); font-size: 24px; font-weight: 600; letter-spacing: .2px; }
+  .card h2 { margin: 0 0 14px; font-size: 15px; color: var(--ink-soft); font-weight: 500; }
+  .card ol { padding-left: 20px; margin: 0 0 12px; line-height: 1.5; font-size: 15px; font-weight: 600; }
+  .card p { font-size: 14px; color: var(--ink-soft); line-height: 1.5; font-weight: 600; }
+  .card b { font-weight: 800; }
+  /* Buttons: pills with a 4 px "pressable" bottom edge; a press moves them down 3 px (spec §3) */
+  .card button { font-family: inherit; color: var(--ink); }
+  .card .big { position: sticky; bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px;
+    min-height: 52px; padding: 12px 16px; font-size: 19px; font-weight: 600; letter-spacing: .3px; color: var(--cream); background: var(--forest);
+    border: 0; border-radius: var(--r-pill); box-shadow: 0 4px 0 var(--forest-deep), var(--sh-1);
+    transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
+  .card .big:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--forest-deep), var(--sh-1); }
+  .card .big.alt { color: var(--ink); background: var(--cream); box-shadow: 0 4px 0 var(--paper-line), var(--sh-1); }
+  .card .big.alt:active:not(:disabled) { box-shadow: 0 1px 0 var(--paper-line), var(--sh-1); }
+  .card .big.danger { color: var(--cream); background: #b5483a; box-shadow: 0 4px 0 #85322a, var(--sh-1); }
+  .card .big.danger:active { box-shadow: 0 1px 0 #85322a, var(--sh-1); }
+  .card .big:disabled { color: var(--ink-soft); background: var(--paper-2); box-shadow: 0 4px 0 var(--paper-line); cursor: default; }
+  .card button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .icon { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  #resultTitle { font-size: 38px; text-align: center; margin: 0; color: var(--forest); }
+  #resultText { text-align: center; font-size: 16px; color: var(--ink); }
+  .card a { color: var(--forest); font-weight: 800; }
+  .card .notice { margin: 0 0 10px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--sun-soft); color: var(--sun-deep); font-size: 14px; }
   /* AP3: the loading line on the intro / hole card, shown only while a hole's model files load */
-  .card .loadLine { margin: 10px 0; text-align: center; color: var(--muted); font-size: 14px; }
-  .card .loadBar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; margin-bottom: 6px; }
-  .card .loadBar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
-  .card .notice.error { background: rgba(255,90,90,.18); color: #ffd6d6; border: 1px solid #ff6b6b; }
-  .card .big:disabled { background: #444; border-color: #777; cursor: default; }
-  kbd { background: #2c4a37; border-radius: 4px; padding: 1px 6px; font-size: 13px; }
+  .card .loadLine { margin: 10px 0; text-align: center; color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+  .card .loadBar { height: 10px; border-radius: var(--r-pill); background: var(--paper-2); box-shadow: inset 0 1px 2px rgba(60,45,15,.12); overflow: hidden; margin-bottom: 6px; }
+  .card .loadBar i { display: block; height: 100%; width: 0; background: var(--forest); border-radius: var(--r-pill); transition: width .15s; }
+  .card .notice.error { background: var(--clay-soft); color: #8f3b1c; box-shadow: inset 0 0 0 1.5px var(--clay); }
+  kbd { background: var(--paper-2); color: var(--ink); border-radius: 6px; padding: 1px 6px; font: 700 13px var(--font-body); box-shadow: 0 2px 0 var(--paper-line); }
 
   /* Phase 6 (R4): the round's summary card and final scorecard. The scorecard is one small table per
-     group of 9 holes (fixed layout, so 11 columns fit a 320 px phone in portrait); a long round scrolls. */
+     group of 9 holes (fixed layout, so 11 columns fit a 320 px phone in portrait); a long round scrolls.
+     CZ2: new tokens and fonts only; the paper scorecard and hole-end card layout are CZ3. */
   #holeCard { cursor: pointer; }
   #holeCard .card { text-align: center; max-width: 360px; }
-  #holeCard h2 { margin-bottom: 8px; }
-  #holeCard p { margin: 6px 0; color: var(--text); }
-  #holeCard .tapHint { color: var(--muted); font-size: 12px; }
-  #summaryText { text-align: center; font-size: 16px; color: var(--text); margin-bottom: 4px; }
+  #holeCard h2 { margin-bottom: 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .6px; }
+  #holeCard p { margin: 6px 0; color: var(--ink); }
+  #holeCard .tapHint { color: var(--ink-soft); font-size: 13px; font-weight: 400; }
+  #summary .card { max-width: 400px; }
+  #summaryTitle { font-size: 38px; color: var(--forest); }
+  #summaryText { text-align: center; font-size: 17px; color: var(--ink); margin-bottom: 4px; }
   #summaryPen, #summaryRound { text-align: center; margin: 4px 0; }
-  #summaryRound b, #scoreTotal b { color: #fff; }
+  #summaryRound b, #scoreTotal b { color: var(--forest); }
   #scorecard .card { max-width: 520px; }
   #scorecard h1 { text-align: center; }
   #scoreSet { text-align: center; }
-  table.sc { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0 0 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
-  table.sc caption { text-align: left; font-weight: 800; color: var(--accent); font-size: 13px; padding-bottom: 3px; }
-  table.sc th, table.sc td { padding: 3px 0; text-align: center; border-bottom: 1px solid rgba(255,255,255,.12); overflow: hidden; white-space: nowrap; }
-  table.sc th:first-child { width: 3.6em; text-align: left; color: var(--muted); font-weight: 600; }
-  table.sc th:last-child, table.sc td.sum { width: 2.6em; font-weight: 800; background: rgba(255,255,255,.07); }
-  table.sc tr.num td, table.sc tr.num th:last-child { color: var(--muted); font-size: 11px; }
-  table.sc tr.toParRow td { font-size: 10px; color: var(--muted); }
+  table.sc { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0 0 12px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  table.sc caption { text-align: left; font-weight: 600; color: var(--forest); font-size: 15px; padding-bottom: 3px; }
+  table.sc th, table.sc td { padding: 3px 0; text-align: center; border-bottom: 1px solid var(--paper-line); overflow: hidden; white-space: nowrap; }
+  table.sc th:first-child { width: 3.6em; text-align: left; color: var(--ink-soft); font-weight: 700; font-size: 12px; }
+  table.sc th:last-child, table.sc td.sum { width: 2.6em; font-weight: 800; background: var(--paper-2); }
+  table.sc tr.num td, table.sc tr.num th:last-child { color: var(--ink-faint); font-size: 12px; }
+  table.sc tr.toParRow td { font-size: 11px; color: var(--ink-soft); }
   table.sc td.blank { border-bottom-color: transparent; }
   table.sc span { display: inline-block; min-width: 1.6em; line-height: 1.5em; }
-  table.sc .eagle { background: #e6b422; color: #13291d; border-radius: 50%; font-weight: 800; }
-  table.sc .birdie { border: 1.5px solid #ffd447; border-radius: 50%; }
-  table.sc .bogey { border: 1.5px solid #9fb6a0; }
-  table.sc .worse { border: 3px double #9fb6a0; }
-  table.sc .pu, #scoreNotes .pu { color: #ff9e8f; font-style: italic; text-decoration: underline dotted; }
-  #scoreTotal { text-align: center; font-size: 18px; color: var(--text); margin: 4px 0; }
+  table.sc .eagle { background: var(--sun); color: var(--eagle-ink); border-radius: 50%; font-weight: 800; }
+  table.sc .birdie { box-shadow: inset 0 0 0 1.8px var(--forest); color: var(--forest); border-radius: 50%; }
+  table.sc .bogey { box-shadow: inset 0 0 0 1.5px var(--clay); color: var(--clay); border-radius: 4px; }
+  table.sc .worse { border: 3px double var(--clay); color: var(--clay); border-radius: 4px; }
+  table.sc .pu, #scoreNotes .pu { color: var(--clay); font-style: italic; text-decoration: underline dotted; }
+  #scoreTotal { text-align: center; font-size: 18px; color: var(--ink); margin: 4px 0; }
   #scoreBest { text-align: center; margin: 4px 0; }
-  #scoreBest.new { color: var(--accent); font-weight: 800; }
+  #scoreBest.new { color: var(--sun-deep); font-weight: 800; }
   #scoreNotes { text-align: center; font-size: 12px; margin: 0; }
-  .card .row2 { display: flex; gap: 8px; position: sticky; bottom: 0; background: #13291d; box-shadow: 0 -6px 14px #13291d; padding-top: 4px; }
-  .card .row2 .big { position: static; box-shadow: none; flex: 1; }
-  .card .row2 .big.alt { background: var(--panel); border-color: rgba(255,255,255,.35); }
+  .card .row2 { display: flex; gap: 10px; position: sticky; bottom: 0; background: var(--paper); box-shadow: 0 -8px 12px var(--paper); padding: 4px 0 4px; }
+  .card .row2 .big { position: static; flex: 1; }
   @media (max-width: 420px) {
     #scorecard .card { padding: 16px 10px; }
-    table.sc { font-size: 12px; }
+    table.sc { font-size: 13px; }
     table.sc th:first-child { width: 3.1em; }
     table.sc th:last-child, table.sc td.sum { width: 2.3em; }
   }
   /* Phase T (T3): the leaderboard on the summary card and the final standings on the scorecard */
-  table.lb { width: 100%; max-width: 360px; margin: 6px auto 4px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-  table.lb caption { text-align: left; font-weight: 800; color: var(--accent); font-size: 13px; padding-bottom: 3px; }
-  table.lb th, table.lb td { padding: 3px 4px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.12); white-space: nowrap; }
-  table.lb th { color: var(--muted); font-weight: 600; font-size: 11px; }
+  table.lb { width: 100%; max-width: 360px; margin: 6px auto 4px; border-collapse: collapse; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  table.lb caption { text-align: left; font-weight: 600; color: var(--forest); font-size: 15px; padding-bottom: 3px; }
+  table.lb th, table.lb td { padding: 3px 4px; text-align: center; border-bottom: 1px solid var(--paper-line); white-space: nowrap; }
+  table.lb th { color: var(--ink-soft); font-weight: 700; font-size: 11px; }
   table.lb .pos { width: 2.6em; text-align: left; }
   table.lb .name { text-align: left; overflow: hidden; text-overflow: ellipsis; max-width: 9em; }
   table.lb td.tp { font-weight: 800; }
-  table.lb tr.you td { background: rgba(255,212,71,.16); color: #fff; font-weight: 800; }
-  #scorePlace { text-align: center; font-size: 20px; font-weight: 800; color: var(--text); margin: 0 0 4px; }
-  #scorePlace.won { color: var(--accent); }
-  #menu .rivals { list-style: none; padding: 0; margin: 0; font-size: 13px; }
-  #menu .rivals li { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
-  #menu .rivals small { color: var(--muted); }
+  table.lb tr.you td { background: var(--sun-soft); color: var(--ink); font-weight: 800; }
+  #scorePlace { text-align: center; font: 600 22px var(--font-head); color: var(--ink); margin: 0 0 4px; }
+  #scorePlace.won { color: var(--sun-deep); }
+  #menu .rivals { list-style: none; padding: 0 14px; margin: 0; font-size: 14px; background: var(--cream); border-radius: var(--r-md); box-shadow: var(--sh-1); }
+  #menu .rivals li { padding: 8px 0; border-bottom: 1px solid var(--paper-2); }
+  #menu .rivals li:last-child { border-bottom: 0; }
+  #menu .rivals small { color: var(--ink-soft); }
   @media (max-height: 500px) {
     table.lb { font-size: 12px; margin: 2px auto; }
     table.lb th, table.lb td { padding: 1px 4px; }
-    #scorePlace { font-size: 17px; }
+    #scorePlace { font-size: 18px; }
   }
-  /* Phase 7: menus (src/game/menus.js). An opaque sky-to-grass background: no hole is loaded behind them. */
-  #menu { background: linear-gradient(180deg, #7cc3f2 0%, #a9dcff 45%, #5fa64f 45.2%, #2f6b2c 100%); }
-  #menu .card { max-width: 440px; }
-  #menu h1.logo { text-align: center; font-size: 38px; margin: 4px 0 2px; letter-spacing: .5px; }
-  #menu .tagline { text-align: center; margin: 0 0 16px; color: var(--muted); }
-  #menu .big { position: static; box-shadow: none; min-height: 48px; }
-  .card .big.alt { background: var(--panel); border-color: rgba(255,255,255,.35); }
-  .menuHead { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+  /* Phase 7: menus (src/game/menus.js). An opaque background: no hole is loaded behind them.
+     CZ2: a soft CSS sky with a warm haze, round hills and two puffy clouds (spec §4; an artist's picture can replace it later). */
+  #menu { background:
+    radial-gradient(120% 60% at 20% 100%, #6fae62 0 55%, transparent 56%),
+    radial-gradient(110% 55% at 85% 100%, #5d9c55 0 55%, transparent 56%),
+    radial-gradient(140% 50% at 50% 104%, #4f8a4a 0 60%, transparent 61%),
+    radial-gradient(60px 22px at 22% 18%, #fff 0 60%, transparent 62%),
+    radial-gradient(80px 26px at 30% 20%, #fff 0 60%, transparent 62%),
+    radial-gradient(70px 22px at 76% 30%, rgba(255,255,255,.9) 0 60%, transparent 62%),
+    linear-gradient(180deg, #8fd0ec 0%, #cdebf3 52%, #fbecc9 70%); }
+  #menu .card { max-width: 400px; }
+  #menu h1.logo { text-align: center; font-size: 40px; line-height: 1.05; margin: 6px 0 4px; color: var(--forest); }
+  .logo .ball { display: inline-block; width: .42em; height: .42em; border-radius: 50%; background: #fff; vertical-align: .02em; margin-left: 5px;
+    box-shadow: inset -2px -3px 0 #e2dccb, 0 2px 3px rgba(0,0,0,.15); }
+  #menu .tagline { text-align: center; margin: 0 0 20px; color: var(--ink-soft); font-size: 15px; }
+  #menu .big { position: static; }
+  /* Sub-menus: a round Back button + the title */
+  .menuHead { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
   .menuHead h1 { margin: 0; font-size: 24px; }
-  .backBtn { min-width: 48px; min-height: 44px; padding: 6px 12px; font-weight: 800; font-size: 16px; }
-  .item { display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 12px 14px; min-height: 56px; border-radius: 12px;
-    background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.25); }
-  .item b { font-size: 17px; }
-  .item small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.35; }
-  .item.small { min-height: 48px; padding: 9px 12px; }
+  .card .backBtn { flex: 0 0 auto; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%;
+    background: var(--cream); color: var(--ink); box-shadow: 0 4px 0 var(--paper-line), var(--sh-1);
+    transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
+  .card .backBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--paper-line), var(--sh-1); }
+  .backBtn .icon { width: 22px; height: 22px; stroke-width: 2.8; }
+  /* List items: cream cards with a pressable edge; the Play menu's have a 40 px icon chip */
+  .card .item { display: block; width: 100%; text-align: left; margin: 0 0 12px; padding: 12px 14px; min-height: 60px; border: 0; border-radius: var(--r-md);
+    background: var(--cream); color: var(--ink); box-shadow: 0 4px 0 var(--paper-line), var(--sh-1);
+    transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
+  .card .item:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--paper-line), var(--sh-1); }
+  .card .item.mode { display: flex; align-items: center; gap: 12px; }
+  .item .chip { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto; }
+  .item .chip.solo { background: var(--forest-soft); color: var(--forest); }
+  .item .chip.ai { background: var(--sun-soft); color: var(--sun-deep); }
+  .item .chip.practice { background: var(--sky-soft); color: var(--sky-ink); }
+  .item .itemText { flex: 1; min-width: 0; }
+  .item b { font-size: 17px; font-weight: 800; }
+  .item small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 13px; font-weight: 600; line-height: 1.35; }
+  .card .item.small { min-height: 48px; padding: 9px 12px; }
   .item.small b { font-size: 15px; }
-  .item:hover:not(:disabled), .item:focus-visible { border-color: var(--accent); background: rgba(255,212,71,.1); }
-  .item:disabled { opacity: .55; cursor: default; }
-  .tag { display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
-    letter-spacing: .3px; background: rgba(255,212,71,.18); color: var(--accent); }
-  .tag.soon { background: rgba(255,255,255,.14); color: #fff; }
-  .tag.par { background: rgba(255,255,255,.1); color: var(--text); }
-  #menu h3 { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); }
-  #menu h4 { margin: 10px 0 6px; font-size: 13px; color: var(--muted); font-weight: 700; }
-  #menu .howList { padding-left: 20px; margin: 0 0 10px; font-size: 15px; line-height: 1.5; }
-  #menu .howList li { margin-bottom: 6px; }
-  table.keys { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0 8px; }
-  table.keys th, table.keys td { text-align: left; padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,.12); vertical-align: top; }
-  table.keys th { color: var(--muted); font-weight: 600; }
-  .setRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .card .item:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .card .item:disabled { opacity: .55; cursor: default; }
+  .tag { display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 1px 8px; border-radius: var(--r-pill); font-size: 12px; font-weight: 500;
+    letter-spacing: .3px; background: var(--paper-2); color: var(--ink-soft); }
+  .tag.soon { background: var(--sun-soft); color: var(--sun-deep); }
+  .tag.par { background: var(--paper-2); color: var(--ink-soft); }
+  /* Section labels ("A HOLE", "FEEL") */
+  #menu h3 { margin: 18px 4px 8px; font: 500 14px var(--font-head); text-transform: uppercase; letter-spacing: .6px; color: var(--ink-soft); }
+  #menu h4 { margin: 12px 4px 8px; font-size: 14px; color: var(--ink-soft); font-weight: 800; }
+  #menu .howList { padding-left: 20px; margin: 0 0 12px; font-size: 15px; font-weight: 600; line-height: 1.5; }
+  #menu .howList li { margin-bottom: 8px; }
+  #menu .howList .good { color: var(--forest); font-weight: 800; }
+  table.keys { width: 100%; border-collapse: collapse; font-size: 14px; font-weight: 600; margin: 4px 0 8px; background: var(--cream); border-radius: var(--r-md); box-shadow: var(--sh-1); overflow: hidden; }
+  table.keys th, table.keys td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--paper-2); vertical-align: top; }
+  table.keys tr:last-child th, table.keys tr:last-child td { border-bottom: 0; }
+  table.keys th { color: var(--ink-soft); font-weight: 800; }
+  /* Settings: rows grouped in cream cards under small section labels; switches and segmented controls */
+  .setGroup { background: var(--cream); border-radius: var(--r-md); box-shadow: var(--sh-1); padding: 0 14px; }
+  .setRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--paper-2); }
+  .setRow:last-child { border-bottom: 0; }
   .setRow > div:first-child { flex: 1; }
-  .setRow small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .setRow b { font-size: 16px; }
+  .setRow small { display: block; color: var(--ink-soft); font-size: 13px; font-weight: 400; margin-top: 2px; line-height: 1.35; }
   .setRow.stack { flex-direction: column; align-items: stretch; }
-  .switch { min-width: 72px; min-height: 44px; font-weight: 800; }
-  .switch.on { background: #2f8f46; border-color: #8ef0a5; }
-  .seg { display: flex; gap: 6px; }
-  .seg button { flex: 1; min-height: 44px; padding: 6px 8px; font-size: 14px; }
-  .seg button.on { background: #2f8f46; border-color: #8ef0a5; font-weight: 800; }
-  #setSaved { font-size: 12px; margin: 10px 0 0; }
+  /* menus.js writes On / Off in the switch (kept for screen readers and tools); the knob is drawn here */
+  .card .switch { position: relative; width: 56px; height: 34px; flex: 0 0 auto; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--paper-line);
+    color: transparent; font-size: 0; transition: background var(--t-med) var(--ease-out); }
+  .card .switch::before { content: ""; position: absolute; inset: -5px -2px; } /* a 44 px tall tap area */
+  .card .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform var(--t-med) var(--ease-pop); }
+  .card .switch.on { background: var(--forest); }
+  .card .switch.on::after { transform: translateX(22px); }
+  .seg { display: flex; gap: 0; margin-top: 8px; padding: 3px; background: var(--paper-2); border-radius: var(--r-pill); }
+  .card .seg button { flex: 1; min-width: 0; min-height: 44px; padding: 6px 4px; border: 0; background: none; border-radius: var(--r-pill); color: var(--ink-soft);
+    font-size: 14px; font-weight: 700; transition: background var(--t-med) var(--ease-out), color var(--t-med) var(--ease-out); }
+  .card .seg button.on { background: #fff; color: var(--ink); font-weight: 800; box-shadow: var(--sh-1); }
+  #setSaved { font-size: 13px; font-weight: 400; margin: 14px 4px 0; }
   body.inMenu #info, body.inMenu #side, body.inMenu #bottom, body.inMenu #msg, body.inMenu #pauseBtn { display: none; }
 
   /* Phase 7 (M3): the pause button, just under the scorecard panel (the top of a 320 px phone has no room
@@ -282,10 +366,10 @@
     line-height: 1; letter-spacing: -1px; }
   #pauseBtn[hidden] { display: none; }
   #pause .card { max-width: 360px; text-align: center; }
-  #pause .big { position: static; box-shadow: none; min-height: 48px; }
+  #pause .big { position: static; }
   #pause .row2 { position: static; box-shadow: none; }
-  .card .big.danger { background: #9b2c2c; border-color: #ff8a8a; }
-  .linkBtn { background: none; border: none; color: var(--accent); text-decoration: underline; padding: 8px; min-height: 40px; font-size: 14px; }
+  #quitText { color: var(--ink); }
+  .card .linkBtn { background: none; border: none; color: var(--ink-soft); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 8px; min-height: 44px; font-size: 15px; }
   #result .row2 { margin-top: 10px; }
 
   /* Debug overlay (backtick key) */
@@ -299,24 +383,24 @@
      scorecard and the minimap in a smaller font so it never covers them or the controls */
   @media (max-height: 500px) {
     .overlay { padding: 10px; }
-    .card { padding: 14px 18px; max-width: 600px; }
+    .card { padding: 14px 18px; max-width: 600px; border-radius: 20px; }
     .card h1 { font-size: 22px; }
     .card h2 { margin-bottom: 8px; font-size: 14px; }
     .card ol { font-size: 13px; line-height: 1.4; margin-bottom: 6px; }
     .card p { font-size: 13px; margin: 6px 0; }
-    .card .big { margin-top: 6px; padding: 9px; font-size: 16px; }
-    #resultTitle { font-size: 30px; }
+    .card .big { margin-top: 8px; padding: 9px; font-size: 17px; min-height: 44px; }
+    #resultTitle, #summaryTitle { font-size: 30px; }
     #menu .card { max-width: 560px; }
     #menu h1.logo { font-size: 28px; }
     #menu .tagline { margin-bottom: 8px; }
-    .item { min-height: 48px; padding: 8px 12px; margin-bottom: 6px; }
+    .card .item { min-height: 48px; padding: 8px 12px; margin-bottom: 8px; }
     #pauseBtn { left: calc(100% + 8px); top: 0; } /* Phase 7: beside the scorecard; below it would sit on the hint and meter */
     #debug { top: 12px; bottom: auto; font-size: 10px; line-height: 1.3; padding: 6px 8px; white-space: pre-wrap; } /* debug.js fits it between the panels */
   }
 
   /* M5: very short landscape phones (568x320): the scorecard's Play again / Menu bar takes less room */
   @media (max-height: 360px) {
-    .card .row2 { padding-top: 2px; box-shadow: 0 -4px 8px #13291d; }
+    .card .row2 { padding-top: 2px; box-shadow: 0 -4px 8px var(--paper); }
     .card .row2 .big { margin-top: 2px; padding: 6px; font-size: 14px; min-height: 40px; }
     #scorecard h1 { font-size: 18px; margin: 0; }
     #scorecard h2 { margin-bottom: 4px; }
@@ -348,6 +432,11 @@
     #club .name b { font-size: 13px; }
     #club .name small { font-size: 11px; }
     #swingBtn { padding: 8px 8px; font-size: 14px; }
+  }
+  /* CZ2: the narrowest phones: card padding 20 → 14, a smaller logo (spec §2, §4) */
+  @media (max-width: 360px) {
+    .card { padding: 18px 14px 14px; }
+    #menu h1.logo { font-size: 34px; }
   }
   /* SF1 (X28): the intro card on a small phone (320x568): tighter, so the steps, the loading line and Tee off fit without scrolling */
   @media (max-width: 360px) and (max-height: 600px) {
@@ -592,6 +681,9 @@
 <link rel="modulepreload" href="src/holes/kit/lazy.js">
 <link rel="modulepreload" href="src/holes/kit/forest.js">
 <!-- modulepreload:end -->
+<!-- CZ1: the two font files the main menu needs (Fredoka 600: logo, buttons; Nunito 600: text). The others load when used. -->
+<link rel="preload" href="assets/fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -748,44 +840,45 @@
 <div id="menu" class="overlay hidden">
   <div class="card">
     <section data-screen="main">
-      <h1 class="logo">Pocket Links</h1>
+      <h1 class="logo">Pocket Links<span class="ball" aria-hidden="true"></span></h1>
       <p class="tagline">Three-click arcade golf</p>
-      <button class="big" data-go="play" id="menuPlayBtn">Play</button>
-      <button class="big alt" data-go="how">How to Play</button>
-      <button class="big alt" data-go="settings">Settings</button>
+      <!-- CZ2: small inline icons (flag, question mark, sliders) -->
+      <button class="big" data-go="play" id="menuPlayBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4l11 4-11 4"/></svg>Play</button>
+      <button class="big alt" data-go="how"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>How to Play</button>
+      <button class="big alt" data-go="settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
     </section>
     <section data-screen="play" hidden>
-      <div class="menuHead"><button class="backBtn" data-back aria-label="Back">‹</button><h1>Play</h1></div>
+      <div class="menuHead"><button class="backBtn" data-back aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Play</h1></div>
       <div id="menuModes"></div>
     </section>
     <section data-screen="solo" hidden>
-      <div class="menuHead"><button class="backBtn" data-back aria-label="Back">‹</button><h1>Solo: pick a course</h1></div>
+      <div class="menuHead"><button class="backBtn" data-back aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Solo: pick a course</h1></div>
       <div id="menuCourses"></div>
     </section>
     <section data-screen="ai" hidden>
-      <div class="menuHead"><button class="backBtn" data-back aria-label="Back">‹</button><h1>vs AI: pick a course</h1></div>
+      <div class="menuHead"><button class="backBtn" data-back aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>vs AI: pick a course</h1></div>
       <div id="menuAiCourses"></div>
     </section>
     <section data-screen="aiDiff" hidden>
-      <div class="menuHead"><button class="backBtn" data-back aria-label="Back">‹</button><h1>vs AI: difficulty</h1></div>
+      <div class="menuHead"><button class="backBtn" data-back aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>vs AI: difficulty</h1></div>
       <p id="menuAiCourse" class="tagline"></p>
       <div id="menuDifficulties"></div>
       <h3>Your rivals</h3>
       <ul id="menuRivals" class="rivals"></ul>
     </section>
     <section data-screen="practice" hidden>
-      <div class="menuHead"><button class="backBtn" data-back aria-label="Back">‹</button><h1>Practice</h1></div>
+      <div class="menuHead"><button class="backBtn" data-back aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Practice</h1></div>
       <h3>A hole</h3>
       <div id="menuPracticeHoles"></div>
       <h3 style="margin-top:18px">A test spot</h3>
       <div id="menuSpots"></div>
     </section>
     <section data-screen="how" hidden>
-      <div class="menuHead"><button class="backBtn" data-back aria-label="Back">‹</button><h1>How to Play</h1></div>
+      <div class="menuHead"><button class="backBtn" data-back aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>How to Play</h1></div>
       <ol class="howList">
         <li><b>Aim</b> with the ◀ ▶ buttons or arrow keys. The yellow triangle at the end of the aim line shows where a full-power straight shot lands (the ticks: 25, 50 and 75% power); on a putt, the ring shows where it ends.</li>
         <li><b>Pick a club</b> with ‹ › or ▲ ▼. The best club is chosen for you.</li>
-        <li><b>Swing in three clicks</b> (tap, click or <kbd>Space</kbd>): the 1st starts the meter, the 2nd sets <b>power</b> (the bar is in quarters, like the ticks on the aim line; the ⚑ shows a putt's power) and the marker runs on to the end of the bar, then comes back; the 3rd sets <b>accuracy</b>: stop on the <span style="color:var(--good)">green line</span> for a straight shot. Early hooks left, late slices right. <b>Putts take 2 clicks</b> (start, power) and always roll straight along your aim.</li>
+        <li><b>Swing in three clicks</b> (tap, click or <kbd>Space</kbd>): the 1st starts the meter, the 2nd sets <b>power</b> (the bar is in quarters, like the ticks on the aim line; the ⚑ shows a putt's power) and the marker runs on to the end of the bar, then comes back; the 3rd sets <b>accuracy</b>: stop on the <span class="good">green line</span> for a straight shot. Early hooks left, late slices right. <b>Putts take 2 clicks</b> (start, power) and always roll straight along your aim.</li>
         <li><b>Shape the shot</b> (optional) with the ball icon at the bottom right: the red dot is where the club hits the ball. Left of centre starts the ball left, then it curves back right (right of centre: the opposite); low on the ball flies higher and stops sooner, high on the ball flies lower and runs on. The aim line shows the curve and the roll. Double tap the ball for the centre.</li>
         <li>Watch the <b>wind</b> (top right) and the <b>lie</b>: rough and sand cap your power (the gray part of the meter).</li>
         <li>Water and out of bounds cost a penalty stroke. Sink it in as few strokes as you can.</li>
@@ -803,30 +896,39 @@
       </table>
     </section>
     <section data-screen="settings" hidden>
-      <div class="menuHead"><button class="backBtn" data-back aria-label="Back">‹</button><h1>Settings</h1></div>
-      <div class="setRow">
-        <div><b>Debug overlay</b><small>Ball, wind and meter numbers while you play (also the ` key).</small></div>
-        <button class="switch" id="setDebug" role="switch" aria-checked="false" data-setting="debug">Off</button>
+      <div class="menuHead"><button class="backBtn" data-back aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Settings</h1></div>
+      <h3>Feel</h3>
+      <div class="setGroup">
+        <div class="setRow stack">
+          <div><b>Sound</b><small>Club, landing, cup and splash sounds, and button clicks. Off plays nothing. Applies at once.</small></div>
+          <div class="seg" id="setSound"></div>
+        </div>
       </div>
-      <div class="setRow stack">
-        <div><b>Putt grid</b><small>Grid lines on the green help you read the slope.</small></div>
-        <div class="seg" id="setGrid"></div>
+      <h3>Camera &amp; view</h3>
+      <div class="setGroup">
+        <div class="setRow">
+          <div><b>Hole flyover</b><small>A short flight over each hole the first time you play it. Tap to skip.</small></div>
+          <button class="switch" id="setFlyover" role="switch" aria-checked="true" data-setting="flyover">On</button>
+        </div>
+        <div class="setRow stack">
+          <div><b>Flight camera</b><small>Varied: some shots are filmed from the side or from where the ball lands. Classic: always from behind.</small></div>
+          <div class="seg" id="setCam"></div>
+        </div>
+        <div class="setRow stack">
+          <div><b>Putt grid</b><small>Grid lines on the green help you read the slope.</small></div>
+          <div class="seg" id="setGrid"></div>
+        </div>
       </div>
-      <div class="setRow stack">
-        <div><b>Flight camera</b><small>Varied: some shots are filmed from the side or from where the ball lands. Classic: always from behind.</small></div>
-        <div class="seg" id="setCam"></div>
-      </div>
-      <div class="setRow stack">
-        <div><b>Graphics</b><small>Auto lowers the detail only on holes that need it. Medium and Low run faster on older phones. Low turns edge smoothing off after a reload.</small></div>
-        <div class="seg" id="setGraphics"></div>
-      </div>
-      <div class="setRow stack">
-        <div><b>Sound</b><small>Club, landing, cup and splash sounds, and button clicks. Off plays nothing. Applies at once.</small></div>
-        <div class="seg" id="setSound"></div>
-      </div>
-      <div class="setRow">
-        <div><b>Hole flyover</b><small>A short flight over each hole the first time you play it. Tap to skip.</small></div>
-        <button class="switch" id="setFlyover" role="switch" aria-checked="true" data-setting="flyover">On</button>
+      <h3>Device</h3>
+      <div class="setGroup">
+        <div class="setRow stack">
+          <div><b>Graphics</b><small>Auto lowers the detail only on holes that need it. Medium and Low run faster on older phones. Low turns edge smoothing off after a reload.</small></div>
+          <div class="seg" id="setGraphics"></div>
+        </div>
+        <div class="setRow">
+          <div><b>Debug overlay</b><small>Ball, wind and meter numbers while you play (also the ` key).</small></div>
+          <button class="switch" id="setDebug" role="switch" aria-checked="false" data-setting="debug">Off</button>
+        </div>
       </div>
       <p id="setSaved"></p>
     </section>
