@@ -274,5 +274,5 @@ Looks only: no shot, timing or score changes; every effect respects Reduce motio
   - [ ] **J7a** (XS, dev) Owner picked it: 36 paper confetti bits behind the birdie-or-better stamp (60 on an eagle / hole in one), spec §4; none with Reduce motion or on the lowest quality rung.
 - [ ] **J8** (PM) The putting line glows when the aim is on target.
 - [ ] **J9** (PM) The power bar gives a small pulse / sparkle at 100 % and on a sweet-zone hit (with HUD9).
-  - Sketched (spec §4, mock-up "▶ Play a swing"); not picked yet.
+  - [ ] **J9a** (XS, dev, with HUD9a) Owner picked it: a sweet-zone hit flashes the target strip (500 ms mint glow) and sends 6 ✦ sparkles up from the perfect spot; at 100 % power a 420 ms sun ring pulse on the frame (spec §4); Reduce motion = the flash only.
 - [ ] **J10** (PM) Number pops: "+1" in clay on a penalty, the strokes-to-par chip ticking over at hole end.

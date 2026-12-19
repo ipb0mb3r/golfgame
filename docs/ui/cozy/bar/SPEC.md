@@ -13,7 +13,7 @@ Mock-up: [`index.html`](index.html). Open it on a phone: <https://raw.githack.co
 | 2 | Impact ball | ✅ **C Spin preview** | 2026-12-19 |
 | 3 | J1 PERFECT | ✅ **a Letters pop + float** | 2026-12-19 |
 | 4 | J2 plonk! | ✅ **subtle: just the word, no bubble** ("the plonk should be subtle") | 2026-12-19 |
-| 5 | PM ideas sketched | ✅ **J7 confetti**. J9 bar sparkle: not picked yet (kept in the mock-up and §4, can join HUD9 later) | 2026-12-19 |
+| 5 | PM ideas sketched | ✅ **J7 confetti** and ✅ **J9 bar sparkle** | 2026-12-19 |
 
 ## 2. Power bar (HUD9)
 Owner's brief (2026-12-19): parts of the bar are too thick (the big white pill marker); the accuracy part should be clearer, with a line on the perfect spot; a small section under the accuracy check, so the marker doesn't hide it on its way back. The ideas come from two commercial golf games the owner showed (ideas only, nothing copied): a long thin bar, small ticks at 25 / 50 / 75 %, the marker as a thin bright line, the accuracy target as a small strip under the bar with a triangle on the perfect spot, maybe % labels.
@@ -64,7 +64,7 @@ Looks only. Each effect has a **Reduce motion** version (`src/core/reduceMotion.
 - **HUD10a (S)** Impact ball C (spin preview) as an inline SVG (no image file): the dimpled ball + the curve arrow (from the caption's curve) + the high / low chevron, Paper + Glass, same input code. At 568 × 320 (HUD8) it drops the arrow and uses the 64 px footprint.
 - **J1a (S)** PERFECT word (option a) (DOM, CSS keyframes) on the rainbow-trail rule, replacing the stamp. Reduce motion version.
 - **J2a (XS)** The subtle "plonk!" word at the cup's screen point when the ball drops. Reduce motion version.
-- (J9a, not picked yet) Sparkle / pulse on the bar.
+- **J9a (XS)** Sparkle / pulse on the bar (owner pick), with HUD9a.
 - **J7a (XS)** Confetti behind the birdie-or-better stamp (off with Reduce motion and on the lowest quality rung).
 Coordinate with HUD6 (drops `HUD.accFrame`: the old frame lines are gone in every option anyway), HUD7 (the pause menu Settings button) and HUD8 (the 568 × 320 ball overlap; HUD10a's size rules above).
 
