@@ -116,24 +116,7 @@
     color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
   #hint:empty { visibility: hidden; }
   #hint.warn { color: var(--clay); background: var(--clay-soft); border-color: rgba(180, 83, 43, .25); } /* K4: the shot would hit a tree or a rock */
-  /* HUD2: the meter frame (a panel) holds the track and its labels, so nothing is drawn straight on the course */
-  #meterWrap { position: relative; padding: 4px; border-radius: 20px; background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
-    -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
-  #meterBar { position: relative; z-index: 1; height: 26px; border-radius: var(--r-pill); overflow: hidden;
-    background: linear-gradient(90deg, var(--hud-acc) 0%, var(--hud-acc) 16.67%, var(--hud-track) 16.67%); }
-  #meterFill { position: absolute; top: 0; bottom: 0; left: 16.67%; width: 0; background: linear-gradient(90deg, var(--hud-fill-a), var(--hud-fill-b)); }
-  /* the accuracy window; its edge lines are its 2 px inside edges (spec §3) */
-  #sweet { position: absolute; top: 0; bottom: 0; left: calc(16.67% - 4.17%); width: 8.33%; background: var(--hud-sweet);
-    box-shadow: inset 2px 0 0 var(--hud-sweet-edge), inset -2px 0 0 var(--hud-sweet-edge); }
-  /* S11: above the lie's power cap the meter is out of reach (warm stripes) */
-  #capShade { position: absolute; top: 0; bottom: 0; right: 0; display: none;
-    background: repeating-linear-gradient(135deg, rgba(230, 217, 184, .55) 0 6px, rgba(160, 150, 128, .55) 6px 12px); }
-  #pinTick { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 4px #000; }
-  #pinTick::after { content: "⚑"; position: absolute; top: 4px; left: 5px; font-size: 13px; line-height: 1.1; color: #fff; text-shadow: 0 0 3px #000; }
-  /* H1: near the right end the flag goes on the left of its line, so the rounded end doesn't cut it off */
-  #pinTick.flip::after { left: auto; right: 5px; }
-  /* S22: the power side in 4 equal sections (soft rounded lines at 25/50/75%, matching the ticks on the aim line) */
-  #sections > div { position: absolute; top: 5px; bottom: 5px; width: 2px; margin-left: -1px; border-radius: 2px; background: rgba(255, 250, 240, .35); pointer-events: none; }
+  /* HUD2: the meter frame (a panel) holds the track and its labels, so nothing is drawn straight on the course (HUD9a: its parts are in the bar block at the end) */
   /* S22: the label at the aim marker (full-power carry and the ground there): a sun pill with a little pointer;
      grey when the lie caps the power, blue over water / out of bounds (S23), salmon for a tree warning */
   #aimLabel { position: fixed; transform: translate(-50%, calc(-100% - 8px)); /* PR #63: just above the floating marker */ pointer-events: none; white-space: nowrap;
@@ -144,20 +127,9 @@
   #aimLabel.hazard { --al: #7cc6ef; color: #0d3a52; } /* S23: lands in water or out of bounds */
   #aimLabel.warn { --al: #f2a58c; color: #4a1a0a; }
   #aimLabel[hidden] { display: none; }
-  /* S22: the accuracy window's old edge lines outside the bar: replaced by the sweet zone's inside edges (HUD2) */
-  #sweetFrame { display: none; }
   /* S14: a putt is 2 clicks (no accuracy). The bar shows only the power side (hud.js maps 0..1 to the
      full width) and the ⚑; the accuracy window is hidden and the left label says "Putt". */
-  #meterWrap.putt #meterBar { background: var(--hud-track); }
-  #meterWrap.putt #sweet { display: none; }
   #powLabel { margin-left: auto; }
-  #powerMark { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(255, 255, 255, .85); display: none; }
-  #marker { position: absolute; top: 2px; bottom: 2px; width: 8px; margin-left: -4px; background: #fff; border-radius: 4px;
-    box-shadow: 0 0 0 2px rgba(38, 48, 43, .8), 0 0 8px rgba(0, 0, 0, .4); }
-  /* S8: the power click was missed, so the next click is a mini shot */
-  #meterBar.nopower { background: #7a1d1d; box-shadow: inset 0 0 0 2px #ff6b6b; }
-  #meterBar.nopower::after { content: "NO POWER"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    font-size: 13px; font-weight: 900; letter-spacing: 1px; color: #ffd6d6; pointer-events: none; }
   /* X8: a ?tune= link is active, so this isn't the real game feel */
   #tuned { align-self: center; max-width: 100%; background: #d6336c; color: #fff; font: 700 11px/1.3 system-ui, sans-serif;
     padding: 3px 8px; border-radius: 6px; text-align: center; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
@@ -167,7 +139,6 @@
     padding: 3px 8px; border-radius: 6px; text-align: center; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
   #biomeBadge[hidden] { display: none; }
   /* HUD2: the labels sit inside the meter frame (no shadow needed, H1) */
-  #meterLabels { display: flex; justify-content: space-between; padding: 3px 12px 1px; font-size: 11px; font-weight: 800; line-height: 1.2; color: var(--p-soft); }
   #controls { display: flex; gap: 8px; align-items: center; height: 52px; }
   button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
   button:active { background: rgba(255,255,255,.25); }
@@ -198,21 +169,10 @@
   /* Phase V (V4, PM on #63): during the flyover only the small "tap to skip" hint shows at the bottom */
   body.flyover #meterWrap, body.flyover #controls, body.flyover #aimTools, body.flyover #skipBtn, body.flyover #tuned, body.flyover #biomeBadge { display: none; }
   /* Phase BC (BC5): the ball icon, bottom right in ⏩ Skip's row (it shows only while aiming, Skip only
-     while the ball moves). Tap or drag on the ball to place the red impact dot, double tap = centre. */
+     while the ball moves). Tap or drag on the ball to place the clay impact dot, double tap = centre. */
   #impactBox { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
   /* the caption pill sits above the ball, so on a 320 px phone it never reaches the 🔍 view button on the left */
   #impactBox[hidden] { display: none; }
-  /* HUD1: the same ball, with a 3 px panel-colour ring and the panel shadow */
-  #impactBall { position: relative; width: 64px; height: 64px; border-radius: 50%; pointer-events: auto; touch-action: none; cursor: crosshair;
-    background: radial-gradient(circle at 38% 32%, #ffffff 0%, #f1efe7 45%, #cfcabb 100%); border: 3px solid var(--p-map);
-    box-shadow: var(--p-sh); box-sizing: border-box; -webkit-user-select: none; user-select: none; }
-  #impactBall::before, #impactBall::after { content: ""; position: absolute; background: rgba(40, 60, 50, .22); pointer-events: none; }
-  #impactBall::before { left: 50%; top: 8%; bottom: 8%; width: 1px; }
-  #impactBall::after { top: 50%; left: 8%; right: 8%; height: 1px; }
-  #impactRing { position: absolute; left: 50%; top: 50%; width: 24%; height: 24%; transform: translate(-50%, -50%); border-radius: 50%;
-    border: 1px dashed rgba(40, 60, 50, .4); pointer-events: none; }
-  #impactDot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #e2372b;
-    border: 1.5px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,.6); pointer-events: none; left: 50%; top: 50%; }
   #impactCap { font: 700 11px/1.2 var(--font-body); color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
     padding: 3px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none; -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
   #impactCap:empty { display: none; }
@@ -566,7 +526,6 @@
     #bottom { gap: 5px; bottom: 8px; }
     #controls, #club, #swingBtn { height: 46px; }
     .aimBtn { width: 44px; height: 44px; }
-    #meterBar { height: 22px; }
     #debug { top: 12px; bottom: auto; font-size: 10px; line-height: 1.3; padding: 6px 8px; white-space: pre-wrap; } /* debug.js fits it between the panels */
   }
 
@@ -625,6 +584,75 @@
   @media (max-height: 500px) {
     #minimap { width: var(--mm-w, auto); height: var(--mm-h, 220px); }
   }
+  /* ===== HUD9a + HUD10a + J9a: the power bar (bar A), the impact ball (ball C) and the bar's sparkle / pulse =====
+     UI spec docs/ui/cozy/bar/SPEC.md §2, §3, §4 (owner picks 2026-12-19). Looks only. Kept in one block (another dev
+     works on the shot stamp / hole end at the same time). Positions come from core/meterLook.js via src/game/hud.js. */
+  :root { --bar-target: #7fd89a; --bar-perfect: #fff4c2; --bar-mark: #fff; --bar-tick: rgba(255, 250, 240, .45); }
+  #meterWrap { position: relative; padding: 6px 10px 3px; border-radius: 18px; background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
+    -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+  #meterLane { position: relative; height: 27px; } /* the 12 px track + 3 px + the 5 px strip and its ▲ / the numbers */
+  #meterBar { position: absolute; left: 0; right: 0; top: 0; height: 12px; border-radius: var(--r-pill); overflow: hidden;
+    background: linear-gradient(90deg, var(--hud-acc) 0%, var(--hud-acc) 16.67%, var(--hud-track) 16.67%); }
+  #meterFill { position: absolute; top: 0; bottom: 0; left: 16.67%; width: 0; background: linear-gradient(90deg, var(--hud-fill-a), var(--hud-fill-b)); }
+  #sweet { position: absolute; top: 0; bottom: 0; background: rgba(127, 216, 154, .32); } /* the sweet zone on the track: a soft mint wash */
+  #perfectLine { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--bar-perfect); opacity: .9; }
+  /* S11: above the lie's power cap the meter is out of reach (warm stripes) */
+  #capShade { position: absolute; top: 0; bottom: 0; right: 0; display: none;
+    background: repeating-linear-gradient(135deg, rgba(230, 217, 184, .55) 0 5px, rgba(160, 150, 128, .55) 5px 10px); }
+  /* S22: the 25 / 50 / 75 % notches (4 px, on the track's bottom edge) */
+  #sections > div { position: absolute; bottom: 0; height: 4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--bar-tick); pointer-events: none; }
+  /* the 25 / 50 / 75 / 100 labels, on the strip's row */
+  #meterNums span { position: absolute; top: 15px; transform: translateX(-50%); font-size: 9px; font-weight: 800; line-height: 1; color: var(--p-soft); }
+  /* the accuracy target: a 5 px mint strip under the track (the sweet zone's width) and a 6 px sun ▲ on the perfect spot;
+     the marker never covers them on its way back */
+  #target { position: absolute; top: 15px; height: 5px; border-radius: var(--r-pill); background: var(--bar-target); box-shadow: 0 0 0 1px rgba(30, 80, 50, .25); }
+  #targetTri { position: absolute; top: 20px; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-top: 0; border-bottom: 6px solid var(--sun); }
+  #meterWrap.putt #meterBar { background: var(--hud-track); }
+  #meterWrap.putt #sweet, #meterWrap.putt #perfectLine, #meterWrap.putt #target, #meterWrap.putt #targetTri { display: none; }
+  /* the lines over the track: set power (sun), the putt's ⚑, the marker (3 px, bright, 4 px past the track each side) */
+  #powerMark { position: absolute; top: -3px; height: 18px; width: 2px; margin-left: -1px; background: var(--sun); z-index: 2; display: none; }
+  #pinTick { position: absolute; top: -3px; height: 18px; width: 2px; background: #fff; box-shadow: 0 0 2px rgba(0, 0, 0, .6); z-index: 2; }
+  #pinTick::after { content: "⚑"; position: absolute; top: 2px; left: 4px; font-size: 11px; line-height: 1.1; color: var(--p-ink); }
+  #pinTick.flip::after { left: auto; right: 4px; } /* H1: near the right end the flag goes left of its line */
+  #marker { position: absolute; top: -4px; height: 20px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--bar-mark); z-index: 3;
+    box-shadow: 0 0 0 1px rgba(20, 28, 24, .75), 0 0 6px rgba(255, 255, 255, .6); }
+  /* S8: the power click was missed, so the next click is a mini shot */
+  #meterBar.nopower { background: #7a1d1d; box-shadow: inset 0 0 0 1.5px #ff6b6b; }
+  #meterBar.nopower::after { content: "NO POWER"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    font-size: 9px; font-weight: 900; line-height: 1; letter-spacing: 1px; color: #ffd6d6; pointer-events: none; }
+  /* HUD2: the labels sit inside the meter frame */
+  #meterLabels { display: flex; justify-content: space-between; padding: 2px 2px 0; font-size: 10px; font-weight: 800; line-height: 1.2; color: var(--p-soft); }
+  /* J9a: a sweet-zone hit flashes the strip (500 ms) and sends ✦ sparkles up from the perfect spot; 100 % power = a sun ring pulse (420 ms).
+     Reduce motion: only the flash (hud.js sends no sparkles and no pulse) */
+  #target.flash { animation: barFlash 500ms ease-out both; }
+  @keyframes barFlash { 0% { filter: brightness(1); } 25% { filter: brightness(1.6) drop-shadow(0 0 6px #b8f5c9); } 100% { filter: brightness(1); } }
+  #meterWrap.pulse { animation: barPulse 420ms ease-out both; }
+  @keyframes barPulse { 0% { box-shadow: var(--p-sh); } 40% { box-shadow: var(--p-sh), 0 0 0 4px rgba(240, 178, 62, .55); } 100% { box-shadow: var(--p-sh); } }
+  #barSpark { position: absolute; top: 18px; width: 0; height: 0; z-index: 5; pointer-events: none; }
+  #barSpark i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; color: #fffbe0; font-style: normal; font-size: 12px; line-height: 10px; text-align: center;
+    text-shadow: 0 0 6px #ffe9a8; animation: barSpk 600ms ease-out both; }
+  @keyframes barSpk { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
+  /* HUD10a: ball C. The 58 px ball (an inline SVG: cream shade, dimples, shine, guides) in a 92 px box with the spin arrow */
+  #impactSpin { position: relative; width: 92px; height: 92px; margin: 0 -8px -8px 0; pointer-events: none; }
+  #impactArrow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+  #impactArrow path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  #impactArrow g path { stroke: var(--sun); stroke-width: 4; }
+  #impactArrow .hiUp, #impactArrow .hiDown { stroke: var(--sky-ink); stroke-width: 3.5; }
+  #impactArrow > * { display: none; }
+  #impactSpin[data-curve="left"] #impactArrow .curveL, #impactSpin[data-curve="right"] #impactArrow .curveR,
+  #impactSpin[data-height="high"] #impactArrow .hiUp, #impactSpin[data-height="low"] #impactArrow .hiDown { display: inline; }
+  #impactBall { position: absolute; left: 17px; top: 17px; width: 58px; height: 58px; border-radius: 50%; pointer-events: auto; touch-action: none; cursor: crosshair;
+    box-shadow: 0 0 0 3px var(--p-map), var(--p-sh); -webkit-user-select: none; user-select: none; }
+  #impactBall svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+  #impactDot { position: absolute; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--clay);
+    border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); pointer-events: none; left: 50%; top: 50%; }
+  /* HUD8 + HUD10a: 568x320: ball A's 64 px footprint, no arrow (the ball stays left of the minimap) */
+  @media (max-height: 360px) and (orientation: landscape) {
+    #impactSpin { width: 64px; height: 64px; margin: 0; }
+    #impactArrow { display: none; }
+    #impactBall { left: 3px; top: 3px; }
+  }
+  /* ===== end HUD9a + HUD10a + J9a ===== */
 </style>
 <!-- Gate A C2: if the game can't start, say why in plain words on the intro card instead of leaving a
      dead Tee off button. Classic script (not a module) so it also runs in browsers too old for the game. -->
@@ -772,6 +800,7 @@
 <link rel="modulepreload" href="src/core/obstacles.js">
 <link rel="modulepreload" href="src/core/swing.js">
 <link rel="modulepreload" href="src/core/states.js">
+<link rel="modulepreload" href="src/core/meterLook.js">
 <link rel="modulepreload" href="src/core/events.js">
 <link rel="modulepreload" href="src/game/sessionScene.js">
 <link rel="modulepreload" href="src/game/sessionCamera.js">
@@ -893,7 +922,15 @@
 
 <div id="bottom">
   <button class="hit44 hudBtn" id="skipBtn" hidden title="Skip to where the ball stops (Space or Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg>Skip</button>
-  <div id="impactBox" hidden><span id="impactCap"></span><div id="impactBall" role="slider" aria-label="Impact point: where the club hits the ball (Shift + arrow keys)" title="Where the club hits the ball. Tap or drag; double tap = centre. Keys: Shift + arrows"><div id="impactRing"></div><div id="impactDot"></div></div></div>
+  <div id="impactBox" hidden><span id="impactCap"></span><div id="impactSpin">
+    <!-- HUD10a: ball C, the spin preview: a curved sun arrow round the ball for the curve, a sky ▲ / ▼ for high / low (hud.js draws the ball) -->
+    <svg id="impactArrow" viewBox="0 0 92 92" aria-hidden="true">
+      <g class="curveL"><path d="M80 54A38 38 0 0 0 46 6"/><path d="M53 1L44 6L52 12"/></g>
+      <g class="curveR"><path d="M12 54A38 38 0 0 1 46 6"/><path d="M39 1L48 6L40 12"/></g>
+      <path class="hiUp" d="M6 22l6-8l6 8"/><path class="hiDown" d="M6 14l6 8l6-8"/>
+    </svg>
+    <div id="impactBall" role="slider" aria-label="Impact point: where the club hits the ball (Shift + arrow keys)" title="Where the club hits the ball. Tap or drag; double tap = centre. Keys: Shift + arrows"><div id="impactDot"></div></div>
+  </div></div>
   <div id="aimTools">
     <button class="hit44 hudBtn" id="viewBtn" hidden title="Look at the landing area / read the green (V). Tap: stays until you tap again. Hold: back when you let go"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Landing</button>
     <button class="hit44 hudBtn" id="slopeBtn" hidden aria-pressed="false" title="Slope grid on the ground: colour = how steep, white pulses run downhill (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>Slopes</button>
@@ -902,16 +939,24 @@
   <div id="biomeBadge" hidden></div>
   <div id="hint">Click or press Space to start your swing</div>
   <div id="meterWrap">
-    <div id="meterBar">
-      <div id="meterFill"></div>
-      <div id="sweet"></div>
-      <div id="capShade"></div>
-      <div id="sections"></div>
+    <!-- HUD9a: bar A. The 12 px track (clips its fill), then under it the numbers and the accuracy target strip + ▲,
+         and over it the lines (set power, ⚑, the marker), which stick out above and below the track -->
+    <div id="meterLane">
+      <div id="meterBar">
+        <div id="meterFill"></div>
+        <div id="sweet"></div>
+        <div id="perfectLine"></div>
+        <div id="capShade"></div>
+        <div id="sections"></div>
+      </div>
+      <div id="meterNums" aria-hidden="true"></div>
+      <div id="target"></div>
+      <div id="targetTri"></div>
+      <div id="barSpark" aria-hidden="true"></div>
       <div id="pinTick"></div>
       <div id="powerMark"></div>
       <div id="marker"></div>
     </div>
-    <div id="sweetFrame"></div>
     <div id="meterLabels"><span id="accLabel">◀ accuracy</span><span id="powLabel">power ▶</span></div>
   </div>
   <div id="controls">
