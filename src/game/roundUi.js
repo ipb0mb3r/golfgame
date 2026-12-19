@@ -4,7 +4,7 @@
 // subtotal, then the total. Every group is a small fixed-width table, so it fits a phone in portrait
 // whatever the length; a long round just scrolls (the overlay card scrolls, H1).
 import { SCORECARD_GROUP } from '../core/config.js';
-import { toParText } from '../core/round.js';
+import { toParText, toParDisplay } from '../core/round.js';
 import { placeText, DIFFICULTIES } from '../core/rivals.js';
 import { esc } from '../core/esc.js';
 import { stampKind, STAMP_COLORS, dotKind, markKind, dotRange } from '../core/scorecard.js';
@@ -139,7 +139,7 @@ function groupTable(g, cols, many) {
   return `<table class="sc"><caption>${esc(g.label)}</caption>
     <tr class="num"><th>Hole</th>${cells.map(r => td(r, r => `<td>${r.number}</td>`)).join('')}<th>${many ? 'Sub' : 'Tot'}</th></tr>
     <tr class="parRow"><th>Par</th>${cells.map(r => td(r, r => `<td>${r.par}</td>`)).join('')}<td class="sum">${g.par}</td></tr>
-    <tr class="scoreRow"><th>Score</th>${cells.map(r => td(r, score)).join('')}<td class="sum">${g.played ? `${g.strokes}<small class="${toParClass(g.toPar)}">${toParText(g.toPar)}</small>` : '–'}</td></tr>
+    <tr class="scoreRow"><th>Score</th>${cells.map(r => td(r, score)).join('')}<td class="sum">${g.played ? `${g.strokes}<small class="${toParClass(g.toPar)}">${toParDisplay(g.toPar)}</small>` : '–'}</td></tr>
   </table>`;
 }
 

@@ -237,6 +237,7 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [x] **CZL3** ✅ (dev) Reward moments: soft ribbon trail on every shot (`TRAIL_STYLE`, `TRAIL_WIDTH`, `TRAIL_FADE`), pastel flowing rainbow trail on a "Perfect!" shot (`RAINBOW`, style B), flag wiggle (+ glow lift) when the ball drops (`FLAG_WIGGLE`) (spec §3). DESIGN §8b "Reward moments". Test spot `?scenario=dev-tap-in`.
 - [x] **CZ1** ✅ (dev, #259) Fonts: Fredoka + Nunito self-hosted (5 WOFF2, ~82 KB, OFL), swap, 2 preloaded.
 - [x] **CZ2** ✅ (dev, #259, QA #261) Tokens + restyle of every menu and card (paper cards, pressable buttons, icon chips, switches / segmented controls, grouped Settings); focus ring only for keyboard use.
+- [x] **CZP1** ✅ (dev) Polish: ribbon 3 × wide (cap 18 px), rainbow 1.6 ×, bigger warm glow, flag wiggle 0.32 rad / 0.9 s, hole-end card 1 s later after a holed ball, scorecard per-group ± 12 px with a true minus, vs AI hole-end card two-column in short landscape (CZ3 B1, B2).
 - [x] **CZ3** ✅ (dev) Paper scorecard + hole-end card: perforated edge, ruled lines, pencil marks, result stamp, round dots, "See scorecard" (UI spec §4). Pure parts in `src/core/scorecard.js`.
 - [ ] **CZ4** (S, dev) Transitions + Reduce motion (system + Settings switch), scrim blur measured here (UI spec §5).
 - [ ] **CZ5** (S, dev) Vibration setting (contact tap, holing-out buzz; not on iPhone) (UI spec §6).

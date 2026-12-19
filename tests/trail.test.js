@@ -10,9 +10,9 @@ import { CLUBS } from '../src/core/clubs.js';
 const tune = over => ({ ...TUNE, ...over });
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} ≉ ${b}`);
 
-test('CZL3: the tunables and their defaults (ribbon, width 2, fade 0.6 s, rainbow on, wiggle on)', () => {
+test('CZL3: the tunables and their defaults (ribbon, width 3, fade 0.6 s, rainbow on, wiggle on)', () => {
   for (const k of ['TRAIL_STYLE', 'TRAIL_WIDTH', 'TRAIL_FADE', 'RAINBOW', 'FLAG_WIGGLE']) assert.ok(TUNABLES[k], k);
-  assert.equal(TUNABLES.TRAIL_STYLE.def, 1); assert.equal(TUNABLES.TRAIL_WIDTH.def, 2); assert.equal(TUNABLES.TRAIL_FADE.def, 0.6);
+  assert.equal(TUNABLES.TRAIL_STYLE.def, 1); assert.equal(TUNABLES.TRAIL_WIDTH.def, 3); assert.equal(TUNABLES.TRAIL_FADE.def, 0.6);
   assert.equal(TUNABLES.RAINBOW.def, 1); assert.equal(TUNABLES.FLAG_WIGGLE.def, 1);
   assert.equal(TRAIL_LOOK.soft.colour, '#fff8ea'); assert.equal(TRAIL_LOOK.soft.opacity, 0.85);
 });
@@ -41,9 +41,9 @@ test('CZL3: the ribbon tapers to 0 at the tail; opacity head × √u × fade; it
   assert.equal(trailHead('ribbon'), 0.85); assert.equal(trailHead('rainbow'), TRAIL_LOOK.rainbow.opacity);
 });
 
-test('CZL3: the width: TRAIL_WIDTH × the ball diameter (rainbow × 1.1), never under minPx px on screen', () => {
-  near(headHalfWidth('ribbon', BALL_R, TUNE), 2 * BALL_R); // half of 2 × the diameter
-  near(headHalfWidth('rainbow', BALL_R, TUNE), 2 * BALL_R * 1.1);
+test('CZL3: the width: TRAIL_WIDTH × the ball diameter (rainbow × 1.6), never under minPx px on screen', () => {
+  near(headHalfWidth('ribbon', BALL_R, TUNE), 3 * BALL_R); // half of 3 × the diameter
+  near(headHalfWidth('rainbow', BALL_R, TUNE), 3 * BALL_R * 1.6);
   near(headHalfWidth('ribbon', BALL_R, tune({ TRAIL_WIDTH: 1 })), BALL_R);
   const px = 0.5; // far away: one pixel = 0.5 m
   near(headHalfWidth('ribbon', BALL_R, TUNE, px), TRAIL_LOOK.soft.minPx * px / 2);
