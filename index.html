@@ -587,7 +587,8 @@
   /* ===== HUD9a + HUD10a + J9a: the power bar (bar A), the impact ball (ball C) and the bar's sparkle / pulse =====
      UI spec docs/ui/cozy/bar/SPEC.md §2, §3, §4 (owner picks 2026-12-19). Looks only. Kept in one block (another dev
      works on the shot stamp / hole end at the same time). Positions come from core/meterLook.js via src/game/hud.js. */
-  :root { --bar-target: #7fd89a; --bar-perfect: #fff4c2; --bar-mark: #fff; --bar-tick: rgba(255, 250, 240, .45); }
+  :root { --bar-target: #7fd89a; --bar-perfect: #fff4c2; --bar-mark: #fff; --bar-tick: rgba(255, 250, 240, .45);
+    --ib-hi: #ffffff; --ib-mid: #f4f0e4; --ib-lo: #d6cdb6; } /* ball C's cream shade (hud.js drawImpactBall) */
   #meterWrap { position: relative; padding: 6px 10px 3px; border-radius: 18px; background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
     -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
   #meterLane { position: relative; height: 27px; } /* the 12 px track + 3 px + the 5 px strip and its ▲ / the numbers */

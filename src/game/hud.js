@@ -138,7 +138,7 @@ function sideWidth() {
 
 // HUD10a: ball C's ball, an inline SVG drawn once into #impactBall (UI spec docs/ui/cozy/bar/SPEC.md §3): a cream radial
 // shade, dimples (stronger near the middle), a soft shine top-left, dashed guide lines, a small centre ring and a thin
-// warm rim. viewBox units = px of the 58 px ball. The dot (#impactDot) and the input stay as before (BC5).
+// warm rim (its shade colours: index.html --ib-hi / --ib-mid / --ib-lo). viewBox units = px of the 58 px ball. The dot (#impactDot) and the input stay as before (BC5).
 function drawImpactBall() {
   const ball = $('impactBall');
   if (!ball || ball.querySelector('svg')) return;
@@ -152,7 +152,7 @@ function drawImpactBall() {
   }
   const g = n => n.toFixed(1);
   ball.insertAdjacentHTML('afterbegin', `<svg viewBox="${-S / 2} ${-S / 2} ${S} ${S}" aria-hidden="true">
-    <defs><radialGradient id="impactShade" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f0e4"/><stop offset="1" stop-color="#d6cdb6"/></radialGradient></defs>
+    <defs><radialGradient id="impactShade" cx="38%" cy="32%" r="75%"><stop offset="0" style="stop-color:var(--ib-hi)"/><stop offset=".55" style="stop-color:var(--ib-mid)"/><stop offset="1" style="stop-color:var(--ib-lo)"/></radialGradient></defs>
     <circle r="${S / 2}" fill="url(#impactShade)"/>${dots}
     <ellipse cx="${g(-r * 0.32)}" cy="${g(-r * 0.42)}" rx="${g(r * 0.32)}" ry="${g(r * 0.18)}" fill="rgba(255,255,255,.75)" transform="rotate(-25 ${g(-r * 0.32)} ${g(-r * 0.42)})"/>
     <path d="M0 ${-r + 5}V${r - 5}M${-r + 5} 0H${r - 5}" stroke="rgba(59,58,51,.22)" stroke-width="1" stroke-dasharray="2 3"/>
