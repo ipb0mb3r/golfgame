@@ -253,3 +253,17 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [ ] **CZ5** (S, dev) Vibration setting (contact tap, holing-out buzz; not on iPhone) (UI spec §6).
 - [ ] **X65** (from #265, pre-existing) The FL1 pin-hit flag wobble (`props.js`) starts and is checked in the same frame at value 0, so it probably never shows; end it on its duration like the CZL3 wiggle.
 - Later: UI sounds (with SND1), menu backdrop picture (artist), artist `hazeTint` palette key.
+
+## Juice (owner, 2026-12-19: "small visual effects that make it fun to play")
+
+Looks only: no shot, timing or score changes; every effect respects Reduce motion (CZ4) and the quality rungs. The UI designer / artist sketch a set first, the owner picks, then one dev per small batch. Owner ideas first, PM ideas after.
+- [ ] **J1** (owner) A big rainbow "PERFECT" word on a perfect shot (same rule as the rainbow trail, TRL1), pops in and floats away.
+- [ ] **J2** (owner) A small comic "plonk!" text bubble at the cup when the ball drops.
+- [ ] **J3** (PM) A puff where the ball lands: grass bits on the fairway, a sand spray in a bunker, snow on Alpine.
+- [ ] **J4** (PM) A ring splash + ripples when the ball goes in the water.
+- [ ] **J5** (PM) A little bounce / squash on the hole-end stamp and the scorecard dots (with CZ4 pop-ins).
+- [ ] **J6** (PM) A short, soft screen shake on a MAX! drive (off with Reduce motion).
+- [ ] **J7** (PM) Confetti pop for a birdie or better (bigger for an eagle / hole in one).
+- [ ] **J8** (PM) The putting line glows when the aim is on target.
+- [ ] **J9** (PM) The power bar gives a small pulse / sparkle at 100 % and on a sweet-zone hit (with HUD9).
+- [ ] **J10** (PM) Number pops: "+1" in clay on a penalty, the strokes-to-par chip ticking over at hole end.
