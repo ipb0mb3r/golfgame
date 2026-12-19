@@ -239,7 +239,12 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [x] **CZ2** ✅ (dev, #259, QA #261) Tokens + restyle of every menu and card (paper cards, pressable buttons, icon chips, switches / segmented controls, grouped Settings); focus ring only for keyboard use.
 - [x] **CZP1** ✅ (dev) Polish: ribbon 3 × wide (cap 18 px), rainbow 1.6 ×, bigger warm glow, flag wiggle 0.32 rad / 0.9 s, hole-end card 1 s later after a holed ball, scorecard per-group ± 12 px with a true minus, vs AI hole-end card two-column in short landscape (CZ3 B1, B2).
 - [x] **CZ3** ✅ (dev) Paper scorecard + hole-end card: perforated edge, ruled lines, pencil marks, result stamp, round dots, "See scorecard" (UI spec §4). Pure parts in `src/core/scorecard.js`.
+- [x] **HUD1** ✅ (dev) Cozy HUD panel tokens (Paper / Glass blocks) + restyle: info panel, pause, wind pill, minimap frame, 🔍 / ▦ / Skip pills, impact ball ring, hint pill, aim label colours (HUD spec `docs/ui/cozy/hud/SPEC.md`).
+- [x] **HUD2** ✅ (dev) Meter frame with the labels inside, new fill / sweet zone / marker, round Aim buttons, club pill, SWING pill with the press; 320x568 and short landscape re-checked.
+- [x] **HUD3** ✅ (dev) Shot flashes as stamps (sun / forest / clay / paper by kind, `core/hudLook.js`), −3°, pop-in (fade with reduce motion); a stamp moves below a panel it would touch (X18).
+- [x] **HUD4** ✅ (dev) Compact top (owner pick): one pill + chips (to pin, lie, slope on the green), no "Aim:" row, long values end with "…".
+- [x] **HUD5** ✅ (dev) Settings → Camera & view → HUD style Paper | Glass (default Paper, `hudStyle`, bad value → Paper, applies at once; `?hud=` dev link) + tests.
 - [ ] **CZ4** (S, dev) Transitions + Reduce motion (system + Settings switch), scrim blur measured here (UI spec §5).
 - [ ] **CZ5** (S, dev) Vibration setting (contact tap, holing-out buzz; not on iPhone) (UI spec §6).
 - [ ] **X65** (from #265, pre-existing) The FL1 pin-hit flag wobble (`props.js`) starts and is checked in the same frame at value 0, so it probably never shows; end it on its duration like the CZL3 wiggle.
-- Later: HUD restyle to match the paper cards (QA #261: the old dark HUD next to the new cards is a visible jump; needs its own mock-up), UI sounds (with SND1), menu backdrop picture (artist), artist `hazeTint` palette key.
+- Later: UI sounds (with SND1), menu backdrop picture (artist), artist `hazeTint` palette key.
