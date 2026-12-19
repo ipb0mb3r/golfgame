@@ -296,12 +296,18 @@ await items(['settings']);
 await click('#setDebug');
 await click('#setGrid [data-value="on"]');
 const stored = await ev(() => localStorage.getItem('pocketlinks.settings.v1'));
-ok(stored === JSON.stringify({ debug: true, puttGrid: 'on', flightCam: 'varied', flyover: true, graphics: 'auto', sound: 'medium' }), `settings saved (${stored})`);
+ok(stored === JSON.stringify({ debug: true, puttGrid: 'on', flightCam: 'varied', flyover: true, graphics: 'auto', sound: 'medium', hudStyle: 'paper' }), `settings saved (${stored})`);
 // Phase V: the flight camera and flyover switches save too (then back to their defaults for the checks below)
 await click('#setCam [data-value="classic"]');
 await click('#setFlyover');
 const storedV = await ev(() => localStorage.getItem('pocketlinks.settings.v1'));
-ok(storedV === JSON.stringify({ debug: true, puttGrid: 'on', flightCam: 'classic', flyover: false, graphics: 'auto', sound: 'medium' }), `Phase V settings saved (${storedV})`);
+ok(storedV === JSON.stringify({ debug: true, puttGrid: 'on', flightCam: 'classic', flyover: false, graphics: 'auto', sound: 'medium', hudStyle: 'paper' }), `Phase V settings saved (${storedV})`);
+// HUD5: HUD style Glass applies at once (the body's data-hud) and saves; then back to Paper for the checks below
+ok(await ev(() => document.body.dataset.hud) === 'paper', 'HUD5: the HUD style is Paper by default');
+await click('#setHud [data-value="glass"]');
+ok(await ev(() => document.body.dataset.hud === 'glass' && JSON.parse(localStorage.getItem('pocketlinks.settings.v1')).hudStyle === 'glass'), 'HUD5: HUD style Glass applies at once and is saved');
+await click('#setHud [data-value="paper"]');
+ok(await ev(() => document.body.dataset.hud) === 'paper', 'HUD5: back to Paper');
 // L4: Graphics Auto / High / Medium / Low saves too (then back to Auto)
 await click('#setGraphics [data-value="low"]');
 ok(JSON.parse(await ev(() => localStorage.getItem('pocketlinks.settings.v1'))).graphics === 'low' && await ev(() => document.querySelector('#setGraphics [data-value="low"]').classList.contains('on')), 'L4 Graphics setting saved (Low)');
