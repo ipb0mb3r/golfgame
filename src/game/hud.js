@@ -9,6 +9,7 @@ import { LIBRARY } from '../biomes/library.js';
 import { shoreMapColour } from '../core/backdrop.js';
 import { esc } from '../core/esc.js';
 import { SURFACE_LOOKS } from '../core/surfaces.js';
+import { flashColors } from '../core/hudLook.js';
 
 const $ = id => document.getElementById(id);
 export const yd = m => Math.round(m * M2Y);
@@ -34,7 +35,6 @@ const PUTT_HINTS = {
 const WARN_TEXT = { trunk: 'a tree', leaves: 'the trees', boulder: 'a rock' };
 const WARN_AT = { pin: 'at ⚑ power', full: 'at full power', both: 'at ⚑ and full power' }; // PM on PR #33: say which
 export const warnHint = w => `⚠ ${WARN_AT[w.at] ?? ''} this shot hits ${WARN_TEXT[w.kind]} (${yd(w.dist)} yd): aim around it or change your power`.replace('⚠ a', '⚠ A');
-const AIM_TEXT = { cup: () => 'the cup', chip: () => `the cup (within ${yd(TUNE.CHIP_AIM_RANGE)} yd)`, green: () => 'green centre', layup: () => 'lay-up point', tee: () => 'straight ahead (tee)', spot: () => 'test spot target' }; // spot: a scenario's aimAt (K9)
 const FLASH_BAND = 60, FLASH_MIN_W = 120; // px: panels this close above/below the flash text count as beside it
 
 export function holeHref(id) { return `?hole=${encodeURIComponent(id)}`; }
@@ -49,7 +49,7 @@ export function setupHolePage(hole, round = null, { links = true, green = hole.s
   const yards = yd(holeLength(hole)); // K12: along the play line on a dogleg
   const num = round ? round.number : hole.number;
   document.title = round ? `Pocket Links: Hole ${num} of ${round.of}` : `Pocket Links: Hole ${num}`;
-  $('holeTitle').textContent = round ? `HOLE ${num}/${round.of} · PAR ${hole.par}` : `HOLE ${num} · PAR ${hole.par}`;
+  $('holeTitle').textContent = round ? `Hole ${num}/${round.of} · Par ${hole.par}` : `Hole ${num} · Par ${hole.par}`; // HUD4: the compact pill
   const it = hole.intro;
   // GB1: the intro texts are the hole file's own markup (code, like the hole itself: <b>, <kbd>, <i>); the values put
   // into them are escaped
@@ -116,13 +116,19 @@ export function fitMinimap() {
     if (left < b.right) floor = Math.min(floor, b.top - gap); // over the panel
     return r.top + h <= floor;
   };
-  if (fits(r.height)) return;
+  if (fits(r.height)) { sideWidth(); return; }
   // Two ways to fit: stay above the panel, or get narrow enough to sit right of it (wide landscape)
   let lo = 0, hi = r.height;
   for (let k = 0; k < 20; k++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
   const narrow = Math.min(r.height, (r.right - b.right - gap) / aspect, screenFloor - r.top);
   const h = Math.max(lo, narrow > 0 ? narrow : 0, minH);
   mm.style.height = `${Math.floor(h)}px`; mm.style.width = `${Math.floor(h * aspect)}px`;
+  sideWidth();
+}
+// HUD4: the top-left pill and chips end with "…" before they reach the wind box and the minimap (index.html --side-w)
+function sideWidth() {
+  const side = $('side');
+  if (side) document.documentElement.style.setProperty('--side-w', `${Math.ceil(side.getBoundingClientRect().width)}px`);
 }
 
 // SF1: the HUD's "Stroke: N" (the coming stroke while aiming), never above the stroke limit the card shows
@@ -150,6 +156,7 @@ export function createHud(play) {
     [...sections.children].forEach((d, k) => { d.style.left = `${meterPct((k + 1) / POWER_SECTIONS)}%`; });
     $('meterFill').style.left = `${meterPct(0)}%`;
     $('meterWrap').classList.toggle('putt', putt);
+    $('accLabel').textContent = putt ? 'Putt' : '◀ accuracy'; // HUD2: the putt bar's left label
   }
   layoutBar(false);
   // The lie on the meter (S11): the green impact zone at its real width (SWEET × sweetScale) and the
@@ -177,7 +184,12 @@ export function createHud(play) {
     const m = $('msg');
     m.textContent = text; // GB1: built as text, never HTML (a hole or rival name may reach it one day)
     if (sub) m.append(Object.assign(document.createElement('small'), { textContent: sub }));
+    // HUD3: a stamp in its kind's colours (core/hudLook.js), popping in again for each new flash
+    const [fg, bg] = flashColors(text);
+    m.style.setProperty('--st-fg', `var(${fg})`); m.style.setProperty('--st-bg', `var(${bg})`);
+    m.classList.remove('show');
     fitFlash(m);
+    void m.offsetWidth; // restart the pop
     m.classList.add('show');
     clearTimeout(msgTimer);
     msgTimer = setTimeout(() => m.classList.remove('show'), TIMING.flash);
@@ -209,12 +221,15 @@ export function createHud(play) {
   // the ball is in the air (its height then is not the ground's).
   // At the tee of a dogleg (K12 play line longer than the straight line): "· plays 408 yd" (QA feel note)
   const playsYd = yd(holeLength(play.hole)), straightYd = yd(dist2D(play.tee, cup));
-  function distText(state) {
+  // HUD4: in two parts, for the chip "355 yd (↑2) to pin · plays 408 yd"
+  function distParts(state) {
     const ball = play.ball.pos, dh = cup.y - ball.y;
     const atTee = state !== 'flight' && state !== 'roll' && dist2D(ball, play.tee) < HUD.atTeeM;
-    return `${yd(dist2D(ball, cup))} yd` + (state !== 'flight' && Math.abs(dh) >= HUD.elevMinM ? ` (${dh > 0 ? '↑' : '↓'}${Math.round(Math.abs(dh) * M2Y)})` : '') +
-      (atTee && playsYd > straightYd ? ` · plays ${playsYd} yd` : '');
+    return [`${yd(dist2D(ball, cup))} yd` + (state !== 'flight' && Math.abs(dh) >= HUD.elevMinM ? ` (${dh > 0 ? '↑' : '↓'}${Math.round(Math.abs(dh) * M2Y)})` : ''),
+      atTee && playsYd > straightYd ? ` · plays ${playsYd} yd` : ''];
   }
+  const distText = state => distParts(state).join('');
+  const showDist = state => { const [d, plays] = distParts(state); $('distTxt').textContent = d; $('playsTxt').textContent = plays; };
 
   // state = game state, power = locked power (for the white mark)
   // warnNow = the K4 warning the session already worked out this frame (X14: not worked out twice)
@@ -224,12 +239,12 @@ export function createHud(play) {
     const putt = swingClicks(club) === 2;
     layoutBar(putt);
     $('strokeTxt').textContent = strokeText(aiming);
-    $('distTxt').textContent = distText(state);
+    showDist(state);
     const lie = play.lieOf();
     $('lieTxt').textContent = lieText(lie, putt);
-    $('aimTxt').textContent = AIM_TEXT[play.targetKind]?.() ?? '-';
     drawLie(lie);
     $('slopeTxt').textContent = aiming ? slopeText() : '-';
+    $('slopeRow').hidden = !(putt && aiming); // HUD4: the slope chip only on the green (a putt), while aiming
     $('clubName').textContent = club.name;
     const reach = play.clubReach();
     $('clubDist').textContent = `max ${yd(reach)} yd`;
@@ -280,7 +295,7 @@ export function createHud(play) {
 
   // SF1: the stroke count is also refreshed while the ball moves, so a penalty that ends the hole (strokes jump to the limit) shows as on the card
   const strokeText = aiming => strokeShown(play, aiming);
-  const setDistance = state => { $('distTxt').textContent = distText(state); $('strokeTxt').textContent = strokeText(isAimGuide(state)); };
+  const setDistance = state => { showDist(state); $('strokeTxt').textContent = strokeText(isAimGuide(state)); };
   // The hole is being unloaded (Gate A A2): stop the flash timer and hide what this hole showed
   function dispose() {
     clearTimeout(msgTimer);

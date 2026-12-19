@@ -8,7 +8,7 @@
 // readBest(setId, mode) reads the personal best of that course in that mode.
 //   menus.back()         one screen back (Esc); false when already on the main menu
 //   menus.hide()
-import { MODES, PUTT_GRID, FLIGHT_CAM, GRAPHICS, SOUND, soloCourses, aiCourses, difficultyItems, practiceItems } from '../core/menu.js';
+import { MODES, PUTT_GRID, FLIGHT_CAM, GRAPHICS, SOUND, HUD_STYLE, soloCourses, aiCourses, difficultyItems, practiceItems } from '../core/menu.js';
 import { toParText } from '../core/round.js';
 import { RIVALS, DEFAULT_DIFFICULTY } from '../core/rivals.js';
 import { esc } from '../core/esc.js';
@@ -20,6 +20,7 @@ const GRID_TEXT = { hole: 'Hole default', on: 'Every green', off: 'Off' };
 const CAM_TEXT = { varied: 'Varied', classic: 'Classic' };
 const GRAPHICS_TEXT = { auto: 'Auto', high: 'High', medium: 'Medium', low: 'Low' };
 const SOUND_TEXT = { off: 'Off', low: 'Low', medium: 'Medium', high: 'High' };
+const HUD_TEXT = { paper: 'Paper', glass: 'Glass' }; // HUD5
 // CZ2: the Play menu's icon chips (inline SVG paths, 24 x 24): a flag, a trophy, a target
 const MODE_ICON = {
   solo: '<path d="M7 21V4"/><path d="M7 4l10 4-10 4"/>',
@@ -100,6 +101,7 @@ export function createMenus({ sets, holes, scenarios, readBest, settings, onLaun
     d.setAttribute('aria-checked', String(on)); d.textContent = on ? 'On' : 'Off'; d.classList.toggle('on', on);
     $('setGrid').innerHTML = PUTT_GRID.map(v => `<button data-setting="puttGrid" data-value="${v}" aria-pressed="${settings.puttGrid === v}" class="${settings.puttGrid === v ? 'on' : ''}">${GRID_TEXT[v]}</button>`).join('');
     $('setCam').innerHTML = FLIGHT_CAM.map(v => `<button data-setting="flightCam" data-value="${v}" aria-pressed="${settings.flightCam === v}" class="${settings.flightCam === v ? 'on' : ''}">${CAM_TEXT[v]}</button>`).join('');
+    $('setHud').innerHTML = HUD_STYLE.map(v => `<button data-setting="hudStyle" data-value="${v}" aria-pressed="${settings.hudStyle === v}" class="${settings.hudStyle === v ? 'on' : ''}">${HUD_TEXT[v]}</button>`).join('');
     $('setGraphics').innerHTML = GRAPHICS.map(v => `<button data-setting="graphics" data-value="${v}" aria-pressed="${settings.graphics === v}" class="${settings.graphics === v ? 'on' : ''}">${GRAPHICS_TEXT[v]}</button>`).join('');
     $('setSound').innerHTML = SOUND.map(v => `<button data-setting="sound" data-value="${v}" aria-pressed="${settings.sound === v}" class="${settings.sound === v ? 'on' : ''}">${SOUND_TEXT[v]}</button>`).join('');
     const fo = $('setFlyover');
@@ -113,6 +115,7 @@ export function createMenus({ sets, holes, scenarios, readBest, settings, onLaun
     if (name === 'flightCam') settings.flightCam = value;
     if (name === 'graphics' && GRAPHICS.includes(value)) settings.graphics = value;
     if (name === 'sound' && SOUND.includes(value)) settings.sound = value;
+    if (name === 'hudStyle' && HUD_STYLE.includes(value)) settings.hudStyle = value;
     if (name === 'flyover') settings.flyover = !settings.flyover;
     saved = onSettings(settings);
     renderSettings();
