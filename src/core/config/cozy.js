@@ -43,7 +43,7 @@ export const TRAIL_LOOK = Object.freeze({
   // the head (a far flight stays visible) and never wider than `maxPx` px anywhere (the start of a flight passes right by
   // the camera), faded out nearer the camera than `nearFrom` → `nearTo` m; up to `maxSamples` of the recorded flight
   // samples (the rest are skipped evenly)
-  soft: Object.freeze({ colour: '#fff8ea', opacity: 0.85, minPx: 3, maxPx: 18, nearFrom: 2, nearTo: 9, maxSamples: 160 }),
+  soft: Object.freeze({ colour: '#fff8ea', minPx: 3, maxPx: 18, nearFrom: 2, nearTo: 9, maxSamples: 160 }),
   // §3.2 the rainbow on a "Perfect!" shot (owner pick B, flowing colour): a pastel hue running `cycles` times through
   // the rainbow along the trail, drifting `drift` °/s, HSL saturation `sat` and lightness `light`, `width` × the soft
   // ribbon's width, `opacity` at the head; the warm glow round the flying ball: `size` × the ball's radius (at least

@@ -12,6 +12,8 @@
 // listeners (tests/events.test.js).
 
 // Every event, its payload and when it fires. The one place they are documented.
+import { sweetHalfWidth } from './swing.js';
+
 export const SESSION_EVENTS = Object.freeze({
   // The meter (DESIGN §3)
   start:    '{ putt, cap }                         click 1: the meter starts (putt = 2-click putt meter, cap = the lie\'s power cap)',
@@ -22,7 +24,7 @@ export const SESSION_EVENTS = Object.freeze({
   missed:   '{ kind }                              kind: max (MAX!, the grace time starts), nopower (NO POWER), topped (a click after NO POWER: mini shot), shank (no 3rd click), cancel (start click only: no shot)',
   // The swing and the ball
   swing:    '{ club, power, acc, outcome, impact, lie, putt, holdMs }  the swing is decided (before the contact hold); club = club id, impact = { x, y }, lie = surface id',
-  launch:   '{ kind, club, speed, label, err, outcome }  the ball leaves the club (after the contact hold); kind full | putt',
+  launch:   '{ kind, club, speed, label, err, outcome, acc, sweet, grace }  the ball leaves the club (after the contact hold); kind full | putt; acc = the 3rd click\'s meter value, sweet = the lie\'s sweet half-width (SWEET × sweetScale), grace = the power click was a late "MAX!" grace click (TRL1, for the rainbow rule)',
   land:     '{ surface, speed, first }             the ball first touches the ground (speed = m/s into it); first is always true',
   bounce:   '{ surface, speed }                    every later touch of the ground in the same shot',
   roll:     '{ phase, surface }                    phase start (a putt at launch, a full shot when its bounces end) | stop (the rolling ball comes to rest, drops or goes in a penalty)',
@@ -117,9 +119,9 @@ export function createShotEvents() {
   const rollStop = surface => (rolling ? ((rolling = false), [['roll', { phase: 'stop', surface }]]) : []);
   return {
     // play.swing returned this shot (from = where it was hit from)
-    launch(play, shot, result) {
+    launch(play, shot, result, grace = false) {
       touched = false; rolling = false;
-      const v = shot.vel, out = [['launch', { kind: shot.kind, club: play.club.id, speed: Math.hypot(v.x, v.y, v.z), label: shot.label, err: shot.err, outcome: result.outcome ?? 'normal' }]];
+      const v = shot.vel, out = [['launch', { kind: shot.kind, club: play.club.id, speed: Math.hypot(v.x, v.y, v.z), label: shot.label, err: shot.err, outcome: result.outcome ?? 'normal', acc: result.acc, sweet: sweetHalfWidth(play.lieOf().sweetScale), grace: !!grace }]];
       if (shot.kind === 'putt') { rolling = true; out.push(['roll', { phase: 'start', surface: play.lie }]); }
       return out;
     },

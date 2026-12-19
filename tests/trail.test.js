@@ -10,11 +10,11 @@ import { CLUBS } from '../src/core/clubs.js';
 const tune = over => ({ ...TUNE, ...over });
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} ≉ ${b}`);
 
-test('CZL3: the tunables and their defaults (ribbon, width 3, fade 0.6 s, rainbow on, wiggle on)', () => {
+test('CZL3: the tunables and their defaults (ribbon, opacity 0.4, width 2, fade 0.6 s, rainbow on, wiggle on)', () => {
   for (const k of ['TRAIL_STYLE', 'TRAIL_WIDTH', 'TRAIL_FADE', 'RAINBOW', 'FLAG_WIGGLE']) assert.ok(TUNABLES[k], k);
-  assert.equal(TUNABLES.TRAIL_STYLE.def, 1); assert.equal(TUNABLES.TRAIL_WIDTH.def, 3); assert.equal(TUNABLES.TRAIL_FADE.def, 0.6);
+  assert.equal(TUNABLES.TRAIL_STYLE.def, 1); assert.equal(TUNABLES.TRAIL_WIDTH.def, 2); assert.equal(TUNABLES.TRAIL_FADE.def, 0.6);
   assert.equal(TUNABLES.RAINBOW.def, 1); assert.equal(TUNABLES.FLAG_WIGGLE.def, 1);
-  assert.equal(TRAIL_LOOK.soft.colour, '#fff8ea'); assert.equal(TRAIL_LOOK.soft.opacity, 0.85);
+  assert.equal(TRAIL_LOOK.soft.colour, '#fff8ea'); assert.equal(TUNABLES.TRAIL_OPACITY.def, 0.4); assert.equal(TUNABLES.TRAIL_OPACITY.min, 0); assert.equal(TUNABLES.TRAIL_OPACITY.max, 1);
 });
 
 test('CZL3: the trail kind: the rainbow only on a "Perfect!" full shot, never "Nice shot!" or a putt; COZY:0 = the line', () => {
@@ -33,17 +33,28 @@ test('CZL3: the trail kind: the rainbow only on a "Perfect!" full shot, never "N
   assert.equal(resolveShot({ club: driver, power: 1, acc: 0, aim: 0, puttMax: 20, greenDecel: 1 }).label, 'Perfect!');
 });
 
+test('TRL1: the rainbow needs the middle of the sweet zone and an on-time power click', () => {
+  const P = { kind: 'full', label: 'Perfect!', sweet: 0.1 };
+  assert.equal(trailKind({ ...P, acc: 0, grace: false }, TUNE), 'rainbow');   // centre
+  assert.equal(trailKind({ ...P, acc: 0.05, grace: false }, TUNE), 'rainbow'); // exactly half the zone
+  assert.equal(trailKind({ ...P, acc: -0.09, grace: false }, TUNE), 'ribbon'); // edge of the zone
+  assert.equal(trailKind({ ...P, acc: 0, grace: true }, TUNE), 'ribbon');      // MAX! grace click
+  assert.equal(trailKind({ kind: 'putt', label: 'Perfect!', sweet: 0.1, acc: 0 }, TUNE), 'ribbon');
+  assert.equal(trailKind({ ...P, acc: -0.09 }, tune({ RAINBOW_SWEET: 1 })), 'rainbow');
+  assert.equal(trailKind({ ...P, acc: 0.001 }, tune({ RAINBOW_SWEET: 0 })), 'ribbon');
+  assert.equal(TUNABLES.RAINBOW_SWEET.def, 0.5);
+});
 test('CZL3: the ribbon tapers to 0 at the tail; opacity head × √u × fade; it fades out over TRAIL_FADE after landing', () => {
   assert.equal(trailTaper(0), 0); assert.equal(trailTaper(1), 1); near(trailTaper(0.5), 0.5); assert.equal(trailTaper(2), 1);
   assert.equal(trailAlpha(0, 0.85), 0); near(trailAlpha(1, 0.85), 0.85); near(trailAlpha(0.25, 0.85), 0.425); near(trailAlpha(1, 0.85, 0.5), 0.425);
   assert.equal(trailFade(-1, 0.6), 1); assert.equal(trailFade(0, 0.6), 1); near(trailFade(0.3, 0.6), 0.5); assert.equal(trailFade(0.6, 0.6), 0); assert.equal(trailFade(5, 0.6), 0);
   assert.equal(trailFade(0.1, 0), 0);
-  assert.equal(trailHead('ribbon'), 0.85); assert.equal(trailHead('rainbow'), TRAIL_LOOK.rainbow.opacity);
+  assert.equal(trailHead('ribbon'), 0.4); assert.equal(trailHead('ribbon', TRAIL_LOOK, tune({ TRAIL_OPACITY: 0.7 })), 0.7); assert.equal(trailHead('rainbow'), TRAIL_LOOK.rainbow.opacity);
 });
 
 test('CZL3: the width: TRAIL_WIDTH × the ball diameter (rainbow × 1.6), never under minPx px on screen', () => {
-  near(headHalfWidth('ribbon', BALL_R, TUNE), 3 * BALL_R); // half of 3 × the diameter
-  near(headHalfWidth('rainbow', BALL_R, TUNE), 3 * BALL_R * 1.6);
+  near(headHalfWidth('ribbon', BALL_R, TUNE), 2 * BALL_R); // half of 2 × the diameter
+  near(headHalfWidth('rainbow', BALL_R, TUNE), 2 * BALL_R * 1.6);
   near(headHalfWidth('ribbon', BALL_R, tune({ TRAIL_WIDTH: 1 })), BALL_R);
   const px = 0.5; // far away: one pixel = 0.5 m
   near(headHalfWidth('ribbon', BALL_R, TUNE, px), TRAIL_LOOK.soft.minPx * px / 2);

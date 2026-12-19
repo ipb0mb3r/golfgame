@@ -96,6 +96,8 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   // kind at the launch (the soft ribbon, or the rainbow on a "Perfect!" label), its fade from the first touch, and the
   // flag's wiggle (+ a short glow lift, main.js finish.end) when the ball drops. Listeners only read: no shot moves.
   let wiggleT = -1; // game time the ball dropped (-1 = no wiggle this hole)
+  let graceClick = false; // TRL1: the power click was a late "MAX!" grace click (the rainbow needs an on-time one)
+  events.on('power', p => { graceClick = !!p.max; });
   events.on('launch', p => props.startTrail(trailKind(p, TUNE)));
   events.on('land', () => props.landTrail());
   events.on('cup', p => {
@@ -174,7 +176,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       st.state = 'aim'; resetMeter(meter); updateHud();
       return null;
     }
-    emit(shotEvents.launch(play, shot, result)); // TL3
+    emit(shotEvents.launch(play, shot, result, graceClick)); // TL3
     if (shot.label) hud.flash(shot.label); // a putt has no label (S14)
     st.state = shot.kind === 'putt' ? 'roll' : 'flight';
     if (shot.kind === 'full') props.launchSpin(play.shotDir, play.club.loft, result.power); // X53c
