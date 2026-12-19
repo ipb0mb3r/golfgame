@@ -156,11 +156,11 @@ The models and pieces the first three biome sets need. They shape AP3 → AP7 �
 - [ ] X16 (to confirm on the owner's phone) A very quick tap on the ▶/◀ touch buttons may not nudge the aim (QA N2 on PR #66; Playwright releases within one frame).
 - [ ] Drag aiming on touch → Phase U.
 - [ ] **X17** (QA B1 on #72, Low) The `h1-pin-chip` spot's 27% shot holes **without** touching the pole (main ends at the same spot), so the "hits the pole and drops in" text is wrong and no "Off the pin!" shows. Re-pick a power (or the spot) where the pole really causes the drop-in, fix the text, and test that the shot hits the pole.
-- [ ] **X18** (QA B2 on #72, Low) At 320x568 a 2-line flash ("Off the pin!") overlaps the top-left stroke panel. The shared flash layout → Phase U.
+- [x] **X18** ✅ (fixed by the cozy HUD #272, QA #273) (QA B2 on #72, Low) At 320x568 a 2-line flash ("Off the pin!") overlaps the top-left stroke panel. The shared flash layout → Phase U.
 - [ ] **X19** (artist on #73) Colour-blind players: the red tree warning (`#FF4A3A`) is about as light as every rough, so red/green colour-blind players may miss it. Warnings need a shape cue as well as a colour → ui-designer, Phase U.
 - [ ] **X22** (dev on #80, Low) `validateHole`'s ground-plane check samples the old mesh grid, not the AP1b tiles (the new terrain-mesh test checks the real lowest point, so nothing is wrong today).
 - [ ] **X23** (dev on #80, Low) `tools/perf-check.mjs`: a terrain-triangle column, so the 200k terrain line shows.
-- [ ] **X24** (QA on #80, Low) At 320x568 the top info panel and the wind badge touch → Phase U.
+- [x] **X24** ✅ (fixed by the cozy HUD #272, QA #273) (QA on #80, Low) At 320x568 the top info panel and the wind badge touch → Phase U.
 - [x] **X28** (QA B1 on #95, Low) At 320x568 the intro card scrolls and the loading bar is below the fold (only the greyed Tee off shows) → Phase U. ✅ SF1: a compact intro card at ≤ 360 x ≤ 600 px (card 442 px at 320x568, was 605).
 - [ ] **X29** (dev on #95, Low) `tools/session-check.mjs` serves `.glb` as `text/plain` (harmless); the loading bar counts files, not bytes (one file jumps 0 → 100 %).
 - [ ] **X30** (dev on #99, Low) A ball landing over the `ocean` sea side is drawn at its `heightAt` height (above the lowered beach / sea) for the penalty moment, like the aim marks there; a splash at sea level later.
@@ -244,6 +244,9 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [x] **HUD3** ✅ (dev) Shot flashes as stamps (sun / forest / clay / paper by kind, `core/hudLook.js`), −3°, pop-in (fade with reduce motion); a stamp moves below a panel it would touch (X18).
 - [x] **HUD4** ✅ (dev) Compact top (owner pick): one pill + chips (to pin, lie, slope on the green), no "Aim:" row, long values end with "…".
 - [x] **HUD5** ✅ (dev) Settings → Camera & view → HUD style Paper | Glass (default Paper, `hudStyle`, bad value → Paper, applies at once; `?hud=` dev link) + tests.
+- [ ] **HUD6** (XS, dev) Remove the `HUD.accFrame` tunable (PM on #272).
+- [ ] **HUD7** (S, dev + UI designer) A Settings button in the pause menu (from #272).
+- [ ] **HUD8** (XS, dev, Low) 568x320: the impact ball sits over the minimap corner (same before #272, QA-HUD-2). At 320 px a long hole title loses the Par ("Hole 5 · P…", QA-HUD-1, spec allows; owner to say if it matters).
 - [ ] **CZ4** (S, dev) Transitions + Reduce motion (system + Settings switch), scrim blur measured here (UI spec §5).
 - [ ] **CZ5** (S, dev) Vibration setting (contact tap, holing-out buzz; not on iPhone) (UI spec §6).
 - [ ] **X65** (from #265, pre-existing) The FL1 pin-hit flag wobble (`props.js`) starts and is checked in the same frame at value 0, so it probably never shows; end it on its duration like the CZL3 wiggle.
