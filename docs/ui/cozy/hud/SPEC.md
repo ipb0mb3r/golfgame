@@ -11,8 +11,8 @@ Mock-up: [`index.html`](index.html). Open it on a phone: <https://raw.githack.co
 ## 1. Owner's picks
 | # | Question | Pick | Date |
 |---|---|---|---|
-| 1 | HUD style | ⏳ A Paper ⭐ / B Warm glass / C Mix | |
-| 2 | Top panel | ⏳ Full (as today) / Compact | |
+| 1 | HUD style | ⏳ the owner likes **A Paper and B Warm glass equally** (C out). Proposed: both, as a Settings switch, default A | 2026-12-19 |
+| 2 | Top panel | ✅ **Compact** | 2026-12-19 |
 
 ## 2. Styles and tokens
 Every HUD part uses one set of **panel tokens**, so a style is just a block of values (`body[data-hud="paper|glass"]` or a single choice).
@@ -76,7 +76,7 @@ Never hide the ball or the aim line: the HUD keeps today's footprint, and the bo
 1. **HUD1 (M)** Panel tokens + restyle: info panel, pause, wind, minimap frame, 🔍 / ▦ / Skip pills, impact ball ring, hint pill, aim label colours. One style (the owner's pick); keep `#info`, `#side`, `#bottom` ids and every layout rule (H1, S22, X24, GB, M3).
 2. **HUD2 (M)** Meter frame + controls: framed track with the labels inside, new fill / sweet / marker colours, round Aim buttons, club pill, SWING pill with the press. Re-check the 320 × 568 and short-landscape rules (M5, H1).
 3. **HUD3 (S)** Shot flashes as stamps (colour by kind), with reduce motion.
-4. **HUD4 (S, only if picked)** Compact top panel + chips.
+4. **HUD4 (S)** Compact top panel + chips (owner pick).
 Tests and QA: screenshots at 320 × 568, 390 × 844, 844 × 390, 568 × 320 and desktop on mdw-01, mdw-05, alp-01, mtn-07 and `?biome=island-day`. Nothing overlaps (the X18 / X24 checks), and the ball and aim line are not covered.
 
 — Agent: ui-designer
