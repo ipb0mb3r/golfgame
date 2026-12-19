@@ -78,10 +78,15 @@ export const isDoubleTap = (prevMs, nowMs) => Number.isFinite(prevMs) && nowMs -
 // The caption next to the icon: what the dot does, e.g. "High · starts ◀ curves ▶" ('' at the centre).
 // Right-handed: a left impact starts left and curves right; `handed` 'left' mirrors it.
 export function impactCaption(pt, handed = 'right') {
-  if (isCentre(pt)) return '';
-  const dead = IMPACT_UI.snap / 2, parts = [];
-  if (pt.y < -dead) parts.push('High'); else if (pt.y > dead) parts.push('Low');
-  const x = pt.x * (handed === 'left' ? -1 : 1);
-  if (x < -dead) parts.push('starts ◀ curves ▶'); else if (x > dead) parts.push('starts ▶ curves ◀');
+  const { height, curve } = impactPreview(pt, handed), parts = [];
+  if (height) parts.push(height === 'high' ? 'High' : 'Low');
+  if (curve) parts.push(curve === 'right' ? 'starts ◀ curves ▶' : 'starts ▶ curves ◀');
   return parts.join(' · ');
+}
+// HUD10a: what ball C's spin preview draws, by the caption's rule: height 'high' | 'low' | null (the sky ▲ / ▼),
+// curve 'left' | 'right' | null (the sun arrow round the ball: the way the ball curves).
+export function impactPreview(pt, handed = 'right') {
+  if (isCentre(pt)) return { height: null, curve: null };
+  const dead = IMPACT_UI.snap / 2, x = pt.x * (handed === 'left' ? -1 : 1);
+  return { height: pt.y < -dead ? 'high' : pt.y > dead ? 'low' : null, curve: x < -dead ? 'right' : x > dead ? 'left' : null };
 }

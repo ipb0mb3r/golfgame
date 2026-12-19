@@ -44,6 +44,14 @@ export const HUD = { slopeMinPct: 0.5, elevMinM: 0.5, pinTickMax: 1.02, pinFlagF
   // (× its size). Its size (m) = screenK × the camera distance, clamped to [min, max], × AIM_PIN_SIZE.
   aimPin: Object.freeze({ radius: 0.36, hover: 0.45, dotR: 0.32, screenK: 0.016, min: 0.6, max: 4.5 }) }; // pinFlagFlip: above this power the ⚑ flag sits left of its line (H1); atTeeM: "plays N yd" shows while the ball is this close to the tee; minimapFit (S22): px the minimap keeps clear of the bottom panel, and its smallest height; puttMarkerMinPx (S14, PM on PR #61): on a putt bar the marker's centre stays at least this far from the left edge, inside the rounded end
 
+// HUD9a + J9a (UI spec docs/ui/cozy/bar/SPEC.md §2 bar A, §4 J9; looks only): numMaxPct = the "100" label under the bar
+// is centred no further right than this % of the bar (kept inside the frame); sparks = how many ✦ rise from the perfect
+// spot on a sweet-zone hit, sparkReach = how far (px: rx sideways, ry up / down, lift = all of them up by this);
+// flashMs / pulseMs / sparkMs = the strip flash, the 100 % sun ring pulse and one sparkle's flight (index.html's keyframes
+// last as long; JS removes the class after them).
+export const METER_LOOK = Object.freeze({ numMaxPct: 96.5, sparks: 6, sparkReach: Object.freeze({ rx: 22, ry: 14, lift: 6 }),
+  flashMs: 500, pulseMs: 420, sparkMs: 600, sparkStaggerMs: 25 });
+
 // GB3 (Gate B compat B2, Gate A C7): touch safety for the HUD buttons (DESIGN §8 "Touch targets"). Every HUD / aim button
 // takes taps in at least target × target px (the look may stay smaller: index.html .hit44), and a press on the course
 // canvas within guard px of a button's hit area is not a swing (core/touch.js swingAllowedAt).

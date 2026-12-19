@@ -1,6 +1,7 @@
 // HUD: scorecard panel, club box, swing meter, wind arrow, flash messages and the cards.
-import { M2Y, METER_MIN, MPS_TO_MPH, TIMING, HUD, TUNE, POWER_SECTIONS, UI_COLORS } from '../core/config.js';
-import { sweetHalfWidth, swingClicks } from '../core/swing.js';
+import { M2Y, MPS_TO_MPH, TIMING, HUD, TUNE, UI_COLORS, METER_LOOK } from '../core/config.js';
+import { swingClicks } from '../core/swing.js';
+import { meterPct as barPct, barLayout, sparkPaths } from '../core/meterLook.js';
 import { isAimGuide } from '../core/states.js';
 import { minimapTicks } from '../core/play.js';
 import { dist2D, dirFromAim, rightFromAim, holeLength } from '../core/vec.js';
@@ -134,6 +135,30 @@ function sideWidth() {
   if (side) document.documentElement.style.setProperty('--side-w', `${Math.ceil(side.getBoundingClientRect().width)}px`);
 }
 
+// HUD10a: ball C's ball, an inline SVG drawn once into #impactBall (UI spec docs/ui/cozy/bar/SPEC.md §3): a cream radial
+// shade, dimples (stronger near the middle), a soft shine top-left, dashed guide lines, a small centre ring and a thin
+// warm rim (its shade colours: index.html --ib-hi / --ib-mid / --ib-lo). viewBox units = px of the 58 px ball. The dot (#impactDot) and the input stay as before (BC5).
+function drawImpactBall() {
+  const ball = $('impactBall');
+  if (!ball || ball.querySelector('svg')) return;
+  const S = 58, r = S / 2 - 2, step = 7;
+  let dots = '';
+  for (let y = -r; y <= r; y += step) for (let x = -r; x <= r; x += step) {
+    const xx = x + ((y / step) % 2 ? step / 2 : 0), d = Math.hypot(xx, y);
+    if (d > r - 4) continue;
+    const k = 1 - d / r;
+    dots += `<circle cx="${xx.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.3 + k * 0.9).toFixed(2)}" fill="rgba(120,110,85,${(0.1 + k * 0.1).toFixed(3)})"/>`;
+  }
+  const g = n => n.toFixed(1);
+  ball.insertAdjacentHTML('afterbegin', `<svg viewBox="${-S / 2} ${-S / 2} ${S} ${S}" aria-hidden="true">
+    <defs><radialGradient id="impactShade" cx="38%" cy="32%" r="75%"><stop offset="0" style="stop-color:var(--ib-hi)"/><stop offset=".55" style="stop-color:var(--ib-mid)"/><stop offset="1" style="stop-color:var(--ib-lo)"/></radialGradient></defs>
+    <circle r="${S / 2}" fill="url(#impactShade)"/>${dots}
+    <ellipse cx="${g(-r * 0.32)}" cy="${g(-r * 0.42)}" rx="${g(r * 0.32)}" ry="${g(r * 0.18)}" fill="rgba(255,255,255,.75)" transform="rotate(-25 ${g(-r * 0.32)} ${g(-r * 0.42)})"/>
+    <path d="M0 ${-r + 5}V${r - 5}M${-r + 5} 0H${r - 5}" stroke="rgba(59,58,51,.22)" stroke-width="1" stroke-dasharray="2 3"/>
+    <circle r="${g(r * 0.22)}" fill="none" stroke="rgba(59,58,51,.3)" stroke-width="1"/>
+    <circle r="${S / 2 - 0.5}" fill="none" stroke="rgba(120,105,70,.35)" stroke-width="1"/></svg>`);
+}
+
 // SF1: the HUD's "Stroke: N" (the coming stroke while aiming), never above the stroke limit the card shows
 export const strokeShown = (play, aiming) => Math.min(play.strokes + (aiming ? 1 : 0), play.hole.maxStrokes);
 
@@ -141,33 +166,38 @@ export function createHud(play) {
   const { cup, terrain, surfaces, wind, bag } = play;
   let msgTimer = 0;
   // Where a meter value sits on the bar (%). The left end is METER_MIN (the accuracy side), or 0 for a
-  // putt (S14: no accuracy side, see layoutBar)
-  let barMin = METER_MIN;
-  const meterPct = p => ((p - barMin) / (1 - barMin)) * 100;
-  // S22: the power side of the bar in POWER_SECTIONS equal parts (lines at 25/50/75% for 4)
-  const sections = $('sections');
-  sections.replaceChildren(...Array.from({ length: POWER_SECTIONS - 1 }, () => document.createElement('div')));
+  // putt (S14: no accuracy side, see layoutBar). HUD9a: the rule and the bar's parts are core/meterLook.js's
+  let barPutt = null;
+  const meterPct = p => barPct(p, !!barPutt);
+  drawImpactBall();
   // S14: the bar for a putt (2 clicks) shows only the power side; for every other club the accuracy
   // side too. Lays out the parts that depend on where the bar starts.
-  let barPutt = null;
+  // HUD9a (bar A): the 25 / 50 / 75 % notches (S22: POWER_SECTIONS equal parts) and the 25 / 50 / 75 / 100 labels under the track
   function layoutBar(putt) {
     if (putt === barPutt) return;
-    barPutt = putt; barMin = putt ? 0 : METER_MIN;
-    [...sections.children].forEach((d, k) => { d.style.left = `${meterPct((k + 1) / POWER_SECTIONS)}%`; });
+    barPutt = putt;
+    const { notches, nums } = barLayout({ putt });
+    $('sections').replaceChildren(...notches.map(at => Object.assign(document.createElement('div'), { style: `left:${at}%` })));
+    $('meterNums').replaceChildren(...nums.map(n => Object.assign(document.createElement('span'), { textContent: n.text, style: `left:${n.at}%` })));
     $('meterFill').style.left = `${meterPct(0)}%`;
     $('meterWrap').classList.toggle('putt', putt);
     $('accLabel').textContent = putt ? 'Putt' : '◀ accuracy'; // HUD2: the putt bar's left label
   }
   layoutBar(false);
-  // The lie on the meter (S11): the green impact zone at its real width (SWEET × sweetScale) and the
-  // grayed-out part above the power cap.
+  // The lie on the meter (S11): the sweet zone at its real width (SWEET × sweetScale) and the
+  // grayed-out part above the power cap. HUD9a: the zone is a mint wash on the track with the perfect line at P, and the
+  // accuracy target under the track (the strip, the sweet zone's width, and the ▲ at P), so the marker never hides it.
+  // A putt hides them (index.html #meterWrap.putt).
+  let lieShown = '';
   function drawLie({ maxPower, sweetScale }) {
-    const h = sweetHalfWidth(sweetScale), sw = $('sweet').style;
-    sw.left = `${meterPct(-h)}%`; sw.width = `${meterPct(h) - meterPct(-h)}%`;
-    // S22 (owner on PR #53): the same window's edges, as thin lines that show above and below the bar.
-    // It sits outside the bar (which clips), so it is placed inside the bar's 2 px border by hand.
-    const fr = $('sweetFrame').style, a = meterPct(-h) / 100, b = meterPct(h) / 100;
-    fr.left = `calc(2px + (100% - 4px) * ${a})`; fr.width = `calc((100% - 4px) * ${b - a})`;
+    const key = `${barPutt}|${maxPower}|${sweetScale}`;
+    if (key === lieShown) return;
+    lieShown = key;
+    const { sweet, perfect } = barLayout({ putt: barPutt, sweetScale });
+    if (sweet) {
+      for (const id of ['sweet', 'target']) { const st = $(id).style; st.left = `${sweet.l}%`; st.width = `${sweet.w}%`; }
+      for (const id of ['perfectLine', 'targetTri', 'barSpark']) $(id).style.left = `${perfect}%`;
+    }
     const cap = $('capShade').style;
     cap.left = `${meterPct(maxPower)}%`; cap.display = maxPower < 1 ? 'block' : 'none';
   }
@@ -287,6 +317,29 @@ export function createHud(play) {
     $('windArrow').style.transform = `rotate(${rel}rad)`;
   }
 
+  // J9a: the bar's rewards (UI spec docs/ui/cozy/bar/SPEC.md §4). sweetFlash = a sweet-zone hit: the strip flashes and
+  // ✦ sparkles rise from the perfect spot (Reduce motion: the flash only). fullPulse = a full-power click: the frame's sun ring
+  // pulse (none with Reduce motion). reduced = transitions.js reducedMotion(), passed by the session (this file also loads
+  // in Node tests, where transitions.js can't). Looks only; each removes its class / sparkles after its keyframes.
+  let fxTimers = [];
+  const fxLater = (fn, ms) => { fxTimers.push(setTimeout(fn, ms)); };
+  function replay(el, cls, ms) {
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    fxLater(() => el.classList.remove(cls), ms);
+  }
+  function sweetFlash(reduced = false) {
+    replay($('target'), 'flash', METER_LOOK.flashMs);
+    if (reduced) return;
+    const box = $('barSpark');
+    box.replaceChildren(...sparkPaths().map((p, i) => {
+      const s = Object.assign(document.createElement('i'), { textContent: '✦' });
+      s.style.cssText = `--dx:${p.dx}px;--dy:${p.dy}px;animation-delay:${i * METER_LOOK.sparkStaggerMs}ms`;
+      return s;
+    }));
+    fxLater(() => box.replaceChildren(), METER_LOOK.sparkMs + METER_LOOK.sparks * METER_LOOK.sparkStaggerMs);
+  }
+  function fullPulse(reduced = false) { if (!reduced) replay($('meterWrap'), 'pulse', METER_LOOK.pulseMs); }
+
   function showResult(title, text) {
     $('resultTitle').textContent = title;
     $('resultText').textContent = text;
@@ -312,11 +365,13 @@ export function createHud(play) {
   function dispose() {
     clearTimeout(msgTimer);
     $('msg').classList.remove('show');
+    fxTimers.forEach(clearTimeout); fxTimers = [];
+    $('target').classList.remove('flash'); $('meterWrap').classList.remove('pulse'); $('barSpark').replaceChildren();
     hideResult();
     setAimLabel(null);
   }
 
-  return { flash, update, updateMeter, slopeText, distText, setDistance, showResult, hideResult, setAimLabel, dispose };
+  return { flash, update, updateMeter, slopeText, distText, setDistance, showResult, hideResult, setAimLabel, sweetFlash, fullPulse, dispose };
 }
 
 // Minimap: the painted course, shrunk once, plus the flag, the ball and the aim line.
