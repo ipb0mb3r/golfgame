@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cozy HUD mock-up</title>
+<!-- Pocket Links: cozy HUD mock-up (ui-designer). A design mock-up over real game screenshots, not game code. Spec: SPEC.md. -->
+<style>
+@font-face { font-family: "Nunito"; src: url(../fonts/nunito-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(../fonts/nunito-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(../fonts/nunito-latin-800-normal.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url(../fonts/fredoka-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url(../fonts/fredoka-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  /* the game's cozy tokens (index.html on main) */
+  --paper: #fbf6ea; --paper-2: #f3ead3; --paper-line: #e6d9b8; --cream: #fffaf0;
+  --ink: #3b3a33; --ink-soft: #6f6858; --ink-faint: #a89f8a;
+  --forest: #2f6b4f; --forest-deep: #22503a; --forest-soft: #e3efe4;
+  --sun: #f0b23e; --sun-deep: #93600f; --sun-soft: #fdf0cf;
+  --clay: #b4532b; --clay-soft: #f8e1d4; --sky-soft: #dff1f8; --sky-ink: #23607a;
+  --r-sm: 10px; --r-md: 16px; --r-pill: 999px;
+  --font-head: "Fredoka", "Nunito", system-ui, sans-serif; --font-body: "Nunito", system-ui, sans-serif;
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  /* HUD tokens (SPEC.md §2) */
+  --hud-track: #26302b;            /* the meter's dark track: the fill pops on it in sun and snow */
+  --hud-acc: #3d4f63;              /* accuracy side of the track */
+  --hud-fill-a: #f6c453; --hud-fill-b: #e8743b;
+  --hud-sweet: rgba(127, 216, 154, .6); --hud-sweet-edge: #7fd89a;
+}
+/* style A: light paper pills (default) */
+.hud { --p-bg: rgba(251, 246, 234, .94); --p-ink: var(--ink); --p-soft: var(--ink-soft); --p-edge: rgba(230, 217, 184, .95);
+  --p-sh: 0 1px 2px rgba(60,45,15,.18), 0 4px 14px rgba(60,45,15,.22); --p-title: var(--forest); --p-btn: var(--cream); --p-press: var(--paper-line);
+  --p-blur: none; --p-on-bg: var(--forest); --p-on-ink: var(--cream); --hint-bg: rgba(251,246,234,.92); --hint-ink: var(--ink); }
+/* style B: warm dark glass */
+.hud.sB { --p-bg: rgba(46, 38, 27, .80); --p-ink: #fff6e4; --p-soft: #e0d3ba; --p-edge: rgba(255, 240, 210, .22);
+  --p-sh: 0 2px 10px rgba(20,14,5,.3); --p-title: #f6c75a; --p-btn: rgba(46,38,27,.78); --p-press: rgba(10,8,4,.45);
+  --p-blur: blur(6px); --p-on-bg: #f0b23e; --p-on-ink: #2a2110; --hint-bg: rgba(46,38,27,.8); --hint-ink: #fff6e4; }
+/* style C: paper on top, glass at the bottom */
+.hud.sC .bot { --p-bg: rgba(46, 38, 27, .80); --p-ink: #fff6e4; --p-soft: #e0d3ba; --p-edge: rgba(255, 240, 210, .22);
+  --p-sh: 0 2px 10px rgba(20,14,5,.3); --p-btn: rgba(46,38,27,.78); --p-press: rgba(10,8,4,.45); --p-blur: blur(6px);
+  --p-on-bg: #f0b23e; --p-on-ink: #2a2110; --hint-bg: rgba(46,38,27,.8); --hint-ink: #fff6e4; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #1d2420; color: #eee; font-family: var(--font-body); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; }
+
+/* ---------- mock-up toolbar (not part of the design) ---------- */
+#bar { position: sticky; top: 0; z-index: 50; background: #17221d; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+  font: 600 12px/1.2 system-ui, sans-serif; color: #e9efe9; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+#bar .row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+#bar .lbl { opacity: .7; min-width: 40px; }
+#bar .tg { display: flex; flex-wrap: wrap; background: #2a3832; border-radius: 16px; padding: 3px; }
+#bar .tg button { border: 0; background: none; color: #cfd9d2; padding: 6px 9px; border-radius: 999px; font: 700 12px system-ui, sans-serif; min-height: 30px; }
+#bar .tg button.on { background: #f0b23e; color: #2a2414; }
+#bar .tg button:disabled { opacity: .35; }
+#note { font-weight: 500; opacity: .8; }
+
+#wrap { position: relative; margin: 10px auto 30px; }
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; border-radius: 18px; box-shadow: 0 16px 50px rgba(0,0,0,.5); background: #000 center/cover no-repeat; }
+
+/* ================= the cozy HUD ================= */
+.hud { position: absolute; inset: 0; color: var(--p-ink); font-family: var(--font-body); pointer-events: none; }
+.hud .pnl { background: var(--p-bg); color: var(--p-ink); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
+  -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+.hud button { pointer-events: auto; }
+
+/* stroke / info panel */
+.info { position: absolute; top: 12px; left: 12px; min-width: 168px; max-width: 58%; border-radius: var(--r-md); padding: 9px 13px 10px; font-size: 13px; line-height: 1.45; }
+.info .title { font: 600 16px/1.2 var(--font-head); color: var(--p-title); letter-spacing: .3px; margin-bottom: 2px; }
+.info .r { color: var(--p-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info .r b { color: var(--p-ink); font-weight: 800; }
+/* compact top: one pill + chips */
+.info.compact { min-width: 0; padding: 6px 12px 7px; border-radius: var(--r-pill); display: flex; align-items: baseline; gap: 10px; white-space: nowrap; max-width: calc(100% - 140px); }
+.info.compact .title { font-size: 15px; margin: 0; }
+.info.compact .big { font: 800 15px var(--font-body); }
+.chips { position: absolute; left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: calc(100% - 140px); }
+.chip { border-radius: var(--r-pill); padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.chip:first-child { color: var(--p-ink); font-weight: 800; }
+.chip.soft { color: var(--p-soft); }
+
+.pause { position: absolute; left: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  background: var(--p-btn); border: 1px solid var(--p-edge); box-shadow: 0 3px 0 var(--p-press), var(--p-sh); color: var(--p-ink); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+.pause svg { width: 16px; height: 16px; }
+
+/* wind + minimap */
+.side { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.wind { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: var(--r-pill); }
+.wind .dial { width: 34px; height: 34px; border-radius: 50%; background: var(--sky-soft); display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px rgba(35,96,122,.25); }
+.hud.sB .wind .dial { background: rgba(159,211,255,.16); box-shadow: inset 0 0 0 1.5px rgba(159,211,255,.35); }
+.wind .dial svg { width: 22px; height: 22px; }
+.wind small { display: block; font: 600 10px var(--font-head); letter-spacing: .8px; color: var(--p-soft); }
+.wind b { font-size: 14px; font-weight: 800; }
+.mm { border-radius: 12px; border: 3px solid var(--p-bg); box-shadow: var(--p-sh); display: block; background: #4e9a48; }
+.hud.sB .mm { border-color: rgba(46,38,27,.75); }
+
+/* aim label on the course */
+.aimlab { position: absolute; transform: translate(-50%, 0); padding: 3px 10px 4px; border-radius: var(--r-pill); font: 800 12px/1.2 var(--font-body);
+  background: var(--sun); color: #3a2a06; box-shadow: 0 2px 6px rgba(60,40,0,.35); white-space: nowrap; }
+.aimlab::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--sun); }
+.aimlab.hazard { background: #7cc6ef; color: #0d3a52; } .aimlab.hazard::after { border-top-color: #7cc6ef; }
+.aimlab.warn { background: #f2a58c; color: #4a1a0a; } .aimlab.warn::after { border-top-color: #f2a58c; }
+.aimlab.capped { background: #d9d4c7; color: #3b3a33; } .aimlab.capped::after { border-top-color: #d9d4c7; }
+
+/* shot flash: a stamp like the hole-end card */
+.flash { position: absolute; top: 22%; left: 50%; transform: translate(-50%, -50%) rotate(-3deg); padding: 6px 22px 9px; border-radius: var(--r-pill);
+  font: 600 34px/1 var(--font-head); white-space: nowrap; box-shadow: 0 4px 14px rgba(40,30,10,.25);
+  background: var(--sun-soft); color: var(--sun-deep); border: 2px solid rgba(147,96,15,.18); animation: pop 420ms var(--ease-pop) both; }
+.flash.good { background: var(--forest-soft); color: var(--forest); border-color: rgba(47,107,79,.2); }
+.flash.bad { background: var(--clay-soft); color: var(--clay); border-color: rgba(180,83,43,.2); }
+@keyframes pop { from { opacity: 0; transform: translate(-50%, -50%) rotate(-3deg) scale(.6); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg) scale(1); } }
+
+/* bottom: tools, hint, meter, controls */
+.bot { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(640px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 7px; }
+.tools { display: flex; justify-content: space-between; align-items: flex-end; min-height: 36px; }
+.tools .l { display: flex; gap: 14px; }
+.tbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 13px; border-radius: var(--r-pill); font-size: 13px; font-weight: 800;
+  background: var(--p-btn); color: var(--p-ink); border: 1px solid var(--p-edge); box-shadow: 0 3px 0 var(--p-press), var(--p-sh); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+.tbtn svg { width: 15px; height: 15px; }
+.tbtn.on { background: var(--p-on-bg); color: var(--p-on-ink); border-color: transparent; box-shadow: 0 3px 0 rgba(0,0,0,.25), var(--p-sh); }
+.impact { width: 58px; height: 58px; border-radius: 50%; position: relative; background: radial-gradient(circle at 38% 32%, #fff 0%, #f1efe7 45%, #cfcabb 100%);
+  border: 3px solid var(--p-bg); box-shadow: var(--p-sh); }
+.impact i { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--clay); border: 2px solid #fff; }
+.hint { align-self: center; max-width: 100%; padding: 4px 12px 5px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; text-align: center;
+  background: var(--hint-bg); color: var(--hint-ink); box-shadow: var(--p-sh); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+.hint:empty { visibility: hidden; }
+
+.meter { position: relative; padding: 4px; border-radius: var(--r-pill); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
+  -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+.track { position: relative; height: 26px; border-radius: var(--r-pill); overflow: hidden; background: var(--hud-track); }
+.track .acc { position: absolute; top: 0; bottom: 0; left: 0; background: var(--hud-acc); }
+.track .fill { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, var(--hud-fill-a), var(--hud-fill-b)); }
+.track .sweet { position: absolute; top: 0; bottom: 0; background: var(--hud-sweet); box-shadow: inset 2px 0 0 var(--hud-sweet-edge), inset -2px 0 0 var(--hud-sweet-edge); }
+.track .cap { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(230,217,184,.55) 0 6px, rgba(160,150,128,.55) 6px 12px); }
+.track .sec { position: absolute; top: 5px; bottom: 5px; width: 2px; margin-left: -1px; border-radius: 2px; background: rgba(255,250,240,.35); }
+.track .pin { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; }
+.track .pin::after { content: "⚑"; position: absolute; top: 4px; left: 5px; font-size: 13px; color: #fff; }
+.track .pin.flip::after { left: auto; right: 5px; }
+.track .pmark { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(255,255,255,.85); }
+.track .mark { position: absolute; top: 2px; bottom: 2px; width: 8px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 2px rgba(38,48,43,.8), 0 0 8px rgba(0,0,0,.4); }
+.labels { display: flex; justify-content: space-between; padding: 3px 12px 1px; font-size: 11px; font-weight: 800; line-height: 1.2; color: var(--p-soft); }
+.meter { border-radius: 20px; }
+
+.ctl { display: flex; gap: 8px; align-items: center; height: 52px; }
+.round { width: 48px; height: 48px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center; padding: 0; font-size: 18px;
+  background: var(--p-btn); color: var(--p-ink); border: 1px solid var(--p-edge); box-shadow: 0 4px 0 var(--p-press), var(--p-sh); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+.round svg { width: 20px; height: 20px; }
+.club { flex: 1; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px; border-radius: var(--r-pill); min-width: 0; }
+.club .chev { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; border: 0; background: var(--paper-2); color: var(--ink); font-size: 18px; font-weight: 800; display: grid; place-items: center; padding: 0 0 2px; }
+.hud.sB .club .chev, .hud.sC .club .chev { background: rgba(255,240,210,.14); color: #fff6e4; }
+.club .nm { text-align: center; min-width: 0; }
+.club .nm b { display: block; font: 600 17px/1.1 var(--font-head); }
+.club .nm small { color: var(--p-soft); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.swing { height: 52px; flex: 0 0 auto; min-width: 92px; border-radius: var(--r-pill); border: 0; padding: 0 18px; font: 600 19px var(--font-head); letter-spacing: .6px; color: var(--cream);
+  background: var(--forest); box-shadow: 0 4px 0 var(--forest-deep), 0 4px 14px rgba(30,25,10,.3); }
+
+/* landscape: the same parts, tighter */
+.hud.land .info { font-size: 12px; line-height: 1.35; padding: 7px 11px 8px; }
+.hud.land .bot { gap: 5px; bottom: 8px; }
+.hud.land .ctl { height: 46px; } .hud.land .swing, .hud.land .club { height: 46px; }
+.hud.land .round { width: 44px; height: 44px; }
+.hud.land .track { height: 22px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <div class="row"><span class="lbl">Look</span><div class="tg" id="tLook"><button data-v="before">Before</button><button data-v="after" class="on">After</button></div>
+    <span class="lbl">Style</span><div class="tg" id="tStyle"><button data-v="A" class="on">Paper ✓ (default)</button><button data-v="B">Glass ✓</button></div></div>
+  <div class="row"><span class="lbl">Top</span><div class="tg" id="tTop"><button data-v="full">Full panel</button><button data-v="compact" class="on">Compact ✓</button></div>
+    <span class="lbl">Phone</span><div class="tg" id="tOri"><button data-v="p" class="on">Portrait</button><button data-v="l">Landscape</button></div></div>
+  <div class="row"><span class="lbl">Hole</span><div class="tg" id="tHole"><button data-v="meadow" class="on">Meadow</button><button data-v="water">Water</button><button data-v="snow">Snow</button><button data-v="mountain">Mountain</button><button data-v="island">Island</button></div></div>
+  <div class="row"><span class="lbl">Moment</span><div class="tg" id="tState"><button data-v="aim">Aim</button><button data-v="meter" class="on">Swing meter</button><button data-v="flight">Perfect! shot</button><button data-v="putt">Putt + grid</button></div></div>
+  <div class="row" id="note"></div>
+</div>
+<div id="wrap"><div id="stage"></div></div>
+
+<script src="shots/data.js"></script>
+<script>
+(function () {
+  const S = { look: 'after', style: 'A', top: 'compact', ori: 'p', hole: 'meadow', state: 'meter' };
+  const stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), note = document.getElementById('note');
+  const NOTES = {
+    A: 'Paper (default, your pick): light cream pills like the new cards. Dark text, so it reads on any course.',
+    B: 'Glass (a Settings choice, your pick): warm dark see-through panels. Closest to today, but warmer and rounder.',
+    C: 'C Mix: paper on top (info, wind, map), warm glass at the bottom (meter and buttons).'
+  };
+  const icon = {
+    pause: '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.6" height="12" rx="1.8" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1.8" fill="currentColor"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l-6 6 6 6"/><path d="M4 12h12a4 4 0 0 1 4 4"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l6 6-6 6"/><path d="M20 12H8a4 4 0 0 0-4 4"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24"><path d="M12 2.5l6.5 9h-4.2V21h-4.6v-9.5H5.5z" fill="#23607a" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg>'
+  };
+  const strip = h => h.replace(/<[^>]+>/g, '');
+  function flashKind(t) { return /Perfect/.test(t) ? '' : /Nice|Great|Good/.test(t) ? 'good' : 'bad'; }
+
+  function render() {
+    const key = `${S.hole}-${S.ori}-${S.state}`, d = window.HUD_SHOTS[key];
+    const w = S.ori === 'p' ? 390 : 844, h = S.ori === 'p' ? 844 : 390;
+    const avail = Math.min(document.documentElement.clientWidth - 16, 900);
+    const k = Math.min(1, avail / w);
+    stage.style.width = w + 'px'; stage.style.height = h + 'px'; stage.style.transform = `scale(${k})`;
+    wrap.style.width = (w * k) + 'px'; wrap.style.height = (h * k) + 'px';
+    stage.style.backgroundImage = `url(shots/${key}-${S.look === 'before' ? 'before' : 'clean'}.jpg)`;
+    note.textContent = S.look === 'before' ? 'Before: the game today (a real screenshot).' : NOTES[S.style] + (S.top === 'compact' ? ' Compact top: one pill + chips, more sky and course visible.' : '');
+    if (S.look === 'before' || !d) { stage.innerHTML = ''; return; }
+
+    const land = S.ori === 'l';
+    const vals = d.info.map(strip); // Stroke, To pin, Lie, Aim, Slope
+    const v = i => (vals[i] || '').split(': ').slice(1).join(': ');
+    let top;
+    if (S.top === 'full') {
+      top = `<div class="info pnl"><div class="title">${d.title.replace('HOLE', 'Hole').replace('PAR', 'Par')}</div>${d.info.map(r => `<div class="r">${r}</div>`).join('')}</div>`;
+    } else {
+      const slope = v(4), pin = v(1).replace(/ · plays.*/, ''), chips = [pin + ' to pin', v(2), d.putt && slope && slope !== '-' ? 'Slope: ' + slope : ''].filter(Boolean);
+      top = `<div class="info pnl compact"><span class="title">${d.title.replace('HOLE', 'Hole').replace('PAR', 'Par')}</span><span class="r">Stroke <b>${v(0)}</b></span></div>
+        <div class="chips" style="top:52px">${chips.map(c => `<span class="chip pnl soft">${c}</span>`).join('')}</div>`;
+    }
+    const infoH = S.top === 'full' ? (land ? 128 : 138) : (d.putt ? 118 : 92);
+    const mmW = d.mmRect.w, mmH = d.mmRect.h;
+    const rot = d.windRot || 'rotate(0rad)';
+    const m = d;
+    const accW = m.putt ? 0 : (m.sweet.on ? Math.max(0, m.fill.l) : 16.67);
+    const track = `<div class="track">
+        ${m.putt ? '' : `<div class="acc" style="width:${accW}%"></div>`}
+        ${m.fill.on && m.fill.w > 0 ? `<div class="fill" style="left:${m.fill.l}%;width:${m.fill.w}%"></div>` : ''}
+        ${m.sweet.on ? `<div class="sweet" style="left:${m.sweet.l}%;width:${m.sweet.w}%"></div>` : ''}
+        ${m.cap.on && m.cap.w > 0 ? `<div class="cap" style="left:${m.cap.l}%;width:${m.cap.w}%"></div>` : ''}
+        ${m.sections.map(s => `<div class="sec" style="left:${s}%"></div>`).join('')}
+        ${m.pin.on ? `<div class="pin ${m.pinFlip ? 'flip' : ''}" style="left:${m.pin.l}%"></div>` : ''}
+        ${m.power.on ? `<div class="pmark" style="left:${m.power.l}%"></div>` : ''}
+        ${m.marker.on ? `<div class="mark" style="left:${m.marker.l + m.marker.w / 2}%"></div>` : ''}
+      </div>`;
+    const tools = `<div class="tools"><div class="l">
+        ${d.view ? `<button class="tbtn ${d.view.on ? 'on' : ''}">${icon.eye}${strip(d.view.t).replace(/^\S+\s/, '')}</button>` : ''}
+        ${d.slope ? `<button class="tbtn ${d.slope.on ? 'on' : ''}">${icon.grid}${strip(d.slope.t).replace(/^\S+\s/, '')}</button>` : ''}
+      </div>${d.impact ? '<div class="impact"><i></i></div>' : ''}</div>`;
+    stage.innerHTML = `<div class="hud s${S.style} ${land ? 'land' : ''}">
+      ${top}
+      <button class="pause" style="top:${12 + infoH + 8}px" aria-label="Pause">${icon.pause}</button>
+      <div class="side"><div class="wind pnl"><span class="dial"><span style="display:grid;transform:${rot}">${icon.arrow}</span></span><span><small>WIND</small><b>${d.wind}</b></span></div>
+        <img class="mm" src="${d.mm}" width="${mmW}" height="${mmH}" alt="minimap"></div>
+      ${d.aimLabel ? `<div class="aimlab ${d.aimLabel.cls}" style="left:${d.aimLabel.x + d.aimLabel.w / 2}px;top:${d.aimLabel.y - 3}px">${d.aimLabel.t}</div>` : ''}
+      ${d.msg ? `<div class="flash ${flashKind(strip(d.msg))}">${strip(d.msg)}</div>` : ''}
+      <div class="bot">
+        ${tools}
+        <div class="hint">${d.hint}</div>
+        <div class="meter">${track}
+          <div class="labels">${m.putt ? '<span>Putt</span><span>power ▶</span>' : '<span>◀ accuracy</span><span>power ▶</span>'}</div></div>
+        <div class="ctl">
+          <button class="round" aria-label="Aim left">${icon.left}</button>
+          <div class="club pnl"><button class="chev">‹</button><div class="nm"><b>${d.club}</b><small>${d.clubDist}</small></div><button class="chev">›</button></div>
+          <button class="round" aria-label="Aim right">${icon.right}</button>
+          <button class="swing">SWING</button>
+        </div>
+      </div></div>`;
+  }
+  function tg(id, key, after) {
+    const el = document.getElementById(id);
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+      el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); S[key] = b.dataset.v; after && after(); render(); });
+  }
+  function syncStates() {
+    const st = document.getElementById('tState');
+    st.querySelectorAll('button').forEach(b => { const ok = !!window.HUD_SHOTS[`${S.hole}-${S.ori}-${b.dataset.v}`]; b.disabled = !ok; });
+    if (!window.HUD_SHOTS[`${S.hole}-${S.ori}-${S.state}`]) { S.state = 'meter'; st.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === 'meter')); }
+  }
+  tg('tLook', 'look'); tg('tStyle', 'style'); tg('tTop', 'top'); tg('tOri', 'ori', syncStates); tg('tHole', 'hole', syncStates); tg('tState', 'state');
+  addEventListener('resize', render);
+  syncStates(); render();
+})();
+</script>
+</body>
+</html>
