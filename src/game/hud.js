@@ -50,7 +50,9 @@ export function setupHolePage(hole, round = null, { links = true, green = hole.s
   const yards = yd(holeLength(hole)); // K12: along the play line on a dogleg
   const num = round ? round.number : hole.number;
   document.title = round ? `Pocket Links: Hole ${num} of ${round.of}` : `Pocket Links: Hole ${num}`;
-  $('holeTitle').textContent = round ? `Hole ${num}/${round.of} · Par ${hole.par}` : `Hole ${num} · Par ${hole.par}`; // HUD4: the compact pill
+  // HUD4: the compact pill. HUD8: on a 320 px phone "Hole" is shortened to "H" (index.html .wordLong / .wordShort) so the Par is never cut off
+  $('holeTitle').innerHTML = `<span class="wordLong">Hole </span><span class="wordShort">H</span>${round ? `${num}/${round.of}` : num} · Par ${hole.par}`;
+  $('holeTitle').setAttribute('aria-label', round ? `Hole ${num} of ${round.of}, par ${hole.par}` : `Hole ${num}, par ${hole.par}`);
   const it = hole.intro;
   // GB1: the intro texts are the hole file's own markup (code, like the hole itself: <b>, <kbd>, <i>); the values put
   // into them are escaped
@@ -142,9 +144,6 @@ export function createHud(play) {
   // putt (S14: no accuracy side, see layoutBar)
   let barMin = METER_MIN;
   const meterPct = p => ((p - barMin) / (1 - barMin)) * 100;
-  // S22 (owner on PR #53): the accuracy window's thin edge lines, from config
-  const rs = document.documentElement.style, af = HUD.accFrame;
-  rs.setProperty('--acc-w', `${af.widthPx}px`); rs.setProperty('--acc-op', `${af.opacity}`); rs.setProperty('--acc-over', `${af.overPx}px`);
   // S22: the power side of the bar in POWER_SECTIONS equal parts (lines at 25/50/75% for 4)
   const sections = $('sections');
   sections.replaceChildren(...Array.from({ length: POWER_SECTIONS - 1 }, () => document.createElement('div')));

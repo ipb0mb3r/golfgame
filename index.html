@@ -74,6 +74,8 @@
   #info { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
     max-width: calc(100vw - 36px - var(--side-w, 120px)); color: var(--p-ink); }
   #infoTop { display: flex; align-items: baseline; gap: 10px; max-width: 100%; padding: 6px 12px 7px; border-radius: var(--r-pill); white-space: nowrap; }
+  #info .title .wordShort { display: none; }
+  @media (max-width: 360px) { #info .title .wordLong { display: none; } #info .title .wordShort { display: inline; } }
   #info .title { font: 600 15px/1.2 var(--font-head); color: var(--p-title); letter-spacing: .3px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   #info .stroke { font-size: 14px; font-weight: 700; color: var(--p-soft); flex: 0 0 auto; }
   #info .stroke b { font-size: 15px; font-weight: 800; color: var(--p-ink); }
@@ -120,7 +122,7 @@
   #meterBar { position: relative; z-index: 1; height: 26px; border-radius: var(--r-pill); overflow: hidden;
     background: linear-gradient(90deg, var(--hud-acc) 0%, var(--hud-acc) 16.67%, var(--hud-track) 16.67%); }
   #meterFill { position: absolute; top: 0; bottom: 0; left: 16.67%; width: 0; background: linear-gradient(90deg, var(--hud-fill-a), var(--hud-fill-b)); }
-  /* the accuracy window; the S22 frame lines (HUD.accFrame) are now its 2 px inside edges (spec §3) */
+  /* the accuracy window; its edge lines are its 2 px inside edges (spec §3) */
   #sweet { position: absolute; top: 0; bottom: 0; left: calc(16.67% - 4.17%); width: 8.33%; background: var(--hud-sweet);
     box-shadow: inset 2px 0 0 var(--hud-sweet-edge), inset -2px 0 0 var(--hud-sweet-edge); }
   /* S11: above the lie's power cap the meter is out of reach (warm stripes) */
@@ -579,6 +581,10 @@
     #scoreBest, #scoreNotes { margin: 2px 0; }
     #menu .big, #pause .big { min-height: 44px; padding: 8px; }
   }
+  /* HUD8: 568x320: the impact ball steps left of the minimap (which is at the right edge here) instead of sitting over it */
+  @media (max-height: 360px) and (orientation: landscape) {
+    #impactBox { right: calc(var(--mm-w, 36px) + 10px); }
+  }
 
   @media (max-width: 560px) {
     #minimap { width: var(--mm-mobile-w); height: var(--mm-mobile-h); }
@@ -1009,6 +1015,7 @@
     <div id="pauseMain">
       <button class="big" id="resumeBtn">Resume</button>
       <button class="big alt" id="restartBtn">Restart hole</button>
+      <button class="big alt" id="pauseSettingsBtn">Settings</button>
       <button class="big alt" id="quitBtn">Quit to menu</button>
     </div>
     <div id="quitConfirm" hidden>

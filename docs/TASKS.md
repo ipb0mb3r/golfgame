@@ -245,9 +245,9 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [x] **HUD3** ✅ (dev) Shot flashes as stamps (sun / forest / clay / paper by kind, `core/hudLook.js`), −3°, pop-in (fade with reduce motion); a stamp moves below a panel it would touch (X18).
 - [x] **HUD4** ✅ (dev) Compact top (owner pick): one pill + chips (to pin, lie, slope on the green), no "Aim:" row, long values end with "…".
 - [x] **HUD5** ✅ (dev) Settings → Camera & view → HUD style Paper | Glass (default Paper, `hudStyle`, bad value → Paper, applies at once; `?hud=` dev link) + tests.
-- [ ] **HUD6** (XS, dev) Remove the `HUD.accFrame` tunable (PM on #272).
-- [ ] **HUD7** (S, dev + UI designer) A Settings button in the pause menu (from #272).
-- [ ] **HUD8** (XS, dev, Low) 568x320: the impact ball sits over the minimap corner (same before #272, QA-HUD-2). At 320 px a long hole title loses the Par ("Hole 5 · P…", QA-HUD-1, spec allows; owner to say if it matters).
+- [x] **HUD6** ✅ (XS, dev) Remove the `HUD.accFrame` tunable (PM on #272).
+- [x] **HUD7** ✅ (S, dev + UI designer) A Settings button in the pause menu (from #272).
+- [x] **HUD8** ✅ (XS, dev, Low) 568x320: the impact ball sits over the minimap corner (same before #272, QA-HUD-2). At 320 px a long hole title loses the Par ("Hole 5 · P…", QA-HUD-1, spec allows; owner to say if it matters).
 - [ ] **HUD9** (S, UI designer → dev) Power bar look (owner, 2026-12-19: "the HUD is good but some elements of the bar are too thick"). Owner examples (two commercial golf games, screenshots shown in chat, not stored; borrow the ideas only): a long thin bar with small tick marks (25 / 50 / 75 %); the marker a thin bright line instead of the big white pill; the accuracy target drawn as a small strip **under** the bar, with a little triangle / line on the perfect spot, so the marker coming back never hides it; power % labels under the bar are a maybe. UI designer: quick mock-up (Paper + Glass, 320 px and landscape) for the owner first. Looks only, no swing timing change.
   - ✅ Design (ui-designer, `docs/ui/cozy/bar/SPEC.md` §2): owner pick **A slim bar + target strip under it, with 25 / 50 / 75 / 100 numbers**.
   - [ ] **HUD9a** (S, dev) Build bar A per spec §2: 12 px track, 3 px marker line, notches + numbers, mint target strip + sun ▲ under the bar, set-power line; drop the 22 px landscape override. Tests: target / ▲ on the sweet zone at every lie, hidden on a putt; 320×568, 568×320, 390×844, 844×390.

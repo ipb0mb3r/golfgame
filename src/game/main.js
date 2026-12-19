@@ -317,7 +317,7 @@ function toMenu(screen = 'main') {
 }
 
 // =====================================================================
-// Pause menu (M3): Resume, Restart hole, Quit to menu (a round asks first)
+// Pause menu (M3): Resume, Restart hole, Settings (HUD7), Quit to menu (a round asks first)
 // =====================================================================
 const canPause = () => !!session && !paused && !menus.visible && session.state !== 'result';
 function setPaused(on) {
@@ -357,6 +357,11 @@ function quitGame(confirmed = false) {
 $('resumeBtn').addEventListener('click', resumeGame);
 $('restartBtn').addEventListener('click', restartHole);
 $('quitBtn').addEventListener('click', () => quitGame());
+// HUD7: Settings from the pause menu. The game stays paused under it; Back / Esc return to the pause menu.
+$('pauseSettingsBtn').addEventListener('click', () => {
+  $('pause').classList.add('hidden');
+  menus.show('settings', { returnTo: () => { if (!paused) return; $('pause').classList.remove('hidden'); $('pauseSettingsBtn').focus({ preventScroll: true }); } });
+});
 $('quitYesBtn').addEventListener('click', () => quitGame(true));
 $('quitNoBtn').addEventListener('click', () => { $('quitConfirm').hidden = true; $('pauseMain').hidden = false; $('resumeBtn').focus({ preventScroll: true }); });
 $('introMenuBtn').addEventListener('click', () => (round ? (pauseGame(), quitGame()) : toMenu()));
@@ -364,6 +369,7 @@ $('resultMenuBtn').addEventListener('click', () => toMenu());
 
 // Esc: back out of whatever is open (quit question → pause menu → game; menu → the screen before)
 function escape() {
+  if (paused && menus.visible) { menus.back(); return; } // HUD7: Settings opened from the pause menu
   if (paused) { if (!$('quitConfirm').hidden) $('quitNoBtn').click(); else resumeGame(); return; }
   if (menus.visible) { menus.back(); return; }
   if (roundUi.back()) return; // CZ3: the scorecard so far → back to its summary card
