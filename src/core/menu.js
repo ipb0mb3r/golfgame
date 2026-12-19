@@ -85,13 +85,15 @@ export function allLaunches(sets, holes, scenarios) {
 //             the phone budget), 'high' = always rung 0, 'medium' / 'low' = at least rung 2 / 3
 //   hudStyle  HUD5: 'paper' (light cream panels, the default) | 'glass' (dark see-through panels); applies at once
 //   sound     TL5: 'off' | 'low' | 'medium' | 'high' (config/audio.js SOUND_LEVELS); off = no audio work at all
+//   reduceMotion CZ4: true = every slide / rise / pop becomes a short fade (also on when the phone asks for it,
+//             core/reduceMotion.js); default false; applies at once
 export const SETTINGS_KEY = 'pocketlinks.settings.v1';
 export const PUTT_GRID = Object.freeze(['hole', 'on', 'off']);
 export const FLIGHT_CAM = Object.freeze(['varied', 'classic']);
 export { GRAPHICS };
 export const SOUND = SOUND_SETTING;
 export { HUD_STYLE };
-export const DEFAULT_SETTINGS = Object.freeze({ debug: false, puttGrid: 'hole', flightCam: 'varied', flyover: true, graphics: 'auto', sound: SOUND_DEFAULT, hudStyle: HUD_STYLE_DEFAULT });
+export const DEFAULT_SETTINGS = Object.freeze({ debug: false, puttGrid: 'hole', flightCam: 'varied', flyover: true, graphics: 'auto', sound: SOUND_DEFAULT, hudStyle: HUD_STYLE_DEFAULT, reduceMotion: false });
 
 // Stored text → settings. Anything missing, broken or out of range falls back to the default, so a
 // bad value can never stop the game from starting.
@@ -107,6 +109,7 @@ export function parseSettings(text) {
     if (GRAPHICS.includes(v.graphics)) s.graphics = v.graphics;
     if (SOUND.includes(v.sound)) s.sound = v.sound;
     if (HUD_STYLE.includes(v.hudStyle)) s.hudStyle = v.hudStyle;
+    if (typeof v.reduceMotion === 'boolean') s.reduceMotion = v.reduceMotion;
   }
   return s;
 }

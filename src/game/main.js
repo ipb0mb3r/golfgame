@@ -31,6 +31,7 @@ import { createRoundUi, readBest, writeBest } from './roundUi.js';
 import { createMenus } from './menus.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { hudStyleShown } from '../core/hudLook.js';
+import { setReduceMotion, setScrimBlur, bindCardTransitions } from './transitions.js';
 import { createAssetCache } from './assets.js';
 import { createAudio } from './audio.js';
 import { setupHolePage, showLoading, showAssetNotice } from './hud.js';
@@ -58,6 +59,9 @@ audio.bindPage(document);
 let hudParam = params.get('hud');
 const showHudStyle = () => { document.body.dataset.hud = hudStyleShown(hudParam, settings.hudStyle); };
 showHudStyle();
+// CZ4: Settings → Reduce motion (or the phone's own setting) and the cards' closing ghosts
+setReduceMotion(settings.reduceMotion);
+bindCardTransitions();
 // AP5: ?biome=<id> dresses every hole of this visit in that biome set instead of its own (a dev and
 // artist preview, never in a menu). Matched case-insensitively; an unknown id is ignored with a notice.
 const requestedBiome = params.get('biome');
@@ -209,6 +213,7 @@ function buildHole(h, biome, files, opts) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, dprCapAt(session.quality.rung, TUNE)));
   // CZL1: the finishing pass at the hole's rung (rungs 0-1 full, 2 no glow, 3 the grade only), MSAA as the rung says
   finish.configure(finishAt(session.quality.rung, TUNE), msaaAt(session.quality.rung, TUNE));
+  setScrimBlur(session.quality.rung); // CZ4: the card scrim's blur only on the full rungs
   fpsNet = { frames: [], t: 0, done: false };
   if (!opts.start) flown.add(h.id);
   // AP3: a file that could not load is named on the card (its fallback piece is drawn)
@@ -410,7 +415,7 @@ function playAgain() {
 const menus = createMenus({
   sets: SETS, holes: HOLES, scenarios: SCENARIOS, readBest: (setId, mode) => readBest(bestId(setId, mode)), settings,
   onLaunch: l => startGame(l, { fromMenu: true }),
-  onSettings: s => { audio.setLevel(s.sound); hudParam = null; showHudStyle(); return saveSettings(s); }, // TL5: Sound applies at once; HUD5: so does the HUD style
+  onSettings: s => { audio.setLevel(s.sound); hudParam = null; showHudStyle(); setReduceMotion(s.reduceMotion); return saveSettings(s); }, // TL5: Sound applies at once; HUD5: so does the HUD style; CZ4: and Reduce motion
 });
 
 if (skipsMenu(params)) {

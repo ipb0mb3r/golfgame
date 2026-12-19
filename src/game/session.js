@@ -39,6 +39,7 @@ import { createHudWiring, $intro, $holeCard, $impact } from './sessionHud.js';
 import { createTimers } from './sessionTimers.js';
 import { sessionDebugText, createTestHooks } from './sessionDebug.js';
 import { trailKind, wiggleOn, wiggleGlow } from '../core/trail.js';
+import { reducedMotion } from './transitions.js';
 
 // What the game waits before carrying out core's decision (play.next), in ms
 const DELAY = { aim: TIMING.afterStop, returnToLast: TIMING.afterPenalty, holed: TIMING.afterHoled, pickedUp: TIMING.afterPickUp };
@@ -101,7 +102,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   events.on('launch', p => props.startTrail(trailKind(p, TUNE)));
   events.on('land', () => props.landTrail());
   events.on('cup', p => {
-    if (p.result !== 'in' || !wiggleOn(TUNE)) return;
+    if (p.result !== 'in' || !wiggleOn(TUNE) || reducedMotion()) return; // CZ4: no wiggle with Reduce motion
     wiggleT = t; props.wiggleFlag(t, cup.x - camera.position.x, cup.z - camera.position.z);
   });
   const cam = createShotCamera(st, { play, hole, seed, flyover: flyover && !start, classicCam, flightHistory, frame: wiring.frame, measureFrame: wiring.measureFrame });

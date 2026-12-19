@@ -12,6 +12,7 @@ import { MODES, PUTT_GRID, FLIGHT_CAM, GRAPHICS, SOUND, HUD_STYLE, soloCourses, 
 import { toParText } from '../core/round.js';
 import { RIVALS, DEFAULT_DIFFICULTY } from '../core/rivals.js';
 import { esc } from '../core/esc.js';
+import { systemReducesMotion } from './transitions.js';
 
 const $ = id => document.getElementById(id);
 // Each screen's parent, for Back and Esc
@@ -104,8 +105,11 @@ export function createMenus({ sets, holes, scenarios, readBest, settings, onLaun
     $('setHud').innerHTML = HUD_STYLE.map(v => `<button data-setting="hudStyle" data-value="${v}" aria-pressed="${settings.hudStyle === v}" class="${settings.hudStyle === v ? 'on' : ''}">${HUD_TEXT[v]}</button>`).join('');
     $('setGraphics').innerHTML = GRAPHICS.map(v => `<button data-setting="graphics" data-value="${v}" aria-pressed="${settings.graphics === v}" class="${settings.graphics === v ? 'on' : ''}">${GRAPHICS_TEXT[v]}</button>`).join('');
     $('setSound').innerHTML = SOUND.map(v => `<button data-setting="sound" data-value="${v}" aria-pressed="${settings.sound === v}" class="${settings.sound === v ? 'on' : ''}">${SOUND_TEXT[v]}</button>`).join('');
-    const fo = $('setFlyover');
-    fo.setAttribute('aria-checked', String(settings.flyover)); fo.textContent = settings.flyover ? 'On' : 'Off'; fo.classList.toggle('on', settings.flyover);
+    for (const [id, v] of [['setFlyover', settings.flyover], ['setMotion', settings.reduceMotion]]) {
+      const b = $(id);
+      b.setAttribute('aria-checked', String(v)); b.textContent = v ? 'On' : 'Off'; b.classList.toggle('on', v);
+    }
+    $('setMotionSys').hidden = !systemReducesMotion() || settings.reduceMotion; // CZ4: the phone already asks for less motion
     $('setSaved').textContent = saved === false ? 'This browser can\'t save settings, so they only last until you close the page.' : 'Settings are saved on this device. They apply from the next hole you start.';
   }
 
@@ -117,12 +121,16 @@ export function createMenus({ sets, holes, scenarios, readBest, settings, onLaun
     if (name === 'sound' && SOUND.includes(value)) settings.sound = value;
     if (name === 'hudStyle' && HUD_STYLE.includes(value)) settings.hudStyle = value;
     if (name === 'flyover') settings.flyover = !settings.flyover;
+    if (name === 'reduceMotion') settings.reduceMotion = !settings.reduceMotion; // CZ4
     saved = onSettings(settings);
     renderSettings();
   }
 
   function show(name) {
     if (name === 'aiDiff' && !aiCourse) name = 'ai'; // no course picked yet
+    // CZ4: the screen's content slides in from the right going forward, from the left going Back (index.html
+    // #menu[data-dir]); none when the menu opens or the screen stays the same
+    root.dataset.dir = root.classList.contains('hidden') || name === screen ? '' : PARENT[screen] === name ? 'back' : 'fwd';
     screen = name;
     if (name === 'solo' || name === 'ai') renderCourses(name === 'ai');
     if (name === 'aiDiff') renderDifficulty();
