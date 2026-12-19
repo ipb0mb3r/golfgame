@@ -177,7 +177,7 @@ ok(!(await app()).paused, 'Space on Resume resumes');
 ok(await ev(() => window.__golf.state === 'aim'), 'resuming does not swing');
 // HUD7: pause → Settings → Back / Esc → the pause menu again → Resume
 await ev(() => window.__golf.app.pause());
-ok(await ev(() => document.getElementById('pauseSettingsBtn').getBoundingClientRect().height >= 44), 'pause menu: the Settings button is at least 44 px tall');
+ok(await ev(() => document.getElementById('pauseSettingsBtn').offsetHeight >= 44), 'pause menu: the Settings button is at least 44 px tall');
 await click('#pauseSettingsBtn');
 a = await app();
 ok(a.paused && a.menu === 'settings' && !(await visible('pause')), 'pause → Settings opens the Settings screen over the paused game');
