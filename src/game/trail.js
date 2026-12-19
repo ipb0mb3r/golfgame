@@ -3,7 +3,7 @@
 //   line    the 1-px THREE.Line of before (COZY:0 or TRAIL_STYLE:0): white, 70 %, stays until the next shot
 //   ribbon  a soft cream ribbon: a triangle strip facing the camera along the recorded flight samples, TRAIL_WIDTH × the
 //           ball's diameter at the ball tapering to 0 at the tail (never wider than 10 px on screen, faded right by the
-//           camera), 0.85 → 0 opaque (√ along it), fading out over TRAIL_FADE s after the ball lands. One draw call.
+//           camera), TRAIL_OPACITY → 0 opaque (√ along it), fading out over TRAIL_FADE s after the ball lands. One draw call.
 //   rainbow the same ribbon in a flowing pastel rainbow (owner pick B) on a "Perfect!" shot, 1.1 × wider, with a little
 //           warm glow round the ball while it flies (a second, tiny draw, only then)
 // The ribbon is rebuilt each frame from at most TRAIL_LOOK.soft.maxSamples samples (a few hundred vertices) only while

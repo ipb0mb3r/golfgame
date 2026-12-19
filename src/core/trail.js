@@ -3,7 +3,7 @@
 // Which trail a shot gets (from its 'launch' event), the ribbon's taper and opacity along the trail, the rainbow's
 // colour, the fade after landing, and the flag's wiggle when the ball drops. src/game/props.js draws them.
 // Looks only: nothing here changes a collider, heightAt, surfaceAt, the aim or the warnings, so no shot moves.
-import { TRAIL_LOOK } from './config.js';
+import { TRAIL_LOOK, TUNE } from './config.js';
 import { cozyOn } from './cozy.js';
 import { clamp01 } from './vec.js';
 
@@ -11,13 +11,16 @@ export const PERFECT_LABEL = 'Perfect!'; // core/swing.js shotLabel's top grade
 
 // The trail a shot draws, from its 'launch' event payload ({ kind, label }, core/events.js):
 //   'line'    the 1-px line of before (COZY:0 or TRAIL_STYLE:0)
-//   'rainbow' a "Perfect!" full shot (never "Nice shot!", never a putt) with RAINBOW on
+//   'rainbow' a "Perfect!" full shot (never "Nice shot!", never a putt) with RAINBOW on, TRL1: its power click not a grace (MAX!)
+//             click and |acc| <= RAINBOW_SWEET × the sweet half-width (the middle of the zone)
 //   'ribbon'  every other shot (the soft cream ribbon)
 // A putt rolls (it records no flight samples), so its kind only matters for the rainbow rule.
 export function trailKind(launch, tune) {
   if (!cozyOn(tune) || !(tune.TRAIL_STYLE >= 0.5)) return 'line';
   const perfect = launch?.kind !== 'putt' && launch?.label === PERFECT_LABEL;
-  return perfect && tune.RAINBOW >= 0.5 ? 'rainbow' : 'ribbon';
+  // TRL1: and a middle-of-the-zone, on-time shot: not a late "MAX!" grace click, and |acc| within RAINBOW_SWEET of the sweet half-width
+  const centred = launch?.grace !== true && Math.abs(launch?.acc ?? 0) <= tune.RAINBOW_SWEET * (launch?.sweet ?? Infinity);
+  return perfect && centred && tune.RAINBOW >= 0.5 ? 'rainbow' : 'ribbon';
 }
 
 // The ribbon's half-width share at u (0 = the tail, the start of the flight; 1 = the head, at the ball): tapers to 0
@@ -67,7 +70,7 @@ export function trailColour(kind, u, t, look = TRAIL_LOOK) {
 }
 
 // The head opacity of a trail kind
-export const trailHead = (kind, look = TRAIL_LOOK) => (kind === 'rainbow' ? look.rainbow.opacity : look.soft.opacity);
+export const trailHead = (kind, look = TRAIL_LOOK, tune = TUNE) => (kind === 'rainbow' ? look.rainbow.opacity : tune.TRAIL_OPACITY);
 
 // The j-th sample a ribbon draws of n recorded ones when it draws at most max: spread evenly, always the first and
 // the last (n <= max: every one)
