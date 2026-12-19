@@ -175,6 +175,26 @@ await page.keyboard.press('Space');                  // Space presses the focuse
 await frames(2);
 ok(!(await app()).paused, 'Space on Resume resumes');
 ok(await ev(() => window.__golf.state === 'aim'), 'resuming does not swing');
+// HUD7: pause → Settings → Back / Esc → the pause menu again → Resume
+await ev(() => window.__golf.app.pause());
+ok(await ev(() => document.getElementById('pauseSettingsBtn').getBoundingClientRect().height >= 44), 'pause menu: the Settings button is at least 44 px tall');
+await click('#pauseSettingsBtn');
+a = await app();
+ok(a.paused && a.menu === 'settings' && !(await visible('pause')), 'pause → Settings opens the Settings screen over the paused game');
+const motion0 = await ev(() => window.__golf.app.settings.reduceMotion);
+await click('#setMotion');
+ok(await ev(() => window.__golf.app.settings.reduceMotion) !== motion0, 'a setting changed from the pause menu applies at once');
+await click('#setMotion');           // …and back to what it was
+await click('[data-screen="settings"] [data-back]');
+a = await app();
+ok(a.paused && !a.menu && (await visible('pause')), 'Settings → Back returns to the pause menu');
+await click('#pauseSettingsBtn');
+await page.keyboard.press('Escape');
+a = await app();
+ok(a.paused && !a.menu && (await visible('pause')), 'Settings → Esc returns to the pause menu');
+await click('#resumeBtn');
+a = await app();
+ok(!a.paused && !(await visible('pause')) && await ev(() => window.__golf.state === 'aim'), 'Resume works after the Settings detour');
 await ev(() => window.__golf.testHit(0.6, 0));
 await ev(() => window.__golf.app.pause());
 const posPaused = await ev(() => ({ ...window.__golf.ball }));

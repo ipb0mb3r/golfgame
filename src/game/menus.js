@@ -33,6 +33,7 @@ export function createMenus({ sets, holes, scenarios, readBest, settings, onLaun
   const root = $('menu');
   let screen = 'main';
   let saved = null; // did the last settings change get saved on this device?
+  let returnTo = null; // HUD7: set when Settings was opened from the pause menu; Back / Esc then calls it instead of going to the main menu
   let aiCourse = null; // vs AI: the course picked, before its difficulty
 
   // CZ2 (PM on #259): the focus ring is for keyboard players only. A key press (Tab, arrows, Enter…) turns it on,
@@ -126,7 +127,8 @@ export function createMenus({ sets, holes, scenarios, readBest, settings, onLaun
     renderSettings();
   }
 
-  function show(name) {
+  function show(name, opts = {}) {
+    returnTo = name === 'settings' ? (opts.returnTo ?? null) : null;
     if (name === 'aiDiff' && !aiCourse) name = 'ai'; // no course picked yet
     // CZ4: the screen's content slides in from the right going forward, from the left going Back (index.html
     // #menu[data-dir]); none when the menu opens or the screen stays the same
@@ -144,8 +146,12 @@ export function createMenus({ sets, holes, scenarios, readBest, settings, onLaun
     const first = name === 'aiDiff' ? `[data-id="${DEFAULT_DIFFICULTY}"]` : 'button:not([disabled])';
     root.querySelector(`[data-screen="${name}"] ${first}`)?.focus({ preventScroll: true });
   }
-  function hide() { root.classList.add('hidden'); document.body.classList.remove('inMenu'); }
-  function back() { if (!PARENT[screen]) return false; show(PARENT[screen]); return true; }
+  function hide() { returnTo = null; root.classList.add('hidden'); document.body.classList.remove('inMenu'); }
+  function back() {
+    if (screen === 'settings' && returnTo) { const f = returnTo; hide(); f(); return true; }
+    if (!PARENT[screen]) return false;
+    show(PARENT[screen]); return true;
+  }
 
   return {
     show, hide, back,
