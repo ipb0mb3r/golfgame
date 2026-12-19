@@ -249,7 +249,11 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [ ] **HUD7** (S, dev + UI designer) A Settings button in the pause menu (from #272).
 - [ ] **HUD8** (XS, dev, Low) 568x320: the impact ball sits over the minimap corner (same before #272, QA-HUD-2). At 320 px a long hole title loses the Par ("Hole 5 · P…", QA-HUD-1, spec allows; owner to say if it matters).
 - [ ] **HUD9** (S, UI designer → dev) Power bar look (owner, 2026-12-19: "the HUD is good but some elements of the bar are too thick"). Owner examples (two commercial golf games, screenshots shown in chat, not stored; borrow the ideas only): a long thin bar with small tick marks (25 / 50 / 75 %); the marker a thin bright line instead of the big white pill; the accuracy target drawn as a small strip **under** the bar, with a little triangle / line on the perfect spot, so the marker coming back never hides it; power % labels under the bar are a maybe. UI designer: quick mock-up (Paper + Glass, 320 px and landscape) for the owner first. Looks only, no swing timing change.
+  - ✅ Design (ui-designer, `docs/ui/cozy/bar/SPEC.md` §2): owner pick **A slim bar + target strip under it, with 25 / 50 / 75 / 100 numbers**.
+  - [ ] **HUD9a** (S, dev) Build bar A per spec §2: 12 px track, 3 px marker line, notches + numbers, mint target strip + sun ▲ under the bar, set-power line; drop the 22 px landscape override. Tests: target / ▲ on the sweet zone at every lie, hidden on a putt; 320×568, 568×320, 390×844, 844×390.
 - [ ] **HUD10** (S, UI designer → dev) The impact ball (where you set curve / spin) more stylized (owner, 2026-12-19): today a plain ball with a panel ring; make it a cozy illustrated ball that matches the paper HUD (Paper + Glass). Mock-up for the owner first; can share the mock-up session with HUD9. Looks only, the curve / spin input stays the same.
+  - ✅ Design (`docs/ui/cozy/bar/SPEC.md` §3): owner pick **C spin preview** (dimpled ball + curve arrow + high / low chevron).
+  - [ ] **HUD10a** (S, dev) Build ball C as inline SVG, Paper + Glass, same input code; at 568×320 drop the arrow (with HUD8).
 - [x] **CZ4** ✅ (dev) Transitions (card in / close, scrim fade + 3 px blur on rungs 0–1, menu slides, stamp and dot pops) + Reduce motion (Settings → Feel, or the phone's setting; one shared switch `core/reduceMotion.js`) (UI spec §5).
 - [ ] **CZ5** (S, dev) Vibration setting (contact tap, holing-out buzz; not on iPhone) (UI spec §6).
 - [ ] **X65** (from #265, pre-existing) The FL1 pin-hit flag wobble (`props.js`) starts and is checked in the same frame at value 0, so it probably never shows; end it on its duration like the CZL3 wiggle.
@@ -259,12 +263,16 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 
 Looks only: no shot, timing or score changes; every effect respects Reduce motion (CZ4) and the quality rungs. The UI designer / artist sketch a set first, the owner picks, then one dev per small batch. Owner ideas first, PM ideas after.
 - [ ] **J1** (owner) A big rainbow "PERFECT" word on a perfect shot (same rule as the rainbow trail, TRL1), pops in and floats away.
+  - [ ] **J1a** (S, dev) Owner pick **a**: rainbow letters pop in one by one, then float up and fade (spec §4); replaces the "Perfect!" stamp; Reduce motion = fade only.
 - [ ] **J2** (owner) A small comic "plonk!" text bubble at the cup when the ball drops.
+  - [ ] **J2a** (XS, dev) Owner: **subtle, no bubble**: just the word "plonk!" (Fredoka 19, cream, soft shadow) rising from the cup and fading (spec §4); Reduce motion = fade only.
 - [ ] **J3** (PM) A puff where the ball lands: grass bits on the fairway, a sand spray in a bunker, snow on Alpine.
 - [ ] **J4** (PM) A ring splash + ripples when the ball goes in the water.
 - [ ] **J5** (PM) A little bounce / squash on the hole-end stamp and the scorecard dots (with CZ4 pop-ins).
 - [ ] **J6** (PM) A short, soft screen shake on a MAX! drive (off with Reduce motion).
 - [ ] **J7** (PM) Confetti pop for a birdie or better (bigger for an eagle / hole in one).
+  - [ ] **J7a** (XS, dev) Owner picked it: 36 paper confetti bits behind the birdie-or-better stamp (60 on an eagle / hole in one), spec §4; none with Reduce motion or on the lowest quality rung.
 - [ ] **J8** (PM) The putting line glows when the aim is on target.
 - [ ] **J9** (PM) The power bar gives a small pulse / sparkle at 100 % and on a sweet-zone hit (with HUD9).
+  - Sketched (spec §4, mock-up "▶ Play a swing"); not picked yet.
 - [ ] **J10** (PM) Number pops: "+1" in clay on a penalty, the strokes-to-par chip ticking over at hole end.

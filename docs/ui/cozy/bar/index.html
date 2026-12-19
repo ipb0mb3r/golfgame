@@ -106,11 +106,10 @@ button { font: inherit; cursor: pointer; }
 @keyframes fadeHold { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
 
 .plonk { position: absolute; transform: translate(-12%, -100%); }
-.plonk .bub { position: relative; padding: 6px 14px 8px; border-radius: 18px; background: #fffdf6; color: var(--ink); font: 600 24px/1 var(--font-head);
-  border: 2.5px solid #3b3a33; box-shadow: 3px 3px 0 rgba(59,58,51,.9); transform: rotate(-8deg); transform-origin: 20% 100%; animation: bubPop 1700ms var(--ease-pop) both; }
-.plonk .bub::after { content: ""; position: absolute; left: 12px; bottom: -13px; width: 16px; height: 14px; background: #fffdf6; border-left: 2.5px solid #3b3a33; border-bottom: 2.5px solid #3b3a33;
-  transform: skewX(30deg) rotate(-12deg); border-bottom-left-radius: 4px; }
-@keyframes bubPop { 0% { opacity: 0; transform: rotate(-8deg) scale(0); } 18% { opacity: 1; transform: rotate(-4deg) scale(1.12); } 26% { transform: rotate(-10deg) scale(.96); } 34% { transform: rotate(-8deg) scale(1); } 78% { opacity: 1; transform: rotate(-8deg) translateY(0); } 100% { opacity: 0; transform: rotate(-8deg) translateY(-10px); } }
+.plonk .bub { position: relative; color: #fffdf6; font: 600 19px/1 var(--font-head); letter-spacing: .5px; transform: rotate(-6deg); transform-origin: 20% 100%;
+  text-shadow: 0 1px 2px rgba(40,30,10,.55), 0 0 8px rgba(40,30,10,.25); animation: bubPop 1500ms ease-out both; }
+
+@keyframes bubPop { 0% { opacity: 0; transform: rotate(-6deg) translateY(6px) scale(.85); } 15% { opacity: 1; transform: rotate(-6deg) translateY(0) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(-6deg) translateY(-14px); } }
 .lines { position: absolute; width: 60px; height: 26px; transform: translate(-50%, -60%); }
 .lines i { position: absolute; width: 3px; height: 10px; border-radius: 2px; background: #fffdf6; box-shadow: 0 0 0 1.5px rgba(59,58,51,.8); animation: lineOut 500ms ease-out both; }
 @keyframes lineOut { 0% { opacity: 0; transform: translate(0,0) rotate(var(--a)) scaleY(.4); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scaleY(1); } }
@@ -127,13 +126,13 @@ button { font: inherit; cursor: pointer; }
 <div id="bar">
   <div class="row"><span class="lbl">Part</span><div class="tg" id="tTab"><button data-v="bar" class="on">Power bar</button><button data-v="ball">Impact ball</button><button data-v="juice">Juice</button></div></div>
   <div class="row" id="rLook"><span class="lbl">Look</span><div class="tg" id="tLook"><button data-v="before">Before</button><button data-v="after" class="on">After</button></div>
-    <span class="lbl">Option</span><div class="tg" id="tOpt"><button data-v="A" class="on">A ⭐</button><button data-v="B">B</button><button data-v="C">C</button></div></div>
+    <span class="lbl">Option</span><div class="tg" id="tOpt"><button data-v="A" class="on">A ✓</button><button data-v="B">B</button><button data-v="C">C</button></div></div>
   <div class="row" id="rView"><span class="lbl">HUD</span><div class="tg" id="tHud"><button data-v="paper" class="on">Paper</button><button data-v="glass">Glass</button></div>
     <span class="lbl">Phone</span><div class="tg" id="tOri"><button data-v="s" class="on">320 px</button><button data-v="l">Landscape</button></div>
     <div class="tg" id="tHole"><button data-v="meadow" class="on">Meadow</button><button data-v="snow">Snow</button></div></div>
   <div class="row" id="rMoment"><span class="lbl">Moment</span><div class="tg" id="tState"><button data-v="meter" class="on">Going up</button><button data-v="back">Coming back</button><button data-v="putt">Putt</button></div>
     <button class="act" id="play">▶ Play a swing</button></div>
-  <div class="row" id="rJuice" hidden><span class="lbl">Effect</span><div class="tg" id="tJuice"><button data-v="j1a" class="on">J1 PERFECT a ⭐</button><button data-v="j1b">J1 PERFECT b</button><button data-v="j2">J2 plonk!</button><button data-v="j7">J7 confetti</button></div>
+  <div class="row" id="rJuice" hidden><span class="lbl">Effect</span><div class="tg" id="tJuice"><button data-v="j1a" class="on">J1 PERFECT ✓</button><button data-v="j1b">J1 b (not picked)</button><button data-v="j2">J2 plonk! ✓</button><button data-v="j7">J7 confetti ✓</button></div>
     <button class="act" id="replay">▶ Play</button></div>
   <div class="row" id="rMotion" hidden><span class="lbl">Motion</span><div class="tg" id="tMotion"><button data-v="full" class="on">Full</button><button data-v="reduce">Reduce motion</button></div></div>
   <div class="row" id="note"></div>
@@ -147,20 +146,20 @@ button { font: inherit; cursor: pointer; }
   const stage = document.getElementById('stage'), layer = document.getElementById('layer'), wrap = document.getElementById('wrap'), note = document.getElementById('note');
   const NOTES = {
     bar: {
-      A: 'A ⭐ Slim + target strip: a thin bar, a thin bright marker, and the accuracy target as a small green strip UNDER the bar with a ▲ on the perfect spot. The marker can never hide it.',
+      A: 'A ✓ your pick, with numbers. Slim + target strip: a thin bar, a thin bright marker, and the accuracy target as a small green strip UNDER the bar with a ▲ on the perfect spot. The marker can never hide it.',
       B: 'B Ruler: an even thinner bar with ruler ticks and 25 / 50 / 75 / 100 % under it; the perfect spot is a ▼ above the bar, the target a strip under it; the marker has a little round head.',
       C: 'C Two lanes: the power lane in 4 segments, and its own small accuracy lane underneath with the target and the perfect line. The marker crosses both.'
     },
     ball: {
-      A: 'A ⭐ Dimpled ball: a drawn golf ball (dimples, soft shine), faint guide lines, the clay dot. (The power bar is hidden in this view.)',
+      A: 'A Dimpled ball: a drawn golf ball (dimples, soft shine), faint guide lines, the clay dot. (The power bar is hidden in this view.)',
       B: 'B Target: the ball on a small paper target (rings), and a short line from the centre to the dot, so you see how far off-centre you hit.',
-      C: 'C Spin preview: the dimpled ball + a curved arrow round it showing which way the ball will curve, and ▲ / ▼ for high / low.'
+      C: 'C ✓ your pick. Spin preview: the dimpled ball + a curved arrow round it showing which way the ball will curve, and ▲ / ▼ for high / low.'
     },
     juice: {
-      j1a: 'J1 a ⭐: the letters pop in one by one in the rainbow-trail colours, then the word floats up and fades (replaces the "Perfect!" stamp on a perfect shot).',
+      j1a: 'J1 a ✓ your pick: the letters pop in one by one in the rainbow-trail colours, then the word floats up and fades (replaces the "Perfect!" stamp on a perfect shot).',
       j1b: 'J1 b: the whole word swells in on a gentle arch with a warm glow behind, then drifts up.',
-      j2: 'J2: a comic "plonk!" bubble pops up from the cup when the ball drops, with little motion lines, then floats away.',
-      j7: 'J7 (PM idea): paper confetti for a birdie or better, with the stamp.'
+      j2: 'J2 ✓ subtle (your pick): just the word "plonk!" in small cream letters, rising from the cup and fading. No bubble.',
+      j7: 'J7 ✓ your pick: paper confetti for a birdie or better, with the stamp.'
     }
   };
   const PRE = { reduce: ' Reduce motion: no movement, the effect just fades in and out.' };
@@ -193,6 +192,7 @@ button { font: inherit; cursor: pointer; }
             ${putt ? '' : `<div class="zone" style="left:${sl}%;width:${sw}%"></div><div class="pl" style="left:${P}%"></div>`}
             ${secs.map(s => `<div class="tick" style="left:${s}%;bottom:0;height:4px"></div>`).join('')}
           </div>
+          ${[25, 50, 75, 100].map(p => `<div class="pct" style="left:${Math.min(Z + (100 - Z) * p / 100, 96.5)}%;top:${T + 3}px">${p}</div>`).join('')}
           ${putt ? '' : `<div class="strip" id="tgt" style="left:${sl}%;width:${sw}%;top:${T + 3}px;height:5px"></div><div class="tri up" style="left:${P}%;top:${T + 8}px"></div>`}
           ${pw != null ? `<div class="pmk" style="left:${pw}%;top:-3px;height:${T + 6}px"></div>` : ''}
           ${d.pin.on ? `<div class="pin ${d.pinFlip ? 'flip' : ''}" style="left:${d.pin.l}%;top:-3px;height:${T + 6}px"></div>` : ''}
@@ -328,7 +328,7 @@ button { font: inherit; cursor: pointer; }
     } else if (S.juice === 'j2') {
       const cup = S.ori === 's' ? [160, 260] : [422, 150];
       const lines = [[-24, -6, -50], [-10, -16, -20], [10, -16, 20], [24, -6, 50]].map(([dx, dy, a]) => `<i style="left:${28 + dx * .3}px;top:12px;--dx:${dx}px;--dy:${dy}px;--a:${a}deg"></i>`).join('');
-      layer.innerHTML = `<div class="lines" style="left:${cup[0]}px;top:${cup[1]}px">${lines}</div><div class="plonk" style="left:${cup[0] + 6}px;top:${cup[1] - 26}px"><div class="bub">plonk!</div></div>`;
+      layer.innerHTML = `<div class="plonk" style="left:${cup[0] + 8}px;top:${cup[1] - 10}px"><div class="bub">plonk!</div></div>`;
     } else if (S.juice === 'j7') {
       const cols = ['#2f6b4f', '#f0b23e', '#b4532b', '#7cc6ef', '#fbf6ea', '#e3a6c4'];
       const bits = S.motion === 'reduce' ? '' : Array.from({ length: 36 }, (_, i) => `<div class="conf" style="left:${rand(5, 95)}%;background:${cols[i % cols.length]};--dx:${rand(-60, 60)}px;--rot:${rand(-540, 540)}deg;animation-delay:${rand(0, 400)}ms;animation-duration:${rand(1500, 2300)}ms"></div>`).join('');
@@ -370,7 +370,10 @@ button { font: inherit; cursor: pointer; }
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
       el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); S[k] = b.dataset.v; after && after(); render(); });
   }
-  tg('tTab', 'tab'); tg('tLook', 'look'); tg('tOpt', 'opt'); tg('tHud', 'hud'); tg('tOri', 'ori'); tg('tHole', 'hole'); tg('tState', 'state'); tg('tJuice', 'juice'); tg('tMotion', 'motion');
+  tg('tTab', 'tab', () => {
+    const pick = S.tab === 'ball' ? 'C' : 'A'; S.opt = pick;
+    document.querySelectorAll('#tOpt button').forEach(b => { b.classList.toggle('on', b.dataset.v === pick); b.textContent = b.dataset.v + (b.dataset.v === pick ? ' ✓' : ''); });
+  }); tg('tLook', 'look'); tg('tOpt', 'opt'); tg('tHud', 'hud'); tg('tOri', 'ori'); tg('tHole', 'hole'); tg('tState', 'state'); tg('tJuice', 'juice'); tg('tMotion', 'motion');
   document.getElementById('play').addEventListener('click', play);
   document.getElementById('replay').addEventListener('click', render);
   addEventListener('resize', render);
