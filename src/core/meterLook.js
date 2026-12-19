@@ -9,7 +9,7 @@ export const barMin = putt => (putt ? 0 : METER_MIN);
 export const meterPct = (p, putt = false) => ((p - barMin(putt)) / (1 - barMin(putt))) * 100;
 
 // The parts that depend only on the lie and the club:
-//   sweet   { l, w }  the sweet zone on the track (the mint wash) = the target strip under it (null on a putt)
+//   sweet   { l, w }  the sweet zone on the track (the mint wash) = the target strip under it (null on a putt), kept on the bar
 //   perfect           the perfect spot P = the middle of the sweet zone (power 0); the ▲ and the perfect line (null on a putt)
 //   notches [%]       the 25 / 50 / 75 % notches (POWER_SECTIONS equal parts)
 //   nums [{ text, at }]  the 25 / 50 / 75 / 100 labels under the track, centred on their power; the last one is kept
@@ -20,8 +20,8 @@ export function barLayout({ putt = false, sweetScale = 1 } = {}) {
   const nums = powers.map(p => ({ text: String(Math.round(p * 100)), at: Math.min(pct(p), METER_LOOK.numMaxPct) }));
   const notches = powers.slice(0, -1).map(pct);
   if (putt) return { sweet: null, perfect: null, notches, nums };
-  const h = sweetHalfWidth(sweetScale);
-  return { sweet: { l: pct(-h), w: pct(h) - pct(-h) }, perfect: pct(0), notches, nums };
+  const h = sweetHalfWidth(sweetScale), l = Math.max(0, pct(-h)), r = Math.min(100, pct(h)); // a wide tuned zone (?tune=SWEET) stays on the bar
+  return { sweet: { l, w: r - l }, perfect: pct(0), notches, nums };
 }
 
 // J9a: the bar's little rewards. 'sweet' = the accuracy click landed in the sweet zone (the strip flashes, ✦ sparkles

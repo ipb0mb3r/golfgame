@@ -34,6 +34,11 @@ test('HUD9a: the target strip and its ▲ sit on the sweet zone at every lie (ev
   }
 });
 
+test('HUD9a: a very wide tuned sweet zone (?tune=SWEET:0.2 on the tee) stays on the bar', () => {
+  const { sweet } = barLayout({ sweetScale: 6 }) // h = 0.27, past METER_MIN;
+  assert.equal(sweet.l, 0); assert.ok(sweet.l + sweet.w <= 100);
+});
+
 test('HUD9a: a putt has no target (strip, ▲); notches and numbers on its power-only bar', () => {
   const p = barLayout({ putt: true });
   assert.equal(p.sweet, null); assert.equal(p.perfect, null);
