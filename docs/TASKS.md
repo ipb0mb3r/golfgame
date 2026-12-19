@@ -247,6 +247,7 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [ ] **HUD6** (XS, dev) Remove the `HUD.accFrame` tunable (PM on #272).
 - [ ] **HUD7** (S, dev + UI designer) A Settings button in the pause menu (from #272).
 - [ ] **HUD8** (XS, dev, Low) 568x320: the impact ball sits over the minimap corner (same before #272, QA-HUD-2). At 320 px a long hole title loses the Par ("Hole 5 · P…", QA-HUD-1, spec allows; owner to say if it matters).
+- [ ] **HUD9** (S, UI designer → dev) Power bar look (owner, 2026-12-19: "the HUD is good but some elements of the bar are too thick"): slimmer parts (the big white marker pill first), and a clearer accuracy section with a thin line on the perfect spot. Owner will share example bars from other games; the UI designer makes a quick mock-up first. Looks only, no swing timing change.
 - [ ] **CZ4** (S, dev) Transitions + Reduce motion (system + Settings switch), scrim blur measured here (UI spec §5).
 - [ ] **CZ5** (S, dev) Vibration setting (contact tap, holing-out buzz; not on iPhone) (UI spec §6).
 - [ ] **X65** (from #265, pre-existing) The FL1 pin-hit flag wobble (`props.js`) starts and is checked in the same frame at value 0, so it probably never shows; end it on its duration like the CZL3 wiggle.
