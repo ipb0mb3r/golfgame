@@ -36,6 +36,7 @@ const WARN_TEXT = { trunk: 'a tree', leaves: 'the trees', boulder: 'a rock' };
 const WARN_AT = { pin: 'at ⚑ power', full: 'at full power', both: 'at ⚑ and full power' }; // PM on PR #33: say which
 export const warnHint = w => `⚠ ${WARN_AT[w.at] ?? ''} this shot hits ${WARN_TEXT[w.kind]} (${yd(w.dist)} yd): aim around it or change your power`.replace('⚠ a', '⚠ A');
 const FLASH_BAND = 60, FLASH_MIN_W = 120; // px: panels this close above/below the flash text count as beside it
+const FLASH_TILT = Math.sin(3 * Math.PI / 180); // HUD3: the stamp's −3° tilt (index.html #msg)
 
 export function holeHref(id) { return `?hole=${encodeURIComponent(id)}`; }
 
@@ -197,16 +198,28 @@ export function createHud(play) {
 
   // H1: the flash text is centred and wraps. Its width stops short of any panel beside it (the
   // minimap and wind box, or the scorecard on a wide screen), so it never runs under them.
+  // HUD3 (X18): a word never breaks (index.html min-width: min-content), and a stamp that would still touch a panel
+  // (a chip, the pause button, the minimap: small phones, short landscape) moves down just below it, above the meter.
   function fitFlash(m) {
-    const cx = innerWidth / 2, cy = m.getBoundingClientRect().top + m.offsetHeight / 2, gap = 8;
+    m.style.top = '';
+    const cx = innerWidth / 2, cy0 = m.offsetTop, gap = 8; // the stamp's centre: top 22%, then translate −50%
     let half = cx - 12;
     for (const id of ['info', 'side']) {
       const r = $(id).getBoundingClientRect();
-      if (r.bottom < cy - FLASH_BAND || r.top > cy + FLASH_BAND) continue; // not beside the text
+      if (r.bottom < cy0 - FLASH_BAND || r.top > cy0 + FLASH_BAND) continue; // not beside the text
       if (r.left > cx) half = Math.min(half, r.left - cx - gap);
       else if (r.right < cx) half = Math.min(half, cx - r.right - gap);
     }
     m.style.maxWidth = `${Math.max(half * 2, FLASH_MIN_W)}px`;
+    const w = m.offsetWidth, h = m.offsetHeight + w * FLASH_TILT, l = cx - w / 2, r = cx + w / 2; // + the −3° tilt's extra height
+    const panels = [...document.querySelectorAll('#infoTop, #info .chip, #pauseBtn, #windBox, #minimap')]
+      .filter(e => !e.hidden).map(e => e.getBoundingClientRect()).filter(p => p.width && p.height);
+    let cy = cy0;
+    for (let k = 0, moved = true; moved && k < panels.length; k++) {
+      moved = false;
+      for (const p of panels) if (p.left < r + gap && p.right > l - gap && p.top < cy + h / 2 + gap && p.bottom > cy - h / 2 - gap) { cy = p.bottom + gap + h / 2; moved = true; }
+    }
+    if (cy !== cy0) m.style.top = `${Math.min(cy, $('bottom').getBoundingClientRect().top - gap - h / 2)}px`;
   }
 
   // "Uphill 4% · breaks left": the slope under the ball, relative to where you're aiming

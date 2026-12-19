@@ -98,7 +98,7 @@
     color: var(--st-fg, var(--ink)); background: var(--st-bg, var(--paper-2)); border-radius: 28px;
     box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 20%, transparent), 0 4px 14px rgba(40, 30, 10, .25);
     opacity: 0; transition: opacity .25s; pointer-events: none; text-align: center;
-    width: max-content; max-width: calc(100vw - 24px); text-wrap: balance; overflow-wrap: break-word; }
+    width: max-content; min-width: min-content; max-width: calc(100vw - 24px); text-wrap: balance; }
   #msg:empty { display: none; }
   #msg.show { opacity: 1; animation: stampPop 420ms var(--ease-pop) both; }
   @keyframes stampPop { from { transform: translate(-50%, -50%) rotate(-3deg) scale(.6); } to { transform: translate(-50%, -50%) rotate(-3deg) scale(1); } }
@@ -547,12 +547,12 @@
   /* M5: the narrowest phones (320 px): the controls row fits (SWING was cut off on the right) */
   @media (max-width: 360px) {
     #controls { gap: 5px; }
-    .aimBtn { width: 44px; height: 44px; }
-    #club { gap: 2px; }
-    #club button { width: 28px; height: 28px; }
+    .aimBtn { width: 42px; height: 42px; } /* the tap area stays 46 px (.hit44) */
+    #club { gap: 1px; padding: 4px 3px; }
+    #club button { width: 24px; height: 28px; }
     #club .name b { font-size: 14px; }
     #club .name small { font-size: 11px; }
-    #swingBtn { padding: 0 12px; font-size: 16px; }
+    #swingBtn { padding: 0 10px; font-size: 15px; letter-spacing: .3px; }
     #info .title, #info .stroke b { font-size: 14px; }
     #info .stroke { font-size: 13px; }
   }
