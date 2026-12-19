@@ -108,8 +108,8 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   });
   // J9a: the power bar's rewards (looks only): an accuracy click in the sweet zone flashes the target strip (+ sparkles),
   // the marker reaching 100 % power pulses the frame (core/meterLook.js; a cap below 1 never reaches 100 %)
-  events.on('accuracy', p => { if (sweetHit(p.value, play.lieOf().sweetScale)) hud.sweetFlash(); });
-  events.on('missed', p => { if (p.kind === 'max' && fullPower(meter.cap)) hud.fullPulse(); });
+  events.on('accuracy', p => { if (sweetHit(p.value, play.lieOf().sweetScale)) hud.sweetFlash(reducedMotion()); });
+  events.on('missed', p => { if (p.kind === 'max' && fullPower(meter.cap)) hud.fullPulse(reducedMotion()); });
   const cam = createShotCamera(st, { play, hole, seed, flyover: flyover && !start, classicCam, flightHistory, frame: wiring.frame, measureFrame: wiring.measureFrame });
 
   function resetGame() {

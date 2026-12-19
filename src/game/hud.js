@@ -2,7 +2,6 @@
 import { M2Y, MPS_TO_MPH, TIMING, HUD, TUNE, UI_COLORS, METER_LOOK } from '../core/config.js';
 import { swingClicks } from '../core/swing.js';
 import { meterPct as barPct, barLayout, sparkPaths } from '../core/meterLook.js';
-import { reducedMotion } from './transitions.js';
 import { isAimGuide } from '../core/states.js';
 import { minimapTicks } from '../core/play.js';
 import { dist2D, dirFromAim, rightFromAim, holeLength } from '../core/vec.js';
@@ -320,16 +319,17 @@ export function createHud(play) {
 
   // J9a: the bar's rewards (UI spec docs/ui/cozy/bar/SPEC.md §4). sweetFlash = a sweet-zone hit: the strip flashes and
   // ✦ sparkles rise from the perfect spot (Reduce motion: the flash only). fullPulse = 100 % power: the frame's sun ring
-  // pulse (none with Reduce motion). Looks only; each removes its class / sparkles after its keyframes.
+  // pulse (none with Reduce motion). reduced = transitions.js reducedMotion(), passed by the session (this file also loads
+  // in Node tests, where transitions.js can't). Looks only; each removes its class / sparkles after its keyframes.
   let fxTimers = [];
   const fxLater = (fn, ms) => { fxTimers.push(setTimeout(fn, ms)); };
   function replay(el, cls, ms) {
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
     fxLater(() => el.classList.remove(cls), ms);
   }
-  function sweetFlash() {
+  function sweetFlash(reduced = false) {
     replay($('target'), 'flash', METER_LOOK.flashMs);
-    if (reducedMotion()) return;
+    if (reduced) return;
     const box = $('barSpark');
     box.replaceChildren(...sparkPaths().map((p, i) => {
       const s = Object.assign(document.createElement('i'), { textContent: '✦' });
@@ -338,7 +338,7 @@ export function createHud(play) {
     }));
     fxLater(() => box.replaceChildren(), METER_LOOK.sparkMs + METER_LOOK.sparks * METER_LOOK.sparkStaggerMs);
   }
-  function fullPulse() { if (!reducedMotion()) replay($('meterWrap'), 'pulse', METER_LOOK.pulseMs); }
+  function fullPulse(reduced = false) { if (!reduced) replay($('meterWrap'), 'pulse', METER_LOOK.pulseMs); }
 
   function showResult(title, text) {
     $('resultTitle').textContent = title;
