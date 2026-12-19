@@ -7,6 +7,14 @@ import { aimMarkLabel } from '../core/play.js';
 import { nextView } from '../core/views.js';
 import { CENTRE, impactFromOffset, stepImpact, isDoubleTap, impactCaption } from '../core/shape.js';
 
+// HUD1: the view button's icons (magnifier, eye, back arrow), drawn like index.html's other HUD icons
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const VIEW_ICON = Object.freeze({
+  find: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+  eye: svg('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  back: svg('<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+});
+
 // parts = { play, meter, hud (createHud), props (createProps), camera, slopes (main.js's shared { on }), disposed () → bool }
 export function createHudWiring(st, { play, meter, hud, props, camera, slopes, disposed }) {
   // X14 (PM on PR #65): measureFrame() forces a page layout, so it no longer runs on every aim step: only
@@ -45,13 +53,15 @@ export function createHudWiring(st, { play, meter, hud, props, camera, slopes, d
     st.view = v;
     const b = $view();
     b.classList.toggle('on', !!v);
-    b.textContent = viewLabel();
+    const [icon, text] = viewLabel();
+    b.innerHTML = VIEW_ICON[icon]; // HUD1: an SVG icon (a constant) + the label as text
+    b.append(text);
   }
   // What the button does next: open the first view, step to the next, or go back
   function viewLabel() {
     const nxt = nextView(st.view, play.club.putter);
-    if (!nxt) return '↩ Back';
-    return nxt === 'landing' ? '🔍 Landing' : nxt === 'above' ? '👁 Read' : '👁 Low';
+    if (!nxt) return ['back', 'Back'];
+    return nxt === 'landing' ? ['find', 'Landing'] : nxt === 'above' ? ['eye', 'Read'] : ['eye', 'Low'];
   }
   // pointer down / up on the view button (or the V key: a tap). A tap opens a view (and steps through
   // a putt's two); holding it shows the view only until it is released.

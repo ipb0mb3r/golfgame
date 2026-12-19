@@ -30,6 +30,7 @@ import { createPlayer } from '../core/player.js';
 import { createRoundUi, readBest, writeBest } from './roundUi.js';
 import { createMenus } from './menus.js';
 import { loadSettings, saveSettings } from './settings.js';
+import { hudStyleShown } from '../core/hudLook.js';
 import { createAssetCache } from './assets.js';
 import { createAudio } from './audio.js';
 import { setupHolePage, showLoading, showAssetNotice } from './hud.js';
@@ -52,6 +53,11 @@ const settings = loadSettings();
 // all with Settings → Sound Off or ?sound=0 (a dev link: sound off for this visit).
 const audio = createAudio({ level: settings.sound, forceOff: params.get('sound') === '0' });
 audio.bindPage(document);
+// HUD5: Settings → HUD style is the body's data-hud (index.html's token blocks), so it applies at once. ?hud=glass|paper
+// (a dev link) shows that style for the visit, until the setting is changed; a bad value → the setting (then Paper).
+let hudParam = params.get('hud');
+const showHudStyle = () => { document.body.dataset.hud = hudStyleShown(hudParam, settings.hudStyle); };
+showHudStyle();
 // AP5: ?biome=<id> dresses every hole of this visit in that biome set instead of its own (a dev and
 // artist preview, never in a menu). Matched case-insensitively; an unknown id is ignored with a notice.
 const requestedBiome = params.get('biome');
@@ -404,7 +410,7 @@ function playAgain() {
 const menus = createMenus({
   sets: SETS, holes: HOLES, scenarios: SCENARIOS, readBest: (setId, mode) => readBest(bestId(setId, mode)), settings,
   onLaunch: l => startGame(l, { fromMenu: true }),
-  onSettings: s => { audio.setLevel(s.sound); return saveSettings(s); }, // TL5: Sound applies at once
+  onSettings: s => { audio.setLevel(s.sound); hudParam = null; showHudStyle(); return saveSettings(s); }, // TL5: Sound applies at once; HUD5: so does the HUD style
 });
 
 if (skipsMenu(params)) {

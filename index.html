@@ -43,70 +43,116 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd3ff; color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
   #game { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
-  .panel { background: var(--panel); border-radius: 12px; padding: 10px 14px; backdrop-filter: blur(4px); }
+  /* HUD1 (cozy HUD spec docs/ui/cozy/hud/SPEC.md §2): every HUD part uses the panel tokens, so a style is one block of
+     values. body[data-hud] comes from Settings → HUD style (HUD5; default Paper, `?hud=glass` for the visit). */
+  body, body[data-hud="paper"] {
+    --p-bg: rgba(251, 246, 234, .94); --p-ink: var(--ink); --p-soft: var(--ink-soft); --p-title: var(--forest);
+    --p-edge: rgba(230, 217, 184, .95); --p-sh: 0 1px 2px rgba(60, 45, 15, .18), 0 4px 14px rgba(60, 45, 15, .22);
+    --p-btn: var(--cream); --p-press: var(--paper-line); --p-blur: none; --p-on-bg: var(--forest); --p-on-ink: var(--cream);
+    --p-chev: var(--paper-2); --p-chev-ink: var(--ink); --p-dial: var(--sky-soft); --p-dial-ring: rgba(35, 96, 122, .25); --p-map: var(--p-bg); }
+  body[data-hud="glass"] {
+    --p-bg: rgba(46, 38, 27, .80); --p-ink: #fff6e4; --p-soft: #e0d3ba; --p-title: #f6c75a;
+    --p-edge: rgba(255, 240, 210, .22); --p-sh: 0 2px 10px rgba(20, 14, 5, .3);
+    --p-btn: rgba(46, 38, 27, .78); --p-press: rgba(10, 8, 4, .45); --p-blur: blur(6px); --p-on-bg: #f0b23e; --p-on-ink: #2a2110;
+    --p-chev: rgba(255, 240, 210, .14); --p-chev-ink: #fff6e4; --p-dial: rgba(159, 211, 255, .16); --p-dial-ring: rgba(159, 211, 255, .35); --p-map: rgba(46, 38, 27, .75); }
+  /* the same in every style: the meter (spec §2; its fill is 8.4:1 on the track, the marker 13.6:1) */
+  :root { --hud-track: #26302b; --hud-acc: #3d4f63; --hud-fill-a: #f6c453; --hud-fill-b: #e8743b;
+    --hud-sweet: rgba(127, 216, 154, .6); --hud-sweet-edge: #7fd89a; }
+  #info, #side, #bottom, #msg, #aimLabel { font-family: var(--font-body); }
+  .panel { background: var(--p-bg); color: var(--p-ink); border: 1px solid var(--p-edge); box-shadow: var(--p-sh); border-radius: var(--r-md);
+    padding: 9px 13px; -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+  /* a HUD button face: a pill (or round) with a pressable bottom edge, like the menus' */
+  .hudBtn { color: var(--p-ink); background: var(--p-btn); border: 1px solid var(--p-edge); border-radius: var(--r-pill);
+    box-shadow: 0 3px 0 var(--p-press), var(--p-sh); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur);
+    transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  .hudBtn:active { background: var(--p-btn); transform: translateY(2px); box-shadow: 0 1px 0 var(--p-press), var(--p-sh); }
+  .hudBtn svg { width: 15px; height: 15px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* Top-left scorecard */
-  #info { position: fixed; top: 12px; left: 12px; min-width: 170px; font-size: 14px; line-height: 1.5; }
-  #info .title { font-weight: 800; font-size: 16px; letter-spacing: .5px; color: var(--accent); }
-  #info b { color: #fff; }
+  /* Top left (HUD4, owner pick "Compact"): one pill "Hole 5 · Par 4  Stroke 1" and small chips under it (to pin, lie,
+     the slope on the green). Long values end with "…" (max-width from hud.js --side-w: never under the wind / minimap). */
+  #info { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+    max-width: calc(100vw - 36px - var(--side-w, 120px)); color: var(--p-ink); }
+  #infoTop { display: flex; align-items: baseline; gap: 10px; max-width: 100%; padding: 6px 12px 7px; border-radius: var(--r-pill); white-space: nowrap; }
+  #info .title { font: 600 15px/1.2 var(--font-head); color: var(--p-title); letter-spacing: .3px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #info .stroke { font-size: 14px; font-weight: 700; color: var(--p-soft); flex: 0 0 auto; }
+  #info .stroke b { font-size: 15px; font-weight: 800; color: var(--p-ink); }
+  #info .chip { max-width: 100%; padding: 3px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 700; line-height: 1.35; color: var(--p-soft);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #info .chip b { color: var(--p-ink); font-weight: 800; }
+  #info .chip.pin { color: var(--p-ink); font-weight: 800; }
+  #info .chip[hidden] { display: none; }
 
-  /* Top-right: wind + minimap */
+  /* Top right: wind + minimap */
   #side { position: fixed; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-  #windBox { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-  #windArrow { width: 34px; height: 34px; transition: transform .2s; }
-  #minimap { display: block; border-radius: 8px; border: 2px solid rgba(255,255,255,.5); width: var(--mm-w, auto); height: var(--mm-h, auto); }
+  #windBox { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: var(--r-pill); }
+  #windBox .dial { width: 34px; height: 34px; border-radius: 50%; background: var(--p-dial); box-shadow: inset 0 0 0 1.5px var(--p-dial-ring); display: grid; place-items: center; }
+  #windArrow { width: 22px; height: 22px; transition: transform .2s; }
+  #windBox small { display: block; font: 600 10px/1.1 var(--font-head); letter-spacing: .8px; color: var(--p-soft); }
+  #windBox b { font-size: 14px; font-weight: 800; }
+  #minimap { display: block; border-radius: 12px; border: 3px solid var(--p-map); box-shadow: var(--p-sh); width: var(--mm-w, auto); height: var(--mm-h, auto); }
 
-  /* Center message */
-  /* H1: the text wraps (hud.js keeps it clear of the minimap and the scorecard with max-width) */
-  #msg { position: fixed; top: 22%; left: 50%; transform: translate(-50%, -50%); font-size: 34px; font-weight: 900; line-height: 1.1;
-    text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 18px rgba(0,0,0,.35); opacity: 0; transition: opacity .25s; pointer-events: none; text-align: center;
-    width: max-content; max-width: calc(100vw - 24px); text-wrap: balance; overflow-wrap: break-word; }
-  #msg.show { opacity: 1; }
-  #msg small { display: block; font-size: 16px; font-weight: 600; }
+  /* Center message: HUD3, a stamp like the hole-end card's (sun = Perfect!, forest = a good shot, clay = a mishit;
+     core/hudLook.js flashKind gives --st-fg / --st-bg), tilted −3°, popping in (a fade with reduce motion).
+     H1: the text wraps (hud.js keeps it clear of the minimap and the scorecard with max-width) */
+  #msg { position: fixed; top: 22%; left: 50%; transform: translate(-50%, -50%) rotate(-3deg); font: 600 34px/1.1 var(--font-head); padding: 6px 22px 9px;
+    color: var(--st-fg, var(--ink)); background: var(--st-bg, var(--paper-2)); border-radius: 28px;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 20%, transparent), 0 4px 14px rgba(40, 30, 10, .25);
+    opacity: 0; transition: opacity .25s; pointer-events: none; text-align: center;
+    width: max-content; min-width: min-content; max-width: calc(100vw - 24px); text-wrap: balance; }
+  #msg:empty { display: none; }
+  #msg.show { opacity: 1; animation: stampPop 420ms var(--ease-pop) both; }
+  @keyframes stampPop { from { transform: translate(-50%, -50%) rotate(-3deg) scale(.6); } to { transform: translate(-50%, -50%) rotate(-3deg) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { #msg.show { animation: none; } }
+  #msg small { display: block; margin-top: 2px; font: 700 15px/1.25 var(--font-body); }
 
   /* Bottom: meter + controls */
   #bottom { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(640px, calc(100% - 24px));
-    display: flex; flex-direction: column; gap: 8px; }
-  #hint { text-align: center; font-size: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); min-height: 18px; }
-  #hint.warn { color: #ffb3a8; font-weight: 600; } /* K4: the shot would hit a tree or a rock */
-  #meterBar { position: relative; height: 30px; border-radius: 15px; overflow: hidden;
-    background: linear-gradient(90deg, #2a3b55 0%, #2a3b55 16.67%, #1d2a1f 16.67%); border: 2px solid rgba(255,255,255,.75); }
-  #meterFill { position: absolute; top: 0; bottom: 0; left: 16.67%; width: 0; background: linear-gradient(90deg, #ffb13b, #ff5a36); }
-  #sweet { position: absolute; top: 0; bottom: 0; left: calc(16.67% - 4.17%); width: 8.33%; background: rgba(87,224,122,.55); border-left: 2px solid var(--good); border-right: 2px solid var(--good); }
-  /* S11: above the lie's power cap the meter is out of reach */
+    display: flex; flex-direction: column; gap: 7px; }
+  /* HUD1: the hint is a small pill in the panel colours, readable on snow and sand; hidden (keeping its row) when empty */
+  #hint { align-self: center; max-width: 100%; padding: 3px 12px 4px; border-radius: var(--r-pill); text-align: center; font-size: 13px; font-weight: 700; line-height: 1.3;
+    color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+  #hint:empty { visibility: hidden; }
+  #hint.warn { color: var(--clay); background: var(--clay-soft); border-color: rgba(180, 83, 43, .25); } /* K4: the shot would hit a tree or a rock */
+  /* HUD2: the meter frame (a panel) holds the track and its labels, so nothing is drawn straight on the course */
+  #meterWrap { position: relative; padding: 4px; border-radius: 20px; background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
+    -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+  #meterBar { position: relative; z-index: 1; height: 26px; border-radius: var(--r-pill); overflow: hidden;
+    background: linear-gradient(90deg, var(--hud-acc) 0%, var(--hud-acc) 16.67%, var(--hud-track) 16.67%); }
+  #meterFill { position: absolute; top: 0; bottom: 0; left: 16.67%; width: 0; background: linear-gradient(90deg, var(--hud-fill-a), var(--hud-fill-b)); }
+  /* the accuracy window; the S22 frame lines (HUD.accFrame) are now its 2 px inside edges (spec §3) */
+  #sweet { position: absolute; top: 0; bottom: 0; left: calc(16.67% - 4.17%); width: 8.33%; background: var(--hud-sweet);
+    box-shadow: inset 2px 0 0 var(--hud-sweet-edge), inset -2px 0 0 var(--hud-sweet-edge); }
+  /* S11: above the lie's power cap the meter is out of reach (warm stripes) */
   #capShade { position: absolute; top: 0; bottom: 0; right: 0; display: none;
-    background: repeating-linear-gradient(135deg, rgba(150,150,150,.75) 0 6px, rgba(110,110,110,.75) 6px 12px); }
-  #pinTick { position: absolute; top: -2px; bottom: -2px; width: 3px; background: #fff; box-shadow: 0 0 4px #000; }
-  #pinTick::after { content: "⚑"; position: absolute; top: 3px; left: 5px; font-size: 13px; color: #fff; text-shadow: 0 0 3px #000; }
+    background: repeating-linear-gradient(135deg, rgba(230, 217, 184, .55) 0 6px, rgba(160, 150, 128, .55) 6px 12px); }
+  #pinTick { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 4px #000; }
+  #pinTick::after { content: "⚑"; position: absolute; top: 4px; left: 5px; font-size: 13px; line-height: 1.1; color: #fff; text-shadow: 0 0 3px #000; }
   /* H1: near the right end the flag goes on the left of its line, so the rounded end doesn't cut it off */
   #pinTick.flip::after { left: auto; right: 5px; }
-  /* S22: the power side in 4 equal sections (lines at 25/50/75%, matching the ticks on the aim line) */
-  #sections > div { position: absolute; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; background: rgba(255,255,255,.55); pointer-events: none; }
-  /* S22: the label at the aim marker (full-power carry and the ground there); grey when the lie caps the power */
-  #aimLabel { position: fixed; transform: translate(-50%, calc(-100% - 4px)); /* PR #63: just above the floating marker */ pointer-events: none; white-space: nowrap;
-    font: 700 12px/1.2 system-ui, sans-serif; color: #1b1b1b; background: rgba(255, 212, 71, .92); padding: 2px 6px; border-radius: 6px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.5); }
-  #aimLabel.capped { background: rgba(200, 200, 200, .92); }
-  #aimLabel.hazard { background: rgba(70, 180, 255, .95); } /* S23: lands in water or out of bounds */
-  #aimLabel.warn { background: rgba(255, 120, 105, .95); }
+  /* S22: the power side in 4 equal sections (soft rounded lines at 25/50/75%, matching the ticks on the aim line) */
+  #sections > div { position: absolute; top: 5px; bottom: 5px; width: 2px; margin-left: -1px; border-radius: 2px; background: rgba(255, 250, 240, .35); pointer-events: none; }
+  /* S22: the label at the aim marker (full-power carry and the ground there): a sun pill with a little pointer;
+     grey when the lie caps the power, blue over water / out of bounds (S23), salmon for a tree warning */
+  #aimLabel { position: fixed; transform: translate(-50%, calc(-100% - 8px)); /* PR #63: just above the floating marker */ pointer-events: none; white-space: nowrap;
+    --al: var(--sun); font: 800 12px/1.2 var(--font-body); color: #3a2a06; background: var(--al); padding: 3px 10px 4px; border-radius: var(--r-pill);
+    box-shadow: 0 2px 6px rgba(60, 40, 0, .35); }
+  #aimLabel::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--al); }
+  #aimLabel.capped { --al: #d9d4c7; color: #3b3a33; }
+  #aimLabel.hazard { --al: #7cc6ef; color: #0d3a52; } /* S23: lands in water or out of bounds */
+  #aimLabel.warn { --al: #f2a58c; color: #4a1a0a; }
   #aimLabel[hidden] { display: none; }
-  /* S22 (owner on PR #53): the accuracy window as a high-contrast frame that sticks out above and below the bar */
-  #meterWrap { position: relative; }
-  /* owner on PR #53 ("way too bold"): two thin, semi-transparent edge lines that show only above and below
-     the bar. They sit behind the bar (z-index), so inside it the moving marker stays the boldest thing.
-     Thickness, opacity and overhang come from config.js HUD.accFrame (hud.js sets the variables). */
-  #sweetFrame { position: absolute; top: calc(-1 * var(--acc-over, 6px)); height: calc(34px + 2 * var(--acc-over, 6px)); box-sizing: border-box;
-    pointer-events: none; z-index: 0; border-left: var(--acc-w, 1.5px) solid rgba(255,255,255,var(--acc-op, .6)); border-right: var(--acc-w, 1.5px) solid rgba(255,255,255,var(--acc-op, .6)); }
-  #meterBar { z-index: 1; }
+  /* S22: the accuracy window's old edge lines outside the bar: replaced by the sweet zone's inside edges (HUD2) */
+  #sweetFrame { display: none; }
   /* S14: a putt is 2 clicks (no accuracy). The bar shows only the power side (hud.js maps 0..1 to the
-     full width) and the ⚑; the accuracy window, its edge lines and its label are hidden. */
-  #meterWrap.putt #meterBar { background: #1d2a1f; }
-  #meterWrap.putt #sweet, #meterWrap.putt #sweetFrame, #meterWrap.putt #accLabel { display: none; }
+     full width) and the ⚑; the accuracy window is hidden and the left label says "Putt". */
+  #meterWrap.putt #meterBar { background: var(--hud-track); }
+  #meterWrap.putt #sweet { display: none; }
   #powLabel { margin-left: auto; }
-  #powerMark { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; display: none; }
-  #marker { position: absolute; top: -2px; bottom: -2px; width: 6px; margin-left: -3px; background: #fff; border-radius: 3px; box-shadow: 0 0 6px #000; }
+  #powerMark { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(255, 255, 255, .85); display: none; }
+  #marker { position: absolute; top: 2px; bottom: 2px; width: 8px; margin-left: -4px; background: #fff; border-radius: 4px;
+    box-shadow: 0 0 0 2px rgba(38, 48, 43, .8), 0 0 8px rgba(0, 0, 0, .4); }
   /* S8: the power click was missed, so the next click is a mini shot */
-  #meterBar.nopower { background: #7a1d1d; border-color: #ff6b6b; }
+  #meterBar.nopower { background: #7a1d1d; box-shadow: inset 0 0 0 2px #ff6b6b; }
   #meterBar.nopower::after { content: "NO POWER"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     font-size: 13px; font-weight: 900; letter-spacing: 1px; color: #ffd6d6; pointer-events: none; }
   /* X8: a ?tune= link is active, so this isn't the real game feel */
@@ -117,29 +163,34 @@
   #biomeBadge { align-self: center; max-width: 100%; background: #2b7a4b; color: #fff; font: 700 11px/1.3 system-ui, sans-serif;
     padding: 3px 8px; border-radius: 6px; text-align: center; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
   #biomeBadge[hidden] { display: none; }
-  /* H1: a shadow like the hint line, so the labels stay readable over sand and bright grass */
-  #meterLabels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #eef5ea; padding: 8px 4px 0; /* S22: below the accuracy window's edge lines (they stick out under the bar) */
-    text-shadow: 0 1px 2px #000, 0 0 4px rgba(0,0,0,.8); }
-  #controls { display: flex; gap: 8px; align-items: stretch; }
+  /* HUD2: the labels sit inside the meter frame (no shadow needed, H1) */
+  #meterLabels { display: flex; justify-content: space-between; padding: 3px 12px 1px; font-size: 11px; font-weight: 800; line-height: 1.2; color: var(--p-soft); }
+  #controls { display: flex; gap: 8px; align-items: center; height: 52px; }
   button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
   button:active { background: rgba(255,255,255,.25); }
-  .aimBtn { flex: 0 0 auto; font-weight: 700; }
-  #club { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; }
-  #club button { padding: 6px 12px; font-size: 18px; line-height: 1; }
-  #club .name { text-align: center; }
-  #club .name b { display: block; font-size: 17px; }
-  #club .name small { color: var(--muted); }
+  /* HUD2: round 48 px Aim buttons with curved-arrow icons and a 4 px bottom edge */
+  .aimBtn { flex: 0 0 auto; width: 48px; height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 4px 0 var(--p-press), var(--p-sh); }
+  .aimBtn svg { width: 20px; height: 20px; stroke-width: 2.8; }
+  /* HUD2: the club picker, a panel pill: ‹ › as round chips, the club name in the title font, no wrapping */
+  #club { flex: 1; min-width: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px; border-radius: var(--r-pill); }
+  #club button { width: 32px; height: 32px; flex: 0 0 auto; padding: 0 0 2px; border: 0; border-radius: 50%; display: grid; place-items: center;
+    background: var(--p-chev); color: var(--p-chev-ink); font: 800 18px/1 var(--font-body); box-shadow: none; }
+  #club button:active { background: var(--p-chev); filter: brightness(.94); }
+  #club .name { text-align: center; min-width: 0; overflow: hidden; }
+  #club .name b { display: block; font: 600 17px/1.1 var(--font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #club .name small { color: var(--p-soft); font-size: 12px; font-weight: 700; white-space: nowrap; }
   /* X9: ⏩ Skip, above the meter on the right while the ball flies or rolls (doesn't move the layout) */
-  #skipBtn { position: absolute; right: 0; bottom: calc(100% + 8px); font-weight: 800; padding: 8px 16px; background: rgba(12, 28, 20, .85); border-color: var(--accent); color: var(--accent); }
+  #skipBtn { position: absolute; right: 0; bottom: calc(100% + 8px); display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 14px; font-size: 13px; font-weight: 800; }
   #skipBtn[hidden] { display: none; }
   /* Phase V (V2): the optional view button while aiming, small, above the meter on the left (⏩ Skip's
      row; the two never show at the same time) */
   /* SG1: the ▦ Slopes toggle sits next to it (#aimTools lines the two up; a toggle shows "on" while pressed) */
   /* GB (QA #197): a clear 14 px gap between 🔍 and ▦, so a thumb between them picks neither by mistake */
   #aimTools { position: absolute; left: 0; bottom: calc(100% + 8px); display: flex; gap: 14px; pointer-events: none; }
-  #viewBtn, #slopeBtn { font-size: 13px; font-weight: 700; padding: 5px 10px; min-height: 32px; pointer-events: auto;
-    background: rgba(12, 28, 20, .7); border-color: rgba(255,255,255,.45); touch-action: none; white-space: nowrap; }
-  #viewBtn.on, #slopeBtn.on { border-color: var(--accent); color: var(--accent); background: rgba(12, 28, 20, .9); }
+  /* HUD1: pills 36 px tall (the 44 px tap area kept), an SVG icon + the label; on = the "on" colours */
+  #viewBtn, #slopeBtn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; padding: 5px 13px; min-height: 36px; pointer-events: auto;
+    touch-action: none; white-space: nowrap; }
+  #viewBtn.on, #slopeBtn.on { background: var(--p-on-bg); color: var(--p-on-ink); border-color: transparent; box-shadow: 0 3px 0 rgba(0, 0, 0, .25), var(--p-sh); }
   #viewBtn[hidden], #slopeBtn[hidden] { display: none; }
   /* Phase V (V4, PM on #63): during the flyover only the small "tap to skip" hint shows at the bottom */
   body.flyover #meterWrap, body.flyover #controls, body.flyover #aimTools, body.flyover #skipBtn, body.flyover #tuned, body.flyover #biomeBadge { display: none; }
@@ -148,9 +199,10 @@
   #impactBox { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
   /* the caption pill sits above the ball, so on a 320 px phone it never reaches the 🔍 view button on the left */
   #impactBox[hidden] { display: none; }
+  /* HUD1: the same ball, with a 3 px panel-colour ring and the panel shadow */
   #impactBall { position: relative; width: 64px; height: 64px; border-radius: 50%; pointer-events: auto; touch-action: none; cursor: crosshair;
-    background: radial-gradient(circle at 38% 32%, #ffffff 0%, #eef0ea 45%, #c5cbc0 100%); border: 2px solid rgba(12, 28, 20, .7);
-    box-shadow: 0 2px 8px rgba(0,0,0,.45); box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+    background: radial-gradient(circle at 38% 32%, #ffffff 0%, #f1efe7 45%, #cfcabb 100%); border: 3px solid var(--p-map);
+    box-shadow: var(--p-sh); box-sizing: border-box; -webkit-user-select: none; user-select: none; }
   #impactBall::before, #impactBall::after { content: ""; position: absolute; background: rgba(40, 60, 50, .22); pointer-events: none; }
   #impactBall::before { left: 50%; top: 8%; bottom: 8%; width: 1px; }
   #impactBall::after { top: 50%; left: 8%; right: 8%; height: 1px; }
@@ -158,8 +210,8 @@
     border: 1px dashed rgba(40, 60, 50, .4); pointer-events: none; }
   #impactDot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #e2372b;
     border: 1.5px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,.6); pointer-events: none; left: 50%; top: 50%; }
-  #impactCap { font: 700 11px/1.2 system-ui, sans-serif; color: #fff; background: rgba(12, 28, 20, .82); border: 1px solid rgba(255,255,255,.35);
-    padding: 3px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+  #impactCap { font: 700 11px/1.2 var(--font-body); color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
+    padding: 3px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none; -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
   #impactCap:empty { display: none; }
   body.flyover #impactBox { display: none; }
   /* G3 (Gate B compat B2, DESIGN §8 "Touch targets"): every HUD / aim button takes taps in at least 44 x 44 px
@@ -172,7 +224,11 @@
   #clubPrev::after, #clubNext::after { left: auto; right: auto; top: 50%; height: 46px; transform: translateY(-50%); width: 46px; }
   #clubPrev::after { left: 0; }
   #clubNext::after { right: 0; }
-  #swingBtn { flex: 0 0 auto; font-weight: 900; background: #2f8f46; border-color: #8ef0a5; padding: 8px 18px; }
+  /* HUD2: SWING, a forest pill like the menu's Play button; a press moves it down 3 px */
+  #swingBtn { flex: 0 0 auto; height: 52px; min-width: 92px; padding: 0 18px; border: 0; border-radius: var(--r-pill); font: 600 19px/1 var(--font-head); letter-spacing: .6px;
+    color: var(--cream); background: var(--forest); box-shadow: 0 4px 0 var(--forest-deep), 0 4px 14px rgba(30, 25, 10, .3);
+    transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  #swingBtn:active { background: var(--forest); transform: translateY(3px); box-shadow: 0 1px 0 var(--forest-deep), 0 2px 8px rgba(30, 25, 10, .3); }
 
   /* Overlays */
   /* H1: a card taller than the screen scrolls (margin: auto centres it only while it fits, so its
@@ -427,8 +483,9 @@
 
   /* Phase 7 (M3): the pause button, just under the scorecard panel (the top of a 320 px phone has no room
      between the scorecard and the wind box), and the pause menu */
-  #pauseBtn { position: absolute; left: 0; top: calc(100% + 8px); width: 44px; height: 44px; padding: 0; font-size: 16px; font-weight: 900;
-    line-height: 1; letter-spacing: -1px; }
+  /* HUD1: a round 44 px button face with two rounded bars, 8 px under the info pill and its chips */
+  #pauseBtn { position: absolute; left: 0; top: calc(100% + 8px); width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+  #pauseBtn svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
   #pauseBtn[hidden] { display: none; }
   #pause .card { max-width: 360px; text-align: center; }
   #pause .big { position: static; }
@@ -461,6 +518,11 @@
     #menu .tagline { margin-bottom: 8px; }
     .card .item { min-height: 48px; padding: 8px 12px; margin-bottom: 8px; }
     #pauseBtn { left: calc(100% + 8px); top: 0; } /* Phase 7: beside the scorecard; below it would sit on the hint and meter */
+    /* HUD2 (H1): the same parts, tighter */
+    #bottom { gap: 5px; bottom: 8px; }
+    #controls, #club, #swingBtn { height: 46px; }
+    .aimBtn { width: 44px; height: 44px; }
+    #meterBar { height: 22px; }
     #debug { top: 12px; bottom: auto; font-size: 10px; line-height: 1.3; padding: 6px 8px; white-space: pre-wrap; } /* debug.js fits it between the panels */
   }
 
@@ -477,27 +539,22 @@
   }
 
   @media (max-width: 560px) {
-    #info { font-size: 12px; min-width: 0; padding: 8px 10px; }
-    #info .title { font-size: 14px; }
     #minimap { width: var(--mm-mobile-w); height: var(--mm-mobile-h); }
-    #windBox { font-size: 12px; padding: 6px 8px; }
-    #msg { font-size: 26px; }
-    .aimBtn { padding: 8px 14px; }
-    .aimBtn span { display: none; }
-    #club .name b, #club .name small { white-space: nowrap; }
-    #club button { padding: 6px 8px; }
-    #swingBtn { padding: 8px 10px; }
-    #club .name b { font-size: 14px; }
+    #msg { font-size: 28px; padding: 5px 18px 8px; }
+    #swingBtn { min-width: 0; padding: 0 16px; font-size: 18px; }
+    #club .name b { font-size: 15px; }
   }
   /* M5: the narrowest phones (320 px): the controls row fits (SWING was cut off on the right) */
   @media (max-width: 360px) {
     #controls { gap: 5px; }
-    .aimBtn { padding: 8px 11px; }
-    #club { padding: 4px; gap: 2px; }
-    #club button { padding: 6px 7px; }
-    #club .name b { font-size: 13px; }
+    .aimBtn { width: 42px; height: 42px; } /* the tap area stays 46 px (.hit44) */
+    #club { gap: 1px; padding: 4px 3px; }
+    #club button { width: 24px; height: 28px; }
+    #club .name b { font-size: 14px; }
     #club .name small { font-size: 11px; }
-    #swingBtn { padding: 8px 8px; font-size: 14px; }
+    #swingBtn { padding: 0 10px; font-size: 15px; letter-spacing: .3px; }
+    #info .title, #info .stroke b { font-size: 14px; }
+    #info .stroke { font-size: 13px; }
   }
   /* CZ2: the narrowest phones: card padding 20 → 14, a smaller logo (spec §2, §4) */
   @media (max-width: 360px) {
@@ -605,6 +662,7 @@
 <link rel="modulepreload" href="src/game/roundUi.js">
 <link rel="modulepreload" href="src/game/menus.js">
 <link rel="modulepreload" href="src/game/settings.js">
+<link rel="modulepreload" href="src/core/hudLook.js">
 <link rel="modulepreload" href="src/game/assets.js">
 <link rel="modulepreload" href="src/game/audio.js">
 <link rel="modulepreload" href="src/game/hud.js">
@@ -760,24 +818,23 @@
 <link rel="preload" href="assets/fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/nunito-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 </head>
-<body>
+<body data-hud="paper">
 <canvas id="game"></canvas>
 <div id="aimLabel" hidden></div>
 
-<div id="info" class="panel">
-  <div class="title" id="holeTitle">HOLE</div>
-  <div>Stroke: <b id="strokeTxt">1</b></div>
-  <div>To pin: <b id="distTxt">-</b></div>
-  <div>Lie: <b id="lieTxt">Tee box</b></div>
-  <div>Aim: <b id="aimTxt">-</b></div>
-  <div id="slopeRow">Slope: <b id="slopeTxt">Flat</b></div>
-  <button class="hit44" id="pauseBtn" title="Pause (Esc)" aria-label="Pause" hidden>II</button>
+<!-- HUD4 (cozy HUD spec §3, owner pick "Compact top"): one pill + chips; the course's aim label says where you aim -->
+<div id="info">
+  <div id="infoTop" class="panel"><span class="title" id="holeTitle">Hole</span><span class="stroke">Stroke <b id="strokeTxt">1</b></span></div>
+  <div class="chip panel pin"><b id="distTxt">-</b> to pin<span id="playsTxt"></span></div>
+  <div class="chip panel" id="lieTxt">Tee box</div>
+  <div class="chip panel" id="slopeRow" hidden>Slope: <b id="slopeTxt">Flat</b></div>
+  <button class="hit44 hudBtn" id="pauseBtn" title="Pause (Esc)" aria-label="Pause" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1.8"/><rect x="9.4" y="2" width="3.6" height="12" rx="1.8"/></svg></button>
 </div>
 
 <div id="side">
   <div id="windBox" class="panel">
-    <svg id="windArrow" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.5)"/><path d="M20 5 L29 20 L23 20 L23 34 L17 34 L17 20 L11 20 Z" fill="#7fd0ff"/></svg>
-    <div><div style="color:var(--muted);font-size:11px">WIND</div><b id="windTxt">0 mph</b></div>
+    <span class="dial"><svg id="windArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l6.5 9h-4.2V21h-4.6v-9.5H5.5z" fill="#23607a" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg></span>
+    <div><small>WIND</small><b id="windTxt">0 mph</b></div>
   </div>
   <canvas id="minimap" width="60" height="220"></canvas>
 </div>
@@ -785,11 +842,11 @@
 <div id="msg"></div>
 
 <div id="bottom">
-  <button class="hit44" id="skipBtn" hidden title="Skip to where the ball stops (Space or Enter)">⏩ Skip</button>
+  <button class="hit44 hudBtn" id="skipBtn" hidden title="Skip to where the ball stops (Space or Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg>Skip</button>
   <div id="impactBox" hidden><span id="impactCap"></span><div id="impactBall" role="slider" aria-label="Impact point: where the club hits the ball (Shift + arrow keys)" title="Where the club hits the ball. Tap or drag; double tap = centre. Keys: Shift + arrows"><div id="impactRing"></div><div id="impactDot"></div></div></div>
   <div id="aimTools">
-    <button class="hit44" id="viewBtn" hidden title="Look at the landing area / read the green (V). Tap: stays until you tap again. Hold: back when you let go">🔍 Landing</button>
-    <button class="hit44" id="slopeBtn" hidden aria-pressed="false" title="Slope grid on the ground: colour = how steep, white pulses run downhill (H)">▦ Slopes</button>
+    <button class="hit44 hudBtn" id="viewBtn" hidden title="Look at the landing area / read the green (V). Tap: stays until you tap again. Hold: back when you let go"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Landing</button>
+    <button class="hit44 hudBtn" id="slopeBtn" hidden aria-pressed="false" title="Slope grid on the ground: colour = how steep, white pulses run downhill (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>Slopes</button>
   </div>
   <div id="tuned" hidden></div>
   <div id="biomeBadge" hidden></div>
@@ -808,13 +865,13 @@
     <div id="meterLabels"><span id="accLabel">◀ accuracy</span><span id="powLabel">power ▶</span></div>
   </div>
   <div id="controls">
-    <button class="aimBtn hit44" id="aimL">◀<span> Aim</span></button>
+    <button class="aimBtn hudBtn hit44" id="aimL" aria-label="Aim left" title="Aim left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6"/><path d="M4 12h12a4 4 0 0 1 4 4"/></svg></button>
     <div id="club" class="panel">
       <button class="hit44" id="clubPrev" title="Longer club">‹</button>
       <div class="name"><b id="clubName">-</b><small id="clubDist">-</small></div>
       <button class="hit44" id="clubNext" title="Shorter club">›</button>
     </div>
-    <button class="aimBtn hit44" id="aimR"><span>Aim </span>▶</button>
+    <button class="aimBtn hudBtn hit44" id="aimR" aria-label="Aim right" title="Aim right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l6 6-6 6"/><path d="M20 12H8a4 4 0 0 0-4 4"/></svg></button>
     <button class="hit44" id="swingBtn">SWING</button>
   </div>
 </div>
@@ -997,6 +1054,10 @@
         <div class="setRow stack">
           <div><b>Flight camera</b><small>Varied: some shots are filmed from the side or from where the ball lands. Classic: always from behind.</small></div>
           <div class="seg" id="setCam"></div>
+        </div>
+        <div class="setRow stack">
+          <div><b>HUD style</b><small>Paper: light cream panels like the cards. Glass: dark see-through panels.</small></div>
+          <div class="seg" id="setHud"></div>
         </div>
         <div class="setRow stack">
           <div><b>Putt grid</b><small>Grid lines on the green help you read the slope.</small></div>
