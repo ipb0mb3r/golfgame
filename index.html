@@ -465,6 +465,7 @@
   .setRow b { font-size: 16px; }
   .setRow small { display: block; color: var(--ink-soft); font-size: 13px; font-weight: 400; margin-top: 2px; line-height: 1.35; }
   .setRow.stack { flex-direction: column; align-items: stretch; }
+  .setRow small[hidden] { display: none; } /* CZ4: the Reduce motion row's "your phone already asks" line */
   /* menus.js writes On / Off in the switch (kept for screen readers and tools); the knob is drawn here */
   /* QA3 (#259): the button itself is 56 x 44 (a real 44 px tap area); the 56 x 34 track and the knob are drawn inside it */
   .card .switch { position: relative; width: 56px; height: 44px; flex: 0 0 auto; padding: 0; border: 0; border-radius: var(--r-pill); background: none;
