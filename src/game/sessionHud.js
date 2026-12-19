@@ -5,7 +5,7 @@
 import { CAM } from '../core/config.js';
 import { aimMarkLabel } from '../core/play.js';
 import { nextView } from '../core/views.js';
-import { CENTRE, impactFromOffset, stepImpact, isDoubleTap, impactCaption } from '../core/shape.js';
+import { CENTRE, impactFromOffset, stepImpact, isDoubleTap, impactCaption, impactPreview } from '../core/shape.js';
 
 // HUD1: the view button's icons (magnifier, eye, back arrow), drawn like index.html's other HUD icons
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -119,6 +119,8 @@ export function createHudWiring(st, { play, meter, hud, props, camera, slopes, d
     const dot = document.getElementById('impactDot'), k = IMPACT_DOT_TRAVEL;
     dot.style.left = `${50 + pt.x * k}%`; dot.style.top = `${50 - pt.y * k}%`;
     document.getElementById('impactCap').textContent = impactCaption(pt, play.handed);
+    const spin = document.getElementById('impactSpin'), pre = impactPreview(pt, play.handed); // HUD10a: ball C's arrow and ▲ / ▼
+    if (spin) { spin.dataset.curve = pre.curve ?? ''; spin.dataset.height = pre.height ?? ''; }
     document.getElementById('impactBall').setAttribute('aria-valuetext', impactCaption(pt, play.handed) || 'Centre');
   }
 

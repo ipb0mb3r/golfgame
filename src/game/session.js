@@ -26,6 +26,7 @@ import { aimTurn } from '../core/aim.js';
 import { pinShown } from '../core/obstacles.js';
 import { createMeter, resetMeter, pressMeterAt, tickMeterTo, swingClicks } from '../core/swing.js';
 import { isSwinging, isAimingState, isAimGuide, isBallMoving, isShotEnd } from '../core/states.js';
+import { sweetHit, fullPower } from '../core/meterLook.js';
 import { createEmitter, createShotEvents, meterClickEvents, meterTickEvents, swingPayload, emitAll } from '../core/events.js';
 import { DEFAULT_PLAYER } from '../core/player.js';
 import { resultName, resultText } from '../core/scoring.js';
@@ -117,6 +118,10 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     if (p.result !== 'in' || !wiggleOn(TUNE) || reducedMotion()) return; // CZ4: no wiggle with Reduce motion
     wiggleT = t; props.wiggleFlag(t, cup.x - camera.position.x, cup.z - camera.position.z);
   });
+  // J9a: the power bar's rewards (looks only): an accuracy click in the sweet zone flashes the target strip (+ sparkles),
+  // a power click at full power (≥ PERFECT_POWER, or a MAX! grace click) pulses the frame (core/meterLook.js)
+  events.on('accuracy', p => { if (sweetHit(p.value, play.lieOf().sweetScale)) hud.sweetFlash(reducedMotion()); });
+  events.on('power', p => { if (fullPower(p)) hud.fullPulse(reducedMotion()); });
   const cam = createShotCamera(st, { play, hole, seed, flyover: flyover && !start, classicCam, flightHistory, frame: wiring.frame, measureFrame: wiring.measureFrame });
 
   function resetGame() {
