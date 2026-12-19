@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { barLayout, meterPct, sweetHit, fullPower, sparkPaths } from '../src/core/meterLook.js';
 import { sweetHalfWidth, accuracyError } from '../src/core/swing.js';
-import { METER_MIN, METER_LOOK, POWER_SECTIONS } from '../src/core/config.js';
+import { METER_MIN, METER_LOOK, POWER_SECTIONS, PERFECT_POWER } from '../src/core/config.js';
 import { BASE_SURFACES } from '../src/core/surfaces.js';
 import { CLUBS } from '../src/core/clubs.js';
 import { impactPreview, impactCaption, CENTRE } from '../src/core/shape.js';
@@ -55,13 +55,16 @@ test('HUD9a: notches at 25 / 50 / 75 %, labels centred on their power, 100 kept 
   assert.ok(nums.every(n => n.at <= METER_LOOK.numMaxPct && n.at > 0));
 });
 
-test('J9a: a sweet-zone hit is exactly a straight accuracy click; the pulse only at a real 100 %', () => {
+test('J9a: a sweet-zone hit is exactly a straight accuracy click; the pulse only on a full-power click', () => {
   for (const k of [0.4, 1, 1.5]) {
     const h = sweetHalfWidth(k);
     assert.ok(sweetHit(0, k)); assert.ok(sweetHit(h, k)); assert.ok(sweetHit(-h, k));
     assert.ok(!sweetHit(h + 1e-6, k)); assert.ok(!sweetHit(-h - 1e-6, k));
   }
-  assert.ok(fullPower(1)); assert.ok(!fullPower(0.85)); assert.ok(!fullPower(0.5));
+  // PM on #284: the pulse is the power click at full power (≥ PERFECT_POWER, or a MAX! grace click), never the marker at the top
+  assert.ok(fullPower({ value: 1, max: false })); assert.ok(fullPower({ value: PERFECT_POWER, max: false }));
+  assert.ok(fullPower({ value: 0.85, max: true }), 'a MAX! grace click (value = the lie\'s cap)');
+  assert.ok(!fullPower({ value: PERFECT_POWER - 0.01, max: false })); assert.ok(!fullPower({ value: 0.5, max: false })); assert.ok(!fullPower());
 });
 
 test('J9a: six sparkles burst out and up from the perfect spot', () => {

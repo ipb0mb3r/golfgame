@@ -318,7 +318,7 @@ export function createHud(play) {
   }
 
   // J9a: the bar's rewards (UI spec docs/ui/cozy/bar/SPEC.md §4). sweetFlash = a sweet-zone hit: the strip flashes and
-  // ✦ sparkles rise from the perfect spot (Reduce motion: the flash only). fullPulse = 100 % power: the frame's sun ring
+  // ✦ sparkles rise from the perfect spot (Reduce motion: the flash only). fullPulse = a full-power click: the frame's sun ring
   // pulse (none with Reduce motion). reduced = transitions.js reducedMotion(), passed by the session (this file also loads
   // in Node tests, where transitions.js can't). Looks only; each removes its class / sparkles after its keyframes.
   let fxTimers = [];

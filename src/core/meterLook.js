@@ -1,7 +1,7 @@
 // HUD9a + J9a: where the power bar's parts sit (UI spec docs/ui/cozy/bar/SPEC.md §2 bar A, §4 J9; owner picks 2026-12-19).
 // Looks only: the meter's maths (METER_MIN, the sweet zone width, the cap) are core/swing.js's. No DOM: src/game/hud.js
 // places the parts from these numbers (% of the bar's width).
-import { METER_MIN, POWER_SECTIONS, METER_LOOK } from './config.js';
+import { METER_MIN, POWER_SECTIONS, METER_LOOK, PERFECT_POWER } from './config.js';
 import { sweetHalfWidth } from './swing.js';
 
 // Where a meter value sits on the bar (%). The left end is METER_MIN (the accuracy side), or 0 for a putt (S14).
@@ -24,10 +24,12 @@ export function barLayout({ putt = false, sweetScale = 1 } = {}) {
   return { sweet: { l, w: r - l }, perfect: pct(0), notches, nums };
 }
 
-// J9a: the bar's little rewards. 'sweet' = the accuracy click landed in the sweet zone (the strip flashes, ✦ sparkles
-// rise from P); 'full' = the marker reached 100 % power (the frame's sun ring pulse). A cap below 1 never reaches 100 %.
+// J9a: the bar's little rewards. sweetHit = the accuracy click landed in the sweet zone (the strip flashes, ✦ sparkles
+// rise from P). fullPower = the power click (core/events.js 'power' payload { value, max }) was at full power: at least
+// PERFECT_POWER, or a MAX! grace click (the frame's sun ring pulse). PM on #284: not the marker reaching the top, which
+// happens on every swing since SW1 (the run-on).
 export const sweetHit = (acc, sweetScale = 1) => Math.abs(acc) <= sweetHalfWidth(sweetScale);
-export const fullPower = cap => cap >= 1;
+export const fullPower = ({ value = 0, max = false } = {}) => max === true || value >= PERFECT_POWER;
 
 // J9a: the sparkles' paths (px from P): METER_LOOK.sparks of them, spread round a flat ring and lifted, so they burst out and up (the mock-up's)
 export function sparkPaths(n = METER_LOOK.sparks, { rx, ry, lift } = METER_LOOK.sparkReach) {

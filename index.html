@@ -623,7 +623,7 @@
     font-size: 9px; font-weight: 900; line-height: 1; letter-spacing: 1px; color: #ffd6d6; pointer-events: none; }
   /* HUD2: the labels sit inside the meter frame */
   #meterLabels { display: flex; justify-content: space-between; padding: 2px 2px 0; font-size: 10px; font-weight: 800; line-height: 1.2; color: var(--p-soft); }
-  /* J9a: a sweet-zone hit flashes the strip (500 ms) and sends ✦ sparkles up from the perfect spot; 100 % power = a sun ring pulse (420 ms).
+  /* J9a: a sweet-zone hit flashes the strip (500 ms) and sends ✦ sparkles up from the perfect spot; a full-power click = a sun ring pulse (420 ms).
      Reduce motion: only the flash (hud.js sends no sparkles and no pulse) */
   #target.flash { animation: barFlash 500ms ease-out both; }
   @keyframes barFlash { 0% { filter: brightness(1); } 25% { filter: brightness(1.6) drop-shadow(0 0 6px #b8f5c9); } 100% { filter: brightness(1); } }
