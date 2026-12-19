@@ -241,4 +241,5 @@ Reviewers only read code and write reports in `reviews/`. You decide which findi
 - [x] **CZ3** ✅ (dev) Paper scorecard + hole-end card: perforated edge, ruled lines, pencil marks, result stamp, round dots, "See scorecard" (UI spec §4). Pure parts in `src/core/scorecard.js`.
 - [ ] **CZ4** (S, dev) Transitions + Reduce motion (system + Settings switch), scrim blur measured here (UI spec §5).
 - [ ] **CZ5** (S, dev) Vibration setting (contact tap, holing-out buzz; not on iPhone) (UI spec §6).
+- [ ] **X65** (from #265, pre-existing) The FL1 pin-hit flag wobble (`props.js`) starts and is checked in the same frame at value 0, so it probably never shows; end it on its duration like the CZL3 wiggle.
 - Later: HUD restyle to match the paper cards (QA #261: the old dark HUD next to the new cards is a visible jump; needs its own mock-up), UI sounds (with SND1), menu backdrop picture (artist), artist `hazeTint` palette key.
