@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Power bar mock-up</title>
+<!-- Pocket Links: power bar (HUD9), impact ball (HUD10) and Juice (J1, J2, J7, J9) mock-up (ui-designer).
+     A design mock-up over real game frames, not game code. Spec: SPEC.md next to this file. -->
+<style>
+@font-face { font-family: "Nunito"; src: url(../fonts/nunito-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(../fonts/nunito-latin-800-normal.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url(../fonts/fredoka-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+:root {
+  --paper: #fbf6ea; --paper-2: #f3ead3; --paper-line: #e6d9b8; --cream: #fffaf0;
+  --ink: #3b3a33; --ink-soft: #6f6858; --forest: #2f6b4f; --forest-deep: #22503a; --forest-soft: #e3efe4;
+  --sun: #f0b23e; --sun-deep: #93600f; --sun-soft: #fdf0cf; --clay: #b4532b; --clay-soft: #f8e1d4; --sky-soft: #dff1f8; --sky-ink: #23607a;
+  --font-head: "Fredoka", "Nunito", system-ui, sans-serif; --font-body: "Nunito", system-ui, sans-serif;
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  /* the game's meter tokens (main) */
+  --hud-track: #26302b; --hud-acc: #3d4f63; --hud-fill-a: #f6c453; --hud-fill-b: #e8743b; --hud-sweet: rgba(127, 216, 154, .6); --hud-sweet-edge: #7fd89a;
+  /* new (SPEC §2) */
+  --bar-target: #7fd89a; --bar-perfect: #fff4c2; --bar-mark: #ffffff; --bar-tick: rgba(255, 250, 240, .45);
+}
+.paper { --p-bg: rgba(251, 246, 234, .94); --p-ink: var(--ink); --p-soft: var(--ink-soft); --p-edge: rgba(230, 217, 184, .95);
+  --p-sh: 0 1px 2px rgba(60, 45, 15, .18), 0 4px 14px rgba(60, 45, 15, .22); --p-blur: none; --p-map: var(--p-bg); --p-ring: var(--paper-2); --p-ring2: var(--paper-line); }
+.glass { --p-bg: rgba(46, 38, 27, .80); --p-ink: #fff6e4; --p-soft: #e0d3ba; --p-edge: rgba(255, 240, 210, .22);
+  --p-sh: 0 2px 10px rgba(20, 14, 5, .3); --p-blur: blur(6px); --p-map: rgba(46, 38, 27, .75); --p-ring: rgba(255,240,210,.12); --p-ring2: rgba(255,240,210,.22); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #1d2420; color: #eee; font-family: var(--font-body); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; }
+#bar { position: sticky; top: 0; z-index: 50; background: #17221d; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+  font: 600 12px/1.2 system-ui, sans-serif; color: #e9efe9; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+#bar .row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+#bar .row[hidden] { display: none; }
+#bar .lbl { opacity: .7; min-width: 44px; }
+#bar .tg { display: flex; flex-wrap: wrap; background: #2a3832; border-radius: 16px; padding: 3px; }
+#bar .tg button { border: 0; background: none; color: #cfd9d2; padding: 6px 9px; border-radius: 999px; font: 700 12px system-ui, sans-serif; min-height: 30px; }
+#bar .tg button.on { background: #f0b23e; color: #2a2414; }
+#bar .tg button:disabled { opacity: .35; }
+#bar .act { border: 0; border-radius: 999px; padding: 7px 12px; font: 800 12px system-ui, sans-serif; background: #2f6b4f; color: #fff; min-height: 30px; }
+#note { font-weight: 500; opacity: .85; }
+#wrap { position: relative; margin: 10px auto 30px; }
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; border-radius: 16px; background: #000 center/cover no-repeat; box-shadow: 0 16px 50px rgba(0,0,0,.5); }
+.layer { position: absolute; inset: 0; pointer-events: none; font-family: var(--font-body); }
+
+/* ===== power bar: the shared frame ===== */
+.mw { position: absolute; padding: 6px 10px 4px; border-radius: 18px; background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
+  -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); color: var(--p-ink); }
+.mw .lab { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; color: var(--p-soft); line-height: 1.2; padding-top: 2px; }
+.lane { position: relative; }
+.trk { position: relative; border-radius: 999px; overflow: hidden; background: var(--hud-track); }
+.trk .acc { position: absolute; top: 0; bottom: 0; left: 0; background: var(--hud-acc); }
+.trk .fill { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, var(--hud-fill-a), var(--hud-fill-b)); }
+.trk .cap { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(230,217,184,.55) 0 5px, rgba(160,150,128,.55) 5px 10px); }
+.trk .zone { position: absolute; top: 0; bottom: 0; background: rgba(127, 216, 154, .32); }
+.trk .pl { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--bar-perfect); opacity: .9; }
+.mk { position: absolute; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--bar-mark); box-shadow: 0 0 0 1px rgba(20,28,24,.75), 0 0 6px rgba(255,255,255,.6); z-index: 3; }
+.pmk { position: absolute; width: 2px; margin-left: -1px; background: var(--sun); z-index: 2; }
+.pin { position: absolute; width: 2px; margin-left: -1px; background: #fff; z-index: 2; }
+.pin::after { content: "⚑"; position: absolute; left: 3px; top: -3px; font-size: 10px; color: var(--p-ink); }
+.pin.flip::after { left: auto; right: 3px; }
+.tri { position: absolute; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; z-index: 2; }
+.tri.up { border-bottom: 6px solid var(--sun); border-top: 0; }
+.tri.down { border-top: 6px solid var(--sun); border-bottom: 0; }
+.strip { position: absolute; border-radius: 999px; background: var(--bar-target); box-shadow: 0 0 0 1px rgba(30,80,50,.25); }
+.tick { position: absolute; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--bar-tick); }
+.rtick { position: absolute; width: 1.5px; margin-left: -.75px; background: var(--p-soft); opacity: .7; }
+.pct { position: absolute; transform: translateX(-50%); font-size: 9px; font-weight: 800; color: var(--p-soft); line-height: 1; }
+.knob { position: absolute; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(20,28,24,.75); z-index: 3; }
+.seg { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--p-bg); z-index: 1; }
+.glass .seg { background: rgba(46,38,27,.95); }
+.spark { position: absolute; width: 0; height: 0; z-index: 5; }
+.spark i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; color: #fffbe0; font-style: normal; font-size: 12px; line-height: 10px; text-align: center;
+  text-shadow: 0 0 6px #ffe9a8; animation: spk 600ms ease-out both; }
+@keyframes spk { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
+.flashT { animation: flashT 500ms ease-out both; }
+@keyframes flashT { 0% { filter: brightness(1); } 25% { filter: brightness(1.6) drop-shadow(0 0 6px #b8f5c9); } 100% { filter: brightness(1); } }
+.pulse { animation: pulse 420ms ease-out both; }
+@keyframes pulse { 0% { box-shadow: var(--p-sh); } 40% { box-shadow: var(--p-sh), 0 0 0 4px rgba(240,178,62,.55); } 100% { box-shadow: var(--p-sh); } }
+
+/* ===== impact ball ===== */
+.ibox { position: absolute; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.icap { font: 700 11px/1.2 var(--font-body); color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
+  padding: 3px 8px; border-radius: 999px; white-space: nowrap; -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
+.ball { position: relative; border-radius: 50%; }
+.ball svg { display: block; }
+.idot { position: absolute; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--clay); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.idot.sun { background: var(--sun); border-color: #fff; }
+
+/* ===== juice ===== */
+.perfect { position: absolute; left: 50%; top: 29%; transform: translate(-50%, -50%); white-space: nowrap; font: 600 50px/1 var(--font-head); letter-spacing: 1px; }
+.perfect span { display: inline-block; -webkit-text-stroke: 0; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(255,255,255,.9), 0 6px 14px rgba(60,40,10,.3); }
+.perfect.a span { animation: letterPop 520ms var(--ease-pop) both; }
+.perfect.a { animation: floatAway 1500ms ease-in 650ms both; }
+@keyframes letterPop { 0% { opacity: 0; transform: translateY(16px) scale(.3) rotate(var(--r)); } 100% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--r)); } }
+@keyframes floatAway { 0% { opacity: 1; transform: translate(-50%, -50%); } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, calc(-50% - 46px)) scale(1.05); } }
+.perfect.b { animation: arcIn 1900ms ease-out both; }
+.perfect.b span { transform-origin: 50% 160px; }
+@keyframes arcIn { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.5); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 26% { transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -62%) scale(1); } }
+.glowbg { position: absolute; left: 50%; top: 29%; width: 300px; height: 110px; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,240,200,.85), rgba(255,240,200,0)); animation: glowIn 1900ms ease-out both; }
+@keyframes glowIn { 0% { opacity: 0; } 20% { opacity: 1; } 75% { opacity: .8; } 100% { opacity: 0; } }
+.reduce .perfect, .reduce .perfect span, .reduce .glowbg { animation: fadeHold 1300ms linear both !important; }
+@keyframes fadeHold { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+
+.plonk { position: absolute; transform: translate(-12%, -100%); }
+.plonk .bub { position: relative; padding: 6px 14px 8px; border-radius: 18px; background: #fffdf6; color: var(--ink); font: 600 24px/1 var(--font-head);
+  border: 2.5px solid #3b3a33; box-shadow: 3px 3px 0 rgba(59,58,51,.9); transform: rotate(-8deg); transform-origin: 20% 100%; animation: bubPop 1700ms var(--ease-pop) both; }
+.plonk .bub::after { content: ""; position: absolute; left: 12px; bottom: -13px; width: 16px; height: 14px; background: #fffdf6; border-left: 2.5px solid #3b3a33; border-bottom: 2.5px solid #3b3a33;
+  transform: skewX(30deg) rotate(-12deg); border-bottom-left-radius: 4px; }
+@keyframes bubPop { 0% { opacity: 0; transform: rotate(-8deg) scale(0); } 18% { opacity: 1; transform: rotate(-4deg) scale(1.12); } 26% { transform: rotate(-10deg) scale(.96); } 34% { transform: rotate(-8deg) scale(1); } 78% { opacity: 1; transform: rotate(-8deg) translateY(0); } 100% { opacity: 0; transform: rotate(-8deg) translateY(-10px); } }
+.lines { position: absolute; width: 60px; height: 26px; transform: translate(-50%, -60%); }
+.lines i { position: absolute; width: 3px; height: 10px; border-radius: 2px; background: #fffdf6; box-shadow: 0 0 0 1.5px rgba(59,58,51,.8); animation: lineOut 500ms ease-out both; }
+@keyframes lineOut { 0% { opacity: 0; transform: translate(0,0) rotate(var(--a)) scaleY(.4); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scaleY(1); } }
+.reduce .plonk .bub { animation: fadeHold 1500ms linear both; }
+.reduce .lines { display: none; }
+
+.conf { position: absolute; top: -20px; width: 8px; height: 12px; border-radius: 2px; animation: fall 1800ms ease-in both; }
+@keyframes fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: .9; transform: translate(var(--dx), 640px) rotate(var(--rot)); } }
+.stamp { position: absolute; left: 50%; top: 23%; transform: translate(-50%,-50%) rotate(-3deg); padding: 6px 22px 9px; border-radius: 999px; font: 600 34px/1 var(--font-head);
+  background: var(--forest-soft); color: var(--forest); border: 2px solid rgba(47,107,79,.2); box-shadow: 0 4px 14px rgba(40,30,10,.25); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <div class="row"><span class="lbl">Part</span><div class="tg" id="tTab"><button data-v="bar" class="on">Power bar</button><button data-v="ball">Impact ball</button><button data-v="juice">Juice</button></div></div>
+  <div class="row" id="rLook"><span class="lbl">Look</span><div class="tg" id="tLook"><button data-v="before">Before</button><button data-v="after" class="on">After</button></div>
+    <span class="lbl">Option</span><div class="tg" id="tOpt"><button data-v="A" class="on">A ⭐</button><button data-v="B">B</button><button data-v="C">C</button></div></div>
+  <div class="row" id="rView"><span class="lbl">HUD</span><div class="tg" id="tHud"><button data-v="paper" class="on">Paper</button><button data-v="glass">Glass</button></div>
+    <span class="lbl">Phone</span><div class="tg" id="tOri"><button data-v="s" class="on">320 px</button><button data-v="l">Landscape</button></div>
+    <div class="tg" id="tHole"><button data-v="meadow" class="on">Meadow</button><button data-v="snow">Snow</button></div></div>
+  <div class="row" id="rMoment"><span class="lbl">Moment</span><div class="tg" id="tState"><button data-v="meter" class="on">Going up</button><button data-v="back">Coming back</button><button data-v="putt">Putt</button></div>
+    <button class="act" id="play">▶ Play a swing</button></div>
+  <div class="row" id="rJuice" hidden><span class="lbl">Effect</span><div class="tg" id="tJuice"><button data-v="j1a" class="on">J1 PERFECT a ⭐</button><button data-v="j1b">J1 PERFECT b</button><button data-v="j2">J2 plonk!</button><button data-v="j7">J7 confetti</button></div>
+    <button class="act" id="replay">▶ Play</button></div>
+  <div class="row" id="rMotion" hidden><span class="lbl">Motion</span><div class="tg" id="tMotion"><button data-v="full" class="on">Full</button><button data-v="reduce">Reduce motion</button></div></div>
+  <div class="row" id="note"></div>
+</div>
+<div id="wrap"><div id="stage"><div class="layer" id="layer"></div></div></div>
+
+<script src="shots/data.js"></script>
+<script>
+(function () {
+  const S = { tab: 'bar', look: 'after', opt: 'A', hud: 'paper', ori: 's', hole: 'meadow', state: 'meter', juice: 'j1a', motion: 'full' };
+  const stage = document.getElementById('stage'), layer = document.getElementById('layer'), wrap = document.getElementById('wrap'), note = document.getElementById('note');
+  const NOTES = {
+    bar: {
+      A: 'A ⭐ Slim + target strip: a thin bar, a thin bright marker, and the accuracy target as a small green strip UNDER the bar with a ▲ on the perfect spot. The marker can never hide it.',
+      B: 'B Ruler: an even thinner bar with ruler ticks and 25 / 50 / 75 / 100 % under it; the perfect spot is a ▼ above the bar, the target a strip under it; the marker has a little round head.',
+      C: 'C Two lanes: the power lane in 4 segments, and its own small accuracy lane underneath with the target and the perfect line. The marker crosses both.'
+    },
+    ball: {
+      A: 'A ⭐ Dimpled ball: a drawn golf ball (dimples, soft shine), faint guide lines, the clay dot. (The power bar is hidden in this view.)',
+      B: 'B Target: the ball on a small paper target (rings), and a short line from the centre to the dot, so you see how far off-centre you hit.',
+      C: 'C Spin preview: the dimpled ball + a curved arrow round it showing which way the ball will curve, and ▲ / ▼ for high / low.'
+    },
+    juice: {
+      j1a: 'J1 a ⭐: the letters pop in one by one in the rainbow-trail colours, then the word floats up and fades (replaces the "Perfect!" stamp on a perfect shot).',
+      j1b: 'J1 b: the whole word swells in on a gentle arch with a warm glow behind, then drifts up.',
+      j2: 'J2: a comic "plonk!" bubble pops up from the cup when the ball drops, with little motion lines, then floats away.',
+      j7: 'J7 (PM idea): paper confetti for a birdie or better, with the stamp.'
+    }
+  };
+  const PRE = { reduce: ' Reduce motion: no movement, the effect just fades in and out.' };
+
+  function size() { return S.ori === 's' ? [320, 568] : [844, 390]; }
+  function key(state) { return `${S.hole}-${S.ori}-${S.hud}-${state}`; }
+  function fit() {
+    const [w, h] = size(); const avail = Math.min(document.documentElement.clientWidth - 16, 900);
+    const k = Math.min(1.25, avail / w);
+    stage.style.width = w + 'px'; stage.style.height = h + 'px'; stage.style.transform = `scale(${k})`;
+    wrap.style.width = (w * k) + 'px'; wrap.style.height = (h * k) + 'px';
+  }
+
+  // ---------- the power bar options ----------
+  // d = the captured meter values (% of the bar width); m = marker % (override for the animation)
+  function barHTML(opt, d, m, extra = {}) {
+    const putt = d.putt, Z = putt ? 0 : 16.67;
+    const sl = d.sweet.l, sw = d.sweet.w, P = sl + sw / 2; // P = the perfect spot
+    const fillTo = extra.fillTo != null ? extra.fillTo : (d.fill.on ? d.fill.l + d.fill.w : Z);
+    const fill = fillTo > Z + .1 ? `<div class="fill" style="left:${Z}%;width:${fillTo - Z}%"></div>` : '';
+    const cap = d.cap.on && d.cap.w > 0 ? `<div class="cap" style="left:${d.cap.l}%;width:${d.cap.w}%"></div>` : '';
+    const pw = extra.power != null ? extra.power : (d.power.on ? d.power.l : null);
+    const secs = d.sections;
+    const lab = putt ? '<span>Putt</span><span>power ▶</span>' : '<span>◀ accuracy</span><span>power ▶</span>';
+    if (opt === 'A') {
+      const T = 12;
+      return `<div class="lane" style="height:${T + 15}px">
+          <div class="trk" style="position:absolute;left:0;right:0;top:0;height:${T}px">
+            ${putt ? '' : `<div class="acc" style="width:${Z}%"></div>`}${fill}${cap}
+            ${putt ? '' : `<div class="zone" style="left:${sl}%;width:${sw}%"></div><div class="pl" style="left:${P}%"></div>`}
+            ${secs.map(s => `<div class="tick" style="left:${s}%;bottom:0;height:4px"></div>`).join('')}
+          </div>
+          ${putt ? '' : `<div class="strip" id="tgt" style="left:${sl}%;width:${sw}%;top:${T + 3}px;height:5px"></div><div class="tri up" style="left:${P}%;top:${T + 8}px"></div>`}
+          ${pw != null ? `<div class="pmk" style="left:${pw}%;top:-3px;height:${T + 6}px"></div>` : ''}
+          ${d.pin.on ? `<div class="pin ${d.pinFlip ? 'flip' : ''}" style="left:${d.pin.l}%;top:-3px;height:${T + 6}px"></div>` : ''}
+          <div class="mk" id="mk" style="left:${m}%;top:-4px;height:${T + 8}px"></div>
+        </div><div class="lab">${lab}</div>`;
+    }
+    if (opt === 'B') {
+      const T = 9, top = 8;
+      let ruler = '';
+      for (let i = 1; i <= 10; i++) { const x = Z + (100 - Z) * i / 10; const big = i % 2.5 === 0 || i === 5 || i === 10; ruler += `<div class="rtick" style="left:${x}%;top:${top + T + 3}px;height:${big ? 5 : 3}px"></div>`; }
+      const pcts = [25, 50, 75, 100].map(p => { const x = Z + (100 - Z) * p / 100; return `<div class="pct" style="left:${Math.min(x, 97)}%;top:${top + T + 10}px">${p}</div>`; }).join('');
+      return `<div class="lane" style="height:${top + T + 20}px">
+          ${putt ? '' : `<div class="tri down" style="left:${P}%;top:0"></div>`}
+          <div class="trk" style="position:absolute;left:0;right:0;top:${top}px;height:${T}px">
+            ${putt ? '' : `<div class="acc" style="width:${Z}%"></div>`}${fill}${cap}
+            ${putt ? '' : `<div class="pl" style="left:${P}%"></div>`}
+          </div>
+          ${putt ? '' : `<div class="strip" id="tgt" style="left:${sl}%;width:${sw}%;top:${top + T + 3}px;height:4px"></div>`}
+          ${ruler}${pcts}
+          ${putt ? '' : `<div class="pct" style="left:${Z}%;top:${top + T + 10}px">0</div>`}
+          ${pw != null ? `<div class="pmk" style="left:${pw}%;top:${top - 3}px;height:${T + 6}px"></div>` : ''}
+          ${d.pin.on ? `<div class="pin ${d.pinFlip ? 'flip' : ''}" style="left:${d.pin.l}%;top:${top - 3}px;height:${T + 6}px"></div>` : ''}
+          <div class="knob" id="kn" style="left:${m}%;top:${top - 7}px"></div>
+          <div class="mk" id="mk" style="left:${m}%;top:${top - 3}px;height:${T + 7}px"></div>
+        </div><div class="lab" style="padding-top:0">${lab}</div>`;
+    }
+    // C: two lanes
+    const T = 12, A = 7, gap = 3, accEnd = putt ? 0 : Math.max(sl + sw + 6, Z + 6);
+    return `<div class="lane" style="height:${T + gap + A + 4}px">
+        <div class="trk" style="position:absolute;left:0;right:0;top:2px;height:${T}px">
+          ${putt ? '' : `<div class="acc" style="width:${Z}%"></div>`}${fill}${cap}
+          ${secs.map(s => `<div class="seg" style="left:${s}%"></div>`).join('')}
+        </div>
+        ${putt ? '' : `<div class="trk" id="tgt" style="position:absolute;left:0;width:${accEnd}%;top:${2 + T + gap}px;height:${A}px;background:var(--hud-acc)">
+            <div class="zone" style="left:${100 * sl / accEnd}%;width:${100 * sw / accEnd}%;background:var(--bar-target)"></div>
+            <div class="pl" style="left:${100 * P / accEnd}%;background:#fff"></div></div>`}
+        ${pw != null ? `<div class="pmk" style="left:${pw}%;top:0;height:${T + 4}px"></div>` : ''}
+        ${d.pin.on ? `<div class="pin ${d.pinFlip ? 'flip' : ''}" style="left:${d.pin.l}%;top:0;height:${T + 4}px"></div>` : ''}
+        <div class="mk" id="mk" style="left:${m}%;top:0;height:${putt ? T + 4 : T + gap + A + 4}px"></div>
+      </div><div class="lab">${lab}</div>`;
+  }
+
+  // ---------- the impact ball options ----------
+  function dimples(r) {
+    let s = '';
+    for (let y = -r; y <= r; y += 7) for (let x = -r; x <= r; x += 7) {
+      const xx = x + ((y / 7) % 2 ? 3.5 : 0); const dd = Math.hypot(xx, y); if (dd > r - 4) continue;
+      const k = 1 - dd / r; s += `<circle cx="${xx}" cy="${y}" r="${1.3 + k * .9}" fill="rgba(120,110,85,${.10 + k * .10})"/>`;
+    }
+    return s;
+  }
+  function ballSVG(size, rings) {
+    const r = size / 2 - 2;
+    return `<svg width="${size}" height="${size}" viewBox="${-size / 2} ${-size / 2} ${size} ${size}">
+      <defs><radialGradient id="bg${size}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f0e4"/><stop offset="1" stop-color="#d6cdb6"/></radialGradient></defs>
+      ${rings ? '' : ''}
+      <circle r="${r}" fill="url(#bg${size})"/>
+      ${dimples(r)}
+      <ellipse cx="${-r * .32}" cy="${-r * .42}" rx="${r * .32}" ry="${r * .18}" fill="rgba(255,255,255,.75)" transform="rotate(-25 ${-r * .32} ${-r * .42})"/>
+      <path d="M0 ${-r + 5}V${r - 5}M${-r + 5} 0H${r - 5}" stroke="rgba(59,58,51,.22)" stroke-width="1" stroke-dasharray="2 3"/>
+      <circle r="${r * .22}" fill="none" stroke="rgba(59,58,51,.3)" stroke-width="1"/>
+      <circle r="${r}" fill="none" stroke="rgba(120,105,70,.35)" stroke-width="1"/>
+    </svg>`;
+  }
+  function ballHTML(opt, d) {
+    const im = d.impact; if (!im) return '';
+    const cap = `<span class="icap">${im.cap || 'Centre · straight'}</span>`;
+    const R = size()[0] - (im.x + im.w), by = im.y + im.h; // keep the ball's right edge and bottom (the caption lines up on the right, as in the game)
+    const curveL = /curves ◀/.test(im.cap), curveR = /curves ▶/.test(im.cap), hi = /^High/.test(im.cap), lo = /^Low/.test(im.cap);
+    if (opt === 'A') {
+      const s = 64;
+      return `<div class="ibox" style="right:${R}px;bottom:${size()[1] - by}px">${cap}
+        <div class="ball" style="width:${s}px;height:${s}px;box-shadow:0 0 0 3px var(--p-map), var(--p-sh)">${ballSVG(s)}
+        <div class="idot" style="left:${im.dx}%;top:${im.dy}%"></div></div></div>`;
+    }
+    if (opt === 'B') {
+      const s = 70, b = 48, ox = (im.dx - 50) / 100 * b, oy = (im.dy - 50) / 100 * b;
+      return `<div class="ibox" style="right:${R}px;bottom:${size()[1] - by}px">${cap}
+        <div class="ball" style="width:${s}px;height:${s}px;background:var(--p-bg);box-shadow:var(--p-sh);border:1px solid var(--p-edge);-webkit-backdrop-filter:var(--p-blur);backdrop-filter:var(--p-blur)">
+          <svg width="${s}" height="${s}" viewBox="${-s / 2} ${-s / 2} ${s} ${s}" style="position:absolute;inset:0">
+            <circle r="${s / 2 - 3}" fill="none" stroke="var(--p-ring2)" stroke-width="1.5"/><circle r="${s / 2 - 9}" fill="var(--p-ring)"/></svg>
+          <div style="position:absolute;left:${(s - b) / 2}px;top:${(s - b) / 2}px">${ballSVG(b)}</div>
+          <svg width="${s}" height="${s}" viewBox="${-s / 2} ${-s / 2} ${s} ${s}" style="position:absolute;inset:0"><path d="M0 0L${ox} ${oy}" stroke="var(--clay)" stroke-width="2.5" stroke-linecap="round"/><circle r="2.5" fill="var(--clay)"/></svg>
+          <div class="idot sun" style="left:${50 + ox / s * 100}%;top:${50 + oy / s * 100}%"></div></div></div>`;
+    }
+    // C: spin preview
+    const s = 58, W = s + 34;
+    const arc = curveL ? `<path d="M${W - 12} ${W / 2 + 8} A ${W / 2 - 8} ${W / 2 - 8} 0 0 0 ${W / 2} 6" fill="none" stroke="var(--sun)" stroke-width="4" stroke-linecap="round"/><path d="M${W / 2 + 7} 1 L${W / 2 - 2} 6 L${W / 2 + 6} 12" fill="none" stroke="var(--sun)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
+      : curveR ? `<path d="M12 ${W / 2 + 8} A ${W / 2 - 8} ${W / 2 - 8} 0 0 1 ${W / 2} 6" fill="none" stroke="var(--sun)" stroke-width="4" stroke-linecap="round"/><path d="M${W / 2 - 7} 1 L${W / 2 + 2} 6 L${W / 2 - 6} 12" fill="none" stroke="var(--sun)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+    const hl = hi ? `<path d="M6 22 l6 -8 l6 8" fill="none" stroke="var(--sky-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : lo ? `<path d="M6 14 l6 8 l6 -8" fill="none" stroke="var(--sky-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+    return `<div class="ibox" style="right:${R - 8}px;bottom:${size()[1] - by - 8}px">${cap}
+      <div style="position:relative;width:${W}px;height:${W}px">
+        <svg width="${W}" height="${W}" style="position:absolute;inset:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))">${arc}${hl}</svg>
+        <div class="ball" style="position:absolute;left:17px;top:17px;width:${s}px;height:${s}px;box-shadow:0 0 0 3px var(--p-map), var(--p-sh)">${ballSVG(s)}
+          <div class="idot" style="left:${im.dx}%;top:${im.dy}%"></div></div></div></div>`;
+  }
+
+  // ---------- render ----------
+  let anim = 0;
+  function render() {
+    cancelAnimationFrame(anim); fit();
+    const juice = S.tab === 'juice';
+    document.getElementById('rLook').hidden = juice; document.getElementById('rMoment').hidden = S.tab !== 'bar';
+    document.getElementById('rJuice').hidden = !juice; document.getElementById('rMotion').hidden = !juice;
+    document.getElementById('rView').hidden = false;
+    const state = S.tab === 'ball' ? 'aim' : juice ? (S.juice === 'j2' ? 'putt' : 'meter') : S.state;
+    const k = key(state), d = window.BAR_SHOTS[k];
+    const showBefore = !juice && S.look === 'before';
+    stage.style.backgroundImage = `url(shots/${k}-${showBefore || juice ? 'before' : 'clean'}.jpg)`;
+    layer.className = 'layer ' + S.hud + (S.motion === 'reduce' ? ' reduce' : '');
+    note.textContent = showBefore ? 'Before: the game today (real screenshot).' : (NOTES[S.tab][juice ? S.juice : S.opt] + (juice && S.motion === 'reduce' ? PRE.reduce : ''));
+    if (showBefore || !d) { layer.innerHTML = ''; return; }
+    if (S.tab === 'bar') {
+      const r = d.meterRect, bottom = r.y + r.h;
+      layer.innerHTML = `<div class="mw" id="mw" style="left:${r.x}px;width:${r.w}px;bottom:${size()[1] - bottom}px">${barHTML(S.opt, d, d.marker.l + d.marker.w / 2)}</div>`;
+    } else if (S.tab === 'ball') {
+      layer.innerHTML = ballHTML(S.opt, d);
+    } else juiceFx();
+  }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function juiceFx() {
+    const [w] = size();
+    const hues = [18, 42, 95, 160, 200, 265, 320]; // the rainbow trail's pastel run (TRAIL_LOOK.rainbow: sat .95, light .74 → a bit deeper for text)
+    if (S.juice === 'j1a' || S.juice === 'j1b') {
+      const fs = w < 400 ? 46 : 58;
+      const letters = 'PERFECT'.split('').map((c, i) => {
+        const col = `hsl(${hues[i]}, 85%, 58%)`, rot = S.juice === 'j1a' ? rand(-6, 6) : (i - 3) * 5;
+        const lift = S.juice === 'j1b' ? Math.abs(i - 3) * Math.abs(i - 3) * 2.2 : 0;
+        return `<span style="color:${col};-webkit-text-stroke:5px #fffdf6;--r:${rot}deg;animation-delay:${i * 55}ms;${S.juice === 'j1b' ? `transform:translateY(${lift}px) rotate(${rot}deg)` : ''}">${c}</span>`;
+      }).join('');
+      const stars = Array.from({ length: 8 }, (_, i) => `<div class="spark" style="left:50%;top:29%"><i style="--dx:${Math.cos(i / 8 * 6.28) * rand(90, 140)}px;--dy:${Math.sin(i / 8 * 6.28) * rand(30, 60)}px;animation-delay:${300 + i * 40}ms">✦</i></div>`).join('');
+      layer.innerHTML = (S.juice === 'j1b' ? '<div class="glowbg"></div>' : '') + `<div class="perfect ${S.juice === 'j1a' ? 'a' : 'b'}" style="font-size:${fs}px">${letters}</div>` + (S.motion === 'reduce' ? '' : stars);
+    } else if (S.juice === 'j2') {
+      const cup = S.ori === 's' ? [160, 260] : [422, 150];
+      const lines = [[-24, -6, -50], [-10, -16, -20], [10, -16, 20], [24, -6, 50]].map(([dx, dy, a]) => `<i style="left:${28 + dx * .3}px;top:12px;--dx:${dx}px;--dy:${dy}px;--a:${a}deg"></i>`).join('');
+      layer.innerHTML = `<div class="lines" style="left:${cup[0]}px;top:${cup[1]}px">${lines}</div><div class="plonk" style="left:${cup[0] + 6}px;top:${cup[1] - 26}px"><div class="bub">plonk!</div></div>`;
+    } else if (S.juice === 'j7') {
+      const cols = ['#2f6b4f', '#f0b23e', '#b4532b', '#7cc6ef', '#fbf6ea', '#e3a6c4'];
+      const bits = S.motion === 'reduce' ? '' : Array.from({ length: 36 }, (_, i) => `<div class="conf" style="left:${rand(5, 95)}%;background:${cols[i % cols.length]};--dx:${rand(-60, 60)}px;--rot:${rand(-540, 540)}deg;animation-delay:${rand(0, 400)}ms;animation-duration:${rand(1500, 2300)}ms"></div>`).join('');
+      layer.innerHTML = `<div class="stamp">Birdie!</div>` + bits;
+    }
+  }
+
+  // ---------- ▶ Play a swing: the marker goes up to ~85 %, comes back and stops on the perfect spot (J9 sparkle) ----------
+  function play() {
+    if (S.tab !== 'bar') return;
+    if (S.look === 'before') { S.look = 'after'; document.querySelectorAll('#tLook button').forEach(b => b.classList.toggle('on', b.dataset.v === 'after')); }
+    const st = S.state === 'putt' ? 'putt' : 'meter';
+    const d = window.BAR_SHOTS[key(st)]; if (!d) return;
+    stage.style.backgroundImage = `url(shots/${key(st)}-clean.jpg)`;
+    const r = d.meterRect, putt = d.putt, Z = putt ? 0 : 16.67, P = d.sweet.l + d.sweet.w / 2, top = putt ? 58 : 85;
+    const t0 = performance.now(), up = 1000, back = 820;
+    const reduce = S.motion === 'reduce';
+    function frame(t) {
+      const e = t - t0; let m, fillTo, power = null, done = false;
+      if (e < up) { m = Z + (top - Z) * (e / up); fillTo = m; }
+      else if (putt) { m = top; fillTo = top; done = true; }
+      else if (e < up + back) { m = top - (top - (P - .3)) * ((e - up) / back); fillTo = top; power = top; }
+      else { m = P - .3; fillTo = top; power = top; done = true; }
+      layer.innerHTML = `<div class="mw" id="mw" style="left:${r.x}px;width:${r.w}px;bottom:${size()[1] - r.y - r.h}px">${barHTML(S.opt, d, m, { fillTo, power })}</div>`;
+      if (!done) anim = requestAnimationFrame(frame);
+      else if (!putt) {
+        const tg = document.getElementById('tgt'), lane = layer.querySelector('.lane');
+        if (tg) tg.classList.add('flashT');
+        if (!reduce) { const sp = document.createElement('div'); sp.className = 'spark'; sp.style.left = P + '%'; sp.style.top = (tg ? tg.offsetTop + 3 : 18) + 'px';
+          sp.innerHTML = Array.from({ length: 6 }, (_, i) => `<i style="--dx:${Math.cos(i / 6 * 6.28 - 1.57) * 22}px;--dy:${Math.sin(i / 6 * 6.28 - 1.57) * 14 - 6}px;animation-delay:${i * 25}ms">✦</i>`).join('');
+          lane.appendChild(sp); }
+      }
+    }
+    anim = requestAnimationFrame(frame);
+  }
+
+  function tg(id, k, after) {
+    const el = document.getElementById(id);
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+      el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); S[k] = b.dataset.v; after && after(); render(); });
+  }
+  tg('tTab', 'tab'); tg('tLook', 'look'); tg('tOpt', 'opt'); tg('tHud', 'hud'); tg('tOri', 'ori'); tg('tHole', 'hole'); tg('tState', 'state'); tg('tJuice', 'juice'); tg('tMotion', 'motion');
+  document.getElementById('play').addEventListener('click', play);
+  document.getElementById('replay').addEventListener('click', render);
+  addEventListener('resize', render);
+  render();
+})();
+</script>
+</body>
+</html>
