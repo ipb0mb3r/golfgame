@@ -61,3 +61,15 @@ export const BALL_FX = Object.freeze({ airMin: 0.04, maxStep: 4, tex: { w: 512, 
 // becomes with Reduce motion (spec: 120-160 ms), blurOffFromRung = from this quality rung (config QUALITY_RUNGS) the
 // card scrim has no 3 px background blur (it costs frames on a phone GPU).
 export const UI_MOTION = Object.freeze({ cardCloseMs: 180, reducedFadeMs: 140, blurOffFromRung: 2 });
+
+// --- Juice (J1a, J2a, J7a; UI spec docs/ui/cozy/bar/SPEC.md §4). Looks only. ---
+// perfectHues = the rainbow trail's run (one per letter, repeating), confetti = bits per birdie / per eagle or hole in one,
+// cols = the paper colours of a bit (CSS tokens), perfectMs / plonkMs / confettiMs = how long each effect lives (the DOM
+// removes it after that), fadeMs = the Reduce motion version's fade in and out (a plain fade, no movement)
+export const JUICE = Object.freeze({
+  perfectHues: Object.freeze([18, 42, 95, 160, 200, 265, 320]), letterGapMs: 55, perfectMs: 2200, sparkles: 8,
+  plonkMs: 1500, plonkOffset: Object.freeze({ x: 14, y: -26 }),
+  confetti: Object.freeze({ birdie: 36, eagle: 60 }), confettiMs: 2600,
+  cols: Object.freeze(['--forest', '--sun', '--clay', '--sky-ink', '--cream', '#e98fb0']),
+  fadeMs: 150, holdMs: 1100,
+});

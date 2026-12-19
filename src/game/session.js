@@ -40,6 +40,8 @@ import { createTimers } from './sessionTimers.js';
 import { sessionDebugText, createTestHooks } from './sessionDebug.js';
 import { trailKind, wiggleOn, wiggleGlow } from '../core/trail.js';
 import { reducedMotion } from './transitions.js';
+import { perfectWord, plonkOn, confettiCount } from '../core/juice.js';
+import { createJuice } from './juice.js';
 
 // What the game waits before carrying out core's decision (play.next), in ms
 const DELAY = { aim: TIMING.afterStop, returnToLast: TIMING.afterPenalty, holed: TIMING.afterHoled, pickedUp: TIMING.afterPickUp };
@@ -101,6 +103,16 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   events.on('power', p => { graceClick = !!p.max; });
   events.on('launch', p => props.startTrail(trailKind(p, TUNE)));
   events.on('land', () => props.landTrail());
+  // J1a / J2a / J7a: Juice (core/juice.js): the rainbow PERFECT word, the plonk! at the cup, confetti at a birdie or better
+  const juice = createJuice(reducedMotion);
+  let perfectShot = false; // the last launch earned the rainbow word: strike() shows it instead of the "Perfect!" stamp
+  events.on('launch', p => { perfectShot = perfectWord(p, TUNE); });
+  events.on('cup', p => {
+    if (!plonkOn(p)) return;
+    const q = camera.position.clone().set(cup.x, cup.y, cup.z).project(camera);
+    if (q.z < 1) juice.plonk((q.x * 0.5 + 0.5) * innerWidth, (-q.y * 0.5 + 0.5) * innerHeight);
+  });
+  events.on('holeEnd', p => juice.confetti(confettiCount(p, { reduced: reducedMotion(), rung: view.quality.rung })));
   events.on('cup', p => {
     if (p.result !== 'in' || !wiggleOn(TUNE) || reducedMotion()) return; // CZ4: no wiggle with Reduce motion
     wiggleT = t; props.wiggleFlag(t, cup.x - camera.position.x, cup.z - camera.position.z);
@@ -178,7 +190,8 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       return null;
     }
     emit(shotEvents.launch(play, shot, result, graceClick)); // TL3
-    if (shot.label) hud.flash(shot.label); // a putt has no label (S14)
+    if (perfectShot) juice.perfect(); // J1a: the rainbow word replaces the "Perfect!" stamp
+    else if (shot.label) hud.flash(shot.label); // a putt has no label (S14)
     st.state = shot.kind === 'putt' ? 'roll' : 'flight';
     if (shot.kind === 'full') props.launchSpin(play.shotDir, play.club.loft, result.power); // X53c
     st.shotT = 0; treeFlash = false; pinFlash = false;
@@ -394,6 +407,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     disposed = true;
     events.clear(); // TL3: no listener outlives its hole
     contact = null;
+    juice.clear();
     wiring.disconnect(); // X14
     timers.clear();
     $holeCard().classList.add('hidden');

@@ -625,6 +625,31 @@
   @media (max-height: 500px) {
     #minimap { width: var(--mm-w, auto); height: var(--mm-h, 220px); }
   }
+
+  /* ===== JUICE (J1a PERFECT, J2a plonk!, J7a confetti): src/game/juice.js. DOM above the canvas, below the cards (z 10). ===== */
+  #juice { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+  .jPerfect { position: absolute; top: 29%; left: 50%; transform: translate(-50%, -50%); display: flex; white-space: nowrap;
+    font: 600 clamp(46px, 11vw, 58px)/1 var(--font-head); animation: jFloat 1500ms ease-in 650ms both; }
+  .jL { display: inline-block; color: hsl(var(--h), 85%, 58%); -webkit-text-stroke: 5px var(--cream); paint-order: stroke fill;
+    text-shadow: 0 3px 6px rgba(40, 30, 10, .35); animation: jPop 520ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--i) * 55ms) backwards; }
+  .jSpark { position: absolute; left: 50%; top: 50%; font-size: 20px; color: var(--sun); text-shadow: 0 0 6px var(--cream); animation: jSpark 700ms ease-out var(--d) both; }
+  @keyframes jPop { from { transform: translateY(16px) scale(.3) rotate(var(--r)); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes jFloat { from { transform: translate(-50%, -50%); opacity: 1; } to { transform: translate(-50%, calc(-50% - 46px)); opacity: 0; } }
+  @keyframes jSpark { from { transform: translate(-50%, -50%) scale(.2); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity: 0; } }
+  .jPlonk { position: absolute; transform: rotate(-6deg); font: 600 19px/1 var(--font-head); color: #fffdf6; white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(40, 30, 10, .55), 0 0 8px rgba(40, 30, 10, .25); animation: jPlonk 1500ms ease-out both; }
+  @keyframes jPlonk { 0% { transform: translateY(6px) rotate(-6deg); opacity: 0; } 10% { transform: rotate(-6deg); opacity: 1; } 45% { transform: rotate(-6deg); opacity: 1; }
+    100% { transform: translateY(-14px) rotate(-6deg); opacity: 0; } }
+  .jBit { position: absolute; top: -16px; left: var(--x); width: 8px; height: 12px; background: var(--c); border-radius: 1px;
+    animation: jFall var(--fall) ease-in var(--dl) both; }
+  @keyframes jFall { from { transform: translate(0, 0) rotate(0); opacity: 1; } 85% { opacity: 1; } to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: 0; } }
+  /* Reduce motion: no movement, a plain fade in, stay, fade out */
+  .jPerfect.fade, .jPlonk.fade { animation: jFade var(--j-dur) linear both; }
+  .jPerfect.fade { transform: translate(-50%, -50%); }
+  .jPerfect.fade .jL { animation: none; }
+  .jPlonk.fade { transform: rotate(-6deg); }
+  @keyframes jFade { 0% { opacity: 0; } 11% { opacity: 1; } 89% { opacity: 1; } 100% { opacity: 0; } }
+  :root[data-motion="reduce"] .jBit, :root[data-motion="reduce"] .jSpark { display: none; }
 </style>
 <!-- Gate A C2: if the game can't start, say why in plain words on the intro card instead of leaving a
      dead Tee off button. Classic script (not a module) so it also runs in browsers too old for the game. -->
@@ -779,6 +804,8 @@
 <link rel="modulepreload" href="src/game/sessionTimers.js">
 <link rel="modulepreload" href="src/game/sessionDebug.js">
 <link rel="modulepreload" href="src/core/trail.js">
+<link rel="modulepreload" href="src/core/juice.js">
+<link rel="modulepreload" href="src/game/juice.js">
 <link rel="modulepreload" href="src/core/esc.js">
 <link rel="modulepreload" href="src/core/scorecard.js">
 <link rel="modulepreload" href="src/core/reduceMotion.js">
