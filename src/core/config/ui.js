@@ -54,3 +54,10 @@ export const TOUCH = Object.freeze({ target: 44, guard: 10 });
 // the air (keeps its last spin); X53c: loftRef = the loft (deg, S Wedge) that spins BALL_AIR_SPIN rev/s, powerMin = the
 // share of that spin at power 0, blend = s after landing to turn the air spin into the ground roll; maxStep = m per frame above which a move is a jump (new shot, drop), not a roll.
 export const BALL_FX = Object.freeze({ airMin: 0.04, maxStep: 4, tex: { w: 512, h: 256 }, dot: '#9aa1ab', ring: '#6b7380', stripe: 0.09, stripeFallback: '#d94a4a', loftRef: 46, powerMin: 0.5, blend: 0.15 });
+
+// --- Transitions (CZ4, UI spec docs/ui/cozy/SPEC.md §5) ---
+// The motion itself lives in index.html's CSS (only opacity and transform). JS needs: cardCloseMs = how long a closing
+// card's ghost lives (its "fade out + drop 12 px" animation), reducedFadeMs = the plain fade every slide / rise / pop
+// becomes with Reduce motion (spec: 120-160 ms), blurOffFromRung = from this quality rung (config QUALITY_RUNGS) the
+// card scrim has no 3 px background blur (it costs frames on a phone GPU).
+export const UI_MOTION = Object.freeze({ cardCloseMs: 180, reducedFadeMs: 140, blurOffFromRung: 2 });

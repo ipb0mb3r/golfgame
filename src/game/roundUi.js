@@ -45,6 +45,7 @@ export function createRoundUi(on) {
     $('summaryBtn').textContent = last ? 'See the scorecard' : `Next hole: Hole ${row.number + 1} · par ${next.par}`;
     $('summaryCardBtn').hidden = last; // the last hole's button already opens the scorecard
     $('scorecard').classList.add('hidden');
+    $('summary').classList.remove('again'); // CZ4: a new hole: the stamp and the dots pop in
     $('summary').classList.remove('hidden');
     $('summaryBtn').focus({ preventScroll: true });
   }
@@ -90,6 +91,7 @@ export function createRoundUi(on) {
     const sc = $('scorecard');
     if (sc.classList.contains('hidden') || !sc.classList.contains('peek')) return false;
     sc.classList.add('hidden');
+    $('summary').classList.add('again'); // CZ4: back to the same card: no second stamp / dot pop
     $('summary').classList.remove('hidden');
     $('summaryCardBtn').focus({ preventScroll: true });
     return true;

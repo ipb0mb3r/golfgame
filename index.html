@@ -32,7 +32,8 @@
     /* paper grain: a very faint noise (inline SVG feTurbulence, no image file) */
     --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .2  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
-  @media (prefers-reduced-motion: reduce) { :root { --t-fast: 1ms; --t-med: 1ms; } }
+  /* CZ4: Reduce motion = <html data-motion="reduce"> (src/game/transitions.js: the Settings switch OR the phone asking for less motion) */
+  :root[data-motion="reduce"] { --t-fast: 1ms; --t-med: 1ms; }
   /* CZ1: self-hosted fonts (font pair A, docs/ui/cozy/SPEC.md §2). swap = text shows at once in a system font */
   @font-face { font-family: "Fredoka"; src: url(assets/fonts/fredoka-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
   @font-face { font-family: "Fredoka"; src: url(assets/fonts/fredoka-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
@@ -102,7 +103,7 @@
   #msg:empty { display: none; }
   #msg.show { opacity: 1; animation: stampPop 420ms var(--ease-pop) both; }
   @keyframes stampPop { from { transform: translate(-50%, -50%) rotate(-3deg) scale(.6); } to { transform: translate(-50%, -50%) rotate(-3deg) scale(1); } }
-  @media (prefers-reduced-motion: reduce) { #msg.show { animation: none; } }
+  :root[data-motion="reduce"] #msg.show { animation: none; }
   #msg small { display: block; margin-top: 2px; font: 700 15px/1.25 var(--font-body); }
 
   /* Bottom: meter + controls */
@@ -235,7 +236,7 @@
      title is never pushed above the screen), and its main button sticks to the bottom edge */
   /* CZ2 (UI spec docs/ui/cozy/SPEC.md §3-§4): every menu and card is a warm paper card on the cozy tokens.
      The in-game HUD keeps its own look for now (spec §8). */
-  .overlay { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; background: rgba(40, 30, 10, .32); padding: 16px;
+  .overlay { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; background: none; padding: 16px;
     overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
     font-family: var(--font-body); color: var(--ink); -webkit-tap-highlight-color: transparent; }
   .overlay.hidden { display: none; }
@@ -494,6 +495,46 @@
   .card .linkBtn { background: none; border: none; color: var(--ink-soft); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 8px; min-height: 44px; font-size: 15px; }
   #result .row2 { margin-top: 10px; }
 
+  /* CZ4 (UI spec docs/ui/cozy/SPEC.md §5): transitions. Only opacity and transform move, and nothing waits for them:
+     a card takes taps the moment it shows. The dark scrim is the overlay's ::before (it fades in; a 3 px background blur
+     on the full quality rungs, <html data-blur>, src/game/transitions.js setScrimBlur). A closing card is hidden at once
+     and a copy of it (.cardGhost → .overlay.ghost, a closed shadow root that takes no input) fades out and drops 12 px. */
+  .overlay::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: rgba(40, 30, 10, .32);
+    animation: czFade 240ms linear backwards; }
+  :root:not([data-blur="off"]) .overlay::before, .overlay.ghost.blur::before { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  #menu::before { display: none; } /* the menu has its own sky */
+  .overlay > .card, .overlay > .paperWrap { animation: czCardIn 360ms var(--ease-out) backwards; }
+  #menu[data-dir="fwd"] section:not([hidden]) { animation: czFwd 240ms var(--ease-out) backwards; }
+  #menu[data-dir="back"] section:not([hidden]) { animation: czBack 240ms var(--ease-out) backwards; }
+  /* the hole-end card: the result stamp pops 160 ms after the card, then the round dots one by one (35 ms apart from 220 ms) */
+  #summary .stamp { animation: czStamp 420ms var(--ease-pop) 160ms backwards; }
+  #summary .dots i { animation: czDot 260ms var(--ease-out) backwards; animation-delay: calc(220ms + var(--n, 0) * 35ms); }
+  .dots i:nth-child(2) { --n: 1; } .dots i:nth-child(3) { --n: 2; } .dots i:nth-child(4) { --n: 3; } .dots i:nth-child(5) { --n: 4; }
+  .dots i:nth-child(6) { --n: 5; } .dots i:nth-child(7) { --n: 6; } .dots i:nth-child(8) { --n: 7; } .dots i:nth-child(9) { --n: 8; }
+  .dots i:nth-child(n+10) { --n: 9; }
+  #summary.again .stamp, #summary.again .dots i { animation: none; } /* back from "See scorecard": no second pop */
+  .cardGhost { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
+  .overlay.ghost, .overlay.ghost * { pointer-events: none !important; }
+  .overlay.ghost::before { animation: czFadeOut 180ms ease-in forwards; }
+  .overlay.ghost.noScrim::before { display: none; }
+  .overlay.ghost > .card, .overlay.ghost > .paperWrap { animation: czCardOut 180ms ease-in forwards; }
+  .overlay.ghost .stamp, .overlay.ghost .dots i { animation: none; }
+  /* Reduce motion: every slide, rise and pop is a plain 140 ms fade (the scrim keeps its fade; button presses and the
+     switch knob move at once, as before) */
+  :root[data-motion="reduce"] .overlay > .card, :root[data-motion="reduce"] .overlay > .paperWrap,
+  :root[data-motion="reduce"] #menu[data-dir="fwd"] section:not([hidden]), :root[data-motion="reduce"] #menu[data-dir="back"] section:not([hidden]),
+  :root[data-motion="reduce"] #summary .stamp, :root[data-motion="reduce"] #summary .dots i { animation: czFade 140ms linear backwards; }
+  :root[data-motion="reduce"] #summary.again .stamp, :root[data-motion="reduce"] #summary.again .dots i { animation: none; }
+  .overlay.ghost.rm > .card, .overlay.ghost.rm > .paperWrap { animation: czFadeOut 140ms linear forwards; }
+  @keyframes czFade { from { opacity: 0; } }
+  @keyframes czFadeOut { to { opacity: 0; } }
+  @keyframes czCardIn { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+  @keyframes czCardOut { to { opacity: 0; transform: translateY(12px); } }
+  @keyframes czFwd { from { opacity: 0; transform: translateX(28px); } }
+  @keyframes czBack { from { opacity: 0; transform: translateX(-28px); } }
+  @keyframes czStamp { from { opacity: 0; transform: rotate(-3deg) scale(.6); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
+  @keyframes czDot { from { opacity: 0; transform: scale(.4); } }
+
   /* Debug overlay (backtick key) */
   #debug { position: fixed; left: 12px; bottom: 150px; margin: 0; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace;
     color: #e9ffe9; background: rgba(0,0,0,.66); border-radius: 8px; padding: 8px 10px; pointer-events: none; white-space: pre-wrap; z-index: 5;
@@ -663,6 +704,7 @@
 <link rel="modulepreload" href="src/game/menus.js">
 <link rel="modulepreload" href="src/game/settings.js">
 <link rel="modulepreload" href="src/core/hudLook.js">
+<link rel="modulepreload" href="src/game/transitions.js">
 <link rel="modulepreload" href="src/game/assets.js">
 <link rel="modulepreload" href="src/game/audio.js">
 <link rel="modulepreload" href="src/game/hud.js">
@@ -732,6 +774,7 @@
 <link rel="modulepreload" href="src/core/trail.js">
 <link rel="modulepreload" href="src/core/esc.js">
 <link rel="modulepreload" href="src/core/scorecard.js">
+<link rel="modulepreload" href="src/core/reduceMotion.js">
 <link rel="modulepreload" href="src/core/sound.js">
 <link rel="modulepreload" href="src/holes/prototype/hole1.js">
 <link rel="modulepreload" href="src/holes/prototype/hole2.js">
@@ -1043,6 +1086,10 @@
         <div class="setRow stack">
           <div><b>Sound</b><small>Club, landing, cup and splash sounds, and button clicks. Off plays nothing. Applies at once.</small></div>
           <div class="seg" id="setSound"></div>
+        </div>
+        <div class="setRow">
+          <div><b>Reduce motion</b><small>Cards and menus fade instead of sliding and popping, and the flag doesn't wiggle. Applies at once.</small><small id="setMotionSys" hidden>Your phone already asks for less motion, so this is on anyway.</small></div>
+          <button class="switch" id="setMotion" role="switch" aria-checked="false" data-setting="reduceMotion">Off</button>
         </div>
       </div>
       <h3>Camera &amp; view</h3>
