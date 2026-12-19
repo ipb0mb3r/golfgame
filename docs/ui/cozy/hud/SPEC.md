@@ -1,4 +1,4 @@
-# Cozy HUD: spec (draft 1)
+# Cozy HUD: spec (draft 2: compact top, Paper + Glass as a setting)
 
 Goal: the in-game HUD matches the cozy paper cards (QA #261 and #268: "the old dark HUD next to the new paper cards is a visible jump"). It uses the same fonts (Fredoka titles, Nunito text) and the same Meadow tokens as `docs/ui/cozy/SPEC.md`, stays readable over every biome, and never hides the ball or the aim line.
 
@@ -11,11 +11,11 @@ Mock-up: [`index.html`](index.html). Open it on a phone: <https://raw.githack.co
 ## 1. Owner's picks
 | # | Question | Pick | Date |
 |---|---|---|---|
-| 1 | HUD style | ⏳ the owner likes **A Paper and B Warm glass equally** (C out). Proposed: both, as a Settings switch, default A | 2026-12-19 |
+| 1 | HUD style | ✅ **Both A Paper and B Warm glass, as a Settings switch, default Paper** (C dropped) | 2026-12-19 |
 | 2 | Top panel | ✅ **Compact** | 2026-12-19 |
 
 ## 2. Styles and tokens
-Every HUD part uses one set of **panel tokens**, so a style is just a block of values (`body[data-hud="paper|glass"]` or a single choice).
+Every HUD part uses one set of **panel tokens**, so a style is just a block of values: `body[data-hud="paper"]` (default) or `body[data-hud="glass"]`, picked by the new **HUD style** setting (§3.1).
 
 | Token | A Paper ⭐ | B Warm glass |
 |---|---|---|
@@ -29,7 +29,7 @@ Every HUD part uses one set of **panel tokens**, so a style is just a block of v
 | `--p-press` button bottom edge (3–4 px) | `--paper-line` | `rgba(10,8,4,.45)` |
 | `--p-on-bg` / `--p-on-ink` (a toggle that is on) | `--forest` / `--cream` | `#f0b23e` / `#2a2110` |
 
-**C Mix** = A on top (info, wind, minimap, pause) and B at the bottom (hint, meter, buttons).
+**C Mix** (A on top, B at the bottom) was tried and dropped.
 
 The same in every style:
 - **Meter:** `--hud-track #26302b`, `--hud-acc #3d4f63` (accuracy side), fill `#f6c453 → #e8743b`, sweet zone `rgba(127,216,154,.6)` with 2 px `#7fd89a` inside edges, marker a white 8 px pill with a 2 px dark ring.
@@ -72,11 +72,17 @@ A paper panel on snow has no edge contrast (1.0:1), so the 1 px `--p-edge` borde
 
 Never hide the ball or the aim line: the HUD keeps today's footprint, and the bottom block is the same height or lower (the meter labels move inside the frame). The compact top frees about 50 px of sky on phones.
 
+### 3.1 New setting: HUD style
+- In **Settings → Camera & view** (after Flight camera): **HUD style**, a segmented control **Paper | Glass**, default **Paper**, saved with the other settings (`hudStyle: 'paper' | 'glass'`, a bad stored value falls back to Paper).
+- Help text: "Paper: light cream panels like the cards. Glass: dark see-through panels."
+- It applies at once, also from the pause menu's Settings (only the `data-hud` attribute changes, nothing reloads).
+
 ## 4. Dev tasks (proposed)
-1. **HUD1 (M)** Panel tokens + restyle: info panel, pause, wind, minimap frame, 🔍 / ▦ / Skip pills, impact ball ring, hint pill, aim label colours. One style (the owner's pick); keep `#info`, `#side`, `#bottom` ids and every layout rule (H1, S22, X24, GB, M3).
+1. **HUD1 (M)** Panel tokens + restyle: info panel, pause, wind, minimap frame, 🔍 / ▦ / Skip pills, impact ball ring, hint pill, aim label colours. Both styles as token blocks (`data-hud="paper"` / `"glass"`); keep `#info`, `#side`, `#bottom` ids and every layout rule (H1, S22, X24, GB, M3).
 2. **HUD2 (M)** Meter frame + controls: framed track with the labels inside, new fill / sweet / marker colours, round Aim buttons, club pill, SWING pill with the press. Re-check the 320 × 568 and short-landscape rules (M5, H1).
 3. **HUD3 (S)** Shot flashes as stamps (colour by kind), with reduce motion.
 4. **HUD4 (S)** Compact top panel + chips (owner pick).
+5. **HUD5 (S)** The HUD style setting (§3.1) + tests: default Paper, saved and restored, bad value → Paper, switching changes `data-hud` at once.
 Tests and QA: screenshots at 320 × 568, 390 × 844, 844 × 390, 568 × 320 and desktop on mdw-01, mdw-05, alp-01, mtn-07 and `?biome=island-day`. Nothing overlaps (the X18 / X24 checks), and the ball and aim line are not covered.
 
 — Agent: ui-designer

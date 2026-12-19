@@ -166,8 +166,8 @@ button { font: inherit; cursor: pointer; }
 <body>
 <div id="bar">
   <div class="row"><span class="lbl">Look</span><div class="tg" id="tLook"><button data-v="before">Before</button><button data-v="after" class="on">After</button></div>
-    <span class="lbl">Style</span><div class="tg" id="tStyle"><button data-v="A" class="on">A ⭐ Paper</button><button data-v="B">B Glass</button><button data-v="C">C Mix</button></div></div>
-  <div class="row"><span class="lbl">Top</span><div class="tg" id="tTop"><button data-v="full" class="on">Full panel</button><button data-v="compact">Compact</button></div>
+    <span class="lbl">Style</span><div class="tg" id="tStyle"><button data-v="A" class="on">Paper ✓ (default)</button><button data-v="B">Glass ✓</button></div></div>
+  <div class="row"><span class="lbl">Top</span><div class="tg" id="tTop"><button data-v="full">Full panel</button><button data-v="compact" class="on">Compact ✓</button></div>
     <span class="lbl">Phone</span><div class="tg" id="tOri"><button data-v="p" class="on">Portrait</button><button data-v="l">Landscape</button></div></div>
   <div class="row"><span class="lbl">Hole</span><div class="tg" id="tHole"><button data-v="meadow" class="on">Meadow</button><button data-v="water">Water</button><button data-v="snow">Snow</button><button data-v="mountain">Mountain</button><button data-v="island">Island</button></div></div>
   <div class="row"><span class="lbl">Moment</span><div class="tg" id="tState"><button data-v="aim">Aim</button><button data-v="meter" class="on">Swing meter</button><button data-v="flight">Perfect! shot</button><button data-v="putt">Putt + grid</button></div></div>
@@ -178,11 +178,11 @@ button { font: inherit; cursor: pointer; }
 <script src="shots/data.js"></script>
 <script>
 (function () {
-  const S = { look: 'after', style: 'A', top: 'full', ori: 'p', hole: 'meadow', state: 'meter' };
+  const S = { look: 'after', style: 'A', top: 'compact', ori: 'p', hole: 'meadow', state: 'meter' };
   const stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), note = document.getElementById('note');
   const NOTES = {
-    A: 'A ⭐ Paper: light cream pills like the new cards. Dark text, so it reads on any course.',
-    B: 'B Glass: warm dark see-through panels. Closest to today, but warmer and rounder.',
+    A: 'Paper (default, your pick): light cream pills like the new cards. Dark text, so it reads on any course.',
+    B: 'Glass (a Settings choice, your pick): warm dark see-through panels. Closest to today, but warmer and rounder.',
     C: 'C Mix: paper on top (info, wind, map), warm glass at the bottom (meter and buttons).'
   };
   const icon = {
