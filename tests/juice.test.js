@@ -62,7 +62,7 @@ test('J10: tickValues counts from the old total to the new one', () => {
   assert.equal(v.at(-1), 5);
   assert.ok(v.every((x, i) => i === 0 || x > v[i - 1]));
   assert.deepEqual(tickValues(0, 1, 12), [0, 1]);
-  assert.deepEqual(tickValues(3, 1, 12), [2, 1]);
+  assert.deepEqual(tickValues(3, 1, 12), [3, 2, 1]);
   assert.deepEqual(tickValues(NaN, 1, 12), [1]);
 });
 
