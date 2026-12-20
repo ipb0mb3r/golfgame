@@ -7,6 +7,8 @@ import { SCORECARD_GROUP } from '../core/config.js';
 import { toParText, toParDisplay } from '../core/round.js';
 import { placeText, DIFFICULTIES } from '../core/rivals.js';
 import { esc } from '../core/esc.js';
+import { JUICE } from '../core/config.js';
+import { tickValues } from '../core/juice.js';
 import { stampKind, STAMP_COLORS, dotKind, markKind, dotRange } from '../core/scorecard.js';
 
 const $ = id => document.getElementById(id);
@@ -36,7 +38,9 @@ export function createRoundUi(on) {
     $('summaryPen').textContent = row.penalties ? `Includes ${row.penalties} penalty stroke${row.penalties > 1 ? 's' : ''}.` : '';
     $('summaryPen').hidden = !row.penalties;
     $('summaryDots').innerHTML = roundDots(round, row.number);
-    $('summaryRound').innerHTML = `Round: <b class="${toParClass(t.toPar)}">${toParText(t.toPar)}</b> after ${t.played} hole${t.played === 1 ? '' : 's'}`;
+    const roundLine = v => `Round: <b class="${toParClass(v)}">${toParText(v)}</b> after ${t.played} hole${t.played === 1 ? '' : 's'}`;
+    $('summaryRound').innerHTML = roundLine(t.toPar);
+    tickRound(t.toPar - row.toPar, t.toPar, roundLine); // J10: the chip counts from the old total to the new one
     // Phase T (T3): vs AI, the leaderboard after this hole
     const board = round.leaderboard();
     $('summaryBoard').innerHTML = board ? boardTable(board, { hole: row.number }) : '';
@@ -48,6 +52,29 @@ export function createRoundUi(on) {
     $('summary').classList.remove('again'); // CZ4: a new hole: the stamp and the dots pop in
     $('summary').classList.remove('hidden');
     $('summaryBtn').focus({ preventScroll: true });
+  }
+
+  // J10: the round chip ticks over from the old total to the new one (~400 ms), then a small bump; Reduce motion (or no
+  // change): the value just shows. Looks only: the text always ends on the real total.
+  let tickTimer = 0;
+  function tickRound(from, to, line) {
+    clearInterval(tickTimer); clearTimeout(tickTimer);
+    const reduced = document.documentElement.dataset.motion === 'reduce';
+    const vals = reduced ? [to] : tickValues(from, to, JUICE.tickSteps);
+    if (vals.length < 2) return;
+    const box = $('summaryRound'); let i = 0;
+    box.innerHTML = line(from);
+    // start after the dots have popped in (CZ4: the stamp 160 ms, the dots from 220 ms)
+    const start = setTimeout(() => {
+      tickTimer = setInterval(() => {
+        box.innerHTML = line(vals[i]);
+        if (++i >= vals.length) {
+          clearInterval(tickTimer);
+          const b = box.querySelector('b'); if (b) b.classList.add('bump');
+        }
+      }, JUICE.tickMs / vals.length);
+    }, 450);
+    tickTimer = start;
   }
 
   // The end of the round: every hole, in groups with subtotals, the total, and the personal best.

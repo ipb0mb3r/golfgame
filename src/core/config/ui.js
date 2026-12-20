@@ -80,4 +80,7 @@ export const JUICE = Object.freeze({
   confetti: Object.freeze({ birdie: 36, eagle: 60 }), confettiMs: 2600,
   cols: Object.freeze(['--forest', '--sun', '--clay', '--sky-ink', '--cream', '#e98fb0']),
   fadeMs: 150, holdMs: 1100,
+  // J5 / J10: squash = the stamp's and a dot's squash after their pop-in (CSS reads it too), plusOneMs = how long the "+1" lives,
+  // tickMs / tickSteps = the round chip's count from the old total to the new one
+  squash: Object.freeze({ x: 1.08, y: 0.92, ms: 250 }), plusOneMs: 1100, tickMs: 400, tickSteps: 12,
 });
