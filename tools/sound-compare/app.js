@@ -1,155 +1,117 @@
-// SND0: sound comparison. A = recorded file in assets/sounds/, B = Web Audio synthesis.
-// No game code is used. Exports (for the headless check): SOUNDS, synth.
-const FILE_EXT = ['ogg', 'mp3']; // tried in order; iPhone Safari plays mp3
-const BASE = '../../assets/sounds/';
+// SND1 phase 1: sound comparison. Per sound: the game's current file (assets/sounds/) and 3 new CC0
+// candidates (candidates/<id>/<a|b|c>.ogg + .mp3, credits in candidates/CREDITS.md). Tool only: no game code.
+// Export (for a headless check): SOUNDS.
+const CUR = '../../assets/sounds/';
+const CAND = 'candidates/';
+const TYPES = [['ogg', 'audio/ogg; codecs="vorbis"'], ['mp3', 'audio/mpeg']];
 
-let ctx = null;
+// current: the game's file for this id now (null = new sound, nothing in the game yet); gain: how loud the
+// game plays it today relative to 1 (the putt reuses hit-good, quieter). loop: ambience, played as a loop.
+export const SOUNDS = [
+  { id: 'hit-good', title: 'Club hits the ball (good shot)', current: 'hit-good',
+    c: { a: 'Warm wooden "tock"', b: 'Rounder thwack, a bit deeper', c: 'Short dry wood knock' } },
+  { id: 'hit-perfect', title: 'Club hits the ball (perfect shot)', current: 'hit-perfect',
+    c: { a: 'Wooden tock + a soft bell ring', b: 'Brighter, longer crack (no bell)', c: 'Wood knock + a little chime' } },
+  { id: 'putt-tap', title: 'Putt (softer tap, new)', current: 'hit-good', gain: 0.5,
+    c: { a: 'Ping-pong style tock, softened', b: 'Tiny soft "tup"', c: 'Low clicky tap (a game chip set down)' } },
+  { id: 'swing', title: 'Swing whoosh (new)', current: null,
+    c: { a: 'Short stick swish', b: 'Light airy whoosh', c: 'Longer wind whoosh' } },
+  { id: 'land-grass', title: 'Ball lands on grass', current: 'land-grass',
+    c: { a: 'Soft dull thump', b: 'Low muffled thud', c: 'Thump with a leafy rustle' } },
+  { id: 'land-sand', title: 'Ball lands in sand', current: 'land-sand',
+    c: { a: 'Soft sand crunch (a footstep in sand)', b: 'Grainy gravel crunch, softened', c: 'Short gritty step' } },
+  { id: 'cup', title: 'Ball drops in the cup', current: 'cup',
+    c: { a: 'Quick rattle then still', b: 'Lower, longer rattle', c: 'Clink + plop' } },
+  { id: 'lip-out', title: 'Lip-out: ball rattles the cup and stays out (new)', current: null,
+    c: { a: 'Rattle that rolls around', b: 'Short bright rattle', c: 'Tiny double clink' } },
+  { id: 'splash', title: 'Splash in water', current: 'splash',
+    c: { a: 'Real splash, medium', b: 'Heavier, deeper splash', c: 'Small quick "plunk"' } },
+  { id: 'click', title: 'Menu button click', current: 'click',
+    c: { a: 'Soft low click', b: 'Small tick', c: 'Crisp switch click' } },
+  { id: 'amb-meadow', title: 'Background: meadow (birds, light wind, new)', current: null, loop: true,
+    c: { a: 'Park recording: birds, far away', b: 'Birds and wind, fuller', c: 'Birdsong, closer and brighter' } },
+  { id: 'amb-alpine', title: 'Background: mountain (wind, bell or birds, new)', current: null, loop: true,
+    c: { a: 'Soft wind + a distant bell twice', b: 'Gusty outdoor wind + faint birds', c: 'Soft wind + faint birds' } },
+  { id: 'amb-water', title: 'Background: holes with water (new)', current: null, loop: true,
+    c: { a: 'Gentle river, far away', b: 'River waves, closer', c: 'Lapping water, close' } },
+];
+const AMB_GAIN = 2.5; // the loops are stored quiet; this lifts them so they can be judged on a phone speaker
+
+let ctx = null, master = null, ext = 'mp3';
 const getCtx = () => {
-  if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); }
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 1.6;
+    const k = ctx.createDynamicsCompressor(); k.threshold.value = -2; k.knee.value = 0; k.ratio.value = 12;
+    master.connect(k).connect(ctx.destination);
+  }
   if (ctx.state !== 'running') ctx.resume();
   return ctx;
 };
-
-// one master gain + limiter per context so loud layers don't clip
-const masters = new WeakMap();
-const out = (c) => {
-  if (!masters.has(c)) {
-    const g = c.createGain(); g.gain.value = 2.2;
-    const k = c.createDynamicsCompressor(); k.threshold.value = -2; k.knee.value = 0; k.ratio.value = 12;
-    g.connect(k).connect(c.destination); masters.set(c, g);
-  }
-  return masters.get(c);
-};
-// ---- synthesis helpers (all take the context, a start time and return nothing) ----
-const noiseBuf = (c, dur) => {
-  const b = c.createBuffer(1, Math.max(1, Math.ceil(c.sampleRate * dur)), c.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  return b;
-};
-const env = (c, t, peak, attack, decay) => {
-  const g = c.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(peak, t + attack);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
-  return g;
-};
-// filtered noise burst
-const noise = (c, t, { dur = 0.1, type = 'bandpass', f = 1000, q = 1, peak = 0.5, attack = 0.002, f2 = 0 }) => {
-  const s = c.createBufferSource(); s.buffer = noiseBuf(c, dur + attack);
-  const fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t);
-  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  const g = env(c, t, peak, attack, dur);
-  s.connect(fl).connect(g).connect(out(c)); s.start(t); s.stop(t + dur + attack + 0.05);
-};
-// oscillator with pitch glide
-const tone = (c, t, { type = 'sine', f = 440, f2 = 0, dur = 0.1, peak = 0.4, attack = 0.002 }) => {
-  const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
-  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  const g = env(c, t, peak, attack, dur);
-  o.connect(g).connect(out(c)); o.start(t); o.stop(t + dur + attack + 0.05);
+const pickExt = () => {
+  const a = document.createElement('audio');
+  for (const [e, mime] of TYPES) if (a.canPlayType && a.canPlayType(mime)) return e;
+  return 'mp3';
 };
 
-export const synth = {
-  hit(c, t) { // crisp thwack / tock
-    noise(c, t, { dur: 0.05, type: 'highpass', f: 2500, peak: 0.5 });
-    tone(c, t, { type: 'triangle', f: 900, f2: 300, dur: 0.07, peak: 0.6 });
-    tone(c, t, { type: 'sine', f: 180, f2: 90, dur: 0.12, peak: 0.5 });
-    noise(c, t, { dur: 0.09, f: 1800, q: 2, peak: 0.25 });
-  },
-  perfect(c, t) { // thwack + bright ring and a little sparkle
-    synth.hit(c, t);
-    tone(c, t, { type: 'sine', f: 1760, dur: 0.5, peak: 0.18, attack: 0.003 });
-    tone(c, t, { type: 'sine', f: 2637, dur: 0.4, peak: 0.12, attack: 0.003 });
-    [0.05, 0.1, 0.15, 0.2].forEach((d, i) => tone(c, t + d, { type: 'sine', f: 2093 * [1, 1.26, 1.5, 2][i], dur: 0.18, peak: 0.1 }));
-  },
-  grass(c, t) { // soft thud
-    tone(c, t, { type: 'sine', f: 120, f2: 55, dur: 0.18, peak: 0.7, attack: 0.004 });
-    noise(c, t, { dur: 0.12, type: 'lowpass', f: 700, f2: 250, peak: 0.45, attack: 0.004 });
-  },
-  sand(c, t) { // soft crunch: grainy noise, quick flutter
-    noise(c, t, { dur: 0.22, type: 'bandpass', f: 3200, f2: 1200, q: 0.7, peak: 0.35, attack: 0.01 });
-    for (let i = 0; i < 8; i++) noise(c, t + i * 0.022 + Math.random() * 0.01, { dur: 0.03, type: 'highpass', f: 2000 + Math.random() * 2500, peak: 0.12 });
-    tone(c, t, { type: 'sine', f: 90, f2: 60, dur: 0.12, peak: 0.3 });
-  },
-  cup(c, t) { // rattle in the cup then a plop
-    [0, 0.06, 0.115, 0.16].forEach((d, i) => {
-      tone(c, t + d, { type: 'square', f: 2100 - i * 220, f2: 1500 - i * 150, dur: 0.035, peak: 0.12 });
-      noise(c, t + d, { dur: 0.03, type: 'bandpass', f: 3500, q: 4, peak: 0.2 });
-    });
-    tone(c, t + 0.24, { type: 'sine', f: 300, f2: 110, dur: 0.14, peak: 0.6, attack: 0.004 });
-    noise(c, t + 0.24, { dur: 0.06, type: 'lowpass', f: 600, peak: 0.3 });
-  },
-  splash(c, t) { // noise swoosh plus bubbly drips
-    noise(c, t, { dur: 0.7, type: 'bandpass', f: 600, f2: 2800, q: 0.6, peak: 0.9, attack: 0.03 });
-    noise(c, t, { dur: 0.3, type: 'lowpass', f: 900, peak: 0.6, attack: 0.005 });
-    for (let i = 0; i < 6; i++) {
-      const d = 0.08 + i * 0.07 + Math.random() * 0.04, f = 500 + Math.random() * 900;
-      tone(c, t + d, { type: 'sine', f, f2: f * 2, dur: 0.07, peak: 0.12 });
-    }
-  },
-  click(c, t) { // UI click / meter tick
-    tone(c, t, { type: 'square', f: 1400, f2: 900, dur: 0.025, peak: 0.35, attack: 0.001 });
-    noise(c, t, { dur: 0.015, type: 'highpass', f: 4000, peak: 0.15, attack: 0.001 });
-  },
-};
-
-export const SOUNDS = [
-  { id: 'hit-good', title: '1. Club contact, good hit', synth: 'hit', dur: 0.3 },
-  { id: 'hit-perfect', title: '2. Club contact, perfect hit', synth: 'perfect', dur: 0.8 },
-  { id: 'land-grass', title: '3. Ball lands on fairway / grass', synth: 'grass', dur: 0.4 },
-  { id: 'land-sand', title: '4. Ball lands in sand', synth: 'sand', dur: 0.5 },
-  { id: 'cup', title: '5. Ball drops in the cup', synth: 'cup', dur: 0.6 },
-  { id: 'splash', title: '6. Splash in water', synth: 'splash', dur: 1.0 },
-  { id: 'click', title: '7. UI click / meter tick', synth: 'click', dur: 0.2 },
-];
-
-// ---- recorded files (A) ----
-const buffers = {}; // id -> AudioBuffer | null (missing)
-async function loadFile(s) {
-  for (const ext of FILE_EXT) {
+const cache = new Map(); // url -> Promise<AudioBuffer|null>
+const load = (url) => {
+  if (!cache.has(url)) cache.set(url, (async () => {
     try {
-      const r = await fetch(`${BASE}${s.id}.${ext}`);
-      if (!r.ok) continue;
+      const r = await fetch(url); if (!r.ok) return null;
       const ab = await r.arrayBuffer();
-      // callback form: older iPhone Safari has no promise decodeAudioData
-      return await new Promise((ok, no) => getCtx().decodeAudioData(ab, ok, no));
-    } catch (e) { /* try next */ }
-  }
-  return null;
-}
-const playA = (s) => {
-  const c = getCtx(), b = buffers[s.id];
-  if (!b) return 0;
-  const src = c.createBufferSource(); src.buffer = b; src.connect(out(c)); src.start();
-  return b.duration;
+      return await new Promise((ok, no) => getCtx().decodeAudioData(ab, ok, no)); // callback form: old Safari
+    } catch { return null; }
+  })());
+  return cache.get(url);
 };
-const playB = (s) => { const c = getCtx(); synth[s.synth](c, c.currentTime + 0.01); return s.dur; };
+
+let playing = null; // { src, btn } of the sound playing now (one at a time)
+let tapId = 0; // a newer tap wins over a slower load
+const stop = () => {
+  tapId++;
+  if (!playing) return;
+  try { playing.src.stop(); } catch { /* already ended */ }
+  playing.btn.classList.remove('on'); playing = null;
+};
+async function play(btn, url, gain, loop) {
+  const wasMe = playing && playing.btn === btn;
+  stop();
+  if (wasMe && loop) return; // tapping a playing loop stops it
+  const me = tapId, c = getCtx(), buf = await load(url);
+  if (me !== tapId) return;
+  if (!buf) { btn.disabled = true; btn.lastChild.textContent += ' (file missing)'; return; }
+  const src = c.createBufferSource(), g = c.createGain();
+  src.buffer = buf; src.loop = !!loop; g.gain.value = gain;
+  src.connect(g).connect(master); src.start();
+  btn.classList.add('on'); playing = { src, btn };
+  src.onended = () => { if (playing && playing.src === src) { btn.classList.remove('on'); playing = null; } };
+}
 
 function build() {
+  ext = pickExt();
   const rows = document.getElementById('rows');
   for (const s of SOUNDS) {
     const row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = `<h2>${s.title}</h2><div class="btns"><button class="a">A: recorded</button><button class="b">B: made in code</button><button class="ab">Play both, A then B</button></div>`;
-    const [a, b, ab] = row.querySelectorAll('button');
-    a.onclick = () => playA(s);
-    b.onclick = () => playB(s);
-    ab.onclick = () => { const d = playA(s); setTimeout(() => playB(s), (d + 0.5) * 1000); };
-    s.btn = { a, ab };
+    const h = document.createElement('h2'); h.textContent = s.title; row.appendChild(h);
+    const id = document.createElement('div'); id.className = 'id';
+    id.textContent = `reply with: ${s.id} a / b / c / none` + (s.loop ? ' · loops until you tap it again' : '');
+    row.appendChild(id);
+    const grid = document.createElement('div'); grid.className = 'btns';
+    const add = (label, cls, desc, url, gain) => {
+      const b = document.createElement('button'); b.className = cls;
+      const big = document.createElement('b'); big.textContent = label; b.appendChild(big);
+      const small = document.createElement('span'); small.textContent = desc; b.appendChild(small);
+      if (url) b.onclick = () => play(b, url, gain, s.loop); else b.disabled = true;
+      grid.appendChild(b);
+    };
+    if (!s.current) add('Now', 'now', 'new: nothing in the game yet', null, 1);
+    else add('Now', 'now', s.gain ? 'the good hit, quieter (what the putt plays today)' : 'today\'s sound in the game', `${CUR}${s.current}.${ext}`, s.gain || 1);
+    for (const v of ['a', 'b', 'c']) add(v.toUpperCase(), 'cand', s.c[v], `${CAND}${s.id}/${v}.${ext}`, s.loop ? AMB_GAIN : 1);
+    row.appendChild(grid);
     rows.appendChild(row);
-    for (const x of [a, ab]) { x.disabled = true; }
-    a.textContent = 'A: loading...';
   }
+  document.getElementById('stop').onclick = stop;
+  document.getElementById('status').textContent = `(Playing the .${ext} files.)`;
 }
-async function loadAll() {
-  let ok = 0;
-  await Promise.all(SOUNDS.map(async (s) => {
-    // decoding needs a context; creating it suspended before a tap is fine
-    buffers[s.id] = await loadFile(s);
-    const has = !!buffers[s.id];
-    ok += has ? 1 : 0;
-    s.btn.a.disabled = s.btn.ab.disabled = !has;
-    s.btn.a.textContent = has ? 'A: recorded' : 'A: file pending';
-  }));
-  document.getElementById('status').textContent = `Tap any button to start audio. Recorded files found: ${ok} of ${SOUNDS.length}.`;
-}
-if (typeof document !== 'undefined') { build(); loadAll(); }
+if (typeof document !== 'undefined') build();
