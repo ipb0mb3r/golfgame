@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { perfectWord, plonkOn, confettiCount, juiceMode, letterHue } from '../src/core/juice.js';
+import { perfectWord, plonkOn, confettiCount, juiceMode, letterHue, plusOnePenalty, plusOnePickUp, tickValues } from '../src/core/juice.js';
 import { TUNE, JUICE } from '../src/core/config.js';
 import { trailKind } from '../src/core/trail.js';
 import { TOP_RUNG } from '../src/core/quality.js';
@@ -44,4 +44,28 @@ test('Juice: Reduce motion = fade only; the hue run repeats', () => {
   assert.equal(juiceMode(false), 'move');
   assert.equal(letterHue(0), 18);
   assert.equal(letterHue(JUICE.perfectHues.length), 18);
+});
+
+test('J10: +1 on a penalty or a pick-up, once', () => {
+  assert.equal(plusOnePenalty({ kind: 'water' }), true);
+  assert.equal(plusOnePenalty({ kind: 'ob' }), true);
+  assert.equal(plusOnePenalty(null), false);
+  assert.equal(plusOnePickUp({ next: 'pickedUp' }, false), true);
+  assert.equal(plusOnePickUp({ next: 'pickedUp' }, true), false); // the penalty already showed it
+  assert.equal(plusOnePickUp({ next: 'aim' }, false), false);
+});
+
+test('J10: tickValues counts from the old total to the new one', () => {
+  assert.deepEqual(tickValues(2, 2, 12), [2]);
+  assert.deepEqual(tickValues(1, 4, 0), [4]); // Reduce motion
+  const v = tickValues(-2, 5, 12);
+  assert.equal(v.at(-1), 5);
+  assert.ok(v.every((x, i) => i === 0 || x > v[i - 1]));
+  assert.deepEqual(tickValues(0, 1, 12), [0, 1]);
+  assert.deepEqual(tickValues(3, 1, 12), [3, 2, 1]);
+  assert.deepEqual(tickValues(NaN, 1, 12), [1]);
+});
+
+test('J5: squash stays a small squash', () => {
+  assert.ok(JUICE.squash.x > 1 && JUICE.squash.x < 1.2 && JUICE.squash.y < 1 && JUICE.squash.y > 0.8);
 });

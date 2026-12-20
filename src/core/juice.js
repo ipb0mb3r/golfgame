@@ -26,3 +26,18 @@ export const juiceMode = reduced => (reduced ? 'fade' : 'move');
 
 // The hue of the i-th letter of the PERFECT word
 export const letterHue = i => JUICE.perfectHues[i % JUICE.perfectHues.length];
+
+// J10: a "+1" rises from the stroke counter on a penalty (water, OB) and on a pick-up. A penalty that also ends the hole
+// in a pick-up shows it once. `shot` = { penalty: bool } kept by the caller for the shot in hand; `rest` = the 'rest' payload.
+export const plusOnePenalty = penalty => !!penalty && (penalty.kind === 'water' || penalty.kind === 'ob');
+export const plusOnePickUp = (rest, hadPenalty) => !hadPenalty && rest?.next === 'pickedUp';
+
+// J10: the whole numbers the round chip shows on its way from `from` to `to` in `steps` steps (the last is always `to`;
+// an unchanged value, or Reduce motion = steps 0, gives just [to]: it changes at once, no motion)
+export function tickValues(from, to, steps) {
+  if (!Number.isFinite(from) || !Number.isFinite(to) || from === to || !(steps > 1)) return [to];
+  const out = [];
+  for (let i = 1; i <= steps; i++) { const v = Math.round(from + ((to - from) * i) / steps); if (out[out.length - 1] !== v) out.push(v); }
+  out[out.length - 1] = to;
+  return out;
+}

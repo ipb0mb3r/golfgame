@@ -585,6 +585,24 @@
     #minimap { width: var(--mm-w, auto); height: var(--mm-h, 220px); }
   }
 
+  /* ===== JUICE POPS (J5 squash, J10 number pops): src/game/juice.js, roundUi.js. Looks only; Reduce motion = no motion ===== */
+  /* J5: after their CZ4 pop-in the hole-end stamp (580 ms in) and each round dot (260 ms after its own start) squash once: 1.08 / 0.92 -> 1 in 250 ms.
+     Reduce motion and "back from See scorecard" keep their own, higher-priority rules above (fade only / nothing). */
+  #summary .stamp { animation: czStamp 420ms var(--ease-pop) 160ms backwards, jSquashStamp 250ms var(--ease-out) 580ms backwards; }
+  #summary .dots i { animation: czDot 260ms var(--ease-out) backwards, jSquash 250ms var(--ease-out) backwards;
+    animation-delay: calc(220ms + var(--n, 0) * 35ms), calc(480ms + var(--n, 0) * 35ms); }
+  @keyframes jSquashStamp { 0% { transform: rotate(-3deg) scale(1.08, .92); } 100% { transform: rotate(-3deg) scale(1); } }
+  @keyframes jSquash { 0% { transform: scale(1.08, .92); } 100% { transform: scale(1); } }
+  /* J10: the clay "+1" rising from the stroke counter; the round chip's small bump when its count lands */
+  .jPlus { position: absolute; transform: translate(-50%, -100%); font: 600 22px/1 var(--font-head); color: var(--clay); white-space: nowrap;
+    text-shadow: 0 0 3px var(--cream), 0 0 6px var(--cream), 0 1px 2px rgba(40, 30, 10, .3); animation: jPlus 1100ms ease-out both; }
+  @keyframes jPlus { 0% { transform: translate(-50%, -40%) scale(.6); opacity: 0; } 15% { transform: translate(-50%, -100%) scale(1.15); opacity: 1; }
+    60% { opacity: 1; } 100% { transform: translate(-50%, -190%) scale(1); opacity: 0; } }
+  .jPlus.fade { animation: jFade var(--j-dur) linear both; transform: translate(-50%, -100%); }
+  #summaryRound b.bump { display: inline-block; animation: jBump 220ms var(--ease-pop) both; }
+  @keyframes jBump { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  :root[data-motion="reduce"] #summaryRound b.bump { animation: none; }
+
   /* ===== JUICE (J1a PERFECT, J2a plonk!, J7a confetti): src/game/juice.js. DOM above the canvas, below the cards (z 10). ===== */
   #juice { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
   .jPerfect { position: absolute; top: 29%; left: 50%; transform: translate(-50%, -50%); display: flex; white-space: nowrap;

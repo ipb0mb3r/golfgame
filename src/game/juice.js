@@ -52,6 +52,12 @@ export function createJuice(reduced = () => false) {
         }), JUICE.confettiMs);
       }
     },
+    // J10: a clay "+1" rises from the stroke counter (rect = its screen box). Reduce motion: no rising, a plain fade
+    plusOne(rect) {
+      if (!rect) return;
+      const fade = juiceMode(reduced()) === 'fade';
+      show(el(`jPlus${fade ? ' fade' : ''}`, '+1', { left: `${Math.round(rect.left + rect.width / 2)}px`, top: `${Math.round(rect.top)}px`, ...(fade ? fadeVars() : {}) }), JUICE.plusOneMs + 100);
+    },
     clear() { for (const n of live) { n.dispatchEvent(new Event('juice-clear')); n.remove(); } live.clear(); },
   };
 }

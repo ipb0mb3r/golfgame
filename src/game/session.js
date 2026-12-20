@@ -41,7 +41,7 @@ import { createTimers } from './sessionTimers.js';
 import { sessionDebugText, createTestHooks } from './sessionDebug.js';
 import { trailKind, wiggleOn, wiggleGlow } from '../core/trail.js';
 import { reducedMotion } from './transitions.js';
-import { perfectWord, plonkOn, confettiCount } from '../core/juice.js';
+import { perfectWord, plonkOn, confettiCount, plusOnePenalty, plusOnePickUp } from '../core/juice.js';
 import { createJuice } from './juice.js';
 import { shakeOn, shakeAt } from '../core/juice3d.js';
 import { createJuice3d } from './juice3d.js';
@@ -115,6 +115,12 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     const q = camera.position.clone().set(cup.x, cup.y, cup.z).project(camera);
     if (q.z < 1) juice.plonk((q.x * 0.5 + 0.5) * innerWidth, (-q.y * 0.5 + 0.5) * innerHeight);
   });
+  // J10: "+1" from the stroke counter on a penalty and on a pick-up (once per shot); looks only
+  let plusShown = false;
+  const popPlusOne = () => { const e = document.getElementById('strokeTxt'); if (e) juice.plusOne(e.getBoundingClientRect()); plusShown = true; };
+  events.on('launch', () => { plusShown = false; });
+  events.on('penalty', p => { if (plusOnePenalty(p)) popPlusOne(); });
+  events.on('rest', p => { if (plusOnePickUp(p, plusShown)) popPlusOne(); });
   events.on('holeEnd', p => juice.confetti(confettiCount(p, { reduced: reducedMotion(), rung: view.quality.rung })));
   events.on('cup', p => {
     if (p.result !== 'in' || !wiggleOn(TUNE) || reducedMotion()) return; // CZ4: no wiggle with Reduce motion
