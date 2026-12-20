@@ -20,7 +20,7 @@
 // TL3: the session's event list (core/events.js, DESIGN §9 "Session events"): the meter, the swing,
 // the ball and the hole end are emitted here, after the flow below has decided them, for whoever
 // listens (`session.events.on(name, fn)`: later the audio and the golfer). dispose() drops every listener.
-import { TIMING, CAM, TUNE } from '../core/config.js';
+import { TIMING, CAM, TUNE, JUICE_3D } from '../core/config.js';
 import { createHolePlay } from '../core/play.js';
 import { aimTurn } from '../core/aim.js';
 import { pinShown } from '../core/obstacles.js';
@@ -43,6 +43,8 @@ import { trailKind, wiggleOn, wiggleGlow } from '../core/trail.js';
 import { reducedMotion } from './transitions.js';
 import { perfectWord, plonkOn, confettiCount, plusOnePenalty, plusOnePickUp } from '../core/juice.js';
 import { createJuice } from './juice.js';
+import { shakeOn, shakeAt } from '../core/juice3d.js';
+import { createJuice3d } from './juice3d.js';
 
 // What the game waits before carrying out core's decision (play.next), in ms
 const DELAY = { aim: TIMING.afterStop, returnToLast: TIMING.afterPenalty, holed: TIMING.afterHoled, pickedUp: TIMING.afterPickUp };
@@ -128,6 +130,15 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   // a power click at full power (≥ PERFECT_POWER, or a MAX! grace click) pulses the frame (core/meterLook.js)
   events.on('accuracy', p => { if (sweetHit(p.value, play.lieOf().sweetScale)) hud.sweetFlash(reducedMotion()); });
   events.on('power', p => { if (fullPower(p)) hud.fullPulse(reducedMotion()); });
+  // J3 / J4 / J6: juice in the 3D scene (core/juice3d.js, game/juice3d.js): a puff where the ball lands (and on a big
+  // bounce), a ring splash + ripples where it goes in the water, a short soft camera shake on a MAX! drive. Looks only.
+  const fx = createJuice3d(scene, { palette: biome?.palette ?? {}, rung: view.quality.rung, reduced: reducedMotion, water });
+  let skipping = false; // a ⏩ skip replays the shot's events at its end spot: no puffs there
+  events.on('land', p => { if (!skipping) fx.puff('land', p, ball.pos); });
+  events.on('bounce', p => { if (!skipping) fx.puff('bounce', p, ball.pos); });
+  events.on('penalty', p => { if (p.kind === 'water') fx.splash(ball.pos); });
+  let shakeT = -1; // J6: game s since the MAX! drive's click (-1 = no shake)
+  events.on('power', p => { if (shakeOn(p, play.club.id, reducedMotion())) shakeT = 0; });
   const cam = createShotCamera(st, { play, hole, seed, flyover: flyover && !start, classicCam, flightHistory, frame: wiring.frame, measureFrame: wiring.measureFrame });
 
   function resetGame() {
@@ -267,7 +278,8 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     if (st.state === 'flyover') { endFlyover(); return true; } // V4: Space / Enter / ⏩ skip the flyover too
     if (st.state === 'contact') { timers.clear(); strikeHeld(); return true; } // TL3: Skip cuts the contact hold short
     if (!canSkip()) return false;
-    for (const ev of play.skip()) onEvent(ev);
+    skipping = true;
+    try { for (const ev of play.skip()) onEvent(ev); } finally { skipping = false; }
     props.resetSpin(); props.setBall(ball.pos, false); // X53: a skip jumps, no roll
     hud.setDistance(st.state);
     wiring.showSkip(false);
@@ -351,6 +363,13 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     props.animateFlag(t, wind, motion.flagLook());
     hud.updateMeter(st.state, meter.value, meter.power);
     rig.update(cam.view(), dt);
+    if (shakeT >= 0) { // J6: on top of the rig's view (it sets the camera afresh each frame, so nothing builds up; the aim never moves)
+      shakeT += dt;
+      const k = shakeAt(shakeT);
+      camera.rotateY(k.yaw); camera.rotateX(k.pitch);
+      if (shakeT * 1000 >= JUICE_3D.shake.ms) shakeT = -1;
+    }
+    fx.update(dt); // J3 / J4
     water?.update(ball.pos); // X43: the caustic web stays clear of the white ball
     bigProps.update(t, camera); // AP7i: the cows' head bob and tail swish (on screen and near only)
     smallProps?.update(camera, ball.pos); // AP7c: the props to draw from here (never one that could hide the ball)

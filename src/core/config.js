@@ -28,3 +28,4 @@ export * from './config/props.js';     // small props, big props, the cow, fence
 export * from './config/cozy.js';     // CZL1: the cozy finishing pass (grade, vignette, glow), haze tints, painted shadows
 export * from './config/motion.js';   // CZL2: a world that moves (sway, flag, clouds, wind you can see, life, water shimmer)
 export * from './config/audio.js';     // TL5: the sound files, the event → sound rules, the Sound setting's levels
+export * from './config/juice3d.js';  // J3 / J4 / J6: juice in the 3D scene (landing puffs, water splash, MAX! shake)
