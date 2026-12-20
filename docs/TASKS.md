@@ -266,13 +266,13 @@ Looks only: no shot, timing or score changes; every effect respects Reduce motio
   - [x] **J1a** (S, dev) Owner pick **a**: rainbow letters pop in one by one, then float up and fade (spec §4); replaces the "Perfect!" stamp; Reduce motion = fade only.
 - [ ] **J2** (owner) A small comic "plonk!" text bubble at the cup when the ball drops.
   - [x] **J2a** (XS, dev) Owner: **subtle, no bubble**: just the word "plonk!" (Fredoka 19, cream, soft shadow) rising from the cup and fading (spec §4); Reduce motion = fade only.
-- [ ] **J3** (PM) A puff where the ball lands: grass bits on the fairway, a sand spray in a bunker, snow on Alpine.
-- [ ] **J4** (PM) A ring splash + ripples when the ball goes in the water.
+- [x] **J3** ✅ (PM) A puff where the ball lands: grass bits on the fairway, a sand spray in a bunker, snow on Alpine (no snow surface exists yet: the `snow` kind is ready for one).
+- [x] **J4** ✅ (PM) A ring splash + ripples when the ball goes in the water.
 - [ ] **J5** (PM) A little bounce / squash on the hole-end stamp and the scorecard dots (with CZ4 pop-ins).
-- [ ] **J6** (PM) A short, soft screen shake on a MAX! drive (off with Reduce motion).
+- [x] **J6** ✅ (PM) A short, soft screen shake on a MAX! drive (off with Reduce motion).
 - [ ] **J7** (PM) Confetti pop for a birdie or better (bigger for an eagle / hole in one).
   - [x] **J7a** (XS, dev) Owner picked it: 36 paper confetti bits behind the birdie-or-better stamp (60 on an eagle / hole in one), spec §4; none with Reduce motion or on the lowest quality rung.
-- [ ] **J8** (PM) The putting line glows when the aim is on target.
+- [ ] **J8** (PM) The putting line glows when the aim is on target. (dev, J3 PR: skipped: the game has no putt read that says whether an aim would hole; the line is straight and power is chosen after aiming. Needs an owner call.)
 - [ ] **J9** (PM) The power bar gives a small pulse / sparkle at 100 % and on a sweet-zone hit (with HUD9).
   - [x] **J9a** ✅ (XS, dev, with HUD9a) Owner picked it: a sweet-zone hit flashes the target strip (500 ms mint glow) and sends 6 ✦ sparkles up from the perfect spot; at 100 % power a 420 ms sun ring pulse on the frame (spec §4); Reduce motion = the flash only.
 - [ ] **J10** (PM) Number pops: "+1" in clay on a penalty, the strokes-to-par chip ticking over at hole end.
