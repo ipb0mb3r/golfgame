@@ -514,6 +514,7 @@ window.__golf = {
   objectNames: () => session?.scene.children.map(o => o.name) ?? [],
   smallProps: () => api().smallProps(), // AP7c: { scattered, drawn, drawCalls, tris, nearestToBall } or null
   trail: () => api().trail(), // CZL3: { kind (line | ribbon | rainbow), ribbon / glow drawn, wiggling }
+  juice3d: () => api().juice3d(), // J3 / J4: { bits (a puff or the splash drops drawn), rings (splash rings drawn) }
   motion: () => api().motion(), // CZL2: { on (strengths), fluff, butterflies, butterfliesVisible, birds, smoke, clouds, wind, gust }
   bigProps: () => api().bigProps(), // AP7e: { drawn, skipped, drawCalls, tris, props: [{ id, x, y, z, turn, scale }] }
   fences: () => api().fences(), // AP7f: { drawn, skipped, drawCalls, tris, posts }
