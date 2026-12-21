@@ -34,6 +34,7 @@ import { hudStyleShown } from '../core/hudLook.js';
 import { setReduceMotion, setScrimBlur, bindCardTransitions } from './transitions.js';
 import { createAssetCache } from './assets.js';
 import { createAudio } from './audio.js';
+import { ambienceFor } from '../core/sound.js';
 import { setupHolePage, showLoading, showAssetNotice } from './hud.js';
 import { modelFiles, loadingProgress, missingNotice } from '../core/assets.js';
 import { greenStyle } from '../core/menu.js';
@@ -208,7 +209,8 @@ function buildHole(h, biome, files, opts) {
     quality: { choice: qualityPick(), floor: qualityFloor }, // L4: the hole's quality rung (core/quality.js pickRung)
     player: createPlayer(), // TL3: handedness (?tune=BC_LEFTY:1 maps in here), golfer, ball look
   });
-  audio.attach(session.events); // TL5: this hole's events play the sounds (detached before the hole is disposed)
+  // TL5: this hole's events play the sounds (detached before the hole is disposed); SND1: and its ambience beds play
+  audio.attach(session.events, { ambience: ambienceFor({ biome: biome.id, hole: session.hole }) });
   // L4: the rung's pixel-ratio cap (rung 0: ?tune=DPR_CAP as before); resize() below applies it
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, dprCapAt(session.quality.rung, TUNE)));
   // CZL1: the finishing pass at the hole's rung (rungs 0-1 full, 2 no glow, 3 the grade only), MSAA as the rung says
@@ -322,6 +324,7 @@ function toMenu(screen = 'main') {
 const canPause = () => !!session && !paused && !menus.visible && session.state !== 'result';
 function setPaused(on) {
   paused = on;
+  audio.setPaused(on); // SND1: the ambience beds go silent while paused
   $('pause').classList.toggle('hidden', !on);
   $('pauseMain').hidden = false; $('quitConfirm').hidden = true;
 }
