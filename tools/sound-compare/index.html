@@ -4,21 +4,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pocket Links: sound compare</title>
 <style>
- body{font:16px/1.4 system-ui,sans-serif;margin:0;padding:12px 16px;background:#f4f1e8;color:#222;max-width:560px}
+ body{font:16px/1.4 system-ui,sans-serif;margin:0;padding:12px 16px 80px;background:#f4f1e8;color:#222;max-width:620px}
  h1{font-size:20px;margin:4px 0}
- .note{font-size:13px;color:#555;margin:0 0 12px}
- .row{background:#fff;border-radius:10px;padding:10px 12px;margin:10px 0;box-shadow:0 1px 3px #0002}
- .row h2{font-size:16px;margin:0 0 8px}
- .btns{display:flex;gap:8px;flex-wrap:wrap}
- button{flex:1 1 40%;min-height:52px;font-size:16px;border:0;border-radius:8px;background:#2e7d32;color:#fff;touch-action:manipulation}
- button.b{background:#1565c0}
- button.ab{background:#6a1b9a;flex-basis:100%}
- button:disabled{background:#bbb;color:#555}
- button:active:not(:disabled){filter:brightness(1.3)}
- #status{font-size:13px;color:#555}
+ .note{font-size:14px;color:#555;margin:0 0 12px}
+ .row{background:#fff;border-radius:10px;padding:10px 12px;margin:12px 0;box-shadow:0 1px 3px #0002}
+ .row h2{font-size:17px;margin:0 0 2px}
+ .id{font-size:12px;color:#777;margin:0 0 8px}
+ .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ button{min-height:64px;font-size:15px;border:0;border-radius:8px;background:#2e7d32;color:#fff;touch-action:manipulation;text-align:left;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+ button b{font-size:20px}
+ button span{font-size:13px;opacity:.9}
+ button.now{background:#757575}
+ button.on{outline:4px solid #f9a825}
+ button:disabled{background:#ccc;color:#555}
+ button:active:not(:disabled){filter:brightness(1.25)}
+ #stop{position:fixed;left:16px;right:16px;bottom:12px;max-width:588px;min-height:52px;background:#c62828;text-align:center;align-items:center;font-size:18px}
 </style></head><body>
-<h1>Sound compare</h1>
-<p class="note">Tool, not part of the game. A = recorded file, B = made in code (Web Audio). Turn the volume up, silent switch off. <span id="status">Tap any button to start audio.</span></p>
+<h1>Pocket Links: pick the sounds</h1>
+<p class="note">Tool, not part of the game. Grey "Now" = the sound in the game today, green A / B / C = new free (CC0) recordings. Turn the volume up and the silent switch off. Then reply with one pick per sound, e.g. <b>hit-good b, cup a, swing none</b>. <span id="status"></span></p>
 <div id="rows"></div>
+<button id="stop">Stop sound</button>
 <script type="module" src="app.js"></script>
 </body></html>
