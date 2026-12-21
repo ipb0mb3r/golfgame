@@ -121,3 +121,16 @@ test('alp-06: a 20 m drop; aimed at the flag a 7 Iron holds the lower tier; the 
   assert.ok(h.heightAt(-9, -207) - h.heightAt(8, -194) > 0.3, 'the back-left tier sits above the front-right one');
   assert.equal(h.surfaceAt(38, -200), 'water', 'the creek runs past the green\'s right');
 });
+
+test('alp-07: across a mountainside falling left to the creek; the shelf is flatter; the green tilts toward the creek', () => {
+  const h = HOLES['alp-07'];
+  const fall = x => h.heightAt(x + 5, -250) - h.heightAt(x - 5, -250);
+  assert.ok(fall(-20) > 0.85 && fall(20) < 0.65, `steep on the low side (${fall(-20).toFixed(2)} m over 10 m), flatter on the shelf (${fall(20).toFixed(2)})`);
+  assert.ok(h.heightAt(-32, -421) - h.heightAt(-50, -410) > 0.3, 'the green tilts toward the creek');
+  const safe = shot(startAt(h), { at: { x: 16, z: -250 }, club: 'driver', power: 1 });
+  const brave = shot(startAt(h), { at: { x: -16, z: -260 }, club: 'driver', power: 1 });
+  assert.equal(safe.surface, 'fairway'); assert.equal(brave.surface, 'fairway');
+  assert.ok(brave.toCup < safe.toCup - 15, `the low side is shorter: ${brave.toCup.toFixed(0)} vs ${safe.toCup.toFixed(0)} m`);
+  assert.notEqual(shot(startAt(h), { at: { x: -45, z: -250 }, club: 'driver', power: 1 }).ev, 'penalty', 'a pull stays dry');
+  assert.equal(h.surfaceAt(-52, -240), 'water', 'the creek runs down the low side');
+});
