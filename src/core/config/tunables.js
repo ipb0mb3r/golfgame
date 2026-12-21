@@ -199,13 +199,18 @@ export const TUNABLES = Object.freeze({
   SOUND_VOLUME:          { def: 1,    min: 0,     max: 2 },
   SOUND_HIT:             { def: 1,    min: 0,     max: 2 },    // club contact, a good (not perfect) full shot
   SOUND_PERFECT:         { def: 1,    min: 0,     max: 2 },    // club contact, timed inside the sweet zone
-  SOUND_PUTT:            { def: 0.45, min: 0,     max: 2 },    // a putt: the good-hit sound, quieter
+  SOUND_PUTT:            { def: 0.7,  min: 0,     max: 2 },    // a putt: the soft tap (putt-tap, SND1)
+  SOUND_SWING:           { def: 0.35, min: 0,     max: 2 },    // SND1: the club's whoosh on a full swing (quiet; 0 = none)
   SOUND_LAND:            { def: 0.9,  min: 0,     max: 2 },    // the first landing of a shot (grass or sand)
   SOUND_BOUNCE:          { def: 0.35, min: 0,     max: 2 },    // each later bounce (0 = none)
   SOUND_BOUNCE_MIN_SPEED: { def: 3,   min: 0,     max: 30 },
   SOUND_CUP:             { def: 1,    min: 0,     max: 2 },
   SOUND_SPLASH:          { def: 0.9,  min: 0,     max: 2 },
   SOUND_CLICK:           { def: 0.4,  min: 0,     max: 2 },    // a menu, Settings or HUD button
+  SOUND_AMBIENCE:        { def: 0.8,  min: 0,     max: 2 },    // SND1: the hole's background loop (the files are stored quiet; 0 = none)
+  SOUND_AMB_WATER:       { def: 0.5,  min: 0,     max: 2 },    // SND1: the water loop on a hole with water, × SOUND_AMBIENCE
+  SOUND_AMB_FADE_IN:     { def: 1,    min: 0,     max: 5 },    // SND1: s, the background loop's fade in at the hole's start
+  SOUND_AMB_FADE_OUT:    { def: 1,    min: 0,     max: 5 },    // SND1: s, its fade out at the hole's end or a quit
 });
 
 // The live values. Only setTunable() / resetTunables() change them.

@@ -2,8 +2,10 @@
 // player (src/game/audio.js) with a fake backend (no real AudioContext in Node).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { soundFor, clickSound, levelGain, soundOn } from '../src/core/sound.js';
-import { TUNABLES, SOUND_FILES, SOUND_EVENTS, SOUND_LEVELS, SOUND_DEFAULT } from '../src/core/config.js';
+import { soundFor, clickSound, levelGain, soundOn, ambienceFor, holeHasWater, loopWindow } from '../src/core/sound.js';
+import { TUNABLES, SOUND_FILES, SOUND_EVENTS, SOUND_LEVELS, SOUND_DEFAULT, AMBIENCE } from '../src/core/config.js';
+import { getHole } from '../src/holes/sets.js';
+import { BIOMES } from '../src/biomes/index.js';
 import { parseSettings, serializeSettings, SOUND, DEFAULT_SETTINGS } from '../src/core/menu.js';
 import { createEmitter, SESSION_EVENTS } from '../src/core/events.js';
 import { createAudio } from '../src/game/audio.js';
@@ -25,17 +27,23 @@ test('TL5: every sound file exists as .ogg and .mp3, and every rule names one of
   }
 });
 
-test('TL5: launch: perfect timing → hit-perfect, otherwise hit-good; a putt is hit-good, quieter', () => {
+test('TL5 + SND1: launch: perfect timing → hit-perfect, otherwise hit-good; a putt is the putt-tap, quieter', () => {
   assert.equal(id('launch', { kind: 'full', err: 0, outcome: 'normal' }), 'hit-perfect');
   assert.equal(id('launch', { kind: 'full', err: 0.08, outcome: 'normal' }), 'hit-good');
   assert.equal(id('launch', { kind: 'full', err: -0.6, outcome: 'shank' }), 'hit-good');
   assert.equal(id('launch', { kind: 'full', err: 0, outcome: 'topped' }), 'hit-good');
   const putt = soundFor('launch', { kind: 'putt', err: 0, outcome: 'normal' }, { tune: defaults });
   const full = soundFor('launch', { kind: 'full', err: 0.1, outcome: 'normal' }, { tune: defaults });
-  assert.equal(putt.id, 'hit-good');
+  assert.equal(putt.id, 'putt-tap');
   assert.ok(putt.gain < full.gain, 'a putt is quieter');
-  // the swing (before the contact hold) is silent: the sound is the ball leaving the club
-  assert.equal(id('swing', { club: '1w', acc: 0, outcome: 'normal' }), null);
+  // SND1: a full swing whooshes (quiet); a putt or a swing with no shot does not
+  const sw = soundFor('swing', { club: '1w', acc: 0, outcome: 'normal', putt: false }, { tune: defaults });
+  assert.equal(sw.id, 'swing');
+  assert.ok(sw.gain < full.gain, 'the whoosh is quieter than the hit');
+  assert.equal(id('swing', { club: '7i', outcome: 'shank', putt: false }), 'swing');
+  assert.equal(id('swing', { club: 'pt', outcome: 'normal', putt: true }), null);
+  assert.equal(id('swing', { club: '1w', outcome: 'cancel', putt: false }), null);
+  assert.equal(id('swing', { club: '1w', outcome: 'normal', putt: false }, { ...defaults, SOUND_SWING: 0 }), null, 'SOUND_SWING:0 = no whoosh');
 });
 
 test('TL5: land: sand → land-sand, any other ground → land-grass, water / OB → nothing; bounces quieter, slow ones silent', () => {
@@ -76,7 +84,7 @@ test('TL5: the Sound setting: Off / Low / Medium / High, default Medium, saved a
 
 // A fake Web Audio backend: records what it was asked to do
 function fakeBackend({ ext = 'mp3', missing = [] } = {}) {
-  const log = { starts: 0, suspends: 0, loads: [], plays: [] };
+  const log = { starts: 0, suspends: 0, loads: [], plays: [], loops: [], bedLevels: [] };
   return {
     log,
     ext: types => (types.some(t => t.ext === ext) ? ext : null),
@@ -84,6 +92,10 @@ function fakeBackend({ ext = 'mp3', missing = [] } = {}) {
     suspend() { log.suspends++; },
     load(url) { log.loads.push(url); return missing.some(m => url.includes(m)) ? Promise.reject(new Error('404')) : Promise.resolve({ url }); },
     play(buf, gain) { log.plays.push({ url: buf.url, gain }); return true; },
+    // SND1: the looping beds and their master level
+    loop(buf, gain, win, fadeIn) { const b = { url: buf.url, gain, win, fadeIn, stopped: null }; log.loops.push(b); return { stop(sec) { b.stopped = sec; } }; },
+    bedLevel(v) { log.bedLevels.push(v); },
+    window: () => ({ start: 0.05, end: 20.05 }),
     get state() { return 'running'; },
   };
 }
@@ -203,4 +215,93 @@ test('SF1: Enter / Space on a focused button plays the click; other keys and rep
   assert.equal(press(' ', true), 0, 'SWING is silent');
   off();
   assert.equal(handlers.keydown.length, 0, 'every listener is removed');
+});
+
+// --- SND1: ambience ---
+test('SND1: every ambience file exists; each real biome set has a bed; the water bed is quieter', () => {
+  for (const f of AMBIENCE.files) for (const ext of ['ogg', 'mp3']) assert.ok(existsSync(`assets/sounds/${f}.${ext}`), `${f}.${ext}`);
+  for (const f of [...Object.values(AMBIENCE.beds), AMBIENCE.fallback, AMBIENCE.water]) assert.ok(AMBIENCE.files.includes(f), f);
+  for (const b of Object.keys(BIOMES)) assert.ok(Object.hasOwn(AMBIENCE.beds, b), `biome ${b} names a bed`);
+  for (const k of ['SOUND_AMBIENCE', 'SOUND_AMB_WATER', 'SOUND_AMB_FADE_IN', 'SOUND_AMB_FADE_OUT']) assert.ok(Object.hasOwn(TUNABLES, k), k);
+  const dry = { features: { ponds: [] } }, wet = { features: { ponds: [{}] } };
+  assert.deepEqual(ambienceFor({ biome: 'meadow-day', hole: dry }, { tune: defaults }).map(b => b.id), ['amb-meadow']);
+  assert.deepEqual(ambienceFor({ biome: 'alpine-day', hole: dry }, { tune: defaults }).map(b => b.id), ['amb-alpine']);
+  const two = ambienceFor({ biome: 'meadow-day', hole: wet }, { tune: defaults });
+  assert.deepEqual(two.map(b => b.id), ['amb-meadow', 'amb-water']);
+  assert.ok(two[1].gain < two[0].gain, 'the water is mixed in quieter');
+  assert.deepEqual(ambienceFor({ biome: 'test-trees', hole: dry }, { tune: defaults }).map(b => b.id), [AMBIENCE.fallback], 'an unlisted set: the fallback');
+  assert.deepEqual(ambienceFor({ biome: 'meadow-day', hole: wet }, { tune: { ...defaults, SOUND_AMBIENCE: 0 } }), [], 'SOUND_AMBIENCE:0 = none');
+  assert.deepEqual(ambienceFor({ biome: 'meadow-day', hole: wet }, { tune: { ...defaults, SOUND_AMB_WATER: 0 } }).map(b => b.id), ['amb-meadow']);
+  assert.deepEqual(ambienceFor({}, { tune: defaults }).map(b => b.id), [AMBIENCE.fallback], 'no hole: no throw');
+});
+
+test('SND1: water is read from the hole data (ponds, a pond, a creek)', () => {
+  assert.equal(holeHasWater(null), false);
+  assert.equal(holeHasWater({ features: { ponds: [], creek: null } }), false);
+  assert.equal(holeHasWater({ features: { creek: { pts: [] } } }), true);
+  assert.equal(holeHasWater({ features: { pond: {} } }), true);
+  // real holes (checked against a 3 m surfaceAt sweep of every hole when this was written)
+  for (const [id, w] of [['mdw-01', false], ['mdw-05', true], ['alp-01', true], ['alp-05', false], ['pl-01', true], ['pl-03', false]]) {
+    assert.equal(holeHasWater(getHole(id)), w, id);
+  }
+});
+
+test('SND1: the gapless loop window skips an mp3 decode\'s leading / trailing silence', () => {
+  const rate = 1000, body = n => Float32Array.from({ length: n }, (_, i) => 0.2 * Math.sin(i / 3) + 0.3);
+  const plain = body(20 * rate);
+  assert.deepEqual(loopWindow(plain, rate, { length: 20, silence: 1e-4, maxLead: 0.25 }), { start: 0, end: 20 });
+  // 50 ms encoder delay + 60 ms padding: the window is the 20 s in between
+  const padded = new Float32Array(50 + 20 * rate + 60); padded.set(plain, 50);
+  const w = loopWindow(padded, rate, { length: 20, silence: 1e-4, maxLead: 0.25 });
+  assert.ok(Math.abs(w.start - 0.05) < 1e-9 && Math.abs(w.end - 20.05) < 1e-9, JSON.stringify(w));
+  // shorter than `length`: ends at its last sound
+  const short = new Float32Array(10 * rate + 30); short.set(body(10 * rate));
+  assert.ok(Math.abs(loopWindow(short, rate, { length: 20, silence: 1e-4, maxLead: 0.25 }).end - 10) < 1e-9);
+  // a long quiet start is not a gap (more than maxLead): loops whole; silence loops whole; nothing → 0
+  const quiet = new Float32Array(rate); quiet.set(body(500), 500);
+  assert.equal(loopWindow(quiet, rate, { length: 0, silence: 1e-4, maxLead: 0.25 }).start, 0);
+  assert.deepEqual(loopWindow(new Float32Array(rate), rate, { length: 20, silence: 1e-4, maxLead: 0.25 }), { start: 0, end: 1 });
+  assert.deepEqual(loopWindow(new Float32Array(0), rate), { start: 0, end: 0 });
+});
+
+const tick = () => new Promise(r => setTimeout(r, 0));
+test('SND1: the ambience waits for the first gesture, loads only its beds, fades in, pauses, fades out on hole end / detach', async () => {
+  const fake = fakeBackend();
+  const audio = createAudio({ level: 'medium', makeBackend: () => fake, tune: defaults });
+  const em = createEmitter({ onError: e => { throw e; } });
+  const beds = [{ id: 'amb-meadow', gain: 0.8 }, { id: 'amb-water', gain: 0.4 }];
+  audio.attach(em, { ambience: beds });
+  await tick();
+  assert.equal(fake.log.loads.length, 0, 'nothing before the first gesture');
+  audio.unlock(); await audio.loaded(); await tick();
+  assert.ok(!fake.log.loads.some(u => u.includes('amb-alpine')), 'only the beds this hole needs');
+  assert.deepEqual(fake.log.loops.map(l => l.url.split('/').pop()), ['amb-meadow.mp3', 'amb-water.mp3']);
+  assert.ok(fake.log.loops.every(l => l.fadeIn === defaults.SOUND_AMB_FADE_IN && l.win.start === 0.05));
+  assert.equal(fake.log.loops[1].gain, 0.4);
+  const lastLevel = () => fake.log.bedLevels.at(-1);
+  assert.equal(lastLevel(), levelGain('medium', defaults));
+  audio.setPaused(true); assert.equal(lastLevel(), 0, 'silent while paused');
+  audio.setPaused(false); assert.equal(lastLevel(), levelGain('medium', defaults));
+  audio.setLevel('high'); assert.equal(lastLevel(), levelGain('high', defaults), 'follows the Sound setting');
+  em.emit('holeEnd', { strokes: 4, holed: true, pickedUp: false, penalties: 0, par: 4 });
+  assert.ok(fake.log.loops.every(l => l.stopped === defaults.SOUND_AMB_FADE_OUT), 'hole end fades them out');
+  // the next hole: its own bed, the files loaded once
+  audio.attach(createEmitter(), { ambience: [{ id: 'amb-meadow', gain: 0.8 }] });
+  await tick(); await tick();
+  assert.equal(fake.log.loops.length, 3);
+  assert.equal(fake.log.loads.filter(u => u.includes('amb-meadow')).length, 1, 'a bed is fetched once');
+  audio.detach();
+  assert.equal(fake.log.loops[2].stopped, defaults.SOUND_AMB_FADE_OUT, 'a quit fades it out');
+  assert.deepEqual(audio.info.ambience, []);
+  // Off: no beds at all
+  const off = fakeBackend();
+  const a2 = createAudio({ level: 'off', makeBackend: () => off, tune: defaults });
+  a2.attach(createEmitter(), { ambience: beds }); a2.unlock(); await tick();
+  assert.equal(off.log.loops.length + off.log.loads.length, 0);
+  // a hole left before its bed loaded never starts it
+  const slow = fakeBackend();
+  const a3 = createAudio({ level: 'medium', makeBackend: () => slow, tune: defaults });
+  a3.unlock(); await a3.loaded();
+  a3.attach(createEmitter(), { ambience: beds }); a3.detach(); await tick(); await tick();
+  assert.equal(slow.log.loops.length, 0);
 });
