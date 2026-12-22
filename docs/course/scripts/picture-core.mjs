@@ -239,7 +239,7 @@ export function cardToSketchFile(read, { n, par = null, yards = null, along = fa
     + `Tee → cup ${m} m straight. Tee from ${read.teeFrom === 'white' ? 'the white tee dot' : 'the middle of the tee dots'}.`);
   if (read.trees.length) notes.push('Dark band on the picture = trees / thick rough: drawn as deep rough. Turn it into trees, deep rough, water or OB to fit the course theme.');
   notes.push('The routing is from the picture; hills, slopes, green breaks, trees, rough width and water / OB follow the course theme (HANDBOOK, Picture → sketch).');
-  sk.notes = notes.map((text, i) => ({ x: 12, z: 6 + 8 * i, text }));
+  sk.notes = notes.map((text, i) => ({ x: 25, z: 10 + 14 * i, text })); // beside the tee, apart enough to click
   return { file: toFile(sk), scale, guessed, warnings: read.warnings };
 }
 

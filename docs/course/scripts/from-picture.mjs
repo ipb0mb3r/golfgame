@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, basename, extname } from 'node:path';
 import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
 import { decodePng } from './png.mjs';
 import { findCards, crop, readCard, cardToSketchFile, textPreview, parseMeta } from './picture-core.mjs';
 
@@ -34,7 +35,8 @@ async function loadPicture(path) {
   const buf = readFileSync(path);
   if (buf[0] === 0x89 && buf[1] === 0x50) return decodePng(buf);
   let chromium;
-  try { ({ chromium } = await import('playwright')); } catch { throw new Error('Only PNG works without Playwright: save the picture as PNG (or install Playwright, AGENTS.md Tools).'); }
+  try { ({ chromium } = createRequire(import.meta.url)('playwright')); } // as tools/baseline.mjs (finds a global install)
+  catch { throw new Error('Only PNG works without Playwright: save the picture as PNG (or install Playwright, AGENTS.md Tools).'); }
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
