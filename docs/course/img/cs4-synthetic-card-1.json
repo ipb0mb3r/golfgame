@@ -1,0 +1,279 @@
+{
+ "format": "pocket-links-sketch",
+ "version": 2,
+ "hole": {
+  "hole": "pic-01",
+  "name": "from picture, card 1",
+  "par": 4
+ },
+ "tee": [
+  0,
+  0
+ ],
+ "cup": [
+  0,
+  -302
+ ],
+ "land": {
+  "pts": [
+   [
+    -75.5,
+    -352
+   ],
+   [
+    71.5,
+    -352
+   ],
+   [
+    91.5,
+    -332
+   ],
+   [
+    91.5,
+    0
+   ],
+   [
+    71.5,
+    20
+   ],
+   [
+    -75.5,
+    20
+   ],
+   [
+    -95.5,
+    0
+   ],
+   [
+    -95.5,
+    -332
+   ]
+  ],
+  "open": []
+ },
+ "fairwayShapes": [
+  {
+   "pts": [
+    [
+     -29.5,
+     -273
+    ],
+    [
+     25,
+     -273
+    ],
+    [
+     29.5,
+     -269
+    ],
+    [
+     29.5,
+     -50.5
+    ],
+    [
+     25,
+     -46
+    ],
+    [
+     -29.5,
+     -46
+    ],
+    [
+     -33.5,
+     -50.5
+    ],
+    [
+     -33.5,
+     -269
+    ]
+   ]
+  }
+ ],
+ "bunkers": [
+  {
+   "pts": [
+    [
+     59,
+     -180.5
+    ],
+    [
+     67,
+     -176.5
+    ],
+    [
+     71.5,
+     -168
+    ],
+    [
+     67,
+     -159.5
+    ],
+    [
+     59,
+     -155.5
+    ],
+    [
+     50.5,
+     -159.5
+    ],
+    [
+     46,
+     -168
+    ],
+    [
+     50.5,
+     -176.5
+    ]
+   ],
+   "fit": {
+    "cx": 58.8,
+    "cz": -168,
+    "rx": 11.4,
+    "rz": 11.3,
+    "rot": 0
+   }
+  }
+ ],
+ "ponds": [],
+ "deepRoughs": [
+  {
+   "pts": [
+    [
+     -71.5,
+     -294
+    ],
+    [
+     -59,
+     -294
+    ],
+    [
+     -54.5,
+     -290
+    ],
+    [
+     -54.5,
+     -42
+    ],
+    [
+     -59,
+     -38
+    ],
+    [
+     -71.5,
+     -38
+    ],
+    [
+     -75.5,
+     -42
+    ],
+    [
+     -75.5,
+     -290
+    ]
+   ],
+   "fit": {
+    "cx": -65,
+    "cz": -166,
+    "rx": 144.3,
+    "rz": 11.7,
+    "rot": 1.57
+   }
+  }
+ ],
+ "rocks": [],
+ "green": {
+  "pts": [
+   [
+    -4,
+    -332
+   ],
+   [
+    12.5,
+    -327.5
+   ],
+   [
+    25,
+    -315
+   ],
+   [
+    25,
+    -290
+   ],
+   [
+    12.5,
+    -277.5
+   ],
+   [
+    -12.5,
+    -277.5
+   ],
+   [
+    -25,
+    -290
+   ],
+   [
+    -25,
+    -315
+   ]
+  ],
+  "fit": {
+   "cx": 0.2,
+   "cz": -302.9,
+   "rx": 26.6,
+   "rz": 25.3,
+   "rot": 1.8
+  }
+ },
+ "markers": [],
+ "scenery": {
+  "fences": []
+ },
+ "playLine": [
+  [
+   -2,
+   -59
+  ],
+  [
+   -2,
+   -92.5
+  ],
+  [
+   -2,
+   -130
+  ],
+  [
+   -2,
+   -168
+  ],
+  [
+   -2,
+   -206
+  ],
+  [
+   -2,
+   -243.5
+  ],
+  [
+   -2,
+   -269
+  ]
+ ],
+ "notes": [
+  {
+   "x": 25,
+   "z": 10,
+   "text": "From picture, card 1, par 4, 330 yd. Scale 4.20 m per picture pixel, from the straight tee → green-centre line (a dogleg makes it a slight overestimate; --along follows the fairway). Tee → cup 302 m straight. Tee from the white tee dot."
+  },
+  {
+   "x": 25,
+   "z": 24,
+   "text": "Dark band on the picture = trees / thick rough: drawn as deep rough. Turn it into trees, deep rough, water or OB to fit the course theme."
+  },
+  {
+   "x": 25,
+   "z": 38,
+   "text": "The routing is from the picture; hills, slopes, green breaks, trees, rough width and water / OB follow the course theme (HANDBOOK, Picture → sketch)."
+  }
+ ],
+ "arrows": []
+}

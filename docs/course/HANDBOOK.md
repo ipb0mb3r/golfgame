@@ -141,6 +141,6 @@ the fairway's centre line (as the play line) and a first playable area (a box 20
 **What it cannot read:** heights, slopes and breaks (the cards are flat), water (no colour for it yet), the text, the
 tee boxes' real spread, a green hidden under the flag (a tiny green may come out missing: draw it), cards in other
 colours (the reference colours are `PIC_COLOURS` in `docs/course/scripts/picture-core.mjs`). Check every preview, then
-the sketch tool.
+the sketch tool. Example output from a synthetic test card (no real course): `docs/course/img/cs4-synthetic-card-1.json`.
 
 — Agent: course-designer
