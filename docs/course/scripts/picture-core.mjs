@@ -5,7 +5,7 @@
 // tool's own (tools/sketch/trace.js traceRegion); the picture → metres maths is the tool's picture placement (sketch-core.js).
 //   img = { data: Uint8ClampedArray RGBA, w, h } (canvas getImageData shape)
 import { traceRegion } from '../../../tools/sketch/trace.js';
-import { newSketch, toFile, newPicture, picPointsToWorld, picToWorld, pointInPoly, YD_TO_M } from '../../../tools/sketch/sketch-core.js';
+import { newSketch, toFile, newPicture, picPointsToWorld, picToWorld, pointInPoly, PAR_LENGTHS } from '../../../tools/sketch/sketch-core.js';
 
 // The colours of the hole cards (sampled from the owner's example). A pixel is the class of the nearest reference colour
 // when it is within PIC_MAX_DIST (RGB distance); antialiased edges in between take the nearest inside a card.
@@ -182,12 +182,23 @@ export function readCard(img) {
 
 // ---- scale and placement ----
 const plen = pts => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
-// metres per picture pixel: the card's yards over the tee → green-centre distance in pixels (straight, or along the
-// fairway's centre line). Straight is a slight overestimate on a dogleg (the real yardage follows the bend).
-export function metresPerPixel(yards, tee, cup, along = null) {
+// Owner (2026-12-22): "the yardage does not have to be exactly the same; base the size on the par, since our game is not
+// like real life". The par sets the hole's length inside our game's range for it (PAR_LENGTHS, the sketch tool's guide);
+// real yards only place it inside that range, in proportion to where they sit in the real-world range for the par below,
+// so a long real par 4 stays a long par 4 for us. No yards = the middle of the range. No par = a par 4.
+export const REAL_YARDS = { 3: [100, 230], 4: [300, 480], 5: [470, 620] };
+export const DEFAULT_PAR = 4;
+export function gameLength(par, yards = null) {
+  const p = PAR_LENGTHS[par] ? par : DEFAULT_PAR, { min, max } = PAR_LENGTHS[p], [lo, hi] = REAL_YARDS[p];
+  const t = yards > 0 ? Math.min(1, Math.max(0, (yards - lo) / (hi - lo))) : 0.5;
+  return min + t * (max - min);
+}
+// metres per picture pixel: the hole's length (m) over the tee → green-centre distance in pixels (straight, or along the
+// fairway's centre line, which is longer on a dogleg)
+export function metresPerPixel(metres, tee, cup, along = null) {
   const px = along?.length ? plen([tee, ...along, cup]) : Math.hypot(cup[0] - tee[0], cup[1] - tee[1]);
-  if (!(px > 0) || !(yards > 0)) return null;
-  return (yards * YD_TO_M) / px;
+  if (!(px > 0) || !(metres > 0)) return null;
+  return metres / px;
 }
 // The sketch tool's picture placement for a card: the tee lands on (0, 0), up on the picture = the hole's −z (no turn)
 export function cardPicture(w, h, tee, scale, name = 'card') {
@@ -205,22 +216,19 @@ export function parseMeta(s) {
   }
   return out;
 }
-// A guessed length when no yards were given (the middle of the par's guide, else a par 4)
-export const GUESS_M = { 3: 150, 4: 360, 5: 500 };
 
 // One read card → a sketch file object (sketch-core toFile: version 2, metres, tee at (0, 0)).
 // opts = { n (card number), par, yards, along (use the centre line for the scale), w, h (the card's size in px) }
 export function cardToSketchFile(read, { n, par = null, yards = null, along = false, w, h }) {
   if (!read.tee || !read.cup) throw new Error(`card ${n}: ${read.warnings.join(', ') || 'nothing found'}`);
   const notes = [];
-  let ref = yards, guessed = false;
-  if (!(ref > 0)) { ref = (GUESS_M[par] ?? GUESS_M[4]) / YD_TO_M; guessed = true; }
+  const length = gameLength(par, yards), noPar = !PAR_LENGTHS[par];
   const useAlong = along && read.along?.length >= 2;
-  const scale = metresPerPixel(ref, read.tee, read.cup, useAlong ? read.along : null);
+  const scale = metresPerPixel(length, read.tee, read.cup, useAlong ? read.along : null);
   const pic = cardPicture(w, h, read.tee, scale, `card ${n}`);
   const W = pts => picPointsToWorld(pic, pts);
   const sk = newSketch();
-  sk.meta = { hole: `pic-${String(n).padStart(2, '0')}`, name: `from picture, card ${n}`, ...(par ? { par } : {}) };
+  sk.meta = { hole: `pic-${String(n).padStart(2, '0')}`, name: `from picture, card ${n}`, par: noPar ? DEFAULT_PAR : par };
   sk.cup = W([read.cup])[0];
   for (const f of read.fairways) sk.shapes.push({ kind: 'fairway', pts: W(f) });
   if (read.green) sk.shapes.push({ kind: 'green', pts: W(read.green) });
@@ -234,13 +242,15 @@ export function cardToSketchFile(read, { n, par = null, yards = null, along = fa
   const r = v => Math.round(v * 2) / 2 || 0;
   sk.shapes.unshift({ kind: 'land', pts: [[x0 + k, z0], [x1 - k, z0], [x1, z0 + k], [x1, z1 - k], [x1 - k, z1], [x0 + k, z1], [x0, z1 - k], [x0, z0 + k]].map(p => p.map(r)) });
   const m = Math.round(Math.hypot(sk.cup[0], sk.cup[1]));
-  notes.push(`From picture, card ${n}${par ? `, par ${par}` : ''}${yards ? `, ${yards} yd` : ''}. Scale ${scale.toFixed(2)} m per picture pixel, `
-    + (guessed ? `GUESSED (no yards given: about ${Math.round(ref * YD_TO_M)} m); give --meta to fix it. ` : useAlong ? 'from the length along the fairway\'s centre line. ' : 'from the straight tee → green-centre line (a dogleg makes it a slight overestimate; --along follows the fairway). ')
+  const { min, max } = PAR_LENGTHS[sk.meta.par];
+  notes.push(`From picture, card ${n}, par ${sk.meta.par}${noPar ? ' (no par given: a par 4)' : ''}${yards ? `, ${yards} yd on the card` : ''}. `
+    + `The par sets the size (our game is not real life): ${Math.round(length)} m ${useAlong ? 'along the fairway\'s centre line' : 'straight tee → green centre'}, inside our par-${sk.meta.par} range ${min}–${max} m`
+    + `${yards ? ', placed by the card\'s yards' : ' (the middle: no yards given)'}. Scale ${scale.toFixed(2)} m per picture pixel. `
     + `Tee → cup ${m} m straight. Tee from ${read.teeFrom === 'white' ? 'the white tee dot' : 'the middle of the tee dots'}.`);
   if (read.trees.length) notes.push('Dark band on the picture = trees / thick rough: drawn as deep rough. Turn it into trees, deep rough, water or OB to fit the course theme.');
   notes.push('The routing is from the picture; hills, slopes, green breaks, trees, rough width and water / OB follow the course theme (HANDBOOK, Picture → sketch).');
   sk.notes = notes.map((text, i) => ({ x: 25, z: 10 + 14 * i, text })); // beside the tee, apart enough to click
-  return { file: toFile(sk), scale, guessed, warnings: read.warnings };
+  return { file: toFile(sk), scale, length, noPar, warnings: read.warnings };
 }
 
 // ---- a text preview (HANDBOOK §6 style): one character per PREVIEW_STEP m, the hole pointing up ----
@@ -264,5 +274,6 @@ export function textPreview(file, step = PREVIEW_STEP) {
     rows.push(row.trimEnd());
   }
   const key = Object.entries(PREVIEW_CHARS).map(([k, c]) => `${c === ' ' ? "' '" : c} ${k}`).join(', ');
-  return `${file.hole.name}${file.hole.par ? `, par ${file.hole.par}` : ''}: ${step} m per character, up = toward the green. ${key}\n${rows.join('\n')}\n`;
+  const len = file.cup ? `, tee → cup ${Math.round(Math.hypot(file.cup[0] - file.tee[0], file.cup[1] - file.tee[1]))} m (size from the par)` : '';
+  return `${file.hole.name}${file.hole.par ? `, par ${file.hole.par}` : ''}${len}: ${step} m per character, up = toward the green. ${key}\n${rows.join('\n')}\n`;
 }

@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateSync } from 'node:zlib';
 import {
-  classifyColour, findCards, crop, readCard, metresPerPixel, cardPicture, parseMeta, cardToSketchFile, textPreview, PIC_COLOURS,
+  classifyColour, findCards, crop, readCard, metresPerPixel, gameLength, REAL_YARDS, cardPicture, parseMeta, cardToSketchFile, textPreview, PIC_COLOURS,
 } from '../docs/course/scripts/picture-core.mjs';
 import { decodePng } from '../docs/course/scripts/png.mjs';
-import { readSketchFile, picToWorld, YD_TO_M, pointInPoly, polyArea } from '../tools/sketch/sketch-core.js';
+import { readSketchFile, picToWorld, pointInPoly, polyArea, PAR_LENGTHS } from '../tools/sketch/sketch-core.js';
 
 // ---- the synthetic picture: a white page, two dark cards; card 1 is a straight par 4, card 2 a short par 3 ----
 const W = 300, H = 120;
@@ -78,10 +78,19 @@ test('card 2: no white dot → the middle of the dots; no fairway; two bunkers; 
   assert.equal(r.teeFrom, 'dots'); near(r.tee[0], 65.5, 0.6); near(r.tee[1], 88.5, 0.6);
   assert.equal(r.fairways.length, 0); assert.equal(r.bunkers.length, 2); assert.equal(r.along, null);
 });
-test('scale: yards over the straight tee → green distance, or along a bent line (shorter scale)', () => {
-  near(metresPerPixel(100, [0, 0], [0, -100]), YD_TO_M, 1e-12);
+test('size from the par (owner 2026-12-22): inside our range, yards only nudge it, par alone = the middle', () => {
+  for (const par of [3, 4, 5]) {
+    const { min, max } = PAR_LENGTHS[par], [lo, hi] = REAL_YARDS[par];
+    near(gameLength(par), (min + max) / 2, 1e-9);
+    for (const yd of [1, lo, (lo + hi) / 2, hi, 5000]) { const L = gameLength(par, yd); assert.ok(L >= min && L <= max, `par ${par} ${yd} yd → ${L}`); }
+    assert.ok(gameLength(par, hi - 10) > gameLength(par, lo + 10), 'longer yards → a longer hole');
+  }
+  near(gameLength(undefined), gameLength(4), 1e-9); // no par: a par 4
+});
+test('scale: metres over the straight tee → green distance, or along a bent line (shorter scale)', () => {
+  near(metresPerPixel(100, [0, 0], [0, -100]), 1, 1e-12);
   const bent = metresPerPixel(100, [0, 0], [0, -100], [[30, -50]]);
-  assert.ok(bent < YD_TO_M);
+  assert.ok(bent < 1);
   assert.equal(metresPerPixel(0, [0, 0], [0, -1]), null);
   // the placement puts the tee on (0, 0), up on the picture = −z
   const pic = cardPicture(130, 100, [60.5, 90.5], 2);
@@ -94,11 +103,11 @@ test('--meta parses card:par:yards and refuses junk', () => {
 });
 test('card → sketch file: loads in the sketch tool, tee (0,0), cup at the yardage, notes and preview', () => {
   const read = readCard(crop(synth(), { x: 10, y: 10, w: 130, h: 100 }));
-  const { file, guessed } = cardToSketchFile(read, { n: 1, par: 4, yards: 80, w: 130, h: 100 });
-  assert.equal(guessed, false);
+  const { file } = cardToSketchFile(read, { n: 1, par: 4, yards: 409, w: 130, h: 100 });
   assert.equal(file.version, 2); assert.equal(file.hole.name, 'from picture, card 1'); assert.equal(file.hole.par, 4);
   assert.deepEqual(file.tee, [0, 0]);
-  near(Math.hypot(...file.cup), 80 * YD_TO_M, 0.5); assert.ok(file.cup[1] < 0, 'the hole plays toward −z');
+  const len = Math.hypot(...file.cup);
+  assert.ok(len >= PAR_LENGTHS[4].min && len <= PAR_LENGTHS[4].max, `par 4 card → ${len} m`); near(len, gameLength(4, 409), 0.5); assert.ok(file.cup[1] < 0, 'the hole plays toward −z');
   assert.equal(file.fairwayShapes.length, 1); assert.equal(file.bunkers.length, 1); assert.equal(file.deepRoughs.length, 1);
   assert.ok(file.green?.fit, 'the green carries a fit blob hint');
   assert.ok(file.land.pts.length === 8 && pointInPoly(file.land.pts, 0, 0) && pointInPoly(file.land.pts, ...file.cup));
@@ -107,7 +116,10 @@ test('card → sketch file: loads in the sketch tool, tee (0,0), cup at the yard
   assert.deepEqual(warnings, []); assert.equal(sketch.meta.name, 'from picture, card 1');
   const txt = textPreview(file);
   assert.match(txt, /T/); assert.match(txt, /F/); assert.match(txt, /=/); assert.match(txt, /B/); assert.match(txt, /#/);
-  // no yards: a guessed par length, said so in the notes
-  const g = cardToSketchFile(read, { n: 1, par: 3, w: 130, h: 100 });
-  assert.equal(g.guessed, true); assert.match(g.file.notes[0].text, /GUESSED/);
+  // longer real yards → a longer hole; par alone → the middle of the range, said so in the notes
+  const long = cardToSketchFile(read, { n: 1, par: 4, yards: 470, w: 130, h: 100 }).file;
+  assert.ok(Math.hypot(...long.cup) > len + 10);
+  const mid = cardToSketchFile(read, { n: 1, par: 4, w: 130, h: 100 }).file;
+  near(Math.hypot(...mid.cup), (PAR_LENGTHS[4].min + PAR_LENGTHS[4].max) / 2, 0.5); assert.match(mid.notes[0].text, /no yards given/);
+  assert.match(textPreview(mid), /size from the par/);
 });

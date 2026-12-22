@@ -124,15 +124,18 @@ in our game (lengths, L-rules, fairness): the picture is **inspiration, not a co
 node docs/course/scripts/from-picture.mjs picture.png --meta 1:4:409,2:5:538,3:3:155 [--along] [--out folder]
 ```
 - Type each card's par and yards from the picture into `--meta card:par:yards,…` (cards are numbered in reading order,
-  as the script prints them). It does **not** read the text (no OCR). Without yards the scale is guessed from the par
-  (the notes say GUESSED). One card: `--par 4 --yards 409`. A picture it cannot split: `--card x,y,w,h` (repeatable).
+  as the script prints them). It does **not** read the text (no OCR). Yards are optional (see Scale). One card:
+  `--par 4 --yards 409`. A picture it cannot split: `--card x,y,w,h` (repeatable).
 - Out: `sketch-card-N.json` (sketch tool → **Import .json**) and `preview-card-N.txt` (one character per 5 m:
   `=` fairway, `G` green, `B` sand, `#` tree band, `T` tee, `F` cup, `.` rough), also printed. The default folder is in
   `/tmp`: **never commit the picture, its crops or the output** (a real course's layout). For the owner's links, put
   your adapted hole on your branch as usual (§1).
-- **Scale:** metres per pixel = yards × 0.9144 / the straight tee → green-centre distance in pixels. On a dogleg that is a
-  slight overestimate (the real yardage follows the bend); `--along` measures along the fairway's centre line instead.
-
+- **Scale: the par sets the size, the yards only nudge it** (owner, 2026-12-22: "the yardage does not have to be
+  exactly the same; base the size on the par, since our game is not like real life"). Tee → green centre lands inside
+  our range for the par (`PAR_LENGTHS` in `tools/sketch/sketch-core.js`, the sketch tool's guide); the card's yards place
+  it inside that range in proportion to a real-world range per par (`REAL_YARDS` in `picture-core.mjs`), so a long real
+  par 4 stays a long par 4 for us. Par alone (`--meta 1:4,2:5`) gives the middle of the range; no par = a par 4.
+  Measured straight, or along the fairway's centre line with `--along` (better on a dogleg).
 **What it reads:** the cards (dark rounded boxes in a grid), the tee (the white dot, else the middle of the red / blue
 dots), the cup (the green's centre, else the flag's foot), the fairway(s), the green, each bunker and the dark tree band
 (split on each side of the tee → cup line, as deep rough: turn it into trees, deep rough, water or OB for the theme),

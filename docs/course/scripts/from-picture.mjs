@@ -61,12 +61,12 @@ cards.forEach((c, k) => {
   const n = k + 1, m = opt.meta[n] ?? {}, par = m.par ?? opt.par ?? null, yards = m.yards ?? opt.yards ?? null;
   try {
     const read = readCard(crop(img, c));
-    const { file: sk, scale, guessed, warnings } = cardToSketchFile(read, { n, par, yards, along: opt.along, w: c.w, h: c.h });
+    const { file: sk, scale, noPar, warnings } = cardToSketchFile(read, { n, par, yards, along: opt.along, w: c.w, h: c.h });
     const preview = textPreview(sk);
     writeFileSync(join(out, `sketch-card-${n}.json`), JSON.stringify(sk, null, 1));
     writeFileSync(join(out, `preview-card-${n}.txt`), preview);
     lines.push(`card ${n} at ${c.x},${c.y} (${c.w} x ${c.h}): tee from ${read.teeFrom}, cup from ${read.cupFrom}, ${read.fairways.length} fairway, ${read.green ? 1 : 0} green, `
-      + `${read.bunkers.length} bunker, ${read.trees.length} tree band; ${scale.toFixed(2)} m/px${guessed ? ' (GUESSED: no yards)' : ''}`
+      + `${read.bunkers.length} bunker, ${read.trees.length} tree band; ${scale.toFixed(2)} m/px${noPar ? ' (no par given: a par 4)' : ''}${yards ? '' : ' (no yards: mid length)'}`
       + `, tee → cup ${Math.round(Math.hypot(...sk.cup))} m${warnings.length ? `; ${warnings.join(', ')}` : ''}`);
     if (!opt.quiet) console.log(`\n${preview}`);
   } catch (e) { lines.push(`card ${n}: FAILED, ${e.message}`); }
