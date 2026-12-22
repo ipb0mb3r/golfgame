@@ -128,19 +128,19 @@
   }
  },
  "alp-09": {
-  "key": "bcbf220f13ba60cc:a6870aa0d71f98f5",
+  "key": "bcbf220f13ba60cc:33b1fd7e30a3c2f1",
   "result": {
    "id": "alp-09",
    "par": 5,
-   "difficulty": 2,
+   "difficulty": 3,
    "seeds": 24,
-   "avg": 4.75,
-   "vsPar": -0.25,
-   "birdieRate": 0.25,
-   "parRate": 1,
+   "avg": 5,
+   "vsPar": 0,
+   "birdieRate": 0.08333333333333333,
+   "parRate": 0.9166666666666666,
    "penalties": 0,
    "pickups": 0,
-   "suggested": 2
+   "suggested": 3
   }
  },
  "mdw-01": {
