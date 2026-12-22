@@ -117,6 +117,7 @@ The models and pieces the first three biome sets need. They shape AP3 → AP7 �
 - Ticked tasks of this group: see [TASKS_DONE.md](TASKS_DONE.md).
 
 ## Course sketch tool (CS) (owner, 2026-11-29)
+- [x] **CS4** **Picture → sketch** (owner, 2026-12-22): `docs/course/scripts/from-picture.mjs` turns a picture of real-course hole cards into a first sketch file per hole (fairway, green, bunkers, tree band, tees, par, length) plus a text preview; the course designer adapts it to the course theme (HANDBOOK "Picture → sketch (CS4)"). Tests: `tests/picture-sketch.test.js`.
 - [ ] **CS2** **Preview: play the sketch as a rough 3D hole** (later).
 - Ticked tasks of this group: see [TASKS_DONE.md](TASKS_DONE.md).
 
