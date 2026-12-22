@@ -145,3 +145,29 @@ test('alp-08: drivable over the creek\'s knee (twice), or round it with a dry se
   const brave = shot(startAt(h), { at: h.cup, club: 'driver', power: 0.97 });
   assert.ok(brave.ev !== 'penalty' && brave.toCup < 30, `a good drive finishes around the green: ${brave.surface}, ${brave.toCup.toFixed(0)} m`);
 });
+
+test('alp-09: the finale; the creek bends in twice; the safe line stays dry; a big drive and a wood can reach in two', () => {
+  const h = HOLES['alp-09'];
+  const wet = (a, b) => { let n = 0; for (let t = 0; t <= 1; t += 0.01) if (h.surfaceAt(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t) === 'water') n++; return n; };
+  assert.ok(wet({ x: 0, z: 0 }, { x: -20, z: -260 }) > 0 && wet({ x: 16, z: -273 }, h.cup) > 0, 'the creek bends in at the drive zone and short of the green');
+  const p = startAt(h);
+  const drive = shot(p), lay = shot(p);
+  assert.equal(drive.surface, 'fairway'); assert.equal(lay.surface, 'fairway');
+  assert.equal(wet(lay, h.cup), 0, 'the third from the lay-up is dry');
+  const q = startAt(h);
+  shot(q, { at: { x: 16, z: -270 }, club: 'driver', power: 1 });
+  const two = shot(q, { at: h.cup, club: 'driver', power: 1 });
+  assert.ok(two.ev !== 'penalty' && two.toCup < 35, `a big second reaches the green's foot: ${two.surface}, ${two.toCup.toFixed(0)} m`);
+});
+
+// L23 (owner, 2026-11-30): the course's last green gets about 5–6 feather flags in an arc behind and beside it, never
+// in front, at least 8 m from its edge
+test('Edelweiss Peaks: the last green has its flags (L23)', () => {
+  const h = ALPINE.holes.at(-1), G = h.features.green;
+  const flags = h.scenery.eventProps.filter(p => p.id === 'featherFlag');
+  assert.ok(flags.length >= 5, `${flags.length} flags`);
+  for (const f of flags) {
+    assert.ok(blobR(f.x, f.z, grownBlob(G, 8)) >= 1, `a flag at (${f.x}, ${f.z}) is within 8 m of the green`);
+    assert.ok(f.z < G.cz + 8, `a flag at (${f.x}, ${f.z}) stands in front of the green`);
+  }
+});

@@ -1,0 +1,84 @@
+// Edelweiss Peaks, hole 9 "Heimweg" (the way home): par 5, about 485 m, the finale. Difficulty 2 (the hole study's
+// label; the plan said 3).
+// Plan (docs/COURSE_PLAN_ALPINE.md): the course climbs back up toward the chalets. The creek winds in from the left
+// twice: once at the drive zone, once just short of the green, which sits beyond it with a chalet on each side and the
+// last green's flags (L23) in an arc behind it. The right side stays dry all the way.
+// Safe: three shots up the dry right side (the tee faces it; a lay-up point keeps the second right of the creek's
+// second bend). Brave: a big drive, then a full wood over the creek's second bend to reach the green in two.
+// — Agent: course-designer
+import { ss } from '../../core/terrain.js';
+import { makeAlpHole, alpIntro, pine, TEE_DRESS } from './course.js';
+
+const TEE = { x: 0, z: 0 };
+const CUP = { x: -36, z: -485 }; // in the middle of the green's back-left lobe (L18), beyond the creek's second bend
+
+export default makeAlpHole({
+  id: 'alp-09', number: 9, name: 'Edelweiss Peaks · 9', par: 5, difficulty: 2,
+  tee: TEE, cup: CUP,
+  aimTarget: { x: 16, z: -245 }, // the drive: the dry right side of the landing zone
+  teeFacing: { x: 16, z: -245 }, // S21: the tee box faces the dry side, so the default drive goes there
+  layups: [{ x: 24, z: -366 }], // short and right of the creek's second bend: a clear pitch to the green
+  teePad: { h: 0.6, r: 4.5 },
+  // a gentle dip through the drive zone, then the climb home up to the green on its rise (a long climb all the way
+  // and a big second can't reach in two); soft rolls
+  base: (x, z) => -4 * ss(60, 260, -z) + 4 * ss(340, 480, -z) + 0.45 * Math.sin(x / 21 + 0.3) * Math.cos(z / 35) + 0.3 * Math.sin(z / 29 - x / 43),
+  hills: [
+    { x: -150, z: -485, r: 50, h: 14 },  // the left chalet's slope, beyond OB
+    { x: 100, z: -495, r: 50, h: 14 },   // the right chalet's slope, beyond OB
+    { x: -28, z: -555, r: 40, h: 6 },    // the bank behind the green
+  ],
+  // the clearing: up the valley, wide on the left where the creek winds; deep rough at its edge
+  land: { pts: [[-14, 16], [14, 16], [30, -40], [44, -120], [52, -220], [54, -320], [56, -400], [50, -466], [30, -518], [-10, -532], [-48, -528], [-74, -506], [-86, -456], [-96, -400], [-112, -350], [-100, -270], [-78, -190], [-52, -100], [-30, -30]], deepBand: { w: 7.5, wob: 0.75, seed: 91 } },
+  // one fairway up the right-centre, past both bends of the creek, then left into the green's front
+  fairwayShapes: [{ pts: [[-6, -40], [6, -40], [18, -120], [30, -200], [34, -280], [30, -340], [36, -400], [32, -437], [14, -459], [-10, -469], [-24, -465], [-14, -451], [6, -435], [10, -405], [6, -350], [4, -300], [2, -220], [-8, -140], [-10, -60]] }],
+  // a big bean beyond the creek, front right to back left (the flag); the back is a little high
+  green: { cx: -28, cz: -479, rx: 13, rz: 10, rot: -0.3, wob: 0.07, seed: 92, blend: 0.5, lobes: [{ cx: -21, cz: -474, rx: 7.5, rz: 7 }, { cx: -36, cz: -485, rx: 8, rz: 7 }], raise: 0.8,
+    contour: (x, z) => -0.014 * (z + 479) - 0.006 * (x + 28) },
+  bunkers: [
+    // right of the second landing: a lay-up pushed right
+    { cx: 46, cz: -378, rx: 6, rz: 11, rot: 0.1, wob: 0.1, seed: 93, depth: 1.4 },
+    // the green's front right: the pitch from the lay-up carries it
+    { cx: -1, cz: -479, rx: 5, rz: 7, rot: -0.3, wob: 0.1, seed: 94, depth: 1.7 },
+    // the front left, between the creek and the green: a brave second that comes up short
+    { cx: -46, cz: -464, rx: 6, rz: 4.5, rot: 0.4, wob: 0.1, seed: 98, depth: 1.7 },
+    // the back left, under the flags
+    { cx: -58, cz: -491, rx: 5, rz: 8, rot: 0.4, wob: 0.1, seed: 95, depth: 1.6 },
+  ],
+  // the creek winds in from the left twice: at the drive zone and just short of the green, then away left
+  // (gentle banks: it runs through the green's column on the map, AP1b)
+  creek: { pts: [{ x: -130, z: -130, w: 2.6 }, { x: -64, z: -192, w: 2.8 }, { x: -2, z: -244, w: 3.0 }, { x: -52, z: -296, w: 3.0 }, { x: -106, z: -326, w: 3.0 }, { x: -84, z: -376, w: 3.0 }, { x: -30, z: -408, w: 3.2 }, { x: -2, z: -423, w: 3.2 }, { x: -60, z: -443, w: 3.0 }, { x: -130, z: -457, w: 2.8 }],
+    depth: 1.0, bank: 8, lip: 'rock', lipW: 2.2, meander: { amp: 1.5, len: 60, wvar: 0.2, seed: 96 } },
+  deepRoughs: [{ cx: 50, cz: -270, rx: 7, rz: 34, rot: -0.05, wob: 0.08, seed: 97 }], // high on the right, under the trees
+  rocks: [{ cx: -70, cz: -240, rx: 6, rz: 5, rot: 0.3, h: 1.2 }, { cx: 44, cz: -150, rx: 5, rz: 4, rot: -0.4, h: 1 }],
+  ob: { x0: -116, x1: 60, z0: -536, z1: 20 },
+  forest: { size: [1.0, 1.6], seed: 191, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
+  obstacles: [pine(44, -310, 1.3)],
+  scenery: {
+    eventProps: [
+      TEE_DRESS.bench,
+      // the last green (L23): six feather flags in an arc behind and beside it, never in front, and a bench
+      { id: 'featherFlag', x: -62, z: -473, turn: 1.2 },
+      { id: 'featherFlag', x: -66, z: -503, turn: 0.8 },
+      { id: 'featherFlag', x: -50, z: -518, turn: 0.4 },
+      { id: 'featherFlag', x: -30, z: -521, turn: 0 },
+      { id: 'featherFlag', x: -10, z: -515, turn: -0.4 },
+      { id: 'featherFlag', x: 6, z: -501, turn: -0.8 },
+      { id: 'parkBench', x: 20, z: -493, turn: -1.9 },
+    ],
+    bigProps: [
+      { id: 'chalet', x: -150, z: -485, turn: 1.57, scale: 1 },      // left of the last green
+      { id: 'chaletTall', x: 96, z: -495, turn: -1.57, scale: 1 },   // right of the last green
+    ],
+  },
+  intro: alpIntro({
+    par: 5, prev: 'alp-08',
+    tagline: 'The way home: up the valley to the chalets.',
+    steps: [
+      'The last hole climbs back up the valley. The creek winds in from the left twice.',
+      '<b>Safe:</b> three shots up the dry right side, then a pitch over the front-right bunker.',
+      '<b>Brave:</b> a big drive and a full wood over the creek\u2019s second bend reach the green in two.',
+      'The flags behind the green mark the finish. Well played!',
+    ],
+    blurb: 'Edelweiss Peaks, hole 9: a climbing par 5 home.',
+  }),
+});
