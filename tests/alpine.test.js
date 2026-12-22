@@ -134,3 +134,14 @@ test('alp-07: across a mountainside falling left to the creek; the shelf is flat
   assert.notEqual(shot(startAt(h), { at: { x: -45, z: -250 }, club: 'driver', power: 1 }).ev, 'penalty', 'a pull stays dry');
   assert.equal(h.surfaceAt(-52, -240), 'water', 'the creek runs down the low side');
 });
+
+test('alp-08: drivable over the creek\'s knee (twice), or round it with a dry second shot', () => {
+  const h = HOLES['alp-08'];
+  const wet = (a, b) => { let n = 0; for (let t = 0; t <= 1; t += 0.01) if (h.surfaceAt(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t) === 'water') n++; return n; };
+  assert.ok(wet({ x: 0, z: 0 }, h.cup) > 0, 'the Driver line crosses the creek');
+  const safe = shot(startAt(h));
+  assert.equal(safe.surface, 'fairway');
+  assert.equal(wet(safe, h.cup), 0, 'the safe second shot is dry');
+  const brave = shot(startAt(h), { at: h.cup, club: 'driver', power: 0.97 });
+  assert.ok(brave.ev !== 'penalty' && brave.toCup < 30, `a good drive finishes around the green: ${brave.surface}, ${brave.toCup.toFixed(0)} m`);
+});
