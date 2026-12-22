@@ -45,10 +45,11 @@ export default makeAlpHole({
     // the back right, under the flags: a pitch hit long
     { cx: -8, cz: -498, rx: 7, rz: 4.5, rot: -0.4, wob: 0.1, seed: 95, depth: 1.6 },
   ],
-  // the river (owner, 2026-12-22: "a lot wider", about 16-22 m across) winds in from the left twice: at the drive
+  // the river (owner, 2026-12-22: "a lot wider", then "twice as wide": about 32-44 m across; its line moved left so
+  // the edge facing the fairway and green stays put) winds in from the left twice: at the drive
   // zone and just short of the green, then away left
   // (gentle banks: it runs through the green's column on the map, AP1b)
-  creek: { pts: [{ x: -130, z: -130, w: 7 }, { x: -64, z: -192, w: 8.5 }, { x: 12, z: -244, w: 11 }, { x: -52, z: -296, w: 10 }, { x: -106, z: -326, w: 8.5 }, { x: -84, z: -376, w: 8.5 }, { x: -30, z: -408, w: 10 }, { x: 8, z: -421, w: 11 }, { x: -42, z: -446, w: 9.5 }, { x: -70, z: -478, w: 9 }, { x: -78, z: -520, w: 8.5 }, { x: -120, z: -560, w: 8 }],
+  creek: { pts: [{ x: -137, z: -130, w: 14 }, { x: -72.5, z: -192, w: 17 }, { x: 1, z: -244, w: 22 }, { x: -62, z: -296, w: 20 }, { x: -114.5, z: -326, w: 17 }, { x: -92.5, z: -376, w: 17 }, { x: -40, z: -408, w: 20 }, { x: -3, z: -421, w: 22 }, { x: -58, z: -446, w: 19 }, { x: -87, z: -478, w: 18 }, { x: -93, z: -520, w: 17 }, { x: -128, z: -560, w: 16 }],
     depth: 1.0, bank: 8, lip: 'rock', lipW: 2.2, meander: { amp: 1.5, len: 60, wvar: 0.2, seed: 96 } },
   deepRoughs: [{ cx: 50, cz: -270, rx: 7, rz: 34, rot: -0.05, wob: 0.08, seed: 97 }], // high on the right, under the trees
   rocks: [{ cx: -70, cz: -240, rx: 6, rz: 5, rot: 0.3, h: 1.2 }, { cx: 44, cz: -150, rx: 5, rz: 4, rot: -0.4, h: 1 }],
