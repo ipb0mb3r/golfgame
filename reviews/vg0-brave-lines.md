@@ -22,8 +22,21 @@ Task VG0, measured on main (the hole data is the same before and after #299). No
 - Mistakes: the third click is off by up to 0.06 of the meter either way, power by about 4% (the same player as `tools/hole-study.mjs`).
 - Wind: any direction, 0 to 5.5 m/s.
 - After the tee shot, the study player finishes the hole: it takes the game's own aim, club and flag power, with the same mistakes.
-- Cross-check: a "thinking" player that also tries other clubs and aims for later shots, on a few lines (50 rounds; 20 on mdw-12).
+- Cross-check: a "thinking" player that also tries other clubs and aims for later shots, on a few lines (20 to 50 rounds per line).
 - I chose the lines after trying every tee aim in 4-degree steps with Driver, 3 Wood, 5 Iron and 7 Iron.
+
+Cross-check results (thinking player, safe against brave, strokes). Small samples, so only gaps of 0.3 or more are solid on their own:
+
+| Hole | Safe | Brave | Rounds | Same conclusion? |
+|---|---|---|---|---|
+| mdw-12 | lay-up 4.70 | long Driver 4.30 | 20 | yes |
+| mdw-18 | left of oak 3.92 | right of oak 3.90 | 40 | yes, a tie |
+| mdw-08 | 3.58 | 3.68 | 50 | yes, no gain |
+| mdw-14 | 3.86 | 3.84 | 50 | yes, a tie |
+| mdw-07 | 3.92 | 4.00 | 40 | yes, no gain |
+| alp-07 | 4.10 | 4.05 | 40 | yes, a small gain at most |
+
+alp-02 was not cross-checked.
 
 ## What the simulated player cannot tell us
 
