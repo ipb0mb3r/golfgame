@@ -292,7 +292,8 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 
 **Gameplay (course changes)**
 - [ ] **VG0** (S, qa) Measure the review's play claims (mdw-07, 08, 12, 14, 18, alp-02, 07) with realistic shots, before changing a hole.
-- [ ] **VG1** (M, course designer) Holes where the brave line doesn't pay, if VG0 confirms: mdw-12 (lake catches the careful clubs, not the Driver), mdw-18 (aim line hits the oak), then mdw-08, 14, 07, alp-02, 07.
+- [x] **VG1a** (S, course designer) mdw-12: the lake moves back and slants, the careful clubs stay dry, the Driver is the gamble.
+- [ ] **VG1** (M, course designer) Holes where the brave line doesn't pay, if VG0 confirms: mdw-12 done in VG1a; mdw-18 (aim line hits the oak), then mdw-08, 14, 07, alp-02, 07.
 - [ ] **VG2** (M, course designer) The twin par 3s: alp-06 a real cliff, mdw-06 a long grass slide. Needs VG3 for alp-06.
 - [ ] **VG3** (S, dev) Tee camera on alp-06: with a cliff right under the tee it looks at the ground.
 - [ ] **VG4** (M, course designer) mdw-11 and mdw-13 with the owner's routing: fallen trunk instead of the two cross bunkers (11), great oak inside the bend (13). Trunk stays out of play until VG5.

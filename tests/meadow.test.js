@@ -229,6 +229,17 @@ test('mdw-09: no water off the tee; after a good drive a full 3 Wood over the la
   assert.ok(near < 45, `the water is ${near.toFixed(0)} m from the green's centre`);
 });
 
+test('mdw-12 (VG1a): a 5 Iron and a 3 Wood down the game\'s line stop short of the lake; the Driver is wet down the middle and carries only over the right end', () => {
+  const h = HOLES['mdw-12'], line = h.aimTarget, tee = (club, at, power = 1) => shot(startAt(h), { at, club, power });
+  for (const club of ['7i', '5i', '3w']) assert.equal(tee(club, line).surface, 'fairway', club);
+  assert.equal(tee('driver', { x: -55, z: -165 }).ev, 'penalty', 'a Driver down the middle is wet');
+  const brave = { x: -58, z: -285 };
+  assert.equal(tee('driver', brave).surface, 'fairway', 'a full Driver carries the right end');
+  assert.equal(tee('driver', brave, 0.93).ev, 'penalty', 'a weak one is wet');
+  // the second shot from there: the game's own aim stays dry
+  for (const at of [{ x: -58, z: -175 }, { x: -82, z: -198 }, { x: -93, z: -229 }]) assert.equal(shot(startAt(h, at)).surface, 'fairway');
+});
+
 // S24 deep rough (owner, 2026-11-24): on mdw-02's left, too far from the fairway is a punch-out; the brave gap stays open
 test('mdw-02: a drive pulled well left of the fairway ends in deep rough; the brave gap and the fairway stay clear of it', () => {
   const h = HOLES['mdw-02'];
