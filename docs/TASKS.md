@@ -284,8 +284,8 @@ Looks only: no shot, timing or score changes; every effect respects Reduce motio
 Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:** one palette, sky colour and time of day per course; man-made props only on the side (beyond OB), natural things may be in play. Hole work = course designer, one hole per PR; props = artist; engine = dev.
 
 **Look (art)**
-- [ ] **VA1** (M, dev) Preview behind dev links, default look unchanged: mountains and clouds turned per hole (one angle per hole, colours and sun stay), background trees in groves with openings, meadow land beyond OB in three colours (today / light green / soft yellow), oval tee, lighter vignette. The owner picks from links on mdw-01, 10, 13 and alp-02, 04.
-- [ ] **VA2** (S, dev) Build the owner's VA1 picks in as the defaults for all 27 holes.
+- [x] **VA1** ✅ (M, dev; `?tune=LOOK:1..3`, DESIGN §8b "Look preview") Preview behind dev links, default look unchanged: mountains and clouds turned per hole (one angle per hole, colours and sun stay), background trees in groves with openings, meadow land beyond OB in three colours (today / light green / soft yellow), oval tee, lighter vignette. The owner picks from links on mdw-01, 10, 13 and alp-02, 04.
+- [x] **VA2** ✅ (S, dev; DESIGN §8b "The look") Build the owner's VA1 picks in as the defaults for all 27 holes. Picks: yellow meadow land (palette `land`), turned horizons, groves, oval tee, vignette 0.2; `?tune=LOOK:0` compares with before. Also: the TUNED badge no longer moves the controls.
 - [ ] **VA3** (M, artist) Meadow props: haymaking set, field walls, old giants. Look sheet for the owner first.
 - [ ] **VA4** (M, artist) Mountain props: rocks, cableway, huts. Look sheet for the owner first.
 - [ ] **VA5** (M, course designer) Place the sets on the side, hole by hole, and take away the repeats (windmills stay on mdw-01, 08, 15, 18; cows on mdw-04, 07; chalets on alp-09). Together with a hole's VG task when it has one.

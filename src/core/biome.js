@@ -35,7 +35,11 @@ export const PALETTE_KEYS = Object.freeze({
 // S24: or a colour derived from another key, { from: '<key>', darken: k } (each RGB channel × (1 − k)): `roughDeep` = the
 // deep-rough SURFACE (in play, the 'deepRough' surface id), apart from `deepRough`, which is the ground beyond OB
 // (an older name). No set defines it today: it is the set's rough one fixed DEEP_ROUGH_DARKEN step darker.
+// VA2: `land` = the colour the ground beyond OB is drawn in (the painted course map and the far ground plane), a
+// biome's own look; left out, it is `deepRough` as before. `deepRough` itself stays the foot colour of the grass
+// tufts and reeds.
 export const OPTIONAL_PALETTE_KEYS = Object.freeze({ propWood: 'wood', propWoodDark: 'trunk', cowCoat: '#f6f1e4', cowPatch: '#2f3134', cowNose: '#f1a39b',
+  land: 'deepRough',
   roughDeep: Object.freeze({ from: 'rough', darken: DEEP_ROUGH_DARKEN }) });
 export const ALL_PALETTE_KEYS = Object.freeze([...Object.values(PALETTE_KEYS).flat(), ...Object.keys(OPTIONAL_PALETTE_KEYS)]);
 // A palette's colour for a key, through the fallback of an optional key the set leaves out (a key or a fixed colour)
@@ -108,7 +112,7 @@ export const READABILITY = Object.freeze([
   // S24: deep rough reads apart from the rough and the fairway (the fairway/rough thresholds) and from the ground beyond OB
   ['roughDeep/rough', 'roughDeep', 'rough', 15, 8],
   ['roughDeep/fairway', 'roughDeep', 'fairway', 15, 8],
-  ['roughDeep/ob', 'roughDeep', 'deepRough', 10, 5],
+  ['roughDeep/ob', 'roughDeep', 'land', 10, 5],
   ['water/fairway', 'water', 'fairway', 30, 0],
   ['water/rough', 'water', 'rough', 25, 0],
   ['water/green', 'water', 'green', 30, 0],

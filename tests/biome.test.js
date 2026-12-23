@@ -211,7 +211,7 @@ test('X26: the minimap takes the set\'s colours; a tree too close to fairway or 
 });
 
 test('X50: propWood / propWoodDark are optional palette keys (fallback wood / trunk); a set may define them', () => {
-  assert.deepEqual({ ...OPTIONAL_PALETTE_KEYS }, { propWood: 'wood', propWoodDark: 'trunk', cowCoat: '#f6f1e4', cowPatch: '#2f3134', cowNose: '#f1a39b', roughDeep: { from: 'rough', darken: 0.3 } }); // + AP7i's fixed defaults, S24's derived one
+  assert.deepEqual({ ...OPTIONAL_PALETTE_KEYS }, { propWood: 'wood', propWoodDark: 'trunk', cowCoat: '#f6f1e4', cowPatch: '#2f3134', cowNose: '#f1a39b', land: 'deepRough', roughDeep: { from: 'rough', darken: 0.3 } }); // + AP7i's fixed defaults, S24's derived one
   assert.ok(ALL_PALETTE_KEYS.includes('propWood') && ALL_PALETTE_KEYS.includes('propWoodDark'));
   const base = BIOMES['proto-default'];
   const bare = { ...base, palette: Object.fromEntries(Object.entries(base.palette).filter(([k]) => !(k in OPTIONAL_PALETTE_KEYS))) };

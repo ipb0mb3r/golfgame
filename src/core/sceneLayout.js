@@ -14,6 +14,7 @@ import { fencesClear } from './fences.js';
 import { scaleEventProps, eventPropsClear } from './eventProps.js';
 import { eventPropShape } from './eventPropShapes.js';
 import { clearOf, stakeThings } from './smallProps.js';
+import { grovesOn, groveSpots } from './lookPreview.js';
 
 const TAU = Math.PI * 2;
 
@@ -61,8 +62,8 @@ export function sceneryTreeSpots(t, surfaceAt, shore, freeOfBig) {
 // width, lean, turn, lean direction and its two shade draws (scene.js shadeOf reads them in that order).
 export function gradientSceneryPicks(spots, offTrees, stakes) {
   const V = TREE_VARIETY, r = createRng(V.seed + 1), ids = offTrees.filter(id => LIBRARY.offTrees[id].gradient);
-  return spots.map(([x, z, s]) => {
-    const id = ids[Math.floor(r() * ids.length) % ids.length], far = isFarTree(id, stakes, x, z), wide = V.width[0] + r() * V.width[1];
+  return spots.map(([x, z, s, pick]) => { // pick (VA1 groves) = the kind chosen with the spot; the draw is made either way
+    const u = r(), id = ids[Math.floor((pick ?? u) * ids.length) % ids.length], far = isFarTree(id, stakes, x, z), wide = V.width[0] + r() * V.width[1];
     const lean = (TREE_LOOK[id].lean ?? V.sceneryLean) * r();
     const yaw = r() * TAU, leanDir = r() * TAU;
     return { x, z, s, id, far, wide, lean, yaw, leanDir, shade: [r(), r()] };
@@ -84,7 +85,11 @@ export function sceneLayout(hole, terrain, biome) {
   const eventKept = bigPropsFor(eventAsked, biome.eventProps).keep;
   const treeFree = allOf([bigPropsClear(bigKept, BIG_PROPS.treeClear, hole.tee), fencesClear(bigPropsFor(fenceAsked, biome.fences).keep, FENCES.treeClear),
     eventPropsClear(eventKept, BIG_PROPS.treeClear, hole.tee)]);
-  const trees = sceneryTreeSpots(sc.trees, terrain.surfaceAt, shore, treeFree);
+  let trees = sceneryTreeSpots(sc.trees, terrain.surfaceAt, shore, treeFree);
+  if (grovesOn()) { // VA1 (?tune=TREE_GROVES:1): the same rules for where a tree may stand, no more trees than today
+    const ob = (x, z) => terrain.surfaceAt(x, z) === 'ob', dry = shore && ((x, z) => shore.outward(x, z) <= -OCEAN_LOOK.gap / 2);
+    trees = groveSpots(hole.id, trees.spots.length, sc.trees, allOf([ob, dry, treeFree]), ob);
+  }
   // AP7c: the set's small props; like the scenery trees, none on the ocean's beach or in the sea.
   // AP7d: and none within 1 m of a tree trunk (in play or scenery) or an OB stake.
   let smallKeep = null;

@@ -21,6 +21,7 @@ import { WATER_LOOK } from '../core/config.js';
 import { hazeFog } from '../core/cozy.js';
 import { COZY_LOOK, MOTION_LOOK } from '../core/config.js';
 import { footprintOf } from '../core/bigProps.js';
+import { horizonTurn, turned, landColour } from '../core/lookPreview.js';
 
 // Quality (Gate A C4): ?tune=DPR_CAP:1 renders fewer pixels, ?tune=ANTIALIAS:0 turns MSAA off.
 // L4: antialias = MSAA on or off (main.js: core/quality.js msaaAt for the rung the Graphics setting or ?quality= forces);
@@ -97,7 +98,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
 
   // Far-away flat ground under everything. K13: it sits below the lowest point of the terrain mesh
   // (validateHole checks it), so it never pokes through a hollow and hides the course or the ball.
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(sc.ground.size, sc.ground.size), new THREE.MeshLambertMaterial({ color: P.farGround }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(sc.ground.size, sc.ground.size), new THREE.MeshLambertMaterial({ color: landColour(biome) ?? P.farGround }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = shore ? shore.groundY : sc.ground.y; ground.name = 'far ground';
   scene.add(ground);
 
@@ -560,7 +561,7 @@ function gradientScenery({ scene, sc: { trees: t, stakes }, heightAt, biome, loo
 // AP6a: today's pieces (flatSky's clouds, roundHills) are drawn exactly as before, from the same seeded
 // stream whatever the other piece is; the new pieces are built by SKIES / BACKDROP_PIECES below.
 // ctx = buildScene's scene-building context (scene, sc, biome, shore); backdrop / sky = the pieces' colours by slot
-function addBackdrop({ scene, sc, biome, shore }, backdrop, sky) {
+function addBackdrop({ scene, hole, sc, biome, shore }, backdrop, sky) {
   const hl = sc.hills, cl = sc.clouds;
   const r = createRng(9), pose = new THREE.Object3D();
   const hills = [];
@@ -587,8 +588,8 @@ function addBackdrop({ scene, sc, biome, shore }, backdrop, sky) {
   if (biome.sky === 'flatSky' && puffs.length) scene.add(drifting(instanced(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: sky.clouds, fog: false }), puffs, 'cloud puffs (instanced)')));
   // AP6a: the new pieces. frame = the hole's backdrop frame (the `ctx` of SKIES / BACKDROP_PIECES below, not
   // buildScene's): centre (0, cz), scale k (BACKDROP_FIT), base height (the far ground plane), the palette, the
-  // toon ramp (the backdrop's own), the ocean's shore
-  const frame = { sc, P: biome.palette, k: backdropScale(sc.cameraFar), cz: hl.cz, baseY: sc.ground.y, toon: null, shore };
+  // toon ramp (the backdrop's own), the ocean's shore, turn (VA1: rad round the centre, 0 = as built)
+  const frame = { sc, P: biome.palette, k: backdropScale(sc.cameraFar), cz: hl.cz, baseY: sc.ground.y, toon: null, shore, turn: horizonTurn(hole, biome) };
   frame.toon = (SKIES[biome.sky] || BACKDROP_PIECES[biome.backdrop]) ? toonRamp() : null;
   SKIES[biome.sky]?.(scene, frame, sky);
   BACKDROP_PIECES[biome.backdrop]?.(scene, frame, backdrop);
@@ -622,7 +623,7 @@ function mergedGeometry(parts, normals = false) {
 }
 // A backdrop mesh in the hole's frame: around (0, cz), scaled by k, its y from y0
 function framed(mesh, ctx, y0, name) {
-  mesh.scale.setScalar(ctx.k); mesh.position.set(0, y0, ctx.cz); mesh.name = name;
+  mesh.scale.setScalar(ctx.k); mesh.position.set(0, y0, ctx.cz); mesh.rotation.y = -ctx.turn; mesh.name = name;
   return mesh;
 }
 const ridgeMesh = (layers, ctx, y0, name) =>
@@ -652,7 +653,8 @@ const SKIES = {
     // Without depth, the puffs are drawn farthest first (from the hole's middle), so a nearer puff covers a farther one.
     const pose = new THREE.Object3D(), far = p => -Math.hypot(p.x, p.z);
     const puffs = cloudPuffs().sort((a, b) => far(a) - far(b)).map(p => {
-      pose.position.set(p.x * ctx.k, ctx.baseY + p.y * ctx.k, ctx.cz + p.z * ctx.k); pose.rotation.set(0, p.yaw, 0);
+      const at = turned(p.x, p.z, ctx.turn);
+      pose.position.set(at.x * ctx.k, ctx.baseY + p.y * ctx.k, ctx.cz + at.z * ctx.k); pose.rotation.set(0, p.yaw - ctx.turn, 0);
       pose.scale.set(p.r * ctx.k, p.r * 0.8 * ctx.k, p.r * 0.8 * ctx.k);
       return matrixOf(pose);
     });
