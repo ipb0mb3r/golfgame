@@ -7,7 +7,8 @@
 // ends (water beyond the clearing would be out of bounds anyway).
 // VG1a (owner agreed, 2026-12-23): the lake moved back (about 40 m in the middle, 20 m on the right, 55 m on the left)
 // and lies at a slant. Down the game's own line (left), a 5 Iron and a 3 Wood stop short of it. The Driver is the gamble:
-// it reaches the lake everywhere, and only carries it over the narrow right end (about 7 degrees right of the old line).
+// down the middle it is mostly wet, and it carries the lake only over the right end, nearest the tee (about 11 degrees left of
+// straight ahead). The oak that stood where the lake is now moved 17 m up the hole.
 import { makeMdwHole, mdwIntro, oak } from './course.js';
 
 const TEE = { x: 0, z: 0 };
@@ -32,7 +33,7 @@ export default makeMdwHole({
   // toward the lake, so the water shows from where the tee shots stop (VG1a); then it rolls gently
   base: (x, z) => 4.0 * (1 - ss(15, 150, -z)) + 3 * ss(14, 58, toLake(x, z)) + 0.4 * Math.sin(x / 19 + 0.5) * Math.cos(z / 31) + 0.25 * Math.sin(z / 23 + x / 41),
   hills: [
-    { x: -88, z: -266, r: 30, h: -0.3 },
+    { x: -88, z: -266, r: 30, h: -0.3 },   // the lake sits in the low ground
     { x: -175, z: -350, r: 30, h: 10 },    // the windmills' hills beyond the left OB
     { x: -175, z: -492, r: 30, h: 9 },
     { x: 10, z: -545, r: 26, h: 2.4 },     // the bank behind the green (a backdrop)
@@ -72,7 +73,7 @@ export default makeMdwHole({
     par: 5, prev: 'mdw-11', next: 'mdw-13',
     tagline: 'A par 5 across the lake: down from a high tee, over the water, up to the green.',
     steps: [
-      'Drive down the hill to the fairway on the left. A 3 Wood stops short of the lake, a Driver does not.',
+      'Drive down the hill to the fairway on the left. A 3 Wood stops short of the lake, a Driver may not.',
       '<b>The gamble:</b> a full Driver to the right, over the narrow end of the lake. Best with the wind behind you.',
       '<b>Then:</b> over the water to the long second fairway, and up to the green between two bunkers.',
     ],
