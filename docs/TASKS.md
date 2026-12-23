@@ -278,3 +278,24 @@ Looks only: no shot, timing or score changes; every effect respects Reduce motio
 - [ ] **J9** (PM) The power bar gives a small pulse / sparkle at 100 % and on a sweet-zone hit (with HUD9).
   - [x] **J9a** ✅ (XS, dev, with HUD9a) Owner picked it: a sweet-zone hit flashes the target strip (500 ms mint glow) and sends 6 ✦ sparkles up from the perfect spot; at 100 % power a 420 ms sun ring pulse on the frame (spec §4); Reduce motion = the flash only.
 - [x] **J10** (PM) Number pops: "+1" in clay on a penalty, the strokes-to-par chip ticking over at hole end.
+
+## Course variety (owner, 2026-12-23; plan and owner rules: `docs/course/variety/PLAN.md`)
+
+Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:** one palette, sky colour and time of day per course; man-made props only on the side (beyond OB), natural things may be in play. Hole work = course designer, one hole per PR; props = artist; engine = dev.
+
+**Look (art)**
+- [ ] **VA1** (M, dev) Preview behind dev links, default look unchanged: mountains and clouds turned per hole (one angle per hole, colours and sun stay), background trees in groves with openings, meadow land beyond OB in three colours (today / light green / soft yellow), oval tee, lighter vignette. The owner picks from links on mdw-01, 10, 13 and alp-02, 04.
+- [ ] **VA2** (S, dev) Build the owner's VA1 picks in as the defaults for all 27 holes.
+- [ ] **VA3** (M, artist) Meadow props: haymaking set, field walls, old giants. Look sheet for the owner first.
+- [ ] **VA4** (M, artist) Mountain props: rocks, cableway, huts. Look sheet for the owner first.
+- [ ] **VA5** (M, course designer) Place the sets on the side, hole by hole, and take away the repeats (windmills stay on mdw-01, 08, 15, 18; cows on mdw-04, 07; chalets on alp-09). Together with a hole's VG task when it has one.
+
+**Gameplay (course changes)**
+- [ ] **VG0** (S, qa) Measure the review's play claims (mdw-07, 08, 12, 14, 18, alp-02, 07) with realistic shots, before changing a hole.
+- [ ] **VG1** (M, course designer) Holes where the brave line doesn't pay, if VG0 confirms: mdw-12 (lake catches the careful clubs, not the Driver), mdw-18 (aim line hits the oak), then mdw-08, 14, 07, alp-02, 07.
+- [ ] **VG2** (M, course designer) The twin par 3s: alp-06 a real cliff, mdw-06 a long grass slide. Needs VG3 for alp-06.
+- [ ] **VG3** (S, dev) Tee camera on alp-06: with a cliff right under the tee it looks at the ground.
+- [ ] **VG4** (M, course designer) mdw-11 and mdw-13 with the owner's routing: fallen trunk instead of the two cross bunkers (11), great oak inside the bend (13). Trunk stays out of play until VG5.
+- [ ] **VG5** (M, dev) A long, round collision so a ball can hit a fallen trunk. Baselines must not move.
+- [ ] **VG6** (M, course designer) New green shapes (bowl, thumb, saddle, shelf, amphitheatre) on about ten holes, mdw-03 and mdw-18 first.
+- [ ] **VG7** (M, course designer) Ground with more character: mdw-16 rolls and groves as lanes, alp-04 deep gorge, alp-05 boulders at the corner, alp-07 terraces.
