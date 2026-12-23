@@ -240,6 +240,16 @@ test('mdw-12 (VG1a): a 5 Iron and a 3 Wood down the game\'s line stop short of t
   for (const at of [{ x: -58, z: -175 }, { x: -82, z: -198 }, { x: -93, z: -229 }]) assert.equal(shot(startAt(h, at)).surface, 'fairway');
 });
 
+test('mdw-18 (VG1b): the marked landing spot and the tee\'s own aim are one line, left of the lone oak and on the fairway', () => {
+  const h = HOLES['mdw-18'], p = startAt(h), oak = h.obstacles.find(o => o.x === 4.5 && o.z === -230);
+  assert.ok(oak, 'the owner\'s oak stays where he drew it');
+  assert.equal(p.club.id, 'driver');
+  assert.ok(Math.abs(Math.atan2(h.aimTarget.x, -h.aimTarget.z) - Math.atan2(p.target.x, -p.target.z)) < 0.001, 'one line');
+  assert.equal(h.surfaceAt(h.aimTarget.x, h.aimTarget.z), 'fairway');
+  // a straight drive, and one a little to either side, all stop on the fairway
+  for (const dx of [-5, 0, 5]) assert.equal(shot(startAt(h), { at: { x: h.aimTarget.x + dx, z: h.aimTarget.z }, club: 'driver', power: 1 }).surface, 'fairway', `${dx} m`);
+});
+
 // S24 deep rough (owner, 2026-11-24): on mdw-02's left, too far from the fairway is a punch-out; the brave gap stays open
 test('mdw-02: a drive pulled well left of the fairway ends in deep rough; the brave gap and the fairway stay clear of it', () => {
   const h = HOLES['mdw-02'];
