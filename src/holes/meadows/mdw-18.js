@@ -8,14 +8,18 @@
 import { makeMdwHole, mdwIntro, oak, TEE_DRESS } from './course.js';
 
 const TEE = { x: 0, z: 0 };
-const BEND = { x: 5, z: -255 };   // the landing zone at the corner
+// VG1b: the one suggested drive, left of the lone oak, on the fairway. It was (5, -250), right behind the oak, while the
+// tee box faced straight ahead, so the marked spot and the game's aim disagreed. The tee faces it, the flyover and the
+// play line go through it.
+const LANDING = { x: -7, z: -250 };
 const CUP = { x: 66, z: -438 };   // in the green's back-right lobe
 
 export default makeMdwHole({
   id: 'mdw-18', number: 18, name: 'Buttercup Meadows · 18', par: 4, difficulty: 4,
   tee: TEE, cup: CUP,
-  aimTarget: { x: 5, z: -250 },
-  playLine: [TEE, BEND, CUP],
+  aimTarget: LANDING,
+  teeFacing: LANDING,
+  playLine: [TEE, LANDING, CUP],
   teePad: { h: 0.6, r: 4.5 },
   // soft rolls, the ground rising gently toward the green
   base: (x, z) => 0.012 * -z * 0.25 + 0.4 * Math.sin(x / 19 + 0.5) * Math.cos(z / 31) + 0.25 * Math.sin(z / 23 + x / 41),
@@ -68,9 +72,9 @@ export default makeMdwHole({
     par: 4, prev: 'mdw-17',
     tagline: 'The finale: a long par 4 home, a slight dogleg right to a big green.',
     steps: [
-      'Drive to the wide landing zone at the corner. Bunkers on the inside right and long left.',
-      '<b>Safe:</b> the left half of the landing zone, a longer but open approach.',
-      '<b>Brave:</b> the right half, past the inside bunkers, for a shorter approach to the big green.',
+      'A lone oak stands in the middle of the landing zone. Bunkers on the inside right and long left.',
+      '<b>Safe:</b> left of the oak, the way the tee points. A longer but open approach.',
+      '<b>Brave:</b> right of the oak, close to the inside bunkers, for a slightly shorter approach to the big green.',
     ],
     blurb: 'Buttercup Meadows, hole 18: the finale.',
   }),

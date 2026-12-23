@@ -783,9 +783,9 @@
   }
  },
  "mdw-18": {
-  "key": "918c2d229052366f:6f4b976ef4202305",
-  "tee": 223117,
-  "flyover": 224160,
+  "key": "918c2d229052366f:08c8bdae4c548b4e",
+  "tee": 223183,
+  "flyover": 224121,
   "parts": {
    "farGround": 2,
    "terrain": 106908,
@@ -799,14 +799,14 @@
    "bigProps": 328,
    "fences": 0,
    "eventProps": 641,
-   "smallPropsTee": 3510,
-   "smallPropsFlyover": 5269
+   "smallPropsTee": 3576,
+   "smallPropsFlyover": 5230
   },
   "picked": {
    "rung": 0,
    "fits": true,
-   "tee": 223117,
-   "flyover": 224160
+   "tee": 223183,
+   "flyover": 224121
   }
  },
  "alp-01": {

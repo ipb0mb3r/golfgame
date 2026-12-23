@@ -210,7 +210,7 @@ export default {
   },
   'mdw18-the-drive': {
     hole: 'mdw-18', ball: { x: 0, z: 0 }, aimAt: { x: 20, z: -260 }, strokes: 0, seed: 3801, wind: { x: 0, z: 0 }, lie: 'tee',
-    name: 'Meadows 18: the last drive', text: 'The brave drive: the right half of the landing zone, past the two bunkers on the inside of the corner. Too far right is in the sand.',
+    name: 'Meadows 18: the last drive', text: 'The brave drive: right of the lone oak, close to the two bunkers on the inside of the corner. Too far right is in the sand.',
   },
   'mdw18-approach': {
     hole: 'mdw-18', ball: { x: -8, z: -256 }, strokes: 1, seed: 3802, wind: { x: 0, z: 0 }, lie: 'fairway',
