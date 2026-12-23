@@ -58,7 +58,7 @@ You are working on **Pocket Links**, a browser-based 3-click arcade golf game (i
 - **Dev links** skip the menu: `?hole=`, `?scenario=`, `?set=`, `?ai=easy|normal|hard`, `?seed=`, `?tune=`, `?debug=1|perf`, `?quality=auto|0..3` (L4 graphics rung), `?sound=0` (sound off for the visit; doesn't skip the menu), `?biome=<id>` (e.g. `?hole=mtn-07&biome=test-big-props`; an unknown id is ignored with a notice).
 - **Assets:** every file under `assets/` is listed in `assets/CREDITS.md`.
 - **Baselines:** `tests/fixtures/baseline.json` (vs the old pages, frozen) and `baseline-v2.json` (vs the engine); v1 exceptions for intentional physics changes in `tests/baseline-exceptions.js` (coding rules 8, 9).
-- **Not built yet:** rain (Phase 5), golfers, sound beyond v0 (TL5: 7 sounds; no swing whoosh or ambience yet), saving a round in progress. Open work: `docs/TASKS.md`.
+- **Not built yet:** rain (Phase 5), golfers, a lip-out sound and UI sounds (SND1 wired the owner's picks: 10 sound files, swing whoosh, putt tap, ambience loops per biome + water), saving a round in progress. Open work: `docs/TASKS.md`.
 
 ## Tools (dev and QA only, never part of the game)
 - **`tools/baseline.mjs`** plays scripted shots in a headless Chromium through `window.__golf.testHit` and compares where each ball stops. `check` replays the `tests/fixtures/baseline.json` shots against today's `index.html` and prints a table (`--fps 30|60|144`, `--pages old|new`). The page clock is a fixed frame time, so results don't depend on machine speed.
