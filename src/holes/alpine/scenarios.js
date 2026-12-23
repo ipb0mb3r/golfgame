@@ -88,4 +88,16 @@ export default {
     hole: 'alp-07', ball: { x: -32, z: -421 }, strokes: 2, seed: 3703, wind: { x: 0, z: 0 }, lie: 'green',
     name: 'Edelweiss 7: down the tilt', text: 'From the high right lobe, down the hard tilt toward the creek to the flag on the low side. Too firm runs off.',
   },
+  'alp8-drive-the-green': {
+    hole: 'alp-08', ball: { x: 0, z: 0 }, aimAt: { x: -59, z: -295 }, strokes: 0, seed: 3801, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Edelweiss 8: over the knee', text: 'A full Driver straight at the chalet, over both arms of the creek\'s knee: a good one finishes around the green for a chip at birdie. Weak is wet.',
+  },
+  'alp8-round-the-knee': {
+    hole: 'alp-08', ball: { x: 14, z: -169 }, strokes: 1, seed: 3802, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 8: round the knee', text: 'The safe drive, out right of the creek\'s knee: a mid-iron to the small raised green, past the front-right bunker to the flag on the back left.',
+  },
+  'alp8-front-bunker': {
+    hole: 'alp-08', ball: { x: -36, z: -284 }, strokes: 2, seed: 3803, lie: 'sand',
+    name: 'Edelweiss 8: the front-right bunker', text: 'In the deep bunker at the front right of the small raised green: up and over, across the green to the back-left flag.',
+  },
 };
