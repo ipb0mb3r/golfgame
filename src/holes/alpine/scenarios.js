@@ -76,4 +76,16 @@ export default {
     hole: 'alp-06', ball: { x: -12, z: -210 }, strokes: 1, seed: 3603, wind: { x: 0, z: 0 }, lie: 'green',
     name: 'Edelweiss 6: down the step', text: 'On the safe upper tier: a long putt down the step to the flag on the lower front-right tier.',
   },
+  'alp7-low-side': {
+    hole: 'alp-07', ball: { x: 0, z: 0 }, aimAt: { x: -16, z: -260 }, strokes: 0, seed: 3701, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Edelweiss 7: down the low side', text: 'A Driver down the low left side: shorter round the bend, but the mountainside falls toward the creek. Pull it and the ball finds a hanging lie in the rough.',
+  },
+  'alp7-from-the-shelf': {
+    hole: 'alp-07', ball: { x: 15, z: -260 }, strokes: 1, seed: 3702, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 7: from the high shelf', text: 'The safe drive on the flatter shelf: a long iron across the slope to a green that tilts hard toward the creek.',
+  },
+  'alp7-putt': {
+    hole: 'alp-07', ball: { x: -32, z: -421 }, strokes: 2, seed: 3703, wind: { x: 0, z: 0 }, lie: 'green',
+    name: 'Edelweiss 7: down the tilt', text: 'From the high right lobe, down the hard tilt toward the creek to the flag on the low side. Too firm runs off.',
+  },
 };
