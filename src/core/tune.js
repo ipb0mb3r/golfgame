@@ -5,7 +5,7 @@
 //   lie values (S11), e.g. rough.maxPower:0.8, sand.sweetScale:0.6, sw.sand.maxPower:0.9
 //   surface physics (S17), e.g. green.decel:0.6, green.keep:0.3, fairway.rest:0.25
 //   ball control (Phase BC), per club, e.g. driver.start:8, pw.height:9, 7i.roll:0.4, 9i.wind:0.2; per lie, e.g. rough.shape:0.6
-import { TUNABLES, SHAPE_RANGES, setTunable, resetTunables } from './config.js';
+import { TUNABLES, LOOK_BUNDLES, SHAPE_RANGES, setTunable, resetTunables } from './config.js';
 import { BASE_SURFACES, LIE_RANGES, SURFACE_RANGES, setLieTune, clearLieTunes } from './surfaces.js';
 import { CLUBS } from './clubs.js';
 
@@ -57,6 +57,9 @@ export function parseTune(str) {
 // Parse and apply. Returns the same report as parseTune.
 export function applyTune(str) {
   const report = parseTune(str);
+  // VA1: LOOK sets its bundle of keys first, so any key named in the link wins over it
+  const look = report.set.find(s => s.name === 'LOOK');
+  for (const [name, v] of Object.entries((look && LOOK_BUNDLES[Math.round(look.value)]) ?? {})) setTunable(name, v);
   for (const s of report.set) TARGETS.get(s.name.toUpperCase()).set(s.value);
   return report;
 }

@@ -3,6 +3,7 @@ import { createRng } from '../core/rng.js';
 import { parseColour, sceneLight, fullPalette } from '../core/biome.js';
 import { TUNE, GROUND_LOOK, COZY_LOOK } from '../core/config.js';
 import { shadowLook, warmShadow } from '../core/cozy.js';
+import { landColour, paintedSurfaces } from '../core/lookPreview.js';
 import { SURFACE_LOOKS } from '../core/surfaces.js';
 import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, blobShadows, shadowColour, landNear } from '../core/ground.js';
 
@@ -11,6 +12,11 @@ import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, g
 // A surface not listed is painted as rough; the ground outside OB is deepRough.
 // S24: the deepRough SURFACE is the optional key roughDeep (its fallback: the rough, darker), not the OB ground's key.
 export const SURFACE_KEYS = Object.fromEntries(Object.entries(SURFACE_LOOKS).filter(([, l]) => !l.striped).map(([s, l]) => [s, l.paint]));
+// The set's palette as [r, g, b] 0..255 per key, for painting the course map (VA1: with the chosen land colour beyond OB)
+const paintPalette = biome => {
+  const p = Object.fromEntries(Object.entries(fullPalette(biome.palette)).map(([k, c]) => [k, parseColour(c)])), land = landColour(biome);
+  return land ? { ...p, deepRough: parseColour(land) } : p;
+};
 // p = the palette as [r, g, b] 0..255 per key
 const GREEN_STYLES = {
   // Diagonal stripes (hole 1): the green's two shades
@@ -28,6 +34,7 @@ const GREEN_STYLES = {
 // GB4: maxTexture = the renderer's MAX_TEXTURE_SIZE; the map is painted at fewer px per m when it would not fit (paintRes).
 export function paintGround(hole, surfaceAt, biome, { green: greenOverride = null, level = groundLevel(TUNE.GROUND_DETAIL), maxTexture = 0 } = {}) {
   const green = greenOverride ?? hole.scenery.paint.green, stripe = hole.scenery.paint.stripe;
+  surfaceAt = paintedSurfaces(hole, surfaceAt); // VA1: the oval tee (looks only)
   if (level === 0) return { canvas: paintCourse(hole, surfaceAt, biome, { green, maxTexture }), mask: null, level, stripe, green };
   const { map } = hole, { border } = hole.scenery.paint;
   const { res, W, H } = paintRes(map, hole.scenery.paint.res, maxTexture);
@@ -36,7 +43,7 @@ export function paintGround(hole, surfaceAt, biome, { green: greenOverride = nul
   const base = baseKinds(W, H, kindAt);
   // AP6 follow-up: smooth edges (owner on #125; the hard per-pixel path and its switch went in AP7e)
   const { kinds, depth, mix } = groundKindsAA(base, W, H, res, kindAt);
-  const p = Object.fromEntries(Object.entries(fullPalette(biome.palette)).map(([k, c]) => [k, parseColour(c)]));
+  const p = paintPalette(biome);
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d'), img = ctx.createImageData(W, H), opts = { level, stripe, green, depth: 0 }, rgb = [0, 0, 0], sum = [0, 0, 0], NK = KINDS.length;
@@ -105,7 +112,7 @@ function lipBand(data, kinds, W, H, res, blob) {
 export function paintMoreShadows(ground, hole, biome, things) {
   const shade = shadowLook(TUNE);
   if (!shade.extend || !things.length || !ground.res) return;
-  const p = Object.fromEntries(Object.entries(fullPalette(biome.palette)).map(([k, c]) => [k, parseColour(c)]));
+  const p = paintPalette(biome);
   const spots = blobShadows(things, sceneLight(biome, hole.scenery).sunPos);
   paintShadowSpots(ground.canvas.getContext('2d'), spots, { map: hole.map, res: ground.res, p, shade });
 }
@@ -122,7 +129,7 @@ export function paintCourse(hole, surfaceAt, biome, { green: greenOverride = nul
   const ctx = canvas.getContext('2d');
   const img = ctx.createImageData(W, H);
   const r = createRng(7);
-  const p = Object.fromEntries(Object.entries(fullPalette(biome.palette)).map(([k, c]) => [k, parseColour(c)]));
+  const p = paintPalette(biome);
   const colors = Object.fromEntries(Object.entries(SURFACE_KEYS).map(([s, k]) => [s, p[k]]));
   const greenColor = GREEN_STYLES[green](p);
   for (let j = 0; j < H; j++) {

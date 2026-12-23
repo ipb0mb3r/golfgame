@@ -115,6 +115,13 @@ export const TUNABLES = Object.freeze({
   RAINBOW_SWEET:         { def: 0.5,  min: 0,     max: 1 },    // TRL1: the rainbow needs |accuracy| within this share of the sweet zone's half-width (0.5 = the middle half) and no late MAX! power click
   RAINBOW:               { def: 1,    min: 0,     max: 1 },    // a pastel flowing rainbow ribbon (and a warm glow round the ball) on a "Perfect!" shot (never "Nice shot!", never putts)
   FLAG_WIGGLE:           { def: 1,    min: 0,     max: 1 },    // the flag's happy wobble (and a short glow lift) when the ball drops in the cup
+  // VA1: the look preview (config/lookPreview.js, core/lookPreview.js). Looks only, all off by default. LOOK turns the others on together
+  // (with VIGNETTE 0.2): 1 = land as today, 2 = light green land, 3 = yellow land; a key named in the same link wins
+  LOOK:                  { def: 0,    min: 0,     max: 3 },
+  HORIZON_TURN:          { def: 0,    min: 0,     max: 1 },    // 1 = the mountains / hills and clouds turned by the hole's own angle (never the ocean)
+  TREE_GROVES:           { def: 0,    min: 0,     max: 1 },    // 1 = the trees beyond OB in groves with openings, from small to giant
+  LAND_COLOR:            { def: 0,    min: 0,     max: 2 },    // the ground beyond OB in the meadow: 0 = dark green (today), 1 = light green, 2 = yellow
+  TEE_OVAL:              { def: 0,    min: 0,     max: 1 },    // 1 = the tee is painted as an oval (its surface and rules stay the box)
   // AP6 (looks only): the ground material. 0 = the flat painted course of before AP6, 1 = low (edge lines, lip, bank,
   // water, rough patches and tree shadows painted into the course map, no extra texture or shader work), 2 = full
   // (1 + the tiling detail texture, mowing stripes and putting grid drawn by the shader). Rounded to a whole level.
