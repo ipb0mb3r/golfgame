@@ -54,7 +54,7 @@ Things this environment **can't** do (as of 2026-11-17): delete branches from a 
 ## 4. Current status (update on every merge)
 
 ### ▶ START HERE: seventh PM session (2026-12-01 → )
-**State:** main de7bf96 (+ this docs PR), `FULL=1 node --test` 1221 pass (PM on #293).
+**State:** main 7a6239a (+ this docs PR). Last FULL run 1221 pass (PM on #293); #295–#298 since (#297: fast 1003 pass, baseline 19).
 - **L2 merged (owner, 2026-12-02): #202** (strong dev, ~75 min + 10 min fix, ~256k tokens): `createHoleSession` split into `src/game/session.js` + `sessionScene / sessionCamera / sessionHud / sessionTimers / sessionDebug.js` (flat files, PM pick: matches tests/security.test.js); one `ctx` object for every scene `add*` helper; `src/core/config.js` = re-export barrel over 14 files in `src/core/config/` (**import only from the barrel**, PM pick); comment fixes (§8b "Big props" › "The cow", DESIGN §6 "Putting", G → GB). Only behaviour change: `dispose()` now really hides the ball-impact icon and removes the body `flyover` class (the two lines sat inside a comment on main). No shot, look or menu change. **QA Light #203 passed** (~43k tokens, 75 min on software GL; byte-identical seeded shots + mdw-09 32 draws / 295,486 tris vs main; menu-check 445/445; keyboard play holes 1–2 only). QA observation (not a bug, unchecked on main): right after a hole ends, the next hole's `intro` state can briefly still carry the `flyover` body class.
 - PM docs for L2: DESIGN §9 module map (config/, session*.js, scene ctx), AGENTS rule 2, HISTORY GB line.
 - Small leftovers: two test titles in tests/modulepreload.test.js still start "G5:" / "G9:" (strings, cosmetic).
@@ -96,7 +96,10 @@ Things this environment **can't** do (as of 2026-11-17): delete branches from a 
 
 - **SND1 better sounds:** #292 compare page (13 rows × 3 CC0 candidates from OpenGameArt incl. Kenney's uploads; kenney.nl answers 403 here) → owner picks (hit-good b, hit-perfect b, putt-tap c, swing b, land-sand c, cup c, splash b, amb-meadow c, amb-alpine c, amb-water a; land-grass + click kept) → **#293 (QA #294, no bugs)**: files in `assets/sounds/`, putt-tap, swing whoosh (full swings only), ambience loops per biome + water on holes with ponds / creeks (`ambienceFor`, `holeHasWater`, gapless AudioBuffer loops with loopStart/loopEnd, fades, pause, hidden tab, Sound Off). #292 closed (inside #293). Lip-out = SND1b open. Owner to judge loudness (`SOUND_AMBIENCE` 0.8, `SOUND_SWING` 0.35, `SOUND_PUTT` 0.7).
 
-**Next:** **CZ5** vibration. Owner playtest tweaks (puffs, MAX! shake, plonk!, sound levels). Alpine holes 7–9 in the course-designer session. Open small picks: SND1b lip-out, X65, L1b, L3b, SG2, CS2 / CS3, TL6–TL8, "check and spin back".
+- **CS4 picture → sketch #297**, **Edelweiss Peaks finished** (alp-07..09 #295, #296, #298; 9 holes, par 36).
+- **Guest artist (owner, 2026-12-23), an agent with no project context:** two private pages for the owner, texts and pictures saved in `docs/course/variety/`. Owner rules: one palette / sky / time of day per course; **man-made props only on the side, never in the course**. He agreed with the PM's take (three prop sets per course, keep the mdw-15 twin mills, keep his mdw-11 / 13 routing). Tasks **VA1–VA5** (look) and **VG0–VG7** (gameplay). Running: VA1 (dev preview), VG0 (qa measures).
+
+**Next:** owner picks from the VA1 links → VA2; VG0 result → VG1 hole fixes; then the artist sessions VA3 / VA4. Also open: CZ5 vibration, owner playtest tweaks (puffs, MAX! shake, plonk!, sound levels), SND1b lip-out, X65, L1b, L3b, SG2, CS2 / CS3, TL6–TL8, "check and spin back".
 **Lesson:** subagents share the PM's checkout: after an agent works, run `git status` and switch back to the PM branch before editing docs (the L2 dev's first edit landed on the PM branch and was reverted). Since L3: tell dev / QA to work in their own `git worktree`, and QA to branch its report from origin/main (QA #203 was built on the dev branch and carried its 68 files).
 
 ### Sixth PM session handoff (2026-11-26 → 12-01)
