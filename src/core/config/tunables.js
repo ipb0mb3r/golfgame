@@ -87,7 +87,7 @@ export const TUNABLES = Object.freeze({
   // CZL1: the cozy finishing pass (config/cozy.js, SPEC docs/art/cozy §1; defaults = preset C, owner pick C, 2026-12-18). Looks only
   COZY:                  { def: 1,    min: 0,     max: 1 },    // 0 = everything as before CZL1 (no pass, today's fog and shadows), for before / after
   GRADE_WARMTH:          { def: 0.9,  min: 0,     max: 1 },    // warm split tone (gold highlights, warm shade, the blue sky spared)
-  VIGNETTE:              { def: 0.6,  min: 0,     max: 1 },    // warm-brown darkening of the edges, lighter at the top
+  VIGNETTE:              { def: 0.2,  min: 0,     max: 1 },    // warm-brown darkening of the edges, lighter at the top (VA2: 0.2, was 0.6)
   BLOOM:                 { def: 0.7,  min: 0,     max: 1 },    // glow round the bright parts (¼ resolution); off on quality rungs 2-3
   HAZE:                  { def: 0.75, min: 0,     max: 1 },    // the distance fog blended this far toward the set's warm haze colour
   SHADOW_BLOB:           { def: 1,    min: 0,     max: 2 },    // darkness of the painted soft shadows (1 = today's tree shadows); with COZY also under scenery trees, props, bunker lips
@@ -115,6 +115,13 @@ export const TUNABLES = Object.freeze({
   RAINBOW_SWEET:         { def: 0.5,  min: 0,     max: 1 },    // TRL1: the rainbow needs |accuracy| within this share of the sweet zone's half-width (0.5 = the middle half) and no late MAX! power click
   RAINBOW:               { def: 1,    min: 0,     max: 1 },    // a pastel flowing rainbow ribbon (and a warm glow round the ball) on a "Perfect!" shot (never "Nice shot!", never putts)
   FLAG_WIGGLE:           { def: 1,    min: 0,     max: 1 },    // the flag's happy wobble (and a short glow lift) when the ball drops in the cup
+  // VA1 / VA2: the look (config/lookPreview.js, core/lookPreview.js). Looks only, all on by default. LOOK:0 switches them
+  // back to the look before VA2 (with VIGNETTE 0.6) to compare; a key named in the same link wins
+  LOOK:                  { def: 1,    min: 0,     max: 1 },
+  HORIZON_TURN:          { def: 1,    min: 0,     max: 1 },    // 1 = the mountains / hills and clouds turned by the hole's own angle (never the ocean)
+  TREE_GROVES:           { def: 1,    min: 0,     max: 1 },    // 1 = the trees beyond OB in groves with openings, from small to giant
+  LAND_COLOR:            { def: 1,    min: 0,     max: 1 },    // 1 = the ground beyond OB in the set's own `land` colour (meadow: yellow), 0 = deepRough
+  TEE_OVAL:              { def: 1,    min: 0,     max: 1 },    // 1 = the tee is painted as an oval (its surface and rules stay the box)
   // AP6 (looks only): the ground material. 0 = the flat painted course of before AP6, 1 = low (edge lines, lip, bank,
   // water, rough patches and tree shadows painted into the course map, no extra texture or shader work), 2 = full
   // (1 + the tiling detail texture, mowing stripes and putting grid drawn by the shader). Rounded to a whole level.

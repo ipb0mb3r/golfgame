@@ -220,7 +220,7 @@ test('S24: the look: its own drawn kind (added last), the optional roughDeep col
     for (const row of checkReadability(palette).filter(x => x.id.startsWith('roughDeep/'))) assert.ok(row.ok, `${id} (key removed) ${row.id}`);
     assert.doesNotThrow(() => validateBiomeSet({ ...set, palette }, LIBRARY), id);
   }
-  assert.deepEqual(READABILITY.filter(x => x[0].startsWith('roughDeep')).map(x => x.slice(1)), [['roughDeep', 'rough', 15, 8], ['roughDeep', 'fairway', 15, 8], ['roughDeep', 'deepRough', 10, 5]]);
+  assert.deepEqual(READABILITY.filter(x => x[0].startsWith('roughDeep')).map(x => x.slice(1)), [['roughDeep', 'rough', 15, 8], ['roughDeep', 'fairway', 15, 8], ['roughDeep', 'land', 10, 5]]);
   // a set may set its own colour: used as it is, must be a colour, and must pass the rules
   const base = FIXTURE_MEADOW; // X60: frozen fixture; the real sets are checked in the loops above
   // its own colour: halfway between the rough and the OB ground (what the real sets aim for), computed, not listed;

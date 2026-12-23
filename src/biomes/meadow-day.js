@@ -17,6 +17,9 @@ export default {
     // owner (2026-11-25): halfway between the rough and the ground beyond OB; the OB ground (`deepRough`) was made
     // deeper so this midpoint passes every readability rule with no waiver
     roughDeep: '#477c31',
+    // VA2: the ground beyond OB as drawn (owner pick, 2026-12-23: "Yellow"); `deepRough` above stays the dark foot of
+    // the grass tufts and reeds, and `farGround` below the old look (?tune=LOOK:0)
+    land: '#faee60',
     // sky, fog, light
     skyTop: '#1c76e2', skyHorizon: '#c9eaff', cloud: '#e2ecf6', fog: '#d2ecfa',
     sun: '#fff0d2', ambient: '#eaf4ff', shadow: '#356a40',
