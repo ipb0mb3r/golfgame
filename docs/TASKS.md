@@ -291,12 +291,18 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 - [ ] **VA5** (M, course designer) Place the sets on the side, hole by hole, and take away the repeats (windmills stay on mdw-01, 08, 15, 18; cows on mdw-04, 07; chalets on alp-09). Together with a hole's VG task when it has one.
 
 **Gameplay (course changes)**
-- [ ] **VG0** (S, qa) Measure the review's play claims (mdw-07, 08, 12, 14, 18, alp-02, 07) with realistic shots, before changing a hole.
+- [x] **VG0** ✅ (S, qa; `reviews/vg0-brave-lines.md`) Measure the review's play claims (mdw-07, 08, 12, 14, 18, alp-02, 07) with realistic shots, before changing a hole.
 - [x] **VG1a** (S, course designer) mdw-12: the lake moves back and slants, the careful clubs stay dry, the Driver is the gamble.
-- [ ] **VG1** (M, course designer) Holes where the brave line doesn't pay, if VG0 confirms: mdw-12 done in VG1a; mdw-18 (aim line hits the oak), then mdw-08, 14, 07, alp-02, 07.
+- [ ] **VG1b** (S, course designer) mdw-18: the marked landing spot moves off the oak (48 % of drives at it hit a tree). In progress.
+- [ ] **VG1** (M, course designer) Holes where VG0 confirmed the brave line doesn't pay (suggested fix per hole in the VG0 report): mdw-08, 14, 07, then alp-02, 07. Making the right side of mdw-18's oak pay goes with its finale (VG6).
 - [ ] **VG2** (M, course designer) The twin par 3s: alp-06 a real cliff, mdw-06 a long grass slide. Needs VG3 for alp-06.
 - [ ] **VG3** (S, dev) Tee camera on alp-06: with a cliff right under the tee it looks at the ground.
 - [ ] **VG4** (M, course designer) mdw-11 and mdw-13 with the owner's routing: fallen trunk instead of the two cross bunkers (11), great oak inside the bend (13). Trunk stays out of play until VG5.
 - [ ] **VG5** (M, dev) A long, round collision so a ball can hit a fallen trunk. Baselines must not move.
 - [ ] **VG6** (M, course designer) New green shapes (bowl, thumb, saddle, shelf, amphitheatre) on about ten holes, mdw-03 and mdw-18 first.
 - [ ] **VG7** (M, course designer) Ground with more character: mdw-16 rolls and groves as lanes, alp-04 deep gorge, alp-05 boulders at the corner, alp-07 terraces.
+
+**Leftovers from this pass**
+- [ ] **X66** (S, dev) `tools/menu-check.mjs` stalls on main (in `teeOff`, waiting for the `intro` state, before any check prints): find out why and fix the tool.
+- [ ] **X67** (XS, dev, Low, from #304) A ball on a painted-over corner of the oval tee looks like rough but reads "Tee box".
+- [ ] **X68** (XS, owner's call) alp-08: one grey mountain face fills much of the sky; turn that hole's horizon if the owner dislikes it (`HORIZON_AT.hornPeaks`).
