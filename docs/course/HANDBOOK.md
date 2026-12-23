@@ -96,6 +96,7 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 ## 5. Helpers (`docs/course/scripts/`, not part of the game)
 - `surface-text.mjs <hole> x0 x1 z0 z1`: the hole's surfaces as text plus the closest deep rough to the fairway.
 - `top-down.mjs <hole> '#hex' out.rgb`: a top-down picture with a chosen deep-rough tint (a colour mockup).
+- `from-picture.mjs picture.png --meta 1:4:409,…`: a picture of real-course hole cards → a first sketch per hole (§7).
 - The minimap screenshot and the shot sims are small Playwright / Node scripts; the pattern is in
   `tools/perf-check.mjs` (serving the repo to Playwright) and `tests/mtn.test.js` (`startAt`, `shot`, `layup`).
 
@@ -105,5 +106,44 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 The minimap keeps the map's proportions. Find the scale from two known points (the tee at (0, 0) and the aim marker
 or the cup), then x = (px − tee_px) / scale, z = −(tee_py − py) / scale. Print the result as text (one character per
 surface every few metres) to check it before rendering a picture.
+
+## 7. Picture → sketch (CS4)
+**The owner's flow (2026-12-22):** he finds an "overview" picture of a real course's hole cards (a grid of dark cards,
+each with a "N / Par P / Y yds / Hcp H" box, a fairway, a green, bunkers, a dark tree band, a flag and red / white / blue
+tee dots) and gives it to you. You make a first sketch per hole with the script below and send him a sketch-tool link
+per hole; he tweaks them in the sketch tool and exports the JSON; you build each hole from **his tweaked sketch** (§6).
+
+**The theme rule (owner, in his words):** the picture gives the **routing**: the shape, length, bends, fairway width,
+bunkers, green shape, tees and par. **You adapt the rest to the course theme:** hills and slopes, green breaks, trees,
+how wide the rough is, and water / OB. Alpine = lots of hills and elevation changes; beach / island = water as the
+out-of-bounds; meadow = gentle rolls, trees and ponds. Give the course **its own name**, and tweak holes so they play well
+in our game (lengths, L-rules, fairness): the picture is **inspiration, not a copy** of the real course.
+
+**Run it** (plain Node; PNG needs nothing, JPG / WebP use Playwright's Chromium):
+```
+node docs/course/scripts/from-picture.mjs picture.png --meta 1:4:409,2:5:538,3:3:155 [--along] [--out folder]
+```
+- Type each card's par and yards from the picture into `--meta card:par:yards,…` (cards are numbered in reading order,
+  as the script prints them). It does **not** read the text (no OCR). Yards are optional (see Scale). One card:
+  `--par 4 --yards 409`. A picture it cannot split: `--card x,y,w,h` (repeatable).
+- Out: `sketch-card-N.json` (sketch tool → **Import .json**) and `preview-card-N.txt` (one character per 5 m:
+  `=` fairway, `G` green, `B` sand, `#` tree band, `T` tee, `F` cup, `.` rough), also printed. The default folder is in
+  `/tmp`: **never commit the picture, its crops or the output** (a real course's layout). For the owner's links, put
+  your adapted hole on your branch as usual (§1).
+- **Scale: the par sets the size, the yards only nudge it** (owner, 2026-12-22: "the yardage does not have to be
+  exactly the same; base the size on the par, since our game is not like real life"). Tee → green centre lands inside
+  our range for the par (`PAR_LENGTHS` in `tools/sketch/sketch-core.js`, the sketch tool's guide); the card's yards place
+  it inside that range in proportion to a real-world range per par (`REAL_YARDS` in `picture-core.mjs`), so a long real
+  par 4 stays a long par 4 for us. Par alone (`--meta 1:4,2:5`) gives the middle of the range; no par = a par 4.
+  Measured straight, or along the fairway's centre line with `--along` (better on a dogleg).
+**What it reads:** the cards (dark rounded boxes in a grid), the tee (the white dot, else the middle of the red / blue
+dots), the cup (the green's centre, else the flag's foot), the fairway(s), the green, each bunker and the dark tree band
+(split on each side of the tee → cup line, as deep rough: turn it into trees, deep rough, water or OB for the theme),
+the fairway's centre line (as the play line) and a first playable area (a box 20 m around everything). Up on the picture
+= toward the green; the tee is at (0, 0).
+**What it cannot read:** heights, slopes and breaks (the cards are flat), water (no colour for it yet), the text, the
+tee boxes' real spread, a green hidden under the flag (a tiny green may come out missing: draw it), cards in other
+colours (the reference colours are `PIC_COLOURS` in `docs/course/scripts/picture-core.mjs`). Check every preview, then
+the sketch tool. Example output from a synthetic test card (no real course): `docs/course/img/cs4-synthetic-card-1.json`.
 
 — Agent: course-designer
