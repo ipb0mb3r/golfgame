@@ -193,7 +193,7 @@ const flat = v => (Array.isArray(v) ? { body: v.flat(9) } : Object.fromEntries(O
 export const PIECES = Object.fromEntries(Object.entries({ ...hay, ...walls, ...giants }).map(([id, f]) => [id, () => flat(f())]));
 export const trisOf = id => Object.values(PIECES[id]()).flat().reduce((n, p) => n + p.indices.length / 3, 0);
 const slotsOf = id => { const s = {}; for (const p of Object.values(PIECES[id]()).flat()) { s[p.lo] = SLOTS[p.lo]; s[p.hi] = SLOTS[p.hi]; } return s; };
-const sizeOf = id => (id.startsWith('hay') ? 1.8 : id.startsWith('wall') ? 1.6 : id.startsWith('oak') ? 1.5 : id.startsWith('trunk') ? 1.4 : 1.5);
+const sizeOf = id => (id.startsWith('hay') ? 1.8 : id.startsWith('wall') ? 1.6 : id.startsWith('oak') ? 1.5 : id.startsWith('trunk') ? (id === 'trunkC' ? 0.8 : 1) : 1.5);
 // what the picture rig slips into the game
 export const MEADOW_PROPS = PIECES;
 export const MEADOW_LIB = Object.fromEntries(Object.keys(PIECES).map(id => [id, { desc: id, slots: slotsOf(id), scale: [0.3, 4], size: sizeOf(id), tris: trisOf(id) }]));

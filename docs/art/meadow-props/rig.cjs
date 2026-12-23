@@ -19,6 +19,7 @@ function patched(rel, src, job) {
   }
   if (rel === 'src/biomes/meadow-day.js') {
     src = "import { MEADOW_LIB } from '/docs/art/meadow-props/pieces.js';\n" + src;
+    for (const [a, b] of job.setEdit ?? []) src = swap(src, a, b, String(a).slice(0, 50)); // e.g. other flowers
     return swap(src, "bigProps: ['windmill', 'cow']", "bigProps: ['windmill', 'cow', ...Object.keys(MEADOW_LIB)]", 'set');
   }
   if (rel === 'src/core/bigProps.js') { // mock-up only: natural pieces may be in play, walls follow the real OB line
@@ -28,6 +29,7 @@ function patched(rel, src, job) {
   if (rel === 'src/game/main.js') {
     src = swap(src, 'const renderSession = () => {', `window.__sess = () => session;
 const renderSession = () => {
+  if (window.__noDraw) return; // nothing is drawn while the camera settles: much faster
   const fc = window.__freeCam;
   if (fc) { const c = session.camera; c.position.set(fc[0], fc[1], fc[2]); c.fov = fc[6] ?? 50; c.updateProjectionMatrix(); c.lookAt(fc[3], fc[4], fc[5]); c.updateMatrixWorld(); }`, 'render');
     return src;
@@ -59,6 +61,7 @@ async function run(jobs, out, only) {
       r.fulfill({ status: 200, contentType: type, body: /^src\/.*\.js$/.test(rel) ? patched(rel, fs.readFileSync(f, 'utf8'), job) : fs.readFileSync(f) });
     });
     const frames = n => p.evaluate(k => new Promise(r => { const f = () => (k-- > 0 ? requestAnimationFrame(f) : r()); f(); }), n);
+    await p.addInitScript(() => { window.__noDraw = true; });
     await p.goto(`http://repo.local/index.html?hole=${job.hole}&sound=0&seed=7${job.query ?? ''}`);
     await p.waitForFunction(() => window.__sess?.(), null, { timeout: 60000 }).catch(() => console.log('  ! no session'));
     await frames(2);
@@ -67,6 +70,7 @@ async function run(jobs, out, only) {
     await p.evaluate(() => { if (window.__golf.canSkip) window.__golf.skip(); });
     await p.waitForFunction(() => window.__golf.state === 'aim', null, { timeout: 30000 }).catch(() => console.log('  ! not aiming'));
     for (const v of job.views) {
+      await p.evaluate(() => { window.__noDraw = true; });
       if (v.at) await p.evaluate(([x, z]) => window.__golf.place(x, z), v.at);
       if (v.aim) await p.evaluate(([x, z]) => { const b = window.__golf.ball; window.__golf.aim = Math.atan2(x - b.x, -(z - b.z)); }, v.aim);
       await p.evaluate(([c, hud]) => { // camera heights are above the ground
@@ -75,12 +79,15 @@ async function run(jobs, out, only) {
         let st = document.getElementById('rigHide'); if (!st) { st = document.createElement('style'); st.id = 'rigHide'; document.head.append(st); }
         st.textContent = hud ? '' : 'body > *:not(canvas):not(:has(canvas#c)):not(script) { visibility: hidden !important }';
       }, [v.cam ?? null, v.hud ?? !v.cam]);
-      if (v.cam) await frames(3);
+      // all options stand in the same spot: show one (their ids end their first word in A, B or C), so a hole loads once
+      if (v.only) await p.evaluate(k => window.__sess().scene.traverse(o => { const m = /^big props: (hay|wall|oak|trunk|stump)([ABC])/.exec(o.name); if (m) o.visible = m[2] === k; }), v.only);
+      if (v.cam) await frames(2);
       else for (let i = 0, last = ''; i < 40; i++) { // until the game's camera has stopped easing
-        await p.waitForTimeout(400);
+        await p.waitForTimeout(250);
         const now = await p.evaluate(() => { const c = window.__golf.cameraAt().pos; return [c.x, c.y, c.z].map(n => n.toFixed(1)).join(); });
-        if (now === last) break; last = now;
+        if (now === last && i > 7) break; last = now;
       }
+      await p.evaluate(() => { window.__noDraw = false; }); await frames(2);
       const f = path.join(out, v.out + '.png');
       await p.screenshot({ path: f });
       console.log(name, '→', f, JSON.stringify(await p.evaluate(() => { const q = window.__golf.perf(); return { aim: window.__golf.aim, tris: q.triangles ?? q.tris, calls: q.calls ?? q.drawCalls }; })));
