@@ -10,15 +10,21 @@ const swap = (src, from, to, what) => { const out = src.replace(from, to); if (o
 
 function patched(rel, src, job) {
   if (rel === 'src/core/bigPropShapes.js') {
-    src = "import { MEADOW_PROPS } from '/docs/art/meadow-props/pieces.js';\n" + src;
+    src = "import { MEADOW_PROPS } from '/docs/art/meadow-props/" + (job.pieces ?? 'pieces.js') + "';\n" + src;
     return swap(src, 'const SHAPES = {', 'const SHAPES = {\n  ...MEADOW_PROPS,', 'SHAPES');
   }
   if (rel === 'src/biomes/library.js') {
-    src = "import { MEADOW_LIB } from '/docs/art/meadow-props/pieces.js';\n" + src;
+    src = "import { MEADOW_LIB } from '/docs/art/meadow-props/" + (job.pieces ?? 'pieces.js') + "';\n" + src;
     return swap(src, '  bigProps: {', '  bigProps: {\n    ...MEADOW_LIB,', 'library');
   }
+  if (/^src\/core\/config\//.test(rel) || rel === 'src/core/biome.js') { // the two new optional keys, with their defaults
+    return src.replace(/cowCoat: *'#f6f1e4'/, "hay: '#ffc21a', hayLow: '#c58a52', $&");
+  }
+  if (rel === 'src/biomes/island-day.js' || rel === 'src/biomes/alpine-day.js') {
+    return "import { MEADOW_LIB } from '/docs/art/meadow-props/" + (job.pieces ?? 'pieces.js') + "';\n" + src.replace(/bigProps: \[/, 'bigProps: [...Object.keys(MEADOW_LIB), ');
+  }
   if (rel === 'src/biomes/meadow-day.js') {
-    src = "import { MEADOW_LIB } from '/docs/art/meadow-props/pieces.js';\n" + src;
+    src = "import { MEADOW_LIB } from '/docs/art/meadow-props/" + (job.pieces ?? 'pieces.js') + "';\n" + src;
     for (const [a, b] of job.setEdit ?? []) src = swap(src, a, b, String(a).slice(0, 50)); // e.g. other flowers
     return swap(src, "bigProps: ['windmill', 'cow']", "bigProps: ['windmill', 'cow', ...Object.keys(MEADOW_LIB)]", 'set');
   }
@@ -50,7 +56,7 @@ async function run(jobs, out, only) {
   const b = await chromium.launch();
   const queue = Object.entries(jobs).filter(([name]) => !only.length || only.includes(name));
   const worker = async () => { while (queue.length) {
-    const [name, job] = queue.shift();
+    const [name, job] = queue.shift(); job.pieces ??= mod.pieces;
     const p = await b.newPage({ viewport: { width: job.w ?? 390, height: job.h ?? 844 }, deviceScaleFactor: job.dpr ?? 2 });
     p.on('pageerror', e => console.log('  page error:', e.message.slice(0, 300)));
     p.on('console', m => { if (/error|Pocket Links/i.test(m.type() + m.text())) console.log('  console:', m.text().slice(0, 300)); });

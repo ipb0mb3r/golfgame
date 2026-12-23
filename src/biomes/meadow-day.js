@@ -42,12 +42,15 @@ export default {
   backdrop: 'hazeHills',  // the soft hazy hills, near ring backNear + far ring backFar (AP6a)
   furniture: { flag: 'clothFlag', teeMarkers: 'ballMarkers', stakes: 'whiteStakes', pond: 'flatPond' },
   // small props (docs/art/small-props/SPEC.md §4, at about half the spec's density: since AP7d they are drawn 2× size)
-  // tufts, buttercups (propA) and a few red flowers (propB), stones in the rough, plain green bushes beyond OB, reeds by the water
+  // tufts; buttercups (propA) and a few red flowers (propB) in the rough, poppies and daisies on the yellow land; stones in the rough, plain green bushes beyond OB, reeds by the water
   smallProps: {
     pieces: [
       { id: 'grassTuft', perHa: 350, cluster: { count: [1, 3], radius: 2 }, on: ['rough', 'ob'] },
-      { id: 'flowerPatch', perHa: 60, cluster: { count: [3, 5], radius: 3 }, on: ['rough', 'ob'] },                               // buttercups
-      { id: 'flowerPatch', slots: { petal: 'propB' }, perHa: 30, cluster: { count: [2, 4], radius: 3 }, on: ['rough', 'ob'] },  // red flowers
+      { id: 'flowerPatch', perHa: 60, cluster: { count: [3, 5], radius: 3 }, on: ['rough'] },                               // buttercups (in the rough only: they vanish on the yellow land)
+      { id: 'flowerPatch', slots: { petal: 'propB' }, perHa: 30, cluster: { count: [2, 4], radius: 3 }, on: ['rough'] },    // red flowers
+      // the yellow land beyond OB (owner pick 2026-12-23, docs/art/meadow-props/SPEC.md §8): poppies and cream daisies
+      { id: 'flowerPatch', slots: { petal: 'propB' }, perHa: 45, cluster: { count: [2, 4], radius: 3 }, on: ['ob'] },
+      { id: 'flowerPatch', slots: { petal: 'propSnow' }, perHa: 45, cluster: { count: [2, 4], radius: 3 }, on: ['ob'] },
       { id: 'pebbles', perHa: 20, cluster: { count: [1, 2], radius: 1.5 }, on: ['rough'] },
       { id: 'flatStone', perHa: 8, on: ['rough'] },
       { id: 'flowerBush', slots: { flower: 'leafTop' }, perHa: 15, cluster: { count: [1, 2], radius: 4 }, on: ['ob'] },  // plain green (owner: flowers on Island only)

@@ -3,7 +3,7 @@ const K = ['A', 'B', 'C'], all = f => K.flatMap(f), per = f => K.map(k => ({ onl
 const noBig = [/bigProps: \[[\s\S]*?\n    \],/, ''], noFence = [/fences: \[[\s\S]*?\}\],/, ''];
 const line = (ids, cx, z) => { const W = ids.reduce((s, q) => s + q[1], 0); let x = cx - W / 2; return ids.map(([id, w, turn = 0, dz = 0]) => { x += w; return { id, x: x - w / 2, z: z + dz, turn }; }); };
 const clear = pts => [/forest: \{/, `forest: { clear: ${JSON.stringify(pts)},`];
-module.exports = { out: process.env.OUT ?? '/tmp/meadow-props', jobs: {
+module.exports = { pieces: 'options.js', out: process.env.OUT ?? '/tmp/meadow-props', jobs: {
   close: { hole: 'mdw-16', w: 640, h: 330, edit: [noFence, noBig],
     props: all(k => [...line([[`hay${k}_cock`, 8], [`hay${k}_bale`, 6.5, 0.9], [`hay${k}_stack`, 14, k === 'A' ? 0 : 0.25], [`hay${k}_cart`, 13, 0.35]], -72, -238)]),
     views: per(k => ({ out: 'close-hay' + k, cam: [-72, 7, -201, -72, 4, -238, 34] })) },
