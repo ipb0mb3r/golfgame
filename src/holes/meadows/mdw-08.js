@@ -77,7 +77,7 @@ export default makeMdwHole({
     steps: [
       'The fairway curves left and climbs round the hill. The green is on top, under the windmill.',
       '<b>Safe:</b> drive to the corner on the right, then a pitch up the hill.',
-      '<b>Brave:</b> fly the edge of the little wood with a full, straight Driver onto the second leg, for a pitch of about 80 m. Left is in the trees, right and long finds the bunker.',
+      '<b>Brave:</b> fly the edge of the little wood with a full, straight Driver onto the second leg, for a shorter pitch. Left is in the trees, right and long finds the bunker.',
     ],
     blurb: 'Buttercup Meadows, hole 8: a short par 4 climbing round a hill.',
   }),
