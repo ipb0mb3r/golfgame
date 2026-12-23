@@ -15,6 +15,8 @@ const DRIVE = { x: -76, z: -181 };  // the first fairway's left side, where the 
 const LAYUP = { x: -48, z: -385 };  // the second fairway, well over the lake
 const CUP = { x: 4, z: -516.9 };
 const ss = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+// metres from the lake's middle line, on the tee's side (the lake lies at a slant)
+const toLake = (x, z) => (z + 251) * Math.cos(0.6) - (x + 72) * Math.sin(0.6);
 
 export default makeMdwHole({
   id: 'mdw-12', number: 12, name: 'Buttercup Meadows · 12', par: 5, difficulty: 2,
@@ -26,11 +28,11 @@ export default makeMdwHole({
   layups: [LAYUP],
   playLine: [TEE, DRIVE, LAYUP, CUP],
   teePad: { h: 0.6, r: 4.5 },
-  // the owner's arrow: the tee sits high and the ground falls about 7 m to the first fairway, then rolls gently
-  base: (x, z) => 7 * (1 - ss(15, 150, -z)) + 0.4 * Math.sin(x / 19 + 0.5) * Math.cos(z / 31) + 0.25 * Math.sin(z / 23 + x / 41),
+  // the owner's arrow: the tee sits high and the ground falls about 7 m; the last 3 m of it come down the first fairway
+  // toward the lake, so the water shows from where the tee shots stop (VG1a); then it rolls gently
+  base: (x, z) => 4.0 * (1 - ss(15, 150, -z)) + 3 * ss(14, 58, toLake(x, z)) + 0.4 * Math.sin(x / 19 + 0.5) * Math.cos(z / 31) + 0.25 * Math.sin(z / 23 + x / 41),
   hills: [
-    { x: -88, z: -266, r: 30, h: -1 },
-    { x: -82, z: -237, r: 15, h: 0.8 },     // a low bank in front of it slows a running 3 Wood   // the lake sits in the low ground
+    { x: -88, z: -266, r: 30, h: -0.3 },
     { x: -175, z: -350, r: 30, h: 10 },    // the windmills' hills beyond the left OB
     { x: -175, z: -492, r: 30, h: 9 },
     { x: 10, z: -545, r: 26, h: 2.4 },     // the bank behind the green (a backdrop)
@@ -48,7 +50,7 @@ export default makeMdwHole({
     { pts: [[-13.8, -503.7], [-8.6, -503.7], [4.6, -491.6], [-5.7, -480.1], [-25.9, -442.7], [-36.2, -401.9], [-36.2, -374.3], [-44.8, -343.8], [-49.4, -308.2], [-47, -285], [-41.4, -262], [-46, -253], [-58, -253], [-74, -267], [-88, -287], [-94, -301], [-94, -320], [-77, -359.4], [-58.1, -423.8], [-39.7, -469.8], [-31, -487]] },
   ],
   // the lake right across the clearing (moved back and slanted, VG1a: near on the right, far on the left), a lip of rough round it
-  ponds: [{ cx: -72, cz: -251, rx: 46, rz: 7.5, rot: 0.6, wob: 0.06, seed: 122, depth: 2.2, lip: 'rough', lipW: 3, blend: 1.0,
+  ponds: [{ cx: -72, cz: -250, rx: 46, rz: 7.5, rot: 0.6, wob: 0.06, seed: 122, depth: 1.0, lip: 'rough', lipW: 3, blend: 1.0,
     lobes: [{ cx: -112, cz: -279, rx: 15, rz: 14 }, { cx: -36, cz: -228, rx: 11, rz: 8 }] }],
   bunkers: [
     // either side of the green (the sketch's outlines)
