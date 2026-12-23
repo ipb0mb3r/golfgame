@@ -1,11 +1,12 @@
-// src/core/config/lookPreview.js: VA1, the look preview (course variety plan): five look changes the owner compares on
-// his phone with ?tune=. Part of the tunables, split by concern (L2); src/core/config.js re-exports every file.
-// Looks only and OFF by default: with no ?tune= the game draws exactly as before. Used by core/lookPreview.js.
+// src/core/config/lookPreview.js: the look picked from the VA1 preview, the default since VA2 (owner: "Yellow, keep all
+// four"): turned horizons, groves, the meadow's own land colour (biome palette `land`), oval tee, lighter vignette.
+// Part of the tunables, split by concern (L2); src/core/config.js re-exports every file.
+// Looks only. Used by core/lookPreview.js.
 
-// ?tune=LOOK:1..3 = everything on at once; the number picks the meadow's land colour (1 dark green as today, 2 light
-// green, 3 yellow). A key named in the same link wins over the bundle (e.g. LOOK:3,TREE_GROVES:0). core/tune.js applies it.
-const bundle = land => Object.freeze({ HORIZON_TURN: 1, TREE_GROVES: 1, TEE_OVAL: 1, VIGNETTE: 0.2, LAND_COLOR: land });
-export const LOOK_BUNDLES = Object.freeze([null, bundle(0), bundle(1), bundle(2)]);
+// ?tune=LOOK:0 = the whole look from before VA2, to compare; LOOK:1 = the default. A key named in the same link wins over
+// the bundle (e.g. LOOK:0,TREE_GROVES:1). core/tune.js applies it.
+const bundle = (v, vignette) => Object.freeze({ HORIZON_TURN: v, TREE_GROVES: v, TEE_OVAL: v, LAND_COLOR: v, VIGNETTE: vignette });
+export const LOOK_BUNDLES = Object.freeze([bundle(0, 0.6), bundle(1, 0.2)]);
 
 // HORIZON_TURN: the mountains / hills and the clouds are turned round the hole so that, seen along the tee's line, their front
 // stands at this angle (rad, + = to the right of the line), per backdrop piece, by the hole's number (1 = the first entry, starting over
@@ -14,12 +15,6 @@ export const LOOK_BUNDLES = Object.freeze([null, bundle(0), bundle(1), bundle(2)
 export const HORIZON_AT = Object.freeze({
   hornPeaks: Object.freeze([0, 0.3, -0.45, -0.1, 0.42, -0.28, 0.6, -0.55, 0.15]),
   hazeHills: Object.freeze([0.35, -0.3, 0.1, 0.6, -0.15, -0.6, 0.25, -0.45, 0.5, -0.2, 0.4, -0.55, 0.15, 0.55, -0.35, 0.05, -0.5, 0.3]),
-});
-
-// LAND_COLOR: the ground beyond OB per biome set, by choice (0 = the set's own colour). Only the painted land and the far
-// ground plane change; the palette stays, so the deep rough in play and the grass blades keep their colours.
-export const LAND_COLOURS = Object.freeze({
-  'meadow-day': Object.freeze([null, '#c6e88c', '#faee60']),
 });
 
 // TREE_GROVES: the trees beyond OB in groups with openings (m). At most today's number of trees × share.

@@ -1,12 +1,12 @@
-// VA1: the look preview, pure part (config/lookPreview.js). Every function returns today's look when its ?tune= key is
-// off (the default). Looks only: no physics, aim or warning code reads any of this, so no shot moves.
-import { TUNE, HORIZON_AT, HORN_PEAKS_LOOK, LAND_COLOURS, TEE_BOX, GROVES } from './config.js';
+// VA1 / VA2: the look (config/lookPreview.js), pure part. On by default (owner pick, VA2); each function returns the
+// look from before when its ?tune= key is 0. Looks only: no physics, aim or warning code reads any of this.
+import { TUNE, HORIZON_AT, HORN_PEAKS_LOOK, TEE_BOX, GROVES } from './config.js';
 import { createRng } from './rng.js';
 import { teeAim } from './eventProps.js';
 
 const TAU = Math.PI * 2, on = v => v >= 0.5;
 
-// How far (rad, + = to the right) the hole's backdrop and clouds are turned round it. 0 = as today.
+// How far (rad, + = to the right) the hole's backdrop and clouds are turned round it. 0 = not turned.
 export function horizonTurn(hole, biome, tune = TUNE) {
   const at = HORIZON_AT[biome.backdrop];
   if (!on(tune.HORIZON_TURN) || !at) return 0;
@@ -17,8 +17,9 @@ export function horizonTurn(hole, biome, tune = TUNE) {
 // (x, z) turned by `turn` round (0, 0), the same way (a point ahead at −z moves right, to +x, for turn > 0)
 export const turned = (x, z, turn) => (turn ? { x: x * Math.cos(turn) - z * Math.sin(turn), z: x * Math.sin(turn) + z * Math.cos(turn) } : { x, z });
 
-// The colour ('#rrggbb') of the ground beyond OB, or null = the set's own (palette deepRough / farGround)
-export const landColour = (biome, tune = TUNE) => LAND_COLOURS[biome.id]?.[Math.round(tune.LAND_COLOR)] ?? null;
+// The set's own colour ('#rrggbb') for the ground beyond OB (palette `land`), or null = drawn in deepRough / farGround
+// as before (the set has no `land`, or ?tune=LAND_COLOR:0)
+export const landColour = (biome, tune = TUNE) => (on(tune.LAND_COLOR) ? biome.palette.land ?? null : null);
 
 // The surfaces as PAINTED: with TEE_OVAL the tee box's corners take the surface just outside the box. The real
 // surfaceAt (the lies) is never changed.

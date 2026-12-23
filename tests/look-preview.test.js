@@ -1,37 +1,40 @@
-// VA1: the look preview (?tune=LOOK and its keys): off = today's look, on = looks only (no lie, collider or budget changes).
+// VA1 / VA2: the look (on by default; ?tune=LOOK:0 and its keys compare with before): looks only (no lie, collider or budget changes).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, TUNABLES, HORIZON_AT, HORN_PEAKS_LOOK, LAND_COLOURS, LOOK_BUNDLES, GROVES, PERF_BUDGET, QUALITY_RUNGS } from '../src/core/config.js';
+import { TUNE, TUNABLES, HORIZON_AT, HORN_PEAKS_LOOK, LOOK_BUNDLES, GROVES, PERF_BUDGET, QUALITY_RUNGS } from '../src/core/config.js';
 import { applyTune, resetAllTunables } from '../src/core/tune.js';
 import { horizonTurn, turned, landColour, paintedSurfaces } from '../src/core/lookPreview.js';
 import { sceneLayout } from '../src/core/sceneLayout.js';
 import { createHolePlay } from '../src/core/play.js';
 import { HOLES, readyHole } from '../src/holes/sets.js';
-import { resolveBiome, biomeSet } from '../src/biomes/index.js';
-import { delta } from '../src/core/biome.js';
+import { resolveBiome, biomeSet, BIOMES } from '../src/biomes/index.js';
+import { delta, paletteColour } from '../src/core/biome.js';
 import { estimateHole } from './tri-estimate-cache.js';
 import { FULL } from './helpers.js';
 
 const KEYS = ['LOOK', 'HORIZON_TURN', 'TREE_GROVES', 'LAND_COLOR', 'TEE_OVAL'];
+const state = () => [TUNE.HORIZON_TURN, TUNE.TREE_GROVES, TUNE.TEE_OVAL, TUNE.LAND_COLOR, TUNE.VIGNETTE];
 const SAMPLE = ['mdw-01', 'mdw-10', 'mdw-13', 'alp-02', 'alp-04', 'mtn-07'];
 const withTune = (t, f) => { applyTune(t); try { return f(); } finally { resetAllTunables(); } };
 const holeOf = id => { const hole = readyHole(HOLES[id]), play = createHolePlay(hole, { seed: 7 }); play.reset(); return { hole, play, biome: resolveBiome(hole.biome) }; };
 
-test('VA1: every key is off by default; LOOK sets the bundle, a key named in the link wins', () => {
-  for (const k of KEYS) assert.equal(TUNABLES[k].def, 0, k);
+test('VA2: the look is on by default; LOOK:0 is the look before, a key named in the link wins', () => {
+  for (const k of KEYS) assert.equal(TUNABLES[k].def, 1, k);
+  assert.deepEqual(state(), [1, 1, 1, 1, 0.2]);
   assert.equal(LOOK_BUNDLES.length - 1, TUNABLES.LOOK.max);
-  withTune('LOOK:3', () => assert.deepEqual([TUNE.HORIZON_TURN, TUNE.TREE_GROVES, TUNE.TEE_OVAL, TUNE.VIGNETTE, TUNE.LAND_COLOR], [1, 1, 1, 0.2, 2]));
-  withTune('LOOK:1', () => assert.equal(TUNE.LAND_COLOR, 0));
-  withTune('TREE_GROVES:0,LOOK:2', () => assert.deepEqual([TUNE.TREE_GROVES, TUNE.LAND_COLOR, TUNE.HORIZON_TURN], [0, 1, 1]));
-  assert.deepEqual([TUNE.HORIZON_TURN, TUNE.VIGNETTE], [0, TUNABLES.VIGNETTE.def]);
+  withTune('LOOK:0', () => assert.deepEqual(state(), [0, 0, 0, 0, 0.6]));
+  withTune('LOOK:1', () => assert.deepEqual(state(), [1, 1, 1, 1, 0.2]));
+  withTune('TREE_GROVES:1,LOOK:0', () => assert.deepEqual(state(), [0, 1, 0, 0, 0.6]));
+  withTune('LAND_COLOR:0', () => assert.deepEqual(state(), [1, 1, 1, 0, 0.2]));
+  assert.deepEqual(state(), [1, 1, 1, 1, 0.2]);
 });
 
-test('VA1: off = no turn, the set\'s own land, the real surfaces', () => {
+test('VA2: LOOK:0 = no turn, the old land, the real surfaces', () => withTune('LOOK:0', () => {
   const { hole, biome, play } = holeOf('mdw-10');
   assert.equal(horizonTurn(hole, biome), 0);
   assert.equal(landColour(biome), null);
   assert.equal(paintedSurfaces(hole, play.terrain.surfaceAt), play.terrain.surfaceAt);
-});
+}));
 
 test('VA1: horizon turn: neighbours differ, alp-01 has the peak straight ahead, the ocean never turns', () => {
   for (const [id, at] of Object.entries(HORIZON_AT)) for (let i = 1; i < at.length; i++) assert.ok(Math.abs(at[i] - at[i - 1]) >= 0.3, `${id} ${i}`);
@@ -45,12 +48,13 @@ test('VA1: horizon turn: neighbours differ, alp-01 has the peak straight ahead, 
   assert.ok(p.x > 0 && Math.abs(Math.atan2(p.x, -p.z) - 0.3) < 1e-12);
 });
 
-test('VA1: the land colours stay apart from the fairway and from the deep rough at the edge of play', () => {
-  for (const [id, list] of Object.entries(LAND_COLOURS)) for (const c of list.filter(Boolean)) {
-    const P = biomeSet(id).palette;
-    for (const k of ['fairwayA', 'fairwayB', 'rough', 'roughDeep']) assert.ok(delta(c, P[k]).dE >= 15, `${c} / ${k}: ${delta(c, P[k]).dE}`);
+test('VA2: each biome draws its own land colour: the meadow yellow, apart from the fairway and the rough; others as before', () => {
+  assert.equal(landColour(biomeSet('meadow-day')), '#faee60');
+  for (const set of Object.values(BIOMES)) {
+    const P = set.palette;
+    if (!P.land) { assert.equal(landColour(set), null); assert.equal(paletteColour(P, 'land'), P.deepRough); continue; }
+    for (const k of ['fairwayA', 'fairwayB', 'rough', 'roughDeep']) assert.ok(delta(P.land, paletteColour(P, k)).dE >= 15, `${set.id} land / ${k}`);
   }
-  withTune('LAND_COLOR:2', () => assert.equal(landColour(biomeSet('alpine-day')), null));
 });
 
 test('VA1: the oval tee only repaints the tee box\'s corners', () => withTune('TEE_OVAL:1', () => {
@@ -71,7 +75,7 @@ test('VA1: the oval tee only repaints the tee box\'s corners', () => withTune('T
 test('VA1: groves: the same every time, only beyond OB, no more trees than today, wider sizes, nothing in play moves', () => {
   for (const id of SAMPLE) {
     const { hole, play, biome } = holeOf(id), before = JSON.stringify(play.obstacles), S = play.terrain.surfaceAt;
-    const today = sceneLayout(hole, play.terrain, biome).trees.spots;
+    const today = withTune('TREE_GROVES:0', () => sceneLayout(hole, play.terrain, biome).trees.spots);
     withTune('TREE_GROVES:1', () => {
       const a = sceneLayout(hole, play.terrain, biome).trees.spots, b = sceneLayout(hole, play.terrain, biome).trees.spots;
       assert.deepEqual(a, b);
@@ -91,8 +95,8 @@ test('VA1: groves: the same every time, only beyond OB, no more trees than today
   }
 });
 
-test('VA1: with everything on, holes stay within the triangle budget at every quality rung (fast run: a sample)', () => {
-  for (const id of FULL ? Object.keys(HOLES) : ['mdw-09', 'mdw-10']) for (let rung = 0; rung < QUALITY_RUNGS.length; rung++) withTune('LOOK:3', () => {
+test('VA2: with the look on, holes stay within the triangle budget at every quality rung (fast run: a sample)', () => {
+  for (const id of FULL ? Object.keys(HOLES) : ['mdw-09', 'mdw-10']) for (let rung = 0; rung < QUALITY_RUNGS.length; rung++) withTune('LOOK:1', () => {
     const e = estimateHole(id, rung);
     assert.ok(Math.max(e.tee, e.flyover) <= PERF_BUDGET.triangles, `${id} rung ${rung}: ${e.tee} / ${e.flyover}`);
   });

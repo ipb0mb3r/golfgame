@@ -12,10 +12,10 @@ import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, g
 // A surface not listed is painted as rough; the ground outside OB is deepRough.
 // S24: the deepRough SURFACE is the optional key roughDeep (its fallback: the rough, darker), not the OB ground's key.
 export const SURFACE_KEYS = Object.fromEntries(Object.entries(SURFACE_LOOKS).filter(([, l]) => !l.striped).map(([s, l]) => [s, l.paint]));
-// The set's palette as [r, g, b] 0..255 per key, for painting the course map (VA1: with the chosen land colour beyond OB)
+// The set's palette as [r, g, b] 0..255 per key, for painting the course map (VA2: with the set's land colour beyond OB)
 const paintPalette = biome => {
   const p = Object.fromEntries(Object.entries(fullPalette(biome.palette)).map(([k, c]) => [k, parseColour(c)])), land = landColour(biome);
-  return land ? { ...p, deepRough: parseColour(land) } : p;
+  return land ? { ...p, deepRough: parseColour(land) } : p; // the OB ground is painted with the deepRough key
 };
 // p = the palette as [r, g, b] 0..255 per key
 const GREEN_STYLES = {

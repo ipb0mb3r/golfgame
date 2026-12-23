@@ -10,7 +10,7 @@ const tune = over => ({ ...TUNE, ...over });
 
 test('CZL1: the tunables exist, default to preset C (owner pick, 2026-12-18), and COZY switches everything', () => {
   for (const k of ['COZY', 'GRADE_WARMTH', 'VIGNETTE', 'BLOOM', 'HAZE', 'SHADOW_BLOB']) assert.ok(TUNABLES[k], k);
-  for (const [k, v] of Object.entries(COZY_PRESETS.C)) assert.equal(TUNABLES[k].def, v, k);
+  for (const [k, v] of Object.entries(COZY_PRESETS.C)) assert.equal(TUNABLES[k].def, k === 'VIGNETTE' ? 0.2 : v, k); // VA2: the owner's lighter corners
   assert.equal(TUNABLES.COZY.def, 1); assert.equal(TUNABLES.SHADOW_BLOB.def, 1);
   const off = tune({ COZY: 0 });
   assert.deepEqual(finishAt(0, off), { pass: false, grade: 0, vignette: 0, bloom: 0 });
@@ -21,7 +21,7 @@ test('CZL1: the tunables exist, default to preset C (owner pick, 2026-12-18), an
 
 test('CZL1: the quality ladder: rungs 0-1 full pass, 2 no glow, 3 the grade only', () => {
   assert.deepEqual(QUALITY_RUNGS.map(r => r.finish), ['full', 'full', 'noBloom', 'grade']);
-  const B = COZY_PRESETS.C; // the defaults
+  const B = { ...COZY_PRESETS.C, VIGNETTE: TUNABLES.VIGNETTE.def }; // the defaults
   for (const r of [0, 1]) assert.deepEqual(finishAt(r, TUNE), { pass: true, grade: B.GRADE_WARMTH, vignette: B.VIGNETTE, bloom: B.BLOOM });
   assert.deepEqual(finishAt(2, TUNE), { pass: true, grade: B.GRADE_WARMTH, vignette: B.VIGNETTE, bloom: 0 });
   assert.deepEqual(finishAt(3, TUNE), { pass: true, grade: B.GRADE_WARMTH, vignette: 0, bloom: 0 });
