@@ -199,6 +199,9 @@ test('mdw-08: the green is on the hilltop; only a full, straight Driver over the
   }
   // owner (2026-11-28): the corner bunker reaches up toward the second leg: a Driver that cuts the corner short finds it
   assert.equal(shot(startAt(h), { at: { x: -10, z: -215 }, club: 'driver', power: 0.94 }).surface, 'sand');
+  // VG1c (2026-12-23): a good cut that is only a little short (2 to 8 %) stays out of that bunker; a clearly short one finds it
+  for (const power of [0.98, 0.96, 0.94, 0.92]) assert.notEqual(shot(startAt(h), { at, club: 'driver', power }).surface, 'sand', `the cut at ${power} power`);
+  assert.equal(shot(startAt(h), { at, club: 'driver', power: 0.9 }).surface, 'sand');
   // the pitch up from the corner holds the hilltop green
   assert.equal(shot(startAt(h, { x: 10, z: -195 }), { at: { x: -88, z: -264 } }).surface, 'green');
 });

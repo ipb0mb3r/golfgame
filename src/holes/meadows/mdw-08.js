@@ -37,8 +37,10 @@ export default makeMdwHole({
   fairwayShapes: [{ pts: [[-5, -28], [5, -28], [14, -90], [24, -150], [28, -188], [22, -220], [6, -238], [-16, -248], [-38, -256], [-56, -262], [-64, -262], [-66, -248], [-54, -232], [-36, -224], [-18, -216], [-7, -205], [-3, -182], [-4, -140], [-6, -90]] }],
   bunkers: [
     // the inside of the corner, under the wood: a drive that only half cuts the corner. Owner (2026-11-28): bigger
-    // toward the second leg, so switching to the Driver to cut the corner is a real challenge
-    { cx: -12, cz: -194, rx: 7, rz: 7, rot: 0.2, wob: 0.12, seed: 82, depth: 1.1, blend: 0.5, lobes: [{ cx: -11, cz: -206, rx: 6, rz: 6 }] },
+    // toward the second leg, so switching to the Driver to cut the corner is a real challenge. VG1c (2026-12-23): a bit
+    // smaller and 5 m back toward the tee, off the landing spot of a good cut (it caught cuts only a little short, with
+    // the wood's oaks in the way of the next shot, so the brave line lost strokes); a clearly short cut still finds it
+    { cx: -12, cz: -188, rx: 6.5, rz: 6.5, rot: 0.2, wob: 0.12, seed: 82, depth: 1.1, blend: 0.5, lobes: [{ cx: -9.5, cz: -201, rx: 4.5, rz: 6 }] },
     // the far edge of the second leg: a brave drive that runs long or right
     { cx: -10, cz: -249, rx: 10, rz: 5.5, rot: 0.35, wob: 0.12, seed: 87, depth: 1.1 },
     // the outside of the corner: the safe drive that runs too far
@@ -75,7 +77,7 @@ export default makeMdwHole({
     steps: [
       'The fairway curves left and climbs round the hill. The green is on top, under the windmill.',
       '<b>Safe:</b> drive to the corner on the right, then a pitch up the hill.',
-      '<b>Brave:</b> fly the little wood on the shoulder with a full, straight Driver onto the second leg. Short is in the trees, long finds the bunker.',
+      '<b>Brave:</b> fly the edge of the little wood with a full, straight Driver onto the second leg, for a pitch of about 80 m. Left is in the trees, right and long finds the bunker.',
     ],
     blurb: 'Buttercup Meadows, hole 8: a short par 4 climbing round a hill.',
   }),
