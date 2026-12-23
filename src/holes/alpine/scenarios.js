@@ -100,4 +100,16 @@ export default {
     hole: 'alp-08', ball: { x: -36, z: -284 }, strokes: 2, seed: 3803, lie: 'sand',
     name: 'Edelweiss 8: the front-right bunker', text: 'In the deep bunker at the front right of the small raised green: up and over, across the green to the back-left flag.',
   },
+  'alp9-go-for-it': {
+    hole: 'alp-09', ball: { x: 16, z: -273 }, aimAt: { x: -36, z: -485 }, strokes: 1, seed: 3901, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 9: over the creek in two', text: 'After a big drive: a full wood over the wide river\'s second bend toward the last green. A little short, or left, is wet.',
+  },
+  'alp9-layup-pitch': {
+    hole: 'alp-09', ball: { x: 26, z: -436 }, strokes: 2, seed: 3902, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 9: the third shot home', text: 'Laid up on the narrow dry strip past the river\'s second bend: a pitch to the last green, which tilts toward the river on its left. Pull it and it runs off toward the water.',
+  },
+  'alp9-front-bunker': {
+    hole: 'alp-09', ball: { x: -1, z: -479 }, strokes: 3, seed: 3903, lie: 'sand',
+    name: 'Edelweiss 9: the last bunker', text: 'In the bunker at the front right of the last green: splash out across it to the flag on the back left, the flags behind.',
+  },
 };
