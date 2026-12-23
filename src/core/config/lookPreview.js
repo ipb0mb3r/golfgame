@@ -19,7 +19,7 @@ export const HORIZON_AT = Object.freeze({
 // LAND_COLOR: the ground beyond OB per biome set, by choice (0 = the set's own colour). Only the painted land and the far
 // ground plane change; the palette stays, so the deep rough in play and the grass blades keep their colours.
 export const LAND_COLOURS = Object.freeze({
-  'meadow-day': Object.freeze([null, '#c4d874', '#faee60']),
+  'meadow-day': Object.freeze([null, '#c6e88c', '#faee60']),
 });
 
 // TREE_GROVES: the trees beyond OB in groups with openings (m). At most today's number of trees × share.
