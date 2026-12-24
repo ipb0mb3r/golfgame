@@ -43,8 +43,13 @@ export const SMALL_PROPS = Object.freeze({
 //   maxTris: one piece's triangles (ART_STYLE §5: a big prop ≤ 1,500; tests/big-props.test.js).
 //   treeClear: m beyond a prop's footprint where no scenery tree stands (so none pokes through a roof; only on a hole
 //     with props: the other trees keep their places). Small props keep SMALL_PROPS.trunkClear from the footprint.
+//   VP1, the pieces whose library entry says `ob: 'edge'` (walls and the gate; core/footprint.js), instead of obClear:
+//     edgeClear: m all round the piece's real outline that must be out-of-bounds ground too (walls in FENCES as well);
+//     edgeStep: m between the ground samples of that check.
+//   longSink: m a long piece (bigPropShape `long`) sits below the lowest ground under it (= FENCES.sink, so a gate or a
+//     stile lines up with the wall beside it).
 export const BIG_PROPS = Object.freeze({
-  obClear: 5, treeClear: 3,
+  obClear: 5, treeClear: 3, edgeClear: 0.5, edgeStep: 0.5, longSink: 0.1,
   drop: Object.freeze({ rings: Object.freeze([0.5, 1]), perRing: 12 }),
   maxTris: 1500,
 });
@@ -72,8 +77,9 @@ export const COW = Object.freeze({
 // the artist's owner-approved docs/art/fence/SPEC.md). Looks only: no collider, no physics.
 //   obClear: m every leg (+ the look's scaled half thickness) stays outside the OB stakes' box. minLeg: m, the
 //   shortest leg. maxLength: m of fence per hole (all entries). sink: m each post (and its rails) sits below the
-//   ground at its spot. treeClear: m from a leg where no scenery tree stands. maxTris: one segment (post + span).
-export const FENCES = Object.freeze({ obClear: 2, minLeg: 1, maxLength: 600, sink: 0.1, treeClear: 1.5, maxTris: 100 });
+//   ground at its spot. treeClear: m from a leg where no scenery tree stands. maxTris: one segment (post + span);
+//   maxTrisOf: a look with its own limit (VP1: the stone wall, docs/art/meadow-props/SPEC.md §9).
+export const FENCES = Object.freeze({ obClear: 2, minLeg: 1, maxLength: 600, sink: 0.1, treeClear: 1.5, maxTris: 100, maxTrisOf: Object.freeze({ stoneWall: 170 }) });
 // AP7g: event props (featherFlag, popupTent), placed by hand near the tee, along the course and behind the green
 // (DESIGN §8b "Event props", core/eventProps.js, docs/art/tee-props/SPEC.md §4 / §6.3). Looks only. All in m;
 // a footprint = the piece's radius × EVENT_PROP_SCALE (default) × the prop's scale, sampled every `step` m

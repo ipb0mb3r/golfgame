@@ -20,13 +20,14 @@ const mtn07 = readyHole(HOLES['mtn-07']);
 const withFences = list => ({ ...mtn07, scenery: { ...mtn07.scenery, fences: list } });
 const S = TUNABLES.FENCE_SCALE.def;
 
-test('library: railFence and ropeFence with tris / spacing / slots / desc; each segment ≤ 100 triangles', () => {
-  assert.deepEqual(Object.keys(LIBRARY.fences), ['railFence', 'ropeFence']);
+test('library: railFence, ropeFence and VP1 stoneWall with tris / spacing / slots / desc; each segment ≤ 100 triangles (the wall 170)', () => {
+  assert.deepEqual(Object.keys(LIBRARY.fences), ['railFence', 'ropeFence', 'stoneWall']);
   assert.deepEqual(FENCE_PIECES, Object.keys(LIBRARY.fences));
   for (const [id, piece] of Object.entries(LIBRARY.fences)) {
     const shape = fenceShape(id);
     assert.equal(shape.tris, piece.tris, `${id} tris`);
-    assert.ok(shape.tris <= FENCES.maxTris, `${id} ≤ ${FENCES.maxTris}`);
+    const max = id === 'stoneWall' ? 170 : 100;
+    assert.equal(FENCES.maxTrisOf[id] ?? FENCES.maxTris, max); assert.ok(shape.tris <= max, `${id} ≤ ${max}`);
     assert.equal(shape.spacing, piece.spacing, `${id} spacing`);
     assert.ok(piece.desc.length > 20);
     for (const part of [shape.post, shape.span]) for (const s of [...part.lo, ...part.hi]) assert.ok(Object.hasOwn(piece.slots, s), `${id}: slot ${s}`);
@@ -91,7 +92,7 @@ test('validateHole: an unknown look, a leg under 1 m, a leg inside OB + 2 m, mor
   assert.equal(fencesError(mtn07, [{ id: 'railFence', points: [[-80, 0], [-80, -300]] }, { id: 'railFence', points: [[-90, 0], [-90, -300]] }]), null);
   assert.match(fencesError(mtn07, [{ id: 'railFence', points: [[-80, 0], [-80, -300]] }, { id: 'railFence', points: [[-90, 0], [-90, -300.5]] }]), /601 m of fence on the hole \(at most 600 m\)/);
   // not a fence look
-  assert.match(fencesError(mtn07, [{ id: 'picketFence', points: [[-80, 0], [-80, -10]] }]), /is not a fence look \(the library's fences: railFence, ropeFence\)/);
+  assert.match(fencesError(mtn07, [{ id: 'picketFence', points: [[-80, 0], [-80, -10]] }]), /is not a fence look \(the library's fences: railFence, ropeFence, stoneWall\)/);
   // through validateHole
   assert.throws(() => validateHole(withFences([{ id: 'railFence', points: [[-71, 0], [-71, -100]] }]), { shots: false }), /hole "mtn-07": scenery\.fences\[0\] \(railFence\) leg 1 .* OB box/);
   assert.doesNotThrow(() => validateHole(withFences(DEV_FENCES['mtn-07']), { shots: false }));
@@ -113,7 +114,7 @@ test('the set\'s optional fences list: offered ids only; the real sets are untou
   assert.match(fencesSetError([{ id: 'ropeFence' }], set), /its fences: railFence/);
   // validateBiomeSet: the list is optional; unknown pieces and bad slot overrides fail; an X33 override works
   assert.doesNotThrow(() => validateBiomeSet(set, LIBRARY));
-  assert.throws(() => validateBiomeSet({ ...set, fences: ['picket'] }, LIBRARY), /fences: unknown piece "picket" \(the library's fences: railFence, ropeFence\)/);
+  assert.throws(() => validateBiomeSet({ ...set, fences: ['picket'] }, LIBRARY), /fences: unknown piece "picket" \(the library's fences: railFence, ropeFence, stoneWall\)/);
   assert.throws(() => validateBiomeSet({ ...set, fences: 'railFence' }, LIBRARY), /fences must be a list/);
   assert.throws(() => validateBiomeSet({ ...set, fences: ['railFence', 'railFence'] }, LIBRARY), /fences lists a piece twice/);
   assert.throws(() => validateBiomeSet({ ...set, fences: [{ id: 'railFence', slots: { plank: 'propSnow' } }] }, LIBRARY), /fences\[0\] \(railFence\)\.slots: "plank" is not a slot/);

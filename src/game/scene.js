@@ -20,7 +20,8 @@ import { waterSurface, waterColours } from '../core/water.js';
 import { WATER_LOOK } from '../core/config.js';
 import { hazeFog } from '../core/cozy.js';
 import { COZY_LOOK, MOTION_LOOK } from '../core/config.js';
-import { footprintOf } from '../core/bigProps.js';
+import { propShadow } from '../core/bigProps.js';
+import { fenceShadows } from '../core/fences.js';
 import { horizonTurn, turned, landColour } from '../core/lookPreview.js';
 
 // Quality (Gate A C4): ?tune=DPR_CAP:1 renders fewer pixels, ?tune=ANTIALIAS:0 turns MSAA off.
@@ -147,7 +148,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   // GB8: where the big props, fences, event props, scenery trees and small props go is core/sceneLayout.js (the
   // node --test triangle estimate, core/triEstimate.js, counts the same spots)
   const { bigList, bigClipped, eventAsked, fenceAsked, trees, smallKeep: keep } = layout;
-  if (bigClipped.length) console.info(`Pocket Links: BIG_PROP_SCALE ${TUNE.BIG_PROP_SCALE} would put ${bigClipped.length} big prop(s) of ${hole.id} (${bigClipped.map(p => p.id).join(', ')}) within ${BIG_PROPS.obClear} m of OB, so they are not drawn.`);
+  if (bigClipped.length) console.info(`Pocket Links: BIG_PROP_SCALE ${TUNE.BIG_PROP_SCALE} would put ${bigClipped.length} big prop(s) of ${hole.id} (${bigClipped.map(p => p.id).join(', ')}) too close to the course (OB + ${BIG_PROPS.obClear} m, or the real OB edge for a wall or gate), so they are not drawn.`);
   addTrees(ctx, trees);
   const colliderOutlines = addObstacles(ctx, obstacles);
   addBackdrop(ctx, look('backdrops', biome.backdrop), sky);
@@ -163,7 +164,8 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   const SH = COZY_LOOK.shadow, keptTree = sceneryTreeKept(quality.rung, sc.stakes);
   const shadowThings = [
     ...trees.spots.filter(([x, z]) => keptTree(x, z)).map(([x, z, s]) => ({ x, z, r: SH.sceneryR * s })),
-    ...(bigProps?.drawn ?? []).map(p => ({ x: p.x, z: p.z, r: SH.bigK * footprintOf(p) })),
+    ...(bigProps?.drawn ?? []).map(p => propShadow(p, SH.bigK)), // VP1: a long piece's is long and narrow
+    ...fenceShadows(fences.drawn, TUNE.FENCE_SCALE, SH.bigK), // VP1: a stone wall's, along it
     ...(smallProps?.shadowThings ?? []),
   ];
   return { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, eventProps, water, shadowThings }; // X43: water (or null) follows the ball; AP6b: shore (or null) for the minimap's sea

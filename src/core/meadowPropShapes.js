@@ -1,0 +1,162 @@
+// VP1: the shapes of the meadow's side props (DESIGN §8b "Side props", the artist's owner-approved spec
+// docs/art/meadow-props/SPEC.md, PR #307): hay (haycock, roundBale, baleStack, hayCart) and field walls (wallEnd,
+// wallStile, fieldGate, and the stoneWall fence look). Pure (no Three.js, no DOM), tested in
+// tests/side-props.test.js, which compares every vertex with the artist's reference geometry
+// (docs/art/meadow-props/pieces.js): same parts, same sizes, same triangle counts.
+// Same form as core/bigPropShapes.js: a piece → { <draw part>: [parts] }, a part { positions, indices, w, lo, hi }, a
+// vertex's colour = mix(slot lo, slot hi, w) (sRGB); metres at 1×, y up, the foot centre at the origin, front facing +z.
+// The set's natural pieces (greatOak, hollowStump, hollowLog: obstacles in play) are the next task (VP2) and can go here.
+const TAU = Math.PI * 2;
+// the artist's own small seeded stream (uneven stones and hay): part of the shape, the same on every load
+const rnd = seed => { let s = seed * 9301 + 49297; return () => { s = (s * 16807) % 2147483647; return (s & 0xffff) / 0xffff; }; };
+// a painted part: its slot pair, and one weight for every vertex when `w` is given
+const P = (p, lo, hi = lo, w = null) => ({ ...p, w: w === null ? p.w : p.w.map(() => w), lo, hi });
+
+// a part (or a list of painted parts) scaled, then turned about x, z and y, then moved
+function xf(p, o = {}) {
+  if (Array.isArray(p)) return p.flat(9).map(q => xf(q, o));
+  const { x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0 } = o, out = [];
+  for (let i = 0; i < p.positions.length; i += 3) {
+    let a = p.positions[i] * sx, b = p.positions[i + 1] * sy, c = p.positions[i + 2] * sz;
+    [b, c] = [b * Math.cos(rx) - c * Math.sin(rx), b * Math.sin(rx) + c * Math.cos(rx)];
+    [a, b] = [a * Math.cos(rz) - b * Math.sin(rz), a * Math.sin(rz) + b * Math.cos(rz)];
+    [a, c] = [a * Math.cos(ry) + c * Math.sin(ry), -a * Math.sin(ry) + c * Math.cos(ry)];
+    out.push(a + x, b + y, c + z);
+  }
+  return { ...p, positions: out };
+}
+const BOX_CORNERS = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
+const BOX_INDICES = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5];
+// a box centred at (x, y, z), w × h × d; taper < 1 = a smaller top: 12 triangles
+const box = (x, y, z, w, h, d, taper = 1) => ({
+  positions: BOX_CORNERS.flatMap(([a, b, c]) => { const k = b > 0 ? taper : 1; return [x + a * k * w / 2, y + b * h / 2, z + c * k * d / 2]; }),
+  indices: BOX_INDICES, w: [0, 0, 1, 1, 0, 0, 1, 1],
+});
+// a box without its bottom face (it stands on something): 10 triangles
+const block = (...a) => ({ ...box(...a), indices: BOX_INDICES.filter((_, i) => i < 12 || i > 17) });
+// a square bar from a to b: 12 triangles
+function bar(a, b, t) {
+  const d = b.map((v, i) => v - a[i]), L = Math.hypot(...d);
+  return xf(box(0, 0, L / 2, t, t, L), { x: a[0], y: a[1], z: a[2], rx: -Math.asin(d[1] / L), ry: Math.atan2(d[0], d[2]) });
+}
+// a turned shape about y, n sides; prof = [[r, y, w], ...]; bump = how uneven its radius is
+function lathe(prof, n, { turn = 0, bump = 0, seed = 1 } = {}) {
+  const positions = [], w = [], indices = [], r0 = rnd(seed), k = Array.from({ length: n }, () => 1 + (r0() - 0.5) * 2 * bump);
+  for (const [r, y, q] of prof) for (let i = 0; i < n; i++) { const a = turn + i / n * TAU; positions.push(r * k[i] * Math.cos(a), y, r * k[i] * Math.sin(a)); w.push(q); }
+  for (let j = 0; j + 1 < prof.length; j++) for (let i = 0; i < n; i++) {
+    const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n;
+    if (prof[j][0] > 0) indices.push(a, b, d);
+    if (prof[j + 1][0] > 0) indices.push(a, d, c);
+  }
+  return { positions, w, indices };
+}
+// a soft lump (an icosahedron split once: 80 triangles), a little uneven; flat = how deep it goes below its middle, w0 = the
+// weight at its foot
+const LUMP = (() => {
+  const t = (1 + Math.sqrt(5)) / 2, l = Math.hypot(1, t);
+  const v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(p => p.map(c => c / l));
+  const faces = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  const mids = {}, mid = (a, b) => {
+    const k = a < b ? `${a}_${b}` : `${b}_${a}`;
+    if (!(k in mids)) { const q = v[a].map((c, i) => c + v[b][i]), m = Math.hypot(...q); mids[k] = v.push(q.map(c => c / m)) - 1; }
+    return mids[k];
+  };
+  return { f: faces.flatMap(([a, b, c]) => { const x = mid(a, b), y = mid(b, c), z = mid(c, a); return [[a, x, z], [b, y, x], [c, z, y], [x, y, z]]; }).flat(), v };
+})();
+function lump(x, y, z, rx, ry, rz, seed, { rough = 0.06, flat = 1, w0 = 0 } = {}) {
+  const r = rnd(seed), positions = [], w = [];
+  for (const p of LUMP.v) {
+    const k = 1 + (r() - 0.5) * 2 * rough;
+    positions.push(x + p[0] * rx * k, y + p[1] * ry * k * (p[1] < 0 ? flat : 1), z + p[2] * rz * k);
+    w.push(w0 + (1 - w0) * (p[1] * 0.5 + 0.5));
+  }
+  return { positions, indices: LUMP.f, w };
+}
+
+// ---- hay ----
+const HAY = (p, w = null) => P(p, 'hayLow', 'hay', w), WOOD = (p, w = null) => P(p, 'dark', 'wood', w), DARK = p => P(p, 'dark'), RED = p => P(p, 'red');
+// a round bale lying along x, its foot at y 0: a drum with bevelled rims, painted by height (dark belly, light back), a
+// ring pattern on both ends, two bands of twine
+function roundBale({ r = 1.25, len = 1.9, n = 12, bands = true } = {}) {
+  const h = len / 2, half = TAU / n / 2, side = { rz: Math.PI / 2, y: r };
+  const drum = HAY(xf(lathe([[r * 0.88, -h, 0.35], [r, -h + 0.16, 0.6], [r, h - 0.16, 0.6], [r * 0.88, h, 0.35]], n, { turn: half }), side));
+  drum.w = drum.w.map((_, i) => 0.2 + 0.8 * Math.max(0, Math.min(1, drum.positions[i * 3 + 1] / (2 * r))));
+  const out = [drum];
+  for (const s of [-1, 1]) out.push(
+    HAY(xf(lathe([[r * 0.88, 0, 0.75], [r * 0.6, 0, 0.75]], n, { turn: half }), { ...side, x: s * h }), 0.8),
+    HAY(xf(lathe([[r * 0.6, 0, 0], [r * 0.3, 0, 0]], n), { ...side, x: s * h }), 0.05),
+    HAY(xf(lathe([[r * 0.3, 0, 1], [0, 0, 1]], n), { ...side, x: s * (h + 0.02) }), 0.9));
+  if (bands) for (const x of [-0.42, 0.42]) out.push(P(xf(lathe([[r + 0.025, -0.07, 0], [r + 0.025, 0.07, 0]], n, { turn: half }), { ...side, x }), 'twine'));
+  return out;
+}
+// a cart wheel in the x–y plane: the rim, 3 crossed spokes, a red hub
+const wheel = (x, y, z, r) => xf([
+  WOOD(lathe([[r, -0.12, 0], [r, 0.12, 0.3], [r * 0.76, 0.12, 0.3], [r * 0.76, -0.12, 0]], 10), 0.05),
+  ...[0, 1, 2].map(k => WOOD(xf(box(0, 0, 0, r * 1.7, 0.12, 0.18), { ry: k * TAU / 6 }), 0.8)),
+  RED(lathe([[0.22, -0.18, 0], [0.22, 0.18, 0], [0, 0.2, 0]], 6)),
+], { x, y, z, rx: Math.PI / 2 });
+const pitchfork = (x, y, z, rz) => xf([WOOD(box(0, 1.2, 0, 0.12, 2.4, 0.12), 0.9), DARK(box(0, 2.4, 0, 0.62, 0.1, 0.1)),
+  ...[-0.27, 0, 0.27].map(k => DARK(box(k, 2.72, 0, 0.08, 0.6, 0.08)))], { x, y, z, rz });
+// a four-wheel wagon bed, L × W m, with ladder ends
+const wagon = (L = 5, W = 2.1) => [WOOD(box(0, 1.25, 0, L, 0.24, W)), ...[-1, 1].flatMap(s => [
+  WOOD(box(0, 1.75, s * (W / 2 + 0.05), L, 0.3, 0.14), 0.9),
+  wheel(-L * 0.32, 0.82, s * (W / 2 + 0.22), 0.82), wheel(L * 0.32, 0.82, s * (W / 2 + 0.22), 0.82),
+  WOOD(bar([s * L / 2, 1.2, -W * 0.38], [s * (L / 2 + 0.45), 3.2, -W * 0.38], 0.16)),
+  WOOD(bar([s * L / 2, 1.2, W * 0.38], [s * (L / 2 + 0.45), 3.2, W * 0.38], 0.16)),
+  WOOD(box(s * (L / 2 + 0.28), 2.5, 0, 0.12, 0.18, W * 0.95), 0.9)])].flat(9);
+
+// ---- field walls (4 m panels along x) ----
+const STONE = (p, w) => P(p, 'stone', 'stoneTop', w);
+// two courses of big stones and a row of leaning cap stones; drop = m its top falls away toward +x (a broken end)
+function dryPanel(seed, { len = 4, drop = 0 } = {}) {
+  const r = rnd(seed), out = [], topAt = x => 1.5 - drop * Math.max(0, (x + len / 2) / len);
+  for (let j = 0; j < 2; j++) {
+    const y = 0.27 + j * 0.5;
+    for (let x = -len / 2; x < len / 2 - 0.05;) {
+      let L = 0.75 + r() * 0.5;
+      if (len / 2 - x - L < 0.5) L = len / 2 - x;
+      if (y + 0.2 < topAt(x + L / 2)) out.push(STONE(xf(block(0, 0, 0, L - 0.05, 0.53, 0.95 - j * 0.12 + r() * 0.14, 0.94), { x: x + L / 2, y, rz: (r() - 0.5) * 0.08 }), 0.1 + r() * 0.45));
+      x += L;
+    }
+  }
+  for (let x = -len / 2 + 0.25; x < len / 2; x += 0.5) if (topAt(x) > 1.35) out.push(STONE(xf(block(0, 0, 0, 0.36, 0.55 + r() * 0.16, 0.8, 0.8), { x, y: 1.25, rz: 0.2 + r() * 0.12 }), 0.45 + r() * 0.35));
+  return out;
+}
+// five loose stones at the foot of the broken end
+const rubble = seed => { const r = rnd(seed); return [[2.4, 0.4], [2.8, -0.4], [1.9, 0.95], [1.5, -0.95], [3.2, 0.25]].map(([x, z], i) => STONE(xf(box(0, 0, 0, 0.6, 0.38, 0.5, 0.9), { x, y: 0.17, z, ry: i * 1.1, rz: 0.1 }), 0.2 + r() * 0.5)); };
+// wooden steps on both sides of the wall and a post to hold on to
+const steps = () => [...[-1, 1].flatMap(s => [WOOD(box(0, 0.5, s * 1.05, 1.3, 0.16, 0.55), 0.9), WOOD(box(0, 1.0, s * 0.72, 1.3, 0.16, 0.5), 0.9),
+  ...[-0.5, 0.5].map(x => WOOD(box(x, 0.45, s * 0.95, 0.16, 0.95, 0.16), 0.3))]), WOOD(box(0.75, 1.2, 0.75, 0.2, 2.4, 0.2), 0.7)];
+const buttercup = (x, y, z, r) => P(xf(lathe([[0, 0.1, 0], [r, 0.03, 0], [r * 0.8, -0.05, 0]], 5), { rx: Math.PI / 2, x, y, z }), 'sun');
+
+export const MEADOW_SHAPES = {
+  haycock: () => ({ body: [
+    HAY(lathe([[1.55, 0, 0], [1.95, 0.35, 0], [1.85, 0.95, 0.35], [1.25, 1.55, 0.6], [1.0, 1.6, 0.1]], 10, { bump: 0.05 })),
+    HAY(lathe([[1.05, 1.4, 0.05], [1.4, 1.65, 0.1], [1.25, 2.2, 0.6], [0.7, 2.8, 0.95], [0, 3.0, 1]], 10, { bump: 0.05, seed: 2, turn: 0.3 }))] }),
+  roundBale: () => ({ body: roundBale() }),
+  // six bales, 3-2-1, their round ends to the front
+  baleStack: () => ({ body: [[-2.55, 0], [0, 0], [2.55, 0], [-1.28, 2.18], [1.28, 2.18], [0, 4.36]]
+    .flatMap(([z, y]) => xf(xf(roundBale({ n: 10, bands: false }), { z, y }), { ry: Math.PI / 2 })) }),
+  hayCart: () => ({ body: [...wagon(), HAY(lump(0, 2.35, 0, 3.0, 1.55, 1.75, 4, { flat: 0.55, w0: 0.1 })), HAY(lump(0.2, 3.45, 0, 1.8, 0.95, 1.15, 8, { w0: 0.3 })), ...pitchfork(-1.2, 3.1, 0.2, 0.5)] }),
+  // solid on the −x side, falling away toward +x into loose stones
+  wallEnd: () => ({ body: [...dryPanel(6, { drop: 1.35 }), ...rubble(4)] }),
+  wallStile: () => ({ body: [...dryPanel(9), ...steps()] }),
+  // two stone pillars, a timber frame, a low red roof, a pale sign with three buttercups
+  fieldGate: () => ({ body: [
+    ...[-1, 1].flatMap(s => [STONE(box(s * 3.1, 0.95, 0, 1.25, 1.9, 1.25, 0.92), 0.2), STONE(box(s * 3.1, 2.05, 0, 1.5, 0.3, 1.5), 0.85),
+      WOOD(box(s * 3.1, 3.5, 0, 0.42, 2.8, 0.42), 0.7), WOOD(bar([s * 3.1, 3.5, 0], [s * 1.7, 4.8, 0], 0.28), 0.9)]),
+    WOOD(box(0, 4.95, 0, 7.8, 0.45, 0.5), 0.8),
+    ...[-1, 1].map(s => P(xf(box(0, 0, 0, 8.6, 0.24, 1.5), { rx: s * 0.62, y: 5.72, z: s * 0.55 }), 'red')),
+    P(box(0, 4.05, 0, 2.6, 0.95, 0.2), 'stoneTop'),
+    buttercup(0, 4.05, 0.16, 0.36), buttercup(-0.8, 4.05, 0.16, 0.24), buttercup(0.8, 4.05, 0.16, 0.24)] }),
+};
+// The pieces much longer than they are deep: a long, narrow painted shadow, and the drop onto the ground reads the
+// ground under their real rectangle, not a circle (core/footprint.js)
+export const LONG_PIECES = Object.freeze(['baleStack', 'hayCart', 'wallEnd', 'wallStile', 'fieldGate']);
+
+// The stone wall as a fence look (core/fenceShapes.js): a taller joint stone as the post, one 4 m panel (x 0 → 1) as the span
+export const STONE_WALL = Object.freeze({
+  spacing: 4, spin: false, solid: true,
+  post: () => [STONE(block(0, 0.8, 0, 0.5, 1.6, 1.08, 0.86), 0.55)],
+  span: () => dryPanel(3).map(p => xf(p, { x: 0.5, sx: 0.25 })),
+});

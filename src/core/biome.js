@@ -39,6 +39,7 @@ export const PALETTE_KEYS = Object.freeze({
 // biome's own look; left out, it is `deepRough` as before. `deepRough` itself stays the foot colour of the grass
 // tufts and reeds.
 export const OPTIONAL_PALETTE_KEYS = Object.freeze({ propWood: 'wood', propWoodDark: 'trunk', cowCoat: '#f6f1e4', cowPatch: '#2f3134', cowNose: '#f1a39b',
+  hay: '#ffc21a', hayLow: '#c58a52', // VP1: light and shaded hay (no palette key is hay-coloured in every set)
   land: 'deepRough',
   roughDeep: Object.freeze({ from: 'rough', darken: DEEP_ROUGH_DARKEN }) });
 export const ALL_PALETTE_KEYS = Object.freeze([...Object.values(PALETTE_KEYS).flat(), ...Object.keys(OPTIONAL_PALETTE_KEYS)]);

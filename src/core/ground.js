@@ -390,6 +390,24 @@ export function blobShadows(things, sunPos, look = GROUND_LOOK) {
     return { x: o.x + ux * o.r * s.offset, z: o.z + uz * o.r * s.offset, rx: r * s.stretch, rz: r * s.squash, angle: Math.atan2(uz, ux) };
   });
 }
+// VP1: the soft shadow under something long and narrow: things [{ pts: [[x, z], …] (its middle line), r (m, half its
+// width) }] → the same line pushed away from the sun as a round thing of radius r, r widened the same way
+export function lineShadows(things, sunPos, look = GROUND_LOOK) {
+  return things.map(o => {
+    const [q] = blobShadows([{ x: 0, z: 0, r: o.r }], sunPos, look);
+    return { pts: o.pts.map(([x, z]) => [x + q.x, z + q.z]), r: o.r * look.shadow.radius };
+  });
+}
+// How dark that shadow is (0..1) at a share d of its half width from the line: the round shadow's own steps
+export function shadowFalloff(d, look = GROUND_LOOK) {
+  const { centre, mid, midAt } = look.shadow;
+  return d >= 1 ? 0 : d < midAt ? centre + (mid - centre) * d / midAt : mid * (1 - (d - midAt) / (1 - midAt));
+}
+// m from (x, z) to the line pts
+export const toLine = (pts, x, z) => pts.slice(1).reduce((best, [bx, bz], i) => {
+  const [ax, az] = pts[i], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 ? Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
+  return Math.min(best, Math.hypot(ax + dx * t - x, az + dz * t - z));
+}, Infinity);
 // CZL1 (SPEC §1.5): the darker band on the sand under a bunker's grass edge. land = 1 per pixel of land (not sand, lip,
 // water or bank), W × H; R = the band's width in px. → per pixel, the share of land within R px (a 2-pass box blur, so
 // about 0.5 on the edge, falling to 0 at R px inside the sand), or null when there is no land / sand edge.

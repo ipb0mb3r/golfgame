@@ -9,6 +9,7 @@
 // A part is { positions, indices, w, lo: [slot per vertex], hi: [slot per vertex] } (core/bigPropShapes.js merge):
 // a vertex's colour = mix(slot lo, slot hi, w) (sRGB). Metres at 1× (× FENCE_SCALE in game).
 import { merge } from './bigPropShapes.js';
+import { STONE_WALL } from './meadowPropShapes.js';
 
 const TAU = Math.PI * 2;
 const P = (p, lo, hi = lo) => ({ ...p, lo, hi });
@@ -40,7 +41,8 @@ function rope(y, s, r, n = 4) {
 }
 
 // spacing = m between posts at 1× (no further apart); spin = each post turned by 1.3 rad more than the last
-// (the driftwood look; deterministic, no random draw)
+// (the driftwood look; deterministic, no random draw);
+// solid = a wall: it follows the ground all along each span, not only at the posts (core/fences.js layFence)
 const LOOKS = {
   // A · square posts 0.16 × 1.2 m, two flat rails (0.14 × 0.06 m) at 0.45 and 0.95 m on the posts' front face
   railFence: {
@@ -54,10 +56,11 @@ const LOOKS = {
     post: () => [P(prism(5, 0.09, 0.06, 0, 1.0, 0.7, [0.03, 0.02]), 'post', 'postTop')],
     span: () => [P(rope(0.85, 0.2, 0.03), 'rope', 'ropeTop'), P(rope(0.45, 0.14, 0.03), 'rope', 'ropeTop')],
   },
+  stoneWall: STONE_WALL, // VP1: the dry stone wall (core/meadowPropShapes.js)
 };
 export const FENCE_PIECES = Object.freeze(Object.keys(LOOKS));
 
-// → { post, span (merged parts), spacing, spin, tris (one segment: a post + a span), halfWidth (m at 1×: how far
+// → { post, span (merged parts), spacing, spin, solid, tris (one segment: a post + a span), halfWidth (m at 1×: how far
 // the look reaches sideways from its line, the posts' farthest point from their axis or a rail's / rope's
 // farthest from the line; the OB rule adds it), height (m at 1×) }. Built once.
 const cache = new Map();
@@ -68,7 +71,7 @@ export function fenceShape(id) {
     let halfWidth = 0, height = 0;
     for (let i = 0; i < post.positions.length; i += 3) { halfWidth = Math.max(halfWidth, Math.hypot(post.positions[i], post.positions[i + 2])); height = Math.max(height, post.positions[i + 1]); }
     for (let i = 0; i < span.positions.length; i += 3) { halfWidth = Math.max(halfWidth, Math.abs(span.positions[i + 2])); height = Math.max(height, span.positions[i + 1]); }
-    cache.set(id, Object.freeze({ post, span, spacing: look.spacing, spin: look.spin, tris: post.tris + span.tris, halfWidth, height }));
+    cache.set(id, Object.freeze({ post, span, spacing: look.spacing, spin: look.spin, solid: look.solid === true, tris: post.tris + span.tris, halfWidth, height }));
   }
   return cache.get(id);
 }
