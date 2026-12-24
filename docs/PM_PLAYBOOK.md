@@ -54,7 +54,7 @@ Things this environment **can't** do (as of 2026-11-17): delete branches from a 
 ## 4. Current status (update on every merge)
 
 ### ▶ START HERE: seventh PM session (2026-12-01 → )
-**State:** main 1db3bf3 (+ this docs PR). `FULL=1 node --test` 1272 pass, baseline 19 (dev on #302 with main merged in).
+**State:** main 0136307 (+ this docs PR). `FULL=1 node --test` 1273 pass, baseline 19 (PM on #306 and #308).
 - **L2 merged (owner, 2026-12-02): #202** (strong dev, ~75 min + 10 min fix, ~256k tokens): `createHoleSession` split into `src/game/session.js` + `sessionScene / sessionCamera / sessionHud / sessionTimers / sessionDebug.js` (flat files, PM pick: matches tests/security.test.js); one `ctx` object for every scene `add*` helper; `src/core/config.js` = re-export barrel over 14 files in `src/core/config/` (**import only from the barrel**, PM pick); comment fixes (§8b "Big props" › "The cow", DESIGN §6 "Putting", G → GB). Only behaviour change: `dispose()` now really hides the ball-impact icon and removes the body `flyover` class (the two lines sat inside a comment on main). No shot, look or menu change. **QA Light #203 passed** (~43k tokens, 75 min on software GL; byte-identical seeded shots + mdw-09 32 draws / 295,486 tris vs main; menu-check 445/445; keyboard play holes 1–2 only). QA observation (not a bug, unchecked on main): right after a hole ends, the next hole's `intro` state can briefly still carry the `flyover` body class.
 - PM docs for L2: DESIGN §9 module map (config/, session*.js, scene ctx), AGENTS rule 2, HISTORY GB line.
 - Small leftovers: two test titles in tests/modulepreload.test.js still start "G5:" / "G9:" (strings, cosmetic).
@@ -104,7 +104,10 @@ Things this environment **can't** do (as of 2026-11-17): delete branches from a 
 - **VG1a mdw-12 #302:** the lake moved back and slants; 3 Wood 96 % → 5 % wet, 5 Iron 54 % → 0 %, the Driver is the gamble (8 % wet on its best line, 68 % straight).
 - **PM lessons:** two PRs that both change hole or look data always conflict in `tri-estimate.json` / `hole-study.json`: merge one, then a dev regenerates them on the other. Tell agents to stop processes by id, never `pkill -f "node --test"`. Agents push after each part (the container restarted mid-run).
 
-**Next:** VG1b mdw-18 landing spot (course designer, running); then the artist sessions VA3 / VA4, or VG1 mdw-08. Also open: X66 menu-check, CZ5 vibration, owner playtest tweaks (puffs, MAX! shake, plonk!, sound levels), SND1b lip-out, X65, L1b, L3b, SG2, CS2 / CS3, TL6–TL8, "check and spin back".
+- **VG1b mdw-18 #306** merged. **VG1c mdw-08 #308** open: even, not better; being 30 m closer is worth little there, so VG0b (measure it on all holes) is offered to the owner before mdw-14, 07, alp-02.
+- **VA3 meadow props #307** (artist session `session_01Rv6NgD286fMRXjFnzmc6UJ`): owner picks and SPEC in `docs/art/meadow-props/`. Order: **VP1** (side props, dev) → **VP3a** placement mdw-01, 03, 18 → **VP2** (oak, stump, log in play + VG5, dev) → **VP4** mdw-11, 13, 10; VP3b beside VP2. One dev at a time: both touch the library and the shape files.
+
+**Next:** VP1 (dev, running). Owner to decide: #308, VG0b. Then VA4 mountain props. Also open: X66 menu-check, X67, X68, CZ5 vibration, owner playtest tweaks (puffs, MAX! shake, plonk!, sound levels), SND1b lip-out, X65, L1b, L3b, SG2, CS2 / CS3, TL6–TL8, "check and spin back".
 **Lesson:** subagents share the PM's checkout: after an agent works, run `git status` and switch back to the PM branch before editing docs (the L2 dev's first edit landed on the PM branch and was reverted). Since L3: tell dev / QA to work in their own `git worktree`, and QA to branch its report from origin/main (QA #203 was built on the dev branch and carried its 68 files).
 
 ### Sixth PM session handoff (2026-11-26 → 12-01)
