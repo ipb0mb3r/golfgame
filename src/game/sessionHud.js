@@ -4,7 +4,7 @@
 // ({ state, view, warn, marks }, see session.js) and the parts it is handed; core keeps every rule.
 import { CAM } from '../core/config.js';
 import { aimMarkLabel } from '../core/play.js';
-import { nextView } from '../core/views.js';
+import { nextView, controlsOverBall } from '../core/views.js';
 import { CENTRE, impactFromOffset, stepImpact, isDoubleTap, impactCaption, impactPreview } from '../core/shape.js';
 
 // HUD1: the view button's icons (magnifier, eye, back arrow), drawn like index.html's other HUD icons
@@ -25,13 +25,17 @@ export function createHudWiring(st, { play, meter, hud, props, camera, slopes, d
     hud.update(st.state, meter.power, st.warn); $view().hidden = st.state !== 'aim'; showSlopesBtn(); showImpact(); document.body.classList.toggle('flyover', st.state === 'flyover');
     if (st.state !== layoutState) { layoutState = st.state; measureFrame(); }
   };
-  const FRAME_PANELS = ['info', 'windBox', 'minimap', 'pauseBtn', 'bottom'];
+  const FRAME_PANELS = ['info', 'windBox', 'minimap', 'pauseBtn', 'bottom', 'aimTools', 'impactBox'];
   const panelWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (!disposed()) measureFrame(); }) : null;
   for (const id of FRAME_PANELS) { const el = document.getElementById(id); if (el) panelWatch?.observe(el); }
   // V2: the view button while aiming (st.view: null = the aiming view, else core/views.js VIEW_STEPS)
   let viewPress = null; // { at, opened } while the button is held
   // V1: the free band of the screen the aiming view must fit in (core/views.js `frame`), measured from the HUD
   let camFrame = null;
+  // X69: how far (px) the buttons over the screen's centre stick up above the meter panel. Read while aiming
+  // and kept for the swing (the buttons hide then), so the camera doesn't move when SWING is pressed.
+  let controlsUp = 0;
+  const CONTROLS = ['viewBtn', 'slopeBtn', 'impactBox']; // index.html's buttons over the meter panel
 
   // The part of the screen the 3D view really has (V1): from the lowest top panel that covers the
   // screen's centre column (portrait: the scorecard) down to the top of the meter panel.
@@ -47,6 +51,10 @@ export function createHudWiring(st, { play, meter, hud, props, camera, slopes, d
     const b = document.getElementById('bottom')?.getBoundingClientRect();
     const bottom = b && b.height ? b.top : H;
     camFrame = { aspect: W / H, fov: camera.fov, top: Math.min(top / H, 0.5), bottom: Math.max(bottom / H, 0.5) };
+    if (st.state === 'aim') {
+      controlsUp = controlsOverBall(CONTROLS.map(id => document.getElementById(id)?.getBoundingClientRect()), W, bottom); // hidden = an empty rect
+    }
+    if (controlsUp) camFrame.clear = (bottom - controlsUp - CAM.ballGap) / H;
     return camFrame;
   }
   function setView(v) {
