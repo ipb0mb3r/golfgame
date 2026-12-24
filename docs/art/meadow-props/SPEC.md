@@ -26,8 +26,8 @@ Hay **A** (round and soft) · walls **A** (dry stone, red-roofed gate) · oak an
 | `wallStile` | 268 | 1.5 | 6.0 × 4.0 × 3.6 | 3.1 | big prop, beyond OB |
 | `fieldGate` | 189 | 1.6 | 13.8 × 3.9 × 10.0 | 7.2 | big prop, beyond OB |
 | `greatOak` | 616 | 1.5 | 35.5 × 30.7 × 21.5 | 18.2 | natural, **may be in play** |
-| `hollowStump` | 190 | 0.9 | 5.4 × 5.7 × 2.5 | 3.2 | natural, **may be in play** |
-| `hollowLog` | 256 | 0.8 | 15.3 × 4.7 × 5.2 (body 3.5 high) | 7.9 | natural, **may be in play** |
+| `hollowStump` | 190 | 0.9 | 6.0 × 5.6 × 2.5 | 3.2 | natural, **may be in play** |
+| `hollowLog` | 256 | 0.8 | 15.2 × 4.6 × 5.2 (body 3.5 high) | 7.8 | natural, **may be in play** |
 
 Hole `scale` range for all: 0.9–1.15. Every piece is under the 1,500 limit.
 
