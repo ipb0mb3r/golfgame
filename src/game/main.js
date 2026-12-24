@@ -521,6 +521,7 @@ window.__golf = {
   motion: () => api().motion(), // CZL2: { on (strengths), fluff, butterflies, butterfliesVisible, birds, smoke, clouds, wind, gust }
   bigProps: () => api().bigProps(), // AP7e: { drawn, skipped, drawCalls, tris, props: [{ id, x, y, z, turn, scale }] }
   fences: () => api().fences(), // AP7f: { drawn, skipped, drawCalls, tris, posts }
+  naturals: () => api().naturals(), // VP2: { drawn, drawCalls, tris, seeThrough, swing }
   eventProps: () => api().eventProps(), // AP7g: { drawn, skipped, drawCalls, tris, props: [{ id, x, y, z, turn, scale }] }
   // Phase 6: the round (null when playing a single hole)
   get round() { return round && { set: round.set.id, seed: round.seed, index: round.index, length: round.length, done: round.done, cards: round.cards.map(r => ({ ...r })), totals: round.totals, holeSeed: round.current?.seed ?? null,

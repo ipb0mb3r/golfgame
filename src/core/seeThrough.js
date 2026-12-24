@@ -37,8 +37,10 @@ export function pieceTriangles({ x, y, z, radius, body: { positions: p, indices 
   indices.forEach((q, i) => { tris[i * 3] = x + p[q * 3]; tris[i * 3 + 1] = y + p[q * 3 + 1]; tris[i * 3 + 2] = z + p[q * 3 + 2]; });
   return { tris, x, y, z, radius };
 }
-// Is the camera in the piece's solid, near it, or in the oak's crown?
-function cameraIn(c, pos, k) {
+// Is the camera in the piece's solid, against it, or in the oak's crown? Then its faces fill the screen, so it is drawn
+// lighter still (SEE_THROUGH.inside).
+export function cameraIn({ solid: c }, pos, was = false) {
+  const k = was ? 1 : 0;
   if (solidGap(c, { x: pos.x, y: pos.y - BALL_R, z: pos.z }) + BALL_R < SEE_THROUGH.touch[k] && !(c.top !== undefined && pos.y > c.top + SEE_THROUGH.touch[k])) return true;
   const q = c.canopy;
   return !!q && Math.hypot((pos.x - q.x) / q.rx, (pos.y - q.y) / q.ry, (pos.z - q.z) / q.rx) < SEE_THROUGH.crown[k];
@@ -47,8 +49,8 @@ function cameraIn(c, pos, k) {
 // (unit vectors), at = what the player must see (the ball's lowest point, or in the landing view the aim mark), mark = the
 // aim mark on the ground { x, y, z } or null, moving = the ball is on its way, was = it is see-through now.
 export function seeThrough({ solid, mesh }, view, at, { mark = null, moving = false, was = false } = {}) {
-  const S = SEE_THROUGH, k = was ? 1 : 0, from = view.pos;
-  if (cameraIn(solid, from, k)) return true;
+  const S = SEE_THROUGH, from = view.pos;
+  if (cameraIn({ solid }, from, was)) return true;
   // the ball: its middle and four points round it
   const ball = { x: at.x, y: at.y + BALL_R, z: at.z }, reach = to => {
     if (awayFrom(mesh, from, to) > mesh.radius) return Infinity;
@@ -62,7 +64,7 @@ export function seeThrough({ solid, mesh }, view, at, { mark = null, moving = fa
   }
   if (covered >= (was ? 1 : 2)) return true;
   // the aim mark, behind a piece the ball is close to
-  if (!mark || Math.hypot(solid.x - at.x, solid.z - at.z) - (solid.reach ?? solid.r) > S.ahead) return false;
+  if (!mark || solidGap(solid, at) > S.ahead) return false;
   const dx = mark.x - from.x, dz = mark.z - from.z;
   return (was ? [0, S.markSide, -S.markSide] : [0]).some(a => {
     const c = Math.cos(a), s = Math.sin(a);

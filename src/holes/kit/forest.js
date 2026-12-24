@@ -6,8 +6,6 @@ import { pine } from './pieces.js';
 import { clearOfNaturals } from '../../core/naturals.js';
 import { NATURALS } from '../../core/config.js';
 
-
-
 // Playtest 1, L2: "many more trees close to the course". Tree lines along both sides of every
 // fairway, on rough only, a few rows deep, big and varied (some taller than a drive's peak).
 // forest: { gap (m beyond the fairway edge, default 7), rows (default 2), spacing (m, default 11),

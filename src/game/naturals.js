@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { SEE_THROUGH, OAK_SWING } from '../core/config.js';
 import { naturalOf, placeNatural } from '../core/naturals.js';
-import { pieceTriangles, seeThrough, fadeTo } from '../core/seeThrough.js';
+import { pieceTriangles, seeThrough, cameraIn, fadeTo } from '../core/seeThrough.js';
 import { oakSwingAngle } from '../core/motion.js';
 import { partGeometry } from './bigProps.js';
 import { viewOf } from './nearProps.js';
@@ -41,12 +41,12 @@ export function addNaturals({ scene, hole, heightAt, look, toon }, obstacles) {
       s.mesh.scale.setScalar(placed.scale); s.mesh.rotation.set(0, placed.turn, 0, 'YXZ');
       swings.push(s.mesh); meshes.push(s);
     }
-    pieces.push({ placed, solid: c, mesh: pieceTriangles(placed), meshes, on: false, k: 0 });
+    pieces.push({ placed, solid: c, mesh: pieceTriangles(placed), meshes, on: false, in: false, k: 0, j: 0 });
   }
   const show = p => {
     for (const { mesh, depth } of p.meshes) {
       const m = mesh.material, on = p.k > 0;
-      m.opacity = 1 - (1 - SEE_THROUGH.opacity) * p.k;
+      m.opacity = 1 - (1 - SEE_THROUGH.opacity) * p.k - (SEE_THROUGH.opacity - SEE_THROUGH.inside) * Math.min(p.k, p.j);
       if (m.transparent !== on) { m.transparent = on; m.needsUpdate = true; }
       mesh.renderOrder = on ? 5 : 0; depth.visible = on; // after every see-through thing on the ground (the aim dots, the trail)
       depth.position.copy(mesh.position); depth.rotation.copy(mesh.rotation); depth.scale.copy(mesh.scale);
@@ -65,6 +65,8 @@ export function addNaturals({ scene, hole, heightAt, look, toon }, obstacles) {
       }
       for (const p of pieces) {
         p.on = seeThrough(p, view, ball, { mark, moving, was: p.on });
+        p.in = cameraIn(p, camera.position, p.in);
+        p.j = fadeTo(p.j, p.in, dt, reduced);
         const k = fadeTo(p.k, p.on, dt, reduced);
         if (k !== p.k || k > 0) { p.k = k; show(p); }
       }

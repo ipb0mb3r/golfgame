@@ -86,6 +86,19 @@ scenery: {
 - An error "would stand in play … the deepRough at (x, z)" means that spot of the piece is not out of bounds: move the piece out, or pull `land.pts` in there.
 - Trees in play and the forest can hide them: `forest.clear` for the trees along the clearing, `land.open` for the scenery forest.
 
+### 2c. The great oak, the stump and the hollow log (VP2, DESIGN §4; look: `?hole=dev-naturals`)
+Natural pieces that stand **in play**; the ball hits them. In the hole's `obstacles`, with the kit (`../meadows/course.js`):
+```js
+obstacles: [ greatOak(-46, -178, { turn: -0.3 }), hollowStump(-25, -158), hollowLog(-13, -192, { turn: 0.4 }) ]
+```
+- `turn` in radians (the log lies along (cos turn, −sin turn): turn 0 = across the line of play), `scale` 0.9–1.15, `onFairway: true` if it stands on the fairway. Nothing else: the sizes are fixed.
+- **Room:** oak crown 16 m round (air under it up to 10.5 m), stump 1.5 m, log 15.2 m long and 3.45 m high. Every part of the log must be in bounds and off the tee, fringe and green.
+- **The log wants even ground:** at most 30 % slope along it and 0.6 m of bumps under it, or `validateHole` says so.
+- The log is higher than the aiming camera (2.6 m): from right behind it goes half see-through, from farther back it hides the ground behind it. Keep it off the line from the usual landing spot to the flag.
+- **Drawn feet are wider than the solid:** the oak's roots reach 5 m, the stump's 3.5 m, their solids 1.9 and 1.5 m. A ball can come to rest inside a drawn root (the piece then goes half see-through).
+- The forest and scenery trees keep clear by themselves, so adding one can take away planted trees near it: look at the hole again. Hand-placed trees do not move; take out the ones it replaces.
+- They change shots, so a hole that gets one needs new baseline shots (the guarded files go through the PM).
+
 ## 3. Design lessons in one place (details: MAP_STUDY, GENRE_NOTES L12–L21)
 - A hole is a **place**: a clearing with an irregular edge, rough, a blobby deep-rough layer, then OB forest.
 - **Fairways have character**: narrow off the tee, a fat landing zone, pinches, leans, splits; they flow into the green.

@@ -77,7 +77,7 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
     }
     if (b.usePole) { const hp = poleHit(pole, from, pos); if (hp) { const ev = flag(hp, false); if (ev) return ev; } }
     const gh = terrain.heightAt(pos.x, pos.z);
-    if (pos.y <= gh) { pos.y = gh; return land(); }
+    if (pos.y <= gh) { pos.y = gh; if (logs.length) clearOfLogs(false); return land(); }
     return null;
   }
 
