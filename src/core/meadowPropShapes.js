@@ -5,7 +5,8 @@
 // (docs/art/meadow-props/pieces.js): same parts, same sizes, same triangle counts.
 // Same form as core/bigPropShapes.js: a piece → { <draw part>: [parts] }, a part { positions, indices, w, lo, hi }, a
 // vertex's colour = mix(slot lo, slot hi, w) (sRGB); metres at 1×, y up, the foot centre at the origin, front facing +z.
-// The set's natural pieces (greatOak, hollowStump, hollowLog: obstacles in play) are the next task (VP2) and can go here.
+// VP2: and NATURAL_SHAPES, the set's natural pieces, which are obstacles in play (core/naturals.js): greatOak (its swing is
+// a part of its own, built about its top), hollowStump, hollowLog (lying along x). Tested in tests/naturals.test.js.
 const TAU = Math.PI * 2;
 // the artist's own small seeded stream (uneven stones and hay): part of the shape, the same on every load
 const rnd = seed => { let s = seed * 9301 + 49297; return () => { s = (s * 16807) % 2147483647; return (s & 0xffff) / 0xffff; }; };
@@ -50,8 +51,8 @@ function lathe(prof, n, { turn = 0, bump = 0, seed = 1 } = {}) {
   }
   return { positions, w, indices };
 }
-// a soft lump (an icosahedron split once: 80 triangles), a little uneven; flat = how deep it goes below its middle, w0 = the
-// weight at its foot
+// a soft lump (an icosahedron split once: 80 triangles; split: false = 20), a little uneven; flat = how deep it goes below
+// its middle, w0 = the weight at its foot
 const LUMP = (() => {
   const t = (1 + Math.sqrt(5)) / 2, l = Math.hypot(1, t);
   const v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(p => p.map(c => c / l));
@@ -61,16 +62,35 @@ const LUMP = (() => {
     if (!(k in mids)) { const q = v[a].map((c, i) => c + v[b][i]), m = Math.hypot(...q); mids[k] = v.push(q.map(c => c / m)) - 1; }
     return mids[k];
   };
-  return { f: faces.flatMap(([a, b, c]) => { const x = mid(a, b), y = mid(b, c), z = mid(c, a); return [[a, x, z], [b, y, x], [c, z, y], [x, y, z]]; }).flat(), v };
+  return { plain: faces.flat(), f: faces.flatMap(([a, b, c]) => { const x = mid(a, b), y = mid(b, c), z = mid(c, a); return [[a, x, z], [b, y, x], [c, z, y], [x, y, z]]; }).flat(), v };
 })();
-function lump(x, y, z, rx, ry, rz, seed, { rough = 0.06, flat = 1, w0 = 0 } = {}) {
+function lump(x, y, z, rx, ry, rz, seed, { split = true, rough = 0.06, flat = 1, w0 = 0 } = {}) {
   const r = rnd(seed), positions = [], w = [];
-  for (const p of LUMP.v) {
+  for (const p of split ? LUMP.v : LUMP.v.slice(0, 12)) {
     const k = 1 + (r() - 0.5) * 2 * rough;
     positions.push(x + p[0] * rx * k, y + p[1] * ry * k * (p[1] < 0 ? flat : 1), z + p[2] * rz * k);
     w.push(w0 + (1 - w0) * (p[1] * 0.5 + 0.5));
   }
-  return { positions, indices: LUMP.f, w };
+  return { positions, indices: split ? LUMP.f : LUMP.plain, w };
+}
+// a round limb along points [[x, y, z, r], ...], n sides, open or capped ends; w runs dark (below) → light (above)
+function tube(pts, n, { caps = [false, false], bump = 0, wAll = null } = {}) {
+  const positions = [], w = [], indices = [], q = rnd(1), k = Array.from({ length: n }, () => 1 + (q() - 0.5) * 2 * bump);
+  const unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
+  pts.forEach((p, j) => {
+    const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], t = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+    const ref = Math.abs(t[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0];
+    const u = unit([ref[1] * t[2] - ref[2] * t[1], ref[2] * t[0] - ref[0] * t[2], ref[0] * t[1] - ref[1] * t[0]]);
+    const v = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]];
+    for (let i = 0; i < n; i++) {
+      const an = i / n * TAU, r = p[3] * k[i], c = Math.cos(an) * r, s = Math.sin(an) * r;
+      positions.push(p[0] + u[0] * c + v[0] * s, p[1] + u[1] * c + v[1] * s, p[2] + u[2] * c + v[2] * s);
+      w.push(wAll ?? (Math.abs(t[1]) > 0.8 ? 0.15 + 0.35 * (i % 2) : 0.5 + 0.5 * (u[1] * Math.cos(an) + v[1] * Math.sin(an))));
+    }
+  });
+  for (let j = 0; j + 1 < pts.length; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n; indices.push(a, b, b + n, a, b + n, a + n); }
+  [0, pts.length - 1].forEach((j, e) => { if (caps[e]) for (let i = 1; i + 1 < n; i++) indices.push(j * n, j * n + i, j * n + i + 1); });
+  return { positions, w, indices };
 }
 
 // ---- hay ----
@@ -160,3 +180,46 @@ export const STONE_WALL = Object.freeze({
   post: () => [STONE(block(0, 0.8, 0, 0.5, 1.6, 1.08, 0.86), 0.55)],
   span: () => dryPanel(3).map(p => xf(p, { x: 0.5, sx: 0.25 })),
 });
+
+// ---- VP2: the natural pieces (obstacles in play) ----
+const LEAF = (p, lift) => ({ ...P(p, 'leafLow', 'leafTop'), w: p.w.map(v => Math.max(0, Math.min(1, v * 0.8 + lift))) });
+const BARK = p => P(p, 'dark', 'wood');
+const moss = (x, y, z, rx, ry, rz, seed) => P(lump(x, y, z, rx, ry, rz, seed, { split: false }), 'leafLow', 'leafTop');
+// n flared roots round a foot of radius r
+const roots = (r, n, seed, y = 0.9, len = 1.5) => {
+  const q = rnd(seed);
+  return Array.from({ length: n }, (_, k) => {
+    const a = k / n * TAU + q() * 0.4, L = r * (len + q() * 0.4);
+    return BARK(tube([[Math.cos(a) * r * 0.55, y, Math.sin(a) * r * 0.55, r * 0.42], [Math.cos(a) * L, -0.15, Math.sin(a) * L, r * 0.13]], 5, { wAll: 0.12 + q() * 0.3 }));
+  });
+};
+// an open round end of the log: a pale ring from radius R to r
+const logEnd = (x, y, R, r) => P(xf(lathe([[R, 0, 0.9], [r, 0, 0.9]], 10, { bump: 0.05 }), { rz: Math.PI / 2, x, y }), 'cut');
+
+export const NATURAL_SHAPES = {
+  // low and very broad: a flared trunk, three limbs in view, five flat crowns making one umbrella
+  greatOak: () => ({
+    body: [
+      BARK(tube([[0, -0.4, 0, 1.75], [0, 1.4, 0, 1.25], [0.1, 4.2, 0, 1.1], [0.1, 6.2, 0, 1.2]], 8, { bump: 0.08 })), ...roots(1.75, 6, 3),
+      BARK(tube([[0, 4.6, 0, 0.75], [3.8, 6.4, 0.6, 0.55], [7.6, 7.0, 0.9, 0.42]], 6)), BARK(tube([[0, 4.9, 0, 0.75], [-3.6, 7, -0.4, 0.55], [-7.4, 8.6, -0.6, 0.35]], 6)),
+      BARK(tube([[0, 5.6, 0, 0.7], [0.8, 8, -2.6, 0.5]], 6)),
+      LEAF(lump(0, 11.2, 0, 6.2, 3.1, 5.2, 2, { flat: 0.6 }), 0.25), LEAF(lump(-7.0, 9.6, -0.6, 4.8, 2.7, 4.2, 3, { flat: 0.6 }), 0.1),
+      LEAF(lump(7.4, 9.2, 0.6, 5.0, 2.6, 4.2, 4, { flat: 0.6 }), 0.08), LEAF(lump(1.6, 9.3, -6.0, 5.0, 2.5, 4.2, 5, { flat: 0.6 }), 0.05), LEAF(lump(-1.2, 9.1, 6.0, 5.0, 2.4, 4.2, 6, { flat: 0.6 }), 0.08)],
+    swing: [DARK(box(-0.6, -2.6, 0, 0.12, 5.2, 0.12)), DARK(box(0.6, -2.6, 0, 0.12, 5.2, 0.12)), RED(box(0, -5.2, 0, 1.7, 0.2, 0.65))],
+  }),
+  // flared roots, a pale rim, a dark hollow, a little moss
+  hollowStump: () => ({ body: [BARK(lathe([[2.5, -0.2, 0], [1.75, 0.8, 0.2], [1.55, 2.3, 0.7]], 9, { bump: 0.1 })),
+    P(lathe([[1.55, 2.3, 0.9], [1.05, 2.35, 0.9]], 9, { bump: 0.1 }), 'cut'), DARK(lathe([[1.05, 2.35, 0], [0.9, 1.0, 0], [0, 1.0, 0]], 9, { bump: 0.1 })),
+    ...roots(2.2, 5, 4, 0.6, 1.35), moss(1.1, 2.4, 0.6, 0.75, 0.4, 0.65, 3), moss(-2.2, 0.3, 1.3, 1, 0.6, 0.8, 5)] }),
+  // a fat trunk along x, open at both ends, two branch stubs, moss
+  hollowLog: () => {
+    const n = 10, L = 9.5, R = 2.3, r = 1.65;
+    return { body: [BARK(tube([[-L, R * 0.92, 0, R * 1.08], [-3, R * 0.92, 0.1, R], [3, R * 0.88, 0.1, R * 0.95], [L, R * 0.85, 0, R * 0.9]], n, { bump: 0.05 })),
+      P(tube([[-L, R * 0.92, 0, r * 1.08], [L, R * 0.85, 0, r * 0.9]], n, { bump: 0.05, wAll: 0 }), 'dark'),
+      logEnd(-L, R * 0.92, R * 1.08, r * 1.08), logEnd(L, R * 0.85, R * 0.9, r * 0.9),
+      BARK(tube([[-3.4, 4, 0, 0.75], [-4.6, 6.2, 0.5, 0.5]], 6, { caps: [false, true] })), BARK(tube([[4.6, 3.6, 0.4, 0.55], [6.0, 5.2, 1.2, 0.35]], 6, { caps: [false, true] })),
+      moss(-6.6, 4.3, 0, 2.2, 0.5, 1.3, 3), moss(1.2, 4.2, 0, 2.7, 0.5, 1.4, 4), moss(-8, 0.4, 2.6, 1.2, 0.8, 0.9, 7), moss(7, 0.3, 2.3, 1.5, 0.8, 0.9, 9)] };
+  },
+};
+// where a part that moves on its own sits on its piece (m at 1×): the swing hangs from the oak's limb and turns about its x
+export const NATURAL_PIVOTS = Object.freeze({ greatOak: Object.freeze({ swing: Object.freeze([6.4, 6.7, 0.8]) }) });

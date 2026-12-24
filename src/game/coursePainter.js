@@ -5,6 +5,7 @@ import { TUNE, GROUND_LOOK, COZY_LOOK } from '../core/config.js';
 import { shadowLook, warmShadow } from '../core/cozy.js';
 import { landColour, paintedSurfaces } from '../core/lookPreview.js';
 import { SURFACE_LOOKS } from '../core/surfaces.js';
+import { naturalShadow } from '../core/naturals.js';
 import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, blobShadows, lineShadows, shadowFalloff, toLine, shadowColour, landNear } from '../core/ground.js';
 
 // AP5: every colour comes from the hole's biome set (DESIGN §8b): surface → palette key (L3: from the surface registry,
@@ -70,6 +71,10 @@ export function paintGround(hole, surfaceAt, biome, { green: greenOverride = nul
   // soft shadows under the trees in play, multiplied into the ground (no real-time shadows: phone budget)
   const spots = treeShadows(hole.obstacles, sceneLight(biome, hole.scenery).sunPos);
   paintShadowSpots(ctx, spots, { map, res, p, shade });
+  // VP2: the stump's (round) and the log's (long and narrow); the oak's is a tree's
+  const sun = sceneLight(biome, hole.scenery).sunPos, low = (hole.obstacles ?? []).filter(o => o.type === 'stump' || o.type === 'log').map(naturalShadow);
+  paintShadowSpots(ctx, blobShadows(low.filter(t => !t.pts), sun), { map, res, p, shade });
+  paintShadowLines(ctx, lineShadows(low.filter(t => t.pts), sun), { map, res, p, shade });
   return { canvas, mask: level === 2 ? surfaceMask(kinds, W, H, undefined, mix) : null, level, stripe, green, res };
 }
 

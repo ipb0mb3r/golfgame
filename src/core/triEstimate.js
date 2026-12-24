@@ -17,6 +17,7 @@ import { LIBRARY } from '../biomes/library.js';
 import { holeTreeLooks } from './biome.js';
 import { buildTerrainMesh } from './terrainMesh.js';
 import { waterSurface } from './water.js';
+import { naturalOf, naturalShape } from './naturals.js';
 import { treeParts, sceneryTree, canopyAspect, triangles } from './trees.js';
 import { cloudPuffs, hornRange, ridgeLayer } from './backdrop.js';
 import { sceneLayout, gradientSceneryPicks } from './sceneLayout.js';
@@ -75,7 +76,7 @@ export function estimateTriangles(hole, play, biome, budget = PERF_BUDGET, { run
   for (let z = st.z0; z > st.z1; z -= st.step) stakes += (st.xs ?? [-st.x, st.x]).length;
   parts.stakes = stakes * STAKE_TRIS;
   parts.treesInPlay = inPlayTrees(play.obstacles, hole, biome);
-  parts.rocks = play.obstacles.filter(o => o.type !== 'tree').length * PIECE_TRIS.rocks[procedural('rocks', biome.rocks[0])];
+  parts.rocks = play.obstacles.filter(o => o.type === 'boulder').length * PIECE_TRIS.rocks[procedural('rocks', biome.rocks[0])];
   const spots = layout.trees.spots, kept = sceneryTreeKept(rung, st); // L4: a rung may thin the trees far beyond OB
   parts.sceneryTrees = LIBRARY.offTrees[biome.offTrees[0]].gradient
     ? gradientSceneryPicks(spots, biome.offTrees, st).filter(p => kept(p.x, p.z)).reduce((n, p) => n + sceneryTris(p.id, p.far), 0)
@@ -118,12 +119,14 @@ const sceneryTris = (id, far) => { const k = `${id}${far}`; if (!sceneryCache.ha
 function inPlayTrees(obstacles, hole, biome) {
   const trees = obstacles.filter(o => o.type === 'tree');
   const looks = holeTreeLooks(trees, hole.obstacles ?? [], biome.onTrees);
+  const data = hole.obstacles ?? [], naturals = obstacles.reduce((n, o) => n + (naturalOf(data[o.i]) ? naturalShape(naturalOf(data[o.i])).tris : 0), 0); // VP2: game/naturals.js
   return trees.reduce((n, o, k) => {
     const id = looks[k];
+    if (naturalOf(data[o.i])) return n;
     if (!LIBRARY.onTrees[id].gradient) return n + PIECE_TRIS.onTrees[id];
     const p = treeParts(id, canopyAspect(id, o.canopy.rx, o.canopy.ry));
     return n + triangles(p.trunk) + triangles(p.canopy);
-  }, 0);
+  }, naturals);
 }
 
 // The sky's and the backdrop's pieces (scene.js addBackdrop)

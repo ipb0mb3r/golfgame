@@ -188,7 +188,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   // K4 "no blind shots": does a straight shot with club i at this aim and power (default: the lie's
   // cap, the shot the yellow ring shows) hit a tree trunk, a tree's leaves or a boulder before it
   // comes down? The same flight as the ring (no wind, no curve) in the real ball's steps (K11),
-  // checked against the same obstacles as the ball. Returns null (clear) or { kind: 'trunk' | 'leaves' | 'boulder', index, x, y, z, dist }
+  // checked against the same obstacles as the ball. Returns null (clear) or { kind: 'trunk' | 'leaves' | 'boulder' | 'stump' | 'log', index, x, y, z, dist }
   // where dist = meters from the ball (flat) to where it would hit. Putts: null (they roll).
   // The ⚑ and the auto-pick ignore obstacles on purpose: the warning is the information.
   const warnMemo = new Map(); // key → result, emptied by prepare()
@@ -277,7 +277,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     };
     return obstacles.filter(o => o.type === 'tree'
       ? close(o.x, o.z, o.r) || close(o.canopy.x, o.canopy.z, o.canopy.rx)
-      : close(o.x, o.z, o.r));
+      : close(o.x, o.z, o.reach ?? o.r)); // (reach: a log, VP2)
   }
   // The warning the player sees: the full-power arc, the same shot as the aim marker (S22), with
   // `at: 'full'`. X14 (PM on PR #65): since S22 the ⚑ only shows on putts, so full shots no longer warn

@@ -19,7 +19,7 @@ export function buildHoleScene(hole, play, { renderer, biome, models, green, qua
   // AP6: the course map + the shader's surface mask; GB4: never larger than the GPU's texture limit
   const ground = paintGround(hole, terrain.surfaceAt, biome, { green, maxTexture: renderer.capabilities?.maxTextureSize ?? 0 });
   const windU = createWindUniforms(pick.rung); // CZL2: the hole's shared wind clock uniforms (all zero / off with COZY:0)
-  const { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, eventProps, water, shadowThings } = buildScene(renderer, hole, terrain, ground, play.obstacles, biome, models, { rung: pick.rung, mesh: pick.mesh }, windU);
+  const { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, naturals, eventProps, water, shadowThings } = buildScene(renderer, hole, terrain, ground, play.obstacles, biome, models, { rung: pick.rung, mesh: pick.mesh }, windU);
   // CZL1b (QA #262): the minimap's copy of the course map is taken before the extra soft shadows are painted, so the
   // scenery trees' shadow specks beyond OB stay off it (one small downscale, no second paint)
   const minimapBase = createMinimapBase(hole, ground.canvas);
@@ -33,5 +33,5 @@ export function buildHoleScene(hole, play, { renderer, biome, models, green, qua
   const drawMinimap = createMinimap(hole, minimapBase, cup, play.obstacles, biome, shore);
   const slopeGrid = createSlopeGrid(scene, terrain.heightAt); // SG1: built on first use
   const rung = { rung: pick.rung, fits: pick.fits, estimate: pick.estimate && { tee: pick.estimate.tee, flyover: pick.estimate.flyover }, choice: quality.choice, floor: quality.floor };
-  return { scene, camera, colliderOutlines, smallProps, bigProps, fences, eventProps, water, props, rig, hud, drawMinimap, slopeGrid, motion, quality: rung };
+  return { scene, camera, colliderOutlines, smallProps, bigProps, fences, naturals, eventProps, water, props, rig, hud, drawMinimap, slopeGrid, motion, quality: rung };
 }

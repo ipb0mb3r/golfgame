@@ -8,6 +8,7 @@ import { createHolePlay } from './play.js';
 import { meshAxis } from './terrain.js';
 import { parseSeaSide } from './backdrop.js';
 import { palmColliderError } from './trees.js';
+import { naturalError } from './naturals.js';
 import { bigPropsFormatError } from './bigProps.js';
 import { fencesFormatError, fencesError } from './fences.js';
 import { eventPropsFormatError, eventPropsError } from './eventProps.js';
@@ -107,7 +108,7 @@ export function validateHole(hole, { shots = true } = {}) {
   // shot may run into trees since S21: the K4 warning shows it and the player adjusts; see below.)
   if (hole.obstacles !== undefined) {
     if (!Array.isArray(hole.obstacles)) bad('obstacles must be a list');
-    const FIELDS = { tree: ['trunkR', 'trunkH', 'canopyR', 'canopyH'], boulder: ['r'] };
+    const FIELDS = { tree: ['trunkR', 'trunkH', 'canopyR', 'canopyH'], boulder: ['r'], stump: [], log: [] };
     hole.obstacles.forEach((o, i) => {
       const where = `obstacles[${i}]`;
       if (!o || !Object.hasOwn(FIELDS, o.type)) bad(`${where}.type must be one of ${Object.keys(FIELDS).join(', ')} (got ${o?.type})`);
@@ -123,6 +124,7 @@ export function validateHole(hole, { shots = true } = {}) {
       if (o.look !== undefined && (o.type !== 'tree' || typeof o.look !== 'string' || !o.look)) bad(`${where}.look must be a tree piece id, on trees only (got ${JSON.stringify(o.look)})`);
       // AP7b palm collider rule (no "hitting air"): a palm look needs a wide, flat canopy collider
       if (o.type === 'tree' && o.look === 'palmTree' && isNum(o.canopyH) && isNum(o.canopyR)) { const e = palmColliderError(o); if (e) bad(`${where}: ${e}`); }
+      { const e = naturalError(o, hole.heightAt, at); if (e) bad(`${where} ${e}`); } // VP2: the great oak, the stump and the log
     });
   }
   for (let i = 0; i <= SAMPLES; i++) for (let j = 0; j <= SAMPLES; j++) {

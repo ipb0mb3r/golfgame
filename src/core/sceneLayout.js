@@ -12,6 +12,7 @@ import { holeEventProps } from '../holes/dev/dev-event-props.js';
 import { bigPropsFor, bigPropsClear, footprintOf, scaleBigProps } from './bigProps.js';
 import { fencesClear } from './fences.js';
 import { scaleEventProps, eventPropsClear } from './eventProps.js';
+import { naturalOf, naturalThings, clearOfNaturals } from './naturals.js';
 import { eventPropShape } from './eventPropShapes.js';
 import { clearOf, stakeThings } from './smallProps.js';
 import { grovesOn, groveSpots } from './lookPreview.js';
@@ -84,7 +85,7 @@ export function sceneLayout(hole, terrain, biome) {
   const fenceAsked = [...holeFences(hole, biome.id), ...devBigPropsFences(hole, biome.id)], eventAsked = scaleEventProps(holeEventProps(hole, biome.id), TUNE.EVENT_PROP_SCALE);
   const eventKept = bigPropsFor(eventAsked, biome.eventProps).keep;
   const treeFree = allOf([bigPropsClear(bigKept, BIG_PROPS.treeClear, hole.tee), fencesClear(bigPropsFor(fenceAsked, biome.fences).keep, FENCES.treeClear),
-    eventPropsClear(eventKept, BIG_PROPS.treeClear, hole.tee)]);
+    eventPropsClear(eventKept, BIG_PROPS.treeClear, hole.tee), clearOfNaturals(hole.obstacles, BIG_PROPS.treeClear)]); // VP2
   let trees = sceneryTreeSpots(sc.trees, terrain.surfaceAt, shore, treeFree);
   if (grovesOn()) { // VA1 (?tune=TREE_GROVES:1): the same rules for where a tree may stand, no more trees than today
     const ob = (x, z) => terrain.surfaceAt(x, z) === 'ob', dry = shore && ((x, z) => shore.outward(x, z) <= -OCEAN_LOOK.gap / 2);
@@ -94,7 +95,8 @@ export function sceneLayout(hole, terrain, biome) {
   // AP7d: and none within 1 m of a tree trunk (in play or scenery) or an OB stake.
   let smallKeep = null;
   if (biome.smallProps.pieces.length) {
-    const things = [...(hole.obstacles ?? []).filter(o => o.type === 'tree').map(o => ({ x: o.x, z: o.z, r: o.trunkR ?? SMALL_PROPS.sceneryTrunkR })),
+    const things = [...(hole.obstacles ?? []).filter(o => o.type === 'tree' && !naturalOf(o)).map(o => ({ x: o.x, z: o.z, r: o.trunkR ?? SMALL_PROPS.sceneryTrunkR })),
+      ...(hole.obstacles ?? []).filter(naturalOf).flatMap(naturalThings), // VP2: the oak's and the stump's roots, the log
       ...trees.spots.map(([x, z]) => ({ x, z, r: SMALL_PROPS.sceneryTrunkR })), ...stakeThings(sc.stakes),
       ...bigKept.map(p => ({ x: p.x, z: p.z, r: footprintOf(p) })), // AP7e: none under a big prop
       ...eventKept.map(p => ({ x: p.x, z: p.z, r: eventPropShape(p.id).radius * p.scale }))]; // AP7g: nor under an event prop (fences: small props may stay, SPEC §7.5)

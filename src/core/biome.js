@@ -7,6 +7,7 @@
 import { UI_COLORS, MINIMAP_DARKEN, DEEP_ROUGH_DARKEN } from './config.js';
 import { createRng } from './rng.js';
 import { modelPieceError } from './assets.js';
+import { naturalOf } from './naturals.js';
 import { parseSeaSide } from './backdrop.js';
 import { smallPropsRuleError, normalizeSmallProps, SMALL_PROP_PICK_KEYS } from './smallProps.js';
 
@@ -168,6 +169,8 @@ export function minimapColours(set, library) {
   return {
     trees: Object.fromEntries(pieces.filter(p => p.group === 'trees').map(p => [p.id, p.m.colour])),
     rock: pieces.find(p => p.group === 'rock').m.colour,
+    oak: minimapShade(set.palette, 'tree', set.palette.leaf, 'greatOak').colour, // VP2: the great oak's crown,
+    wood: minimapShade(set.palette, 'rock', set.palette.wood, 'hollowLog').colour, // the stump and the log
   };
 }
 // Every minimap rule's result for each onTrees look and the rock (after the darken step): [{ id, look, ..., ok, darkened }]
@@ -307,10 +310,11 @@ export function sceneLight(set, scenery) {
   return l ? { hemi: l.hemiIntensity, sun: l.sunIntensity, sunPos: l.sunDir } : { hemi: scenery.hemi, sun: scenery.sun.intensity, sunPos: scenery.sun.pos };
 }
 // The look of each tree in play (PM on #86): the obstacle's own `look` when the set has that piece,
+// (VP2: or it is the great oak, a look no set picks and no draw gives)
 // else a seeded pick from the set's onTrees (rng = a seeded stream of its own, so the look never moves
 // another random draw). With one onTrees piece nothing is drawn from rng. trees = the hole's tree obstacles.
 export function treeLooks(trees, onTrees, rng) {
-  return trees.map(o => onTrees.includes(o.look) ? o.look : onTrees.length === 1 ? onTrees[0] : onTrees[Math.floor(rng() * onTrees.length) % onTrees.length]);
+  return trees.map(o => onTrees.includes(o.look) || naturalOf(o) ? o.look : onTrees.length === 1 ? onTrees[0] : onTrees[Math.floor(rng() * onTrees.length) % onTrees.length]);
 }
 // The look of each tree of a hole, with its own seeded stream (the 3D trees and the minimap use the same,
 // X26). trees = the tree colliders, data = hole.obstacles (a collider's `i` is its index there).

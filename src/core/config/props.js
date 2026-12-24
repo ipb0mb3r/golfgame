@@ -65,6 +65,19 @@ export const NEAR_PROPS = Object.freeze({
   touch: Object.freeze([0.5, 0.8]), touchOpen: Object.freeze([1, 1.4]), beside: Object.freeze([0.3, 0.45]),
   share: Object.freeze([0.1, 0.05]), reach: 7, reachMore: 0.4, grid: Object.freeze([14, 22]), sight: 10,
 });
+// VP2: when a natural piece in play (the great oak, the stump, the log) is drawn half see-through (core/seeThrough.js). It
+// is never left out, because it also stops the ball. Pairs are [from, back again at], so nothing flickers.
+//   opacity: how much of it still shows. fade: s to change (at once with Reduce motion).
+//   touch: m from the camera to its solid; crown: × the size of the oak's leaves the camera is in.
+//   ball: how far (× BALL_R) round the ball's centre is looked at. sight: m from the camera, while the ball moves: only what
+//     is nearer than that changes. ahead: m from the ball: a piece that near may hide the aim mark no more.
+//   mark: m over the ground, the aim mark's middle; markSide: rad to each side of it that must be free to come back.
+export const SEE_THROUGH = Object.freeze({
+  opacity: 0.4, fade: 0.2, touch: Object.freeze([0.5, 0.8]), crown: Object.freeze([1.02, 1.08]),
+  ball: 0.8, sight: 12, ahead: 12, mark: 1, markSide: 0.02,
+});
+// VP2: the great oak's swing (spec §5): angle = A sin(2πt / period), A from `calm` (no wind) to `windy` (rad)
+export const OAK_SWING = Object.freeze({ period: 3.6, calm: 0.05, windy: 0.16 });
 // AP7i: the cow, a big prop with a pose, a patch layout and a little animation (DESIGN §8b "Big props" › "The cow",
 // docs/art/cow/SPEC.md; core/cowShape.js, core/cows.js). Looks only.
 //   poses / patterns: what a scenery.bigProps cow may say (pose default 'stand', pattern 0..patterns-1, default 0).

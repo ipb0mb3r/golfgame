@@ -60,6 +60,16 @@ export const LIBRARY = Object.freeze({
     roundCanopy: { desc: 'The round tree as scenery (AP7b lighter: 3 five-sided base lobes and a six-sided dome).', slots: TREE_GRADIENT_SLOTS, gradient: true, shade: TREE_TINT, tris: 102, farTris: 70 },
     birchTree: { desc: 'The birch as scenery (3 lobes, 2 bark marks, fewer sides).', slots: BIRCH_SLOTS, gradient: true, shade: TREE_TINT, tris: 144, farTris: 66 },
   },
+  // VP2: the meadow's natural pieces in play (the artist's owner-approved docs/art/meadow-props/SPEC.md; shapes
+  // core/meadowPropShapes.js NATURAL_SHAPES, solids config NATURALS, placing core/naturals.js, drawing
+  // game/naturals.js). A hole asks for one in its `obstacles`: { type: 'tree', look: 'greatOak', … }, { type: 'stump', … }
+  // or { type: 'log', … }. They are not a set's pick (a tree without that look never gets it), and every set's palette
+  // colours them. size = the drawn size (× the hole's scale), tris = one copy.
+  naturals: {
+    greatOak: { desc: 'Meadow: the great oak, 35.5 × 30.7 m, 21.5 m tall as drawn: a flared trunk, three limbs in view, five flat crowns making one wide umbrella, a swing with a red seat (a part of its own: it moves).', slots: { dark: 'trunk', wood: 'wood', leafLow: 'leafLow', leafTop: 'leafTop', red: 'roof' }, scale: [0.9, 1.15], size: 1.5, tris: 604 },
+    hollowStump: { desc: 'Meadow: a hollow tree stump, 5.6 × 5.9 m with its roots, 2.5 m tall as drawn: flared roots, a pale rim, a dark hollow, a little moss.', slots: { dark: 'trunk', wood: 'wood', cut: 'path', leafLow: 'leafLow', leafTop: 'leafTop' }, scale: [0.9, 1.15], size: 0.9, tris: 171 },
+    hollowLog: { desc: 'Meadow: a fallen hollow trunk lying along x, 15.3 × 4.7 m, 5.2 m tall as drawn (the body 3.5 m): open at both ends with pale rims, two branch stubs, moss.', slots: { dark: 'trunk', wood: 'wood', cut: 'path', leafLow: 'leafLow', leafTop: 'leafTop' }, scale: [0.9, 1.15], size: 0.8, tris: 232 },
+  },
   // Boulders in play: the look only; their collision sphere stays in the hole's `obstacles`
   rocks: {
     roundBoulder: { desc: 'A faceted sphere (icosahedron), turned at random.', slots: { body: 'boulder' }, tris: 320 },

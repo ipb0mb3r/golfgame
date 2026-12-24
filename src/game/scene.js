@@ -12,6 +12,8 @@ import { SKY_LOOK, HORN_PEAKS_LOOK, HAZE_HILLS_LOOK, OCEAN_LOOK, TREE_VARIETY } 
 import { treeParts, sceneryTree, treeColours, canopyAspect, canopyDrawRy } from '../core/trees.js';
 import { addSmallProps } from './smallProps.js';
 import { addBigProps } from './bigProps.js';
+import { addNaturals } from './naturals.js';
+import { naturalOf } from '../core/naturals.js';
 import { addFences } from './fences.js';
 import { sceneLayout, gradientSceneryPicks } from '../core/sceneLayout.js';
 import { addEventProps } from './eventProps.js';
@@ -151,6 +153,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   if (bigClipped.length) console.info(`Pocket Links: BIG_PROP_SCALE ${TUNE.BIG_PROP_SCALE} would put ${bigClipped.length} big prop(s) of ${hole.id} (${bigClipped.map(p => p.id).join(', ')}) too close to the course (OB + ${BIG_PROPS.obClear} m, or the real OB edge for a wall or gate), so they are not drawn.`);
   addTrees(ctx, trees);
   const colliderOutlines = addObstacles(ctx, obstacles);
+  const naturals = addNaturals(ctx, obstacles); // VP2: the great oak, the stump and the log
   addBackdrop(ctx, look('backdrops', biome.backdrop), sky);
   const smallProps = addSmallProps(ctx, keep);
   // AP7e: the hand-placed big props (looks only), the hole's own plus the dev overlay with ?biome=test-big-props
@@ -168,7 +171,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
     ...fenceShadows(fences.drawn, TUNE.FENCE_SCALE, SH.bigK), // VP1: a stone wall's, along it
     ...(smallProps?.shadowThings ?? []),
   ];
-  return { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, eventProps, water, shadowThings }; // X43: water (or null) follows the ball; AP6b: shore (or null) for the minimap's sea
+  return { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, naturals, eventProps, water, shadowThings }; // X43: water (or null) follows the ball; AP6b: shore (or null) for the minimap's sea
 }
 
 // X43 (DESIGN §8b "The water surface"): one see-through mesh over every water area of the hole (core/water.js:
@@ -411,7 +414,7 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
   if (!obstacles.length) { scene.add(outlines); return outlines; }
   const line = c => new THREE.LineBasicMaterial({ color: c, depthTest: false, transparent: true, opacity: 0.9 });
   const pose = new THREE.Object3D(), r = createRng(77), rg = createRng(TREE_VARIETY.seed);
-  const rocks = [], trunkLines = [], leafLines = [], rockLines = [];
+  const rocks = [], trunkLines = [], leafLines = [], rockLines = [], logCyls = [], logEnds = [];
   const trees = obstacles.filter(o => o.type === 'tree');
   const looks = new Map(holeTreeLooks(trees, data, biome.onTrees).map((id, k) => [trees[k], id])); // core/biome.js, the minimap uses the same
   const byLook = new Map(); // look id → { colours, trunks, leaves, leafColors }
@@ -422,6 +425,15 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
     return matrixOf(pose);
   };
   for (const o of obstacles) { // in the data's order, so the random shades and turns are the same as before
+    if (naturalOf(data[o.i])) { // VP2: drawn by naturals.js; no random draw here, so the others look as they would without it
+      if (o.type === 'log') {
+        const d = new THREE.Vector3().subVectors(o.b, o.a), L = d.length(), r = v => logEnds.push(at(v.x, v.y, v.z, o.r, o.r, o.r));
+        logCyls.push(new THREE.Matrix4().compose(new THREE.Vector3().copy(o.a), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(o.r, L, o.r)));
+        r(o.a); r(o.b);
+      } else trunkLines.push(at(o.x, o.y0, o.z, o.r, o.top - o.y0, o.r));
+      if (o.canopy) leafLines.push(at(o.canopy.x, o.canopy.y, o.canopy.z, o.canopy.rx, o.canopy.ry, o.canopy.rx));
+      continue;
+    }
     if (o.type === 'tree') {
       // AP7b: a piece built per collider proportion (the round canopy's stacked lobes) gets one group per proportion
       const id = looks.get(o), aspect = LIBRARY.onTrees[id].gradient ? canopyAspect(id, o.canopy.rx, o.canopy.ry) : null, key = aspect ? `${id}@${aspect}` : id;
@@ -469,7 +481,9 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
   // the debug outlines are always the collider shapes (a unit cylinder and sphere), whatever the look
   const outlineCyl = new THREE.CylinderGeometry(1, 1, 1, 10); outlineCyl.translate(0, 0.5, 0);
   const wireCyl = new THREE.WireframeGeometry(outlineCyl), ball = new THREE.SphereGeometry(1, 16, 10), wireBall = new THREE.WireframeGeometry(ball);
-  if (trunkLines.length) outlines.add(bakedLines(wireCyl, trunkLines, line(0xff4040), 'collider outlines: trunks (debug)'), bakedLines(wireBall, leafLines, line(0xffe040), 'collider outlines: leaves (debug)'));
+  if (trunkLines.length) outlines.add(bakedLines(wireCyl, trunkLines, line(0xff4040), 'collider outlines: trunks (debug)'));
+  if (logCyls.length) outlines.add(bakedLines(wireCyl, logCyls, line(0xff8a30), 'collider outlines: logs (debug)'), bakedLines(wireBall, logEnds, line(0xff8a30), 'collider outlines: log ends (debug)'));
+  if (leafLines.length) outlines.add(bakedLines(wireBall, leafLines, line(0xffe040), 'collider outlines: leaves (debug)'));
   if (rockLines.length) outlines.add(bakedLines(wireBall, rockLines, line(0x40e0ff), 'collider outlines: boulders (debug)'));
   outlineCyl.dispose(); wireCyl.dispose(); ball.dispose(); wireBall.dispose(); // only copied from, never drawn
   scene.add(outlines);

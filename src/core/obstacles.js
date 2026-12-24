@@ -2,6 +2,8 @@
 // A hole lists them as data:
 //   { type: 'tree', x, z, trunkR, trunkH, canopyR, canopyH }
 //   { type: 'boulder', x, z, r, sink? }
+//   { type: 'stump', x, z, turn?, scale? }   VP2: the hollow stump (sizes: config NATURALS.hollowStump × scale)
+//   { type: 'log', x, z, turn?, scale? }     VP2 / VG5: the hollow log (NATURALS.hollowLog × scale), lying along local x
 // makeColliders() turns that list into the shapes the physics, the aim warning and the renderer all
 // use, so what you see is exactly what the ball hits (K5):
 //   trunk    a vertical cylinder of radius trunkR from the ground (at x, z) up to trunkH, with a
@@ -9,10 +11,12 @@
 //   canopy   an ellipsoid centred on the top of the trunk: canopyR across, canopyH tall
 //            (so the leaves start canopyH / 2 below the top of the trunk)
 //   boulder  a sphere of radius r, sunk into the ground by sink × r (default BOULDER_SINK)
+//   stump    a trunk without leaves: a vertical cylinder with a flat top
+//   log      a lying cylinder with round ends (a capsule) along the line a → b (lieLog)
 // The ball is a sphere of radius BALL_R whose lowest point is ball.pos, so the tests below use its
 // centre (pos.y + BALL_R) and grow solid shapes by BALL_R. The leaves are not grown: the ball is in
 // the leaves when its centre is.
-import { BALL_R, BOULDER_SINK, TUNE } from './config.js';
+import { BALL_R, BOULDER_SINK, NATURALS, TUNE } from './config.js';
 
 export function makeColliders(hole, heightAt) {
   return (hole.obstacles ?? []).map((o, i) => {
@@ -24,9 +28,38 @@ export function makeColliders(hole, heightAt) {
         canopy: { x: o.x, y: top, z: o.z, rx: o.canopyR, ry: o.canopyH / 2 },
       };
     }
+    if (o.type === 'stump') { const k = o.scale ?? 1; return { type: 'stump', i, x: o.x, z: o.z, y0, r: NATURALS.hollowStump.r * k, top: y0 + NATURALS.hollowStump.h * k }; }
+    if (o.type === 'log') return { type: 'log', i, x: o.x, z: o.z, y0, ...lieLog(o, heightAt) };
     const r = o.r;
     return { type: 'boulder', i, x: o.x, z: o.z, y0, r, y: y0 + r * (1 - (o.sink ?? BOULDER_SINK)) };
   });
+}
+
+// VG5: how a log lies: its middle line runs from a to b, along local +x = (cos turn, −sin turn) in (x, z), as steep as the
+// ground from end to end, and as low as the lowest ground under it needs, so there is never a gap below that line.
+// → { r, a, b (the ends of the middle line), y (its middle), turn, pitch (rad, + = its +x end is higher), scale,
+//     reach (m from (x, z) to the farthest solid point, seen from above), slope, uneven (m the ground under it rises above
+//     the lowest place: both checked by validateHole) }
+export function lieLog(o, heightAt) {
+  const L = NATURALS.hollowLog, scale = o.scale ?? 1, turn = o.turn ?? 0, half = L.half * scale;
+  const ux = Math.cos(turn), uz = -Math.sin(turn), ground = t => heightAt(o.x + ux * t, o.z + uz * t);
+  const h0 = ground(-half), h1 = ground(half), slope = (h1 - h0) / (2 * half), pitch = Math.atan(slope), end = L.end * scale;
+  let low = 0, high = 0; // the ground beside the straight line through the two ends
+  for (let t = -end; t <= end; t += L.step) {
+    const d = ground(t) - ((h0 + h1) / 2 + slope * t);
+    low = Math.min(low, d); high = Math.max(high, d);
+  }
+  const y = (h0 + h1) / 2 + low + L.axis * scale, flat = half * Math.cos(pitch), up = half * Math.sin(pitch), r = L.r * scale;
+  return {
+    r, turn, pitch, scale, y, slope, uneven: high - low, reach: flat + r,
+    a: { x: o.x - ux * flat, y: y - up, z: o.z - uz * flat }, b: { x: o.x + ux * flat, y: y + up, z: o.z + uz * flat },
+  };
+}
+// The point of a log's middle line nearest to (x, y, z)
+function logPoint({ a, b }, x, y, z) {
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+  const t = Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy + (z - a.z) * dz) / (dx * dx + dy * dy + dz * dz)));
+  return { x: a.x + dx * t, y: a.y + dy * t, z: a.z + dz * t };
 }
 
 // Earliest t in [0, 1] where the moving point a + t·(b − a) is within R of c, in 2D (x, z).
@@ -55,33 +88,52 @@ function segSphere(ax, ay, az, dx, dy, dz, cx, cy, cz, R) {
   return t <= 1 ? t : null;
 }
 
+// The same for a log: within R of its middle line (the round ends are spheres, the body a cylinder between them)
+function segLog(ax, ay, az, dx, dy, dz, o, R) {
+  const q = logPoint(o, ax, ay, az), fx = ax - q.x, fy = ay - q.y, fz = az - q.z;
+  if (fx * fx + fy * fy + fz * fz <= R * R) return fx * dx + fy * dy + fz * dz < 0 ? 0 : null; // inside: as segCircle
+  const { a, b } = o, L = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, uz = (b.z - a.z) / L;
+  let best = null;
+  const ex = ax - a.x, ey = ay - a.y, ez = az - a.z, e = ex * ux + ey * uy + ez * uz, d = dx * ux + dy * uy + dz * uz;
+  // the part of the start and of the move that is across the log
+  const px = ex - ux * e, py = ey - uy * e, pz = ez - uz * e, vx = dx - ux * d, vy = dy - uy * d, vz = dz - uz * d;
+  const A = vx * vx + vy * vy + vz * vz, B = px * vx + py * vy + pz * vz, disc = B * B - A * (px * px + py * py + pz * pz - R * R);
+  if (A > 1e-12 && B < 0 && disc >= 0) {
+    const t = (-B - Math.sqrt(disc)) / A, s = e + d * t;
+    if (t >= 0 && t <= 1 && s >= 0 && s <= L) best = t;
+  }
+  for (const c of [a, b]) { const t = segSphere(ax, ay, az, dx, dy, dz, c.x, c.y, c.z, R); if (t !== null && (best === null || t < best)) best = t; }
+  return best;
+}
+
 // The first obstacle the ball meets moving from a to b (ball positions, i.e. its lowest point) in
 // one step. Leaves count only in the air (`leaves` true) and only for trees not in `used` (one canopy
-// hit per tree per shot, K3). Returns null or { t, kind: 'trunk' | 'boulder' | 'leaves', o, cap, x, y, z }
-// with the ball's position (lowest point) at the moment of contact. cap: true = the top of a trunk (K10).
+// hit per tree per shot, K3). Returns null or { t, kind: 'trunk' | 'boulder' | 'leaves' | 'stump' | 'log', o, cap, x, y, z }
+// with the ball's position (lowest point) at the moment of contact. cap: true = the top of a trunk or a stump (K10).
 export function firstHit(colliders, a, b, { leaves = true, used = null } = {}) {
   const ay = a.y + BALL_R, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
   let best = null;
   const keep = (t, kind, o, cap = false) => { if (t !== null && (!best || t < best.t)) best = { t, kind, o, cap }; };
   for (const o of colliders) {
-    if (o.type === 'tree') {
-      const t = segCircle(a.x, a.z, dx, dz, o.x, o.z, o.r + BALL_R);
+    if (o.type === 'tree' || o.type === 'stump') {
+      const wood = o.type === 'tree' ? 'trunk' : 'stump', t = segCircle(a.x, a.z, dx, dz, o.x, o.z, o.r + BALL_R);
       // the side: the ball's lowest point must be below the top of the trunk where it meets it
       // (K10: it used to be the centre, which let a ball skimming just over the top slip in)
-      if (t !== null && a.y + dy * t <= o.top) keep(t, 'trunk', o);
+      if (t !== null && a.y + dy * t <= o.top) keep(t, wood, o);
       // K10: the top cap. A ball coming down onto the top of the trunk (its lowest point crossing
       // the top while over the trunk, grown by BALL_R like the side) lands on it instead of
       // dropping through. With the side test above, no way into the trunk is left open.
       if (dy < 0 && a.y >= o.top && b.y < o.top) {
         const tc = (o.top - a.y) / dy;
-        if (Math.hypot(a.x + dx * tc - o.x, a.z + dz * tc - o.z) <= o.r + BALL_R) keep(tc, 'trunk', o, true);
+        if (Math.hypot(a.x + dx * tc - o.x, a.z + dz * tc - o.z) <= o.r + BALL_R) keep(tc, wood, o, true);
       }
-      if (leaves && !used?.has(o.i)) {
+      if (o.canopy && leaves && !used?.has(o.i)) {
         // an ellipsoid is a sphere once y is scaled by rx / ry
         const c = o.canopy, k = c.rx / c.ry;
         keep(segSphere(a.x, ay * k, a.z, dx, dy * k, dz, c.x, c.y * k, c.z, c.rx), 'leaves', o);
       }
-    } else keep(segSphere(a.x, ay, a.z, dx, dy, dz, o.x, o.y, o.z, o.r + BALL_R), 'boulder', o);
+    } else if (o.type === 'log') keep(segLog(a.x, ay, a.z, dx, dy, dz, o, o.r + BALL_R), 'log', o);
+    else keep(segSphere(a.x, ay, a.z, dx, dy, dz, o.x, o.y, o.z, o.r + BALL_R), 'boulder', o);
   }
   if (best) { best.x = a.x + dx * best.t; best.y = a.y + dy * best.t; best.z = a.z + dz * best.t; }
   return best;
@@ -89,10 +141,14 @@ export function firstHit(colliders, a, b, { leaves = true, used = null } = {}) {
 
 // Unit normal of a solid obstacle at the ball whose lowest point is p (away from the obstacle).
 // A trunk's normal is horizontal, except on its top (K10: the ball at or above the top), where it
-// points straight up. `flat` (rolling ball): a boulder's normal is made horizontal too.
-const onTop = (o, p) => o.type === 'tree' && p.y >= o.top - 1e-6;
+// points straight up. `flat` (rolling ball): a boulder's or a log's normal is made horizontal too.
+const onTop = (o, p) => (o.type === 'tree' || o.type === 'stump') && p.y >= o.top - 1e-6;
 export function solidNormal(o, p, flat = false) {
   if (!flat && onTop(o, p)) return { x: 0, y: 1, z: 0 };
+  if (o.type === 'log') { // away from its middle line; dead centre: straight across the log
+    const q = logPoint(o, p.x, p.y + BALL_R, p.z), x = p.x - q.x, y = flat ? 0 : p.y + BALL_R - q.y, z = p.z - q.z, l = Math.hypot(x, y, z);
+    return l < 1e-9 ? logSide(o) : { x: x / l, y: y / l, z: z / l };
+  }
   let nx = p.x - o.x, nz = p.z - o.z, ny = o.type === 'boulder' && !flat ? p.y + BALL_R - o.y : 0;
   let len = Math.hypot(nx, ny, nz);
   if (len < 1e-9) { nx = 1; ny = 0; nz = 0; len = 1; } // dead centre: any way out will do
@@ -102,8 +158,33 @@ export function solidNormal(o, p, flat = false) {
 // The ball's distance outside a solid obstacle (negative = overlapping), for pushing it out.
 export function solidGap(o, p) {
   if (onTop(o, p)) return Math.max(p.y - o.top, Math.hypot(p.x - o.x, p.z - o.z) - (o.r + BALL_R)); // on the top: nothing to push out
-  if (o.type === 'tree') return Math.hypot(p.x - o.x, p.z - o.z) - (o.r + BALL_R);
+  if (o.type === 'tree' || o.type === 'stump') return Math.hypot(p.x - o.x, p.z - o.z) - (o.r + BALL_R);
+  if (o.type === 'log') { const q = logPoint(o, p.x, p.y + BALL_R, p.z); return Math.hypot(p.x - q.x, p.y + BALL_R - q.y, p.z - q.z) - (o.r + BALL_R); }
   return Math.hypot(p.x - o.x, p.y + BALL_R - o.y, p.z - o.z) - (o.r + BALL_R);
+}
+
+const logSide = o => ({ x: Math.sin(o.turn), y: 0, z: Math.cos(o.turn) }); // straight across a log (its local +z)
+// The way (unit, flat) a ball that has stopped bouncing on top of an obstacle rolls off: out from its middle (a log: from
+// its middle line), or straight across / +x when it is dead centre
+export function rollOff(o, p) {
+  const c = o.type === 'log' ? logPoint(o, p.x, p.y + BALL_R, p.z) : o, x = p.x - c.x, z = p.z - c.z, l = Math.hypot(x, z);
+  return l > 1e-6 ? { x: x / l, z: z / l } : o.type === 'log' ? logSide(o) : { x: 1, z: 0 };
+}
+// VG5: the ball out of a log it overlaps. Beside or under its belly it goes out sideways, never down into the ground (the
+// wedge between the log and the ground is where a ball could get stuck); on its upper half straight out. Moves p (the
+// ball's lowest point). rolling: it stays on the ground.
+export function freeOfLog(o, p, heightAt, rolling) {
+  const R = o.r + BALL_R;
+  for (let k = 0; k < 12; k++) {
+    const q = logPoint(o, p.x, p.y + BALL_R, p.z), x = p.x - q.x, y = p.y + BALL_R - q.y, z = p.z - q.z, d = Math.hypot(x, y, z);
+    if (d >= R - 1e-7) return;
+    if (rolling || y <= 0) {
+      const l = Math.hypot(x, z), n = l > 1e-9 ? { x: x / l, z: z / l } : logSide(o), out = Math.sqrt(Math.max(0, R * R - y * y)) - l;
+      p.x += n.x * out; p.z += n.z * out;
+    } else { p.x += x / d * (R - d); p.y += y / d * (R - d); p.z += z / d * (R - d); }
+    const gh = heightAt(p.x, p.z);
+    if (rolling || p.y < gh) p.y = gh;
+  }
 }
 
 // FL1: the flagstick, a thin vertical cylinder standing in the cup (x, z, from the ground y0), radius

@@ -58,6 +58,7 @@ export function createTestHooks({ hole, play, meter, events, st, view: v, cam, w
     trail: () => ({ kind: v.props.trailKind, ribbon: !!v.scene.getObjectByName('ball trail')?.visible, glow: !!v.scene.getObjectByName('perfect glow')?.visible, wiggling: v.props.wiggling }), // CZL3 (tools)
     motion: () => v.motion?.stats() ?? null, // CZL2 (tools): what moves (strengths), fluff drawn, butterflies, birds, smoke
     fences: () => ({ drawn: fences.drawn.length, skipped: fences.skipped.length, drawCalls: fences.drawCalls, tris: fences.tris, posts: fences.posts, hidden: fences.hidden() }), // AP7f (tools)
+    naturals: () => ({ drawn: v.naturals.drawn.length, drawCalls: v.naturals.drawCalls, tris: v.naturals.tris, seeThrough: v.naturals.seeThrough(), swing: v.naturals.swing() }), // VP2 (tools)
     eventProps: () => ({ drawn: eventProps.drawn.length, skipped: eventProps.skipped.length, drawCalls: eventProps.drawCalls, tris: eventProps.tris, props: eventProps.drawn }), // AP7g (tools)
   };
 }

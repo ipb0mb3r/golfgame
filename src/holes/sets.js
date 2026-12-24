@@ -11,6 +11,7 @@ import { validateHole } from '../core/validate.js';
 import { resolveBiome } from '../biomes/index.js';
 import { LIBRARY } from '../biomes/library.js';
 import { bigPropsError } from '../core/bigProps.js';
+import { naturalOf } from '../core/naturals.js';
 import { fencesSetError } from '../core/fences.js';
 import { eventPropsSetError } from '../core/eventProps.js';
 
@@ -84,7 +85,7 @@ export function checkHoleLooks(hole) {
   const e = bigPropsError(hole, hole.scenery?.bigProps, set, LIBRARY) ?? fencesSetError(hole.scenery?.fences, set) ?? eventPropsSetError(hole.scenery?.eventProps, set);
   if (e) throw new Error(`hole "${hole.id}": ${e}`);
   (hole.obstacles ?? []).forEach((o, i) => {
-    if (o.look !== undefined && !Object.hasOwn(LIBRARY.onTrees, o.look)) throw new Error(`hole "${hole.id}": obstacles[${i}].look "${o.look}" is not a tree piece (the library's onTrees: ${Object.keys(LIBRARY.onTrees).join(', ')})`);
+    if (o.look !== undefined && !Object.hasOwn(LIBRARY.onTrees, o.look) && !naturalOf(o)) throw new Error(`hole "${hole.id}": obstacles[${i}].look "${o.look}" is not a tree piece (the library's onTrees: ${Object.keys(LIBRARY.onTrees).join(', ')}, or greatOak)`);
   });
   return hole;
 }
