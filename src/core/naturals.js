@@ -24,16 +24,18 @@ export const greatOak = (x, z, opts = {}) => placed({ type: 'tree', look: GREAT_
 export const hollowStump = (x, z, opts = {}) => placed({ type: 'stump', x, z }, opts);
 export const hollowLog = (x, z, opts = {}) => placed({ type: 'log', x, z }, opts);
 
-// A piece's shape: { parts: { body, swing? } (merged, m at 1×), tris, foot (m at 1×: the farthest point low enough to stand
+// A piece's shape: { parts: { body, swing? } (merged, m at 1×), roots ([first vertex, after the last] of each root), tris, foot (m at 1×: the farthest point low enough to stand
 // on the ground, its roots), size }. Built once.
 const SIZES = Object.freeze({ greatOak: 1.5, hollowStump: 0.9, hollowLog: 0.8 }); // = library naturals.<id>.size (tested)
+const ROOTS_AT = Object.freeze({ greatOak: 1, hollowStump: 3 }); // which part of the body is its first root
 const cache = new Map();
 export function naturalShape(id) {
   if (!cache.has(id)) {
-    const parts = Object.fromEntries(Object.entries(NATURAL_SHAPES[id]()).map(([k, v]) => [k, merge(v)])), p = parts.body.positions;
-    let foot = 0;
+    const parts = Object.fromEntries(Object.entries(NATURAL_SHAPES[id]()).map(([k, v]) => [k, merge(v)])), p = parts.body.positions, R = NATURALS.roots[id], roots = [];
+    let foot = 0, at = 0;
+    NATURAL_SHAPES[id]().body.forEach((q, i) => { const n = q.positions.length / 3; if (R && i >= ROOTS_AT[id] && i < ROOTS_AT[id] + R.at.length) roots.push([at, at + n]); at += n; });
     for (let i = 0; i < p.length; i += 3) if (p[i + 1] <= 0) foot = Math.max(foot, Math.hypot(p[i], p[i + 2]));
-    cache.set(id, Object.freeze({ parts, tris: Object.values(parts).reduce((n, q) => n + q.tris, 0), foot, size: SIZES[id] }));
+    cache.set(id, Object.freeze({ parts, roots, tris: Object.values(parts).reduce((n, q) => n + q.tris, 0), foot, size: SIZES[id] }));
   }
   return cache.get(id);
 }
@@ -53,15 +55,16 @@ export function naturalError(o, heightAt, at) {
   if (id === GREAT_OAK) for (const [f, v] of Object.entries(NATURALS.greatOak)) {
     if (Math.abs(o[f] - v * k) > 1e-6 * v) return `(${id}).${f} must be ${+(v * k).toFixed(3)} at scale ${k} (got ${o[f]}): the ball must hit what is drawn, so write it with the kit's greatOak(x, z, { turn, scale })`;
   }
-  if (id !== 'hollowLog') { // its trunk's foot all round (the roots reach a little further)
+  if (id !== 'hollowLog') { // its trunk's foot all round, and the end of every root
     const r = (id === GREAT_OAK ? NATURALS.greatOak.trunkR : NATURALS.hollowStump.r) * k;
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, e = no(o.x + Math.cos(a) * r, o.z + Math.sin(a) * r, 'part of its trunk'); if (e) return e; }
+    for (const [a, out] of NATURALS.roots[id].at) { const t = a - (o.turn ?? 0), e = no(o.x + Math.cos(t) * out * k, o.z + Math.sin(t) * out * k, 'one of its roots'); if (e) return e; }
     return null;
   }
   // the log: every part of its 15 m, as wide as it is
   const L = NATURALS.hollowLog, ux = Math.cos(o.turn ?? 0), uz = -Math.sin(o.turn ?? 0), n = 16;
   for (let i = 0; i <= n; i++) for (const side of [-1, 0, 1]) {
-    const t = (i / n * 2 - 1) * L.end * k, x = o.x + ux * t - uz * side * L.r * k, z = o.z + uz * t + ux * side * L.r * k, e = no(x, z, 'part of the log');
+    const t = (i / n * 2 - 1) * L.half * k, x = o.x + ux * t - uz * side * L.r * k, z = o.z + uz * t + ux * side * L.r * k, e = no(x, z, 'part of the log');
     if (e) return e;
     if (at(x, z) === 'fairway' && o.onFairway !== true) return `(${id} at (${o.x}, ${o.z})): part of the log is on the fairway at (${x.toFixed(1)}, ${z.toFixed(1)}) (set onFairway: true if that is the design)`;
   }
@@ -76,7 +79,7 @@ export function naturalThings(o) {
   const id = naturalOf(o), k = o.scale ?? 1;
   if (id !== 'hollowLog') return [{ x: o.x, z: o.z, r: naturalShape(id).foot * SIZES[id] * k }];
   const L = NATURALS.hollowLog, n = 8;
-  return Array.from({ length: n + 1 }, (_, i) => { const t = (i / n * 2 - 1) * L.half * k; return { x: o.x + Math.cos(o.turn ?? 0) * t, z: o.z - Math.sin(o.turn ?? 0) * t, r: L.r * k * 1.15 }; });
+  return Array.from({ length: n + 1 }, (_, i) => { const t = (i / n * 2 - 1) * (L.half - 1) * k; return { x: o.x + Math.cos(o.turn ?? 0) * t, z: o.z - Math.sin(o.turn ?? 0) * t, r: L.r * k * 1.15 }; });
 }
 // What a natural piece's painted soft shadow lies under (core/ground.js): the oak its wide crown (as every tree), the stump
 // a round foot, the log a long, narrow line
@@ -84,7 +87,7 @@ export function naturalShadow(o) {
   const k = o.scale ?? 1, id = naturalOf(o);
   if (id === GREAT_OAK) return { x: o.x, z: o.z, r: o.canopyR };
   if (id === 'hollowStump') return { x: o.x, z: o.z, r: NATURALS.hollowStump.r * 1.4 * k };
-  const L = NATURALS.hollowLog, x = Math.cos(o.turn ?? 0) * L.half * k, z = -Math.sin(o.turn ?? 0) * L.half * k;
+  const L = NATURALS.hollowLog, x = Math.cos(o.turn ?? 0) * (L.half - L.r) * k, z = -Math.sin(o.turn ?? 0) * (L.half - L.r) * k;
   return { pts: [[o.x - x, o.z - z], [o.x + x, o.z + z]], r: L.r * 1.2 * k };
 }
 // Where a planted tree may stand on a hole with natural pieces: (x, z) → true; null when there are none. Clear of the oak's
@@ -97,7 +100,8 @@ export function clearOfNaturals(obstacles, clear) {
 // Where a piece is drawn, from its collider c and its data o: { id, x, y, z (the origin of `positions`), turn, scale (the
 // drawn size), body: { positions (m, turned, sized), indices, w, lo, hi, tris }, swing: null | { part (as built, about its
 // own top), at (its top: m from the origin) }, radius (m: the farthest drawn point) }.
-// A trunk's foot and roots follow the ground, so no gap shows under them on a slope; the log lies as its collider does.
+// A trunk's foot follows the ground, and each root's outer end does, as its solid bar does (obstacles.js rootsOf), so no gap
+// shows under them on a slope; the log lies as its collider does.
 export function placeNatural(c, o, heightAt) {
   const id = naturalOf(o), shape = naturalShape(id), scale = shape.size * (o.scale ?? 1), turn = o.turn ?? 0;
   const cy = Math.cos(turn), sy = Math.sin(turn), log = c.type === 'log', axis = NATURALS.hollowLog.axis * (o.scale ?? 1), cp = log ? Math.cos(c.pitch) : 1, sp = log ? Math.sin(c.pitch) : 0;
@@ -107,12 +111,13 @@ export function placeNatural(c, o, heightAt) {
     if (log) { const up = y - axis; [x, y] = [x * cp - up * sp, x * sp + up * cp]; }
     return [x * cy + z * sy, y, -x * sy + z * cy];
   };
-  const p = shape.parts.body.positions, positions = new Array(p.length);
+  const p = shape.parts.body.positions, positions = new Array(p.length), rise = new Map(); // vertex of a root → how much it goes up
+  shape.roots.forEach(([from, to], k) => { const b = c.roots[k].b, up = heightAt(b.x, b.z) - y0; for (let i = from; i < to; i++) rise.set(i, i < (from + to) / 2 ? 0 : up); });
   let radius = 0;
   for (let i = 0; i < p.length; i += 3) {
     const [x, y, z] = put(p[i], p[i + 1], p[i + 2]);
     const share = log ? 0 : Math.min(1, Math.max(0, 1 - p[i + 1] / foot));
-    positions[i] = x; positions[i + 1] = share ? y + share * (heightAt(c.x + x, c.z + z) - y0) : y; positions[i + 2] = z;
+    positions[i] = x; positions[i + 1] = rise.has(i / 3) ? y + rise.get(i / 3) : share ? y + share * (heightAt(c.x + x, c.z + z) - y0) : y; positions[i + 2] = z;
     radius = Math.max(radius, Math.hypot(x, positions[i + 1], z));
   }
   const pivot = NATURAL_PIVOTS[id]?.swing;

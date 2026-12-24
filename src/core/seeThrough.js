@@ -41,7 +41,8 @@ export function pieceTriangles({ x, y, z, radius, body: { positions: p, indices 
 // lighter still (SEE_THROUGH.inside).
 export function cameraIn({ solid: c }, pos, was = false) {
   const k = was ? 1 : 0;
-  if (solidGap(c, { x: pos.x, y: pos.y - BALL_R, z: pos.z }) + BALL_R < SEE_THROUGH.touch[k] && !(c.top !== undefined && pos.y > c.top + SEE_THROUGH.touch[k])) return true;
+  const near = SEE_THROUGH.touch[k], gap = q => solidGap(q, { x: pos.x, y: pos.y - BALL_R, z: pos.z }) + BALL_R;
+  if ((gap(c) < near && !(c.top !== undefined && pos.y > c.top + near)) || c.roots?.some(q => gap(q) < near)) return true;
   const q = c.canopy;
   return !!q && Math.hypot((pos.x - q.x) / q.rx, (pos.y - q.y) / q.ry, (pos.z - q.z) / q.rx) < SEE_THROUGH.crown[k];
 }
@@ -64,7 +65,7 @@ export function seeThrough({ solid, mesh }, view, at, { mark = null, moving = fa
   }
   if (covered >= (was ? 1 : 2)) return true;
   // the aim mark, behind a piece the ball is close to
-  if (!mark || solidGap(solid, at) > S.ahead) return false;
+  if (!mark || Math.min(...[solid, ...(solid.roots ?? [])].map(q => solidGap(q, at))) > S.ahead) return false;
   const dx = mark.x - from.x, dz = mark.z - from.z;
   return (was ? [0, S.markSide, -S.markSide] : [0]).some(a => {
     const c = Math.cos(a), s = Math.sin(a);

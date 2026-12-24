@@ -426,11 +426,13 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
   };
   for (const o of obstacles) { // in the data's order, so the random shades and turns are the same as before
     if (naturalOf(data[o.i])) { // VP2: drawn by naturals.js; no random draw here, so the others look as they would without it
-      if (o.type === 'log') {
-        const d = new THREE.Vector3().subVectors(o.b, o.a), L = d.length(), r = v => logEnds.push(at(v.x, v.y, v.z, o.r, o.r, o.r));
-        logCyls.push(new THREE.Matrix4().compose(new THREE.Vector3().copy(o.a), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(o.r, L, o.r)));
-        r(o.a); r(o.b);
-      } else trunkLines.push(at(o.x, o.y0, o.z, o.r, o.top - o.y0, o.r));
+      const bar = (q, ends) => {
+        const d = new THREE.Vector3().subVectors(q.b, q.a), L = d.length();
+        logCyls.push(new THREE.Matrix4().compose(new THREE.Vector3().copy(q.a), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(q.r, L, q.r)));
+        if (ends) for (const v of [q.a, q.b]) logEnds.push(at(v.x, v.y, v.z, q.r, q.r, q.r));
+      };
+      if (o.type === 'log') bar(o, false); else trunkLines.push(at(o.x, o.y0, o.z, o.r, o.top - o.y0, o.r));
+      for (const q of o.roots ?? []) bar(q, true);
       if (o.canopy) leafLines.push(at(o.canopy.x, o.canopy.y, o.canopy.z, o.canopy.rx, o.canopy.ry, o.canopy.rx));
       continue;
     }
@@ -482,7 +484,8 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
   const outlineCyl = new THREE.CylinderGeometry(1, 1, 1, 10); outlineCyl.translate(0, 0.5, 0);
   const wireCyl = new THREE.WireframeGeometry(outlineCyl), ball = new THREE.SphereGeometry(1, 16, 10), wireBall = new THREE.WireframeGeometry(ball);
   if (trunkLines.length) outlines.add(bakedLines(wireCyl, trunkLines, line(0xff4040), 'collider outlines: trunks (debug)'));
-  if (logCyls.length) outlines.add(bakedLines(wireCyl, logCyls, line(0xff4040), 'collider outlines: logs (debug)'), bakedLines(wireBall, logEnds, line(0xff4040), 'collider outlines: log ends (debug)'));
+  if (logCyls.length) outlines.add(bakedLines(wireCyl, logCyls, line(0xff4040), 'collider outlines: logs and roots (debug)'));
+  if (logEnds.length) outlines.add(bakedLines(wireBall, logEnds, line(0xff4040), 'collider outlines: root ends (debug)'));
   if (leafLines.length) outlines.add(bakedLines(wireBall, leafLines, line(0xffe040), 'collider outlines: leaves (debug)'));
   if (rockLines.length) outlines.add(bakedLines(wireBall, rockLines, line(0x40e0ff), 'collider outlines: boulders (debug)'));
   outlineCyl.dispose(); wireCyl.dispose(); ball.dispose(); wireBall.dispose(); // only copied from, never drawn

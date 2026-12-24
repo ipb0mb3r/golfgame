@@ -379,6 +379,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     fences.update(camera, ball.pos); // VP1: nor a fence segment
     // VP2: the oak, the stump and the log go half see-through where they would hide the ball or the aim mark; the oak's swing
     const landing = st.view === 'landing' && isAim;
+    if (isAim) props.fitWarn(camera); // K4: the red marker's size and place on screen
     naturals.update(t, dt, camera, { ball: landing ? target : ball.pos, mark: isAim && !landing ? target : null, moving: isBallMoving(st.state), w: windState(wind, TUNE).w, reduced: reducedMotion() });
     smallProps?.update(camera, ball.pos); // AP7c: the props to draw from here (never one that could hide the ball)
     props.fitMarker(camera.position); // PR #63: the landing marker keeps a modest size on screen

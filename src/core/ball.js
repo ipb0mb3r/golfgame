@@ -19,7 +19,7 @@ import {
   CUP_R, CUP_FLY_IN, LIP_OUT, STOP_TIME, CRAWL_TIME, OBSTACLE_SLIDE, OBSTACLE_EVENT_SPEED, BALL_R,
 } from './config.js';
 import { v3, copy, set, dot, dist2D, degToRad } from './vec.js';
-import { firstHit, solidNormal, solidGap, poleHit, rollOff, freeOfLog } from './obstacles.js';
+import { firstHit, solidNormal, solidGap, poleHit, rollOff, wedges, freeOf } from './obstacles.js';
 
 // obstacles = colliders from obstacles.makeColliders (K2/K3); none = the ball never checks
 // pole = obstacles.makePole(cup) (FL1): the flagstick; null = no pole (the ⚑'s second ball). Putts never touch it.
@@ -47,8 +47,8 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
 
   const rest = ev => { set(b.vel, 0, 0, 0); b.phase = 'rest'; return ev; };
   const isPenalty = s => surfaces[s].penalty;
-  const logs = obstacles.filter(o => o.type === 'log'); // VG5: none on most holes, then nothing below changes
-  const clearOfLogs = rolling => { for (const o of logs) freeOfLog(o, b.pos, terrain.heightAt, rolling); };
+  const wood = wedges(obstacles); // VG5: the log, and the oak's and the stump's roots: none on most holes, then nothing below changes
+  const clearOfWood = rolling => freeOf(wood, b.pos, terrain.heightAt, rolling);
 
   function step(dt) {
     if (b.phase === 'flight') return flight(dt);
@@ -71,13 +71,13 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
         const ev = hit.kind === 'leaves' ? leaves(hit) : solid(hit, false);
         const gh = terrain.heightAt(pos.x, pos.z);
         if (pos.y < gh) pos.y = gh; // the ground is checked on the next step
-        if (logs.length) clearOfLogs(false); // (the ground can push the ball back up into a log's belly)
+        if (wood.length) clearOfWood(false); // (the ground can push the ball back up into a log's belly)
         if (ev) return ev;
-      } else if (logs.length) clearOfLogs(false);
+      } else if (wood.length) clearOfWood(false);
     }
     if (b.usePole) { const hp = poleHit(pole, from, pos); if (hp) { const ev = flag(hp, false); if (ev) return ev; } }
     const gh = terrain.heightAt(pos.x, pos.z);
-    if (pos.y <= gh) { pos.y = gh; if (logs.length) clearOfLogs(false); return land(); }
+    if (pos.y <= gh) { pos.y = gh; if (wood.length) clearOfWood(false); return land(); }
     return null;
   }
 
@@ -112,10 +112,10 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
     vel.y = (vel.y - n.y * vn) * keep + n.y * back;
     vel.z = (vel.z - n.z * vn) * keep + n.z * back;
     if (rolling) vel.y = 0;
-    // A ball that has stopped bouncing on top of a boulder (or a trunk, K10, or a log, VG5) can't stay balanced
+    // A ball that has stopped bouncing on top of a boulder (or a trunk, K10, or a log or a root, VG5) can't stay balanced
     // there: nudge it off (straight out from the centre, or +x when it is dead centre). Never on a
     // real shot except a ball that drops (almost) exactly onto the top.
-    if (!rolling && (o.type === 'boulder' || o.type === 'log' || hit.cap) && back < BOUNCE_TO_ROLL) {
+    if (!rolling && (o.type === 'boulder' || o.type === 'log' || o.type === 'root' || hit.cap) && back < BOUNCE_TO_ROLL) {
       const hs = Math.hypot(vel.x, vel.z);
       if (hs < OBSTACLE_SLIDE) {
         const u = rollOff(o, pos);
@@ -213,7 +213,7 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
       // K2: a rolling ball bounces off trunks and boulders too (never the leaves)
       const hit = firstHit(obstacles, from, pos, { leaves: false });
       const ev = hit ? solid(hit, true) : null;
-      if (logs.length) clearOfLogs(true);
+      if (wood.length) clearOfWood(true);
       if (ev) return ev;
     }
     if (b.usePole) { const hp = poleHit(pole, from, pos); if (hp) { const ev = flag(hp, true); if (ev) return ev; } }

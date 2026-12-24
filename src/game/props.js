@@ -1,4 +1,7 @@
 // Flag, cup, ball, shadow, flight trail and the aim guide.
+import { WARN_MARK } from '../core/config.js';
+import { warnMarkFit } from '../core/warnMarker.js';
+import { viewOf } from './nearProps.js';
 import * as THREE from 'three';
 import { CUP_R, BALL_R, HUD, TUNE, FLAG_FX, UI_COLORS, BALL_FX, TRAIL_LOOK } from '../core/config.js';
 import { rollStep, decayRate, backspinRate, groundBlend } from './ballRoll.js';
@@ -70,13 +73,14 @@ export function createProps(scene, hole, terrain, cup, biome) {
   for (let i = 0; i < DOTS; i++) dots.setColorAt(i, AIM_COLOR);
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.1, 40), new THREE.MeshBasicMaterial({ color: AIM_COLOR, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; scene.add(ring);
-  const warnMark = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 10), new THREE.MeshBasicMaterial({ color: WARN_COLOR, depthTest: false, transparent: true, opacity: 0.95 }));
+  const warnMark = new THREE.Mesh(new THREE.SphereGeometry(WARN_MARK.r, 16, 10), new THREE.MeshBasicMaterial({ color: WARN_COLOR, depthTest: false, transparent: true, opacity: 0.95 }));
   warnMark.renderOrder = 11; scene.add(warnMark);
-  const warnFoot = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.3, 28), new THREE.MeshBasicMaterial({ color: WARN_COLOR, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+  const warnFoot = new THREE.Mesh(new THREE.RingGeometry(...WARN_MARK.ring, 28), new THREE.MeshBasicMaterial({ color: WARN_COLOR, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
   warnFoot.rotation.x = -Math.PI / 2; scene.add(warnFoot);
   const warnPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6), new THREE.MeshBasicMaterial({ color: WARN_COLOR, transparent: true, opacity: 0.7 }));
   scene.add(warnPole);
   warnMark.visible = warnFoot.visible = warnPole.visible = false;
+  let warnAt = null; const warnBall = new THREE.Vector3();
   // S22: full shots end the line in a marker where a 100% (or the lie's capped) straight shot lands, with
   // short bars across the line at the 25/50/75% landings. Since PR #63 (owner: "the landing triangle is way
   // too big") the marker is a small cone pointing DOWN at the landing spot, hovering a little above it,
@@ -246,12 +250,17 @@ export function createProps(scene, hole, terrain, cup, biome) {
       ring.scale.setScalar(putter ? 0.15 : 1 + len / 80);
       ring.material.color.copy(warn ? WARN_COLOR : AIM_COLOR);
       if (warn) {
-        const gy = heightAt(warn.x, warn.z), y = warn.y + BALL_R;
-        warnMark.position.set(warn.x, y, warn.z);
-        warnMark.scale.setScalar(1 + warn.dist / 120); // stays visible from far away
-        warnFoot.position.set(warn.x, gy + 0.1, warn.z);
-        warnPole.position.set(warn.x, (gy + y) / 2, warn.z); warnPole.scale.set(1, Math.max(0.01, y - gy), 1);
+        warnAt = warn; warnBall.copy(from); // placed by fitWarn, which knows the camera
+        warnFoot.position.set(warn.x, heightAt(warn.x, warn.z) + 0.1, warn.z);
       }
+    },
+    // each frame, once the camera is where it is: the marker's size and height on screen (core/warnMarker.js)
+    fitWarn(camera) {
+      if (!warnMark.visible || !warnAt) return;
+      const w = warnAt, { k, y, ring: foot } = warnMarkFit(w, warnBall, viewOf(camera)), gy = warnFoot.position.y - 0.1;
+      warnMark.position.set(w.x, y, w.z); warnMark.scale.setScalar(k);
+      warnFoot.scale.setScalar(foot);
+      warnPole.position.set(w.x, (gy + y) / 2, w.z); warnPole.scale.set(Math.min(1, k), Math.max(0.01, y - gy), Math.min(1, k));
     },
     // Waving flag, pointing downwind. CZL2: look = core/motion.js flagAt (the wave's speed and size × by the wind, a
     // droop at calm); { speed: 1, amp: 1, droop: 0 } = the wave of before CZL2 (FLAG_WAVE:0 or COZY:0)

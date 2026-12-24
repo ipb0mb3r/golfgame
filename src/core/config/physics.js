@@ -24,15 +24,21 @@ export const OBSTACLE_SLIDE = 0.5;   // m/s: a ball settling on top of a boulder
 // multiplies them). core/obstacles.js makes the colliders, core/naturals.js checks the fields and places the drawing.
 //   greatOak: today's tree fields; the hole writes them out (kit greatOak()), and they must be these × its scale.
 //   hollowStump: an upright cylinder with a flat top, no leaves.
-//   hollowLog: a lying cylinder with round ends (a capsule): r = its radius, its middle line `axis` m above the ground from
-//     -half to +half along the log, `end` = where the drawn trunk ends. It lies along the ground from end to end and sinks
-//     until no gap is left under it. maxSlope = the steepest ground it may lie on (rise / run, end to end), maxUneven =
-//     how much the ground under it may rise and dip beside that line (m): validateHole refuses more.
+//   hollowLog: a lying cylinder with flat ends: r = its radius, its middle line `axis` m above the ground from -half to
+//     +half along the log. It lies along the ground from end to end and sinks until no gap is left under it. maxSlope = the
+//     steepest ground it may lie on (rise / run, end to end), maxUneven = how much the ground under it may rise and dip
+//     beside that line (m): validateHole refuses more.
+//   roots: the oak's and the stump's roots, each a round bar from (`from` m out, `high` m up) down into the ground
+//     (`deep` m under it) in the direction `at` = [[angle rad (0 = local +x, π/2 = +z), m out], …], r = its radius.
 export const NATURALS = Object.freeze({
   scale: Object.freeze([0.9, 1.15]),
   greatOak: Object.freeze({ trunkR: 1.9, trunkH: 15.6, canopyR: 16, canopyH: 10.2 }),
   hollowStump: Object.freeze({ r: 1.5, h: 2.1 }),
-  hollowLog: Object.freeze({ r: 1.8, half: 5.8, axis: 1.65, end: 7.6, step: 0.4, maxSlope: 0.3, maxUneven: 0.6 }),
+  hollowLog: Object.freeze({ r: 1.8, half: 7.6, axis: 1.65, step: 0.4, maxSlope: 0.3, maxUneven: 0.6 }),
+  roots: Object.freeze({
+    greatOak: Object.freeze({ r: 0.6, from: 1.2, high: 1.05, deep: 0.825, at: [[0.2, 4.35], [1.15, 4.05], [2.35, 4.5], [3.3, 4.05], [4.35, 4.35], [5.35, 4.2]] }),
+    hollowStump: Object.freeze({ r: 0.396, from: 0.9, high: 0.72, deep: 0.54, at: [[0.15, 2.88], [1.5, 2.61], [2.65, 2.97], [3.95, 2.7], [5.2, 2.88]] }),
+  }),
   treeGap: 4, // m from the oak's crown, the stump and the log where the forest plants no tree in play
 });
 export const OBSTACLE_EVENT_SPEED = 0.5; // m/s into the obstacle: slower contacts (a ball resting against a trunk) bounce but send no hitObstacle event

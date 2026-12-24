@@ -25,9 +25,9 @@ Hay **A** (round and soft) · walls **A** (dry stone, red-roofed gate) · oak an
 | `wallEnd` | 110 | 1.5 | 8.3 × 3.8 × 2.4 | 5.3 | big prop, beyond OB |
 | `wallStile` | 268 | 1.5 | 6.0 × 4.0 × 3.6 | 3.1 | big prop, beyond OB |
 | `fieldGate` | 189 | 1.6 | 13.8 × 3.9 × 10.0 | 7.2 | big prop, beyond OB |
-| `greatOak` | 604 | 1.5 | 35.5 × 30.7 × 21.5 | 18.2 | natural, **may be in play** |
-| `hollowStump` | 171 | 0.9 | 5.6 × 5.9 × 2.5 | 3.5 | natural, **may be in play** |
-| `hollowLog` | 232 | 0.8 | 15.3 × 4.7 × 5.2 (body 3.5 high) | 7.9 | natural, **may be in play** |
+| `greatOak` | 616 | 1.5 | 35.5 × 30.7 × 21.5 | 18.2 | natural, **may be in play** |
+| `hollowStump` | 190 | 0.9 | 5.4 × 5.7 × 2.5 | 3.2 | natural, **may be in play** |
+| `hollowLog` | 256 | 0.8 | 15.3 × 4.7 × 5.2 (body 3.5 high) | 7.9 | natural, **may be in play** |
 
 Hole `scale` range for all: 0.9–1.15. Every piece is under the 1,500 limit.
 
@@ -78,10 +78,15 @@ Sizes are as drawn, at hole `scale` 1; multiply by `scale`.
 | `greatOak` trunk | upright cylinder, as for today's trees | the foot (x, z) | 1.9 m | 0 to 15.6 m |
 | `greatOak` leaves | today's leaf ellipsoid, centred on the trunk top | 15.6 m up | 16 m across the ground | 10.2 m tall (10.5 to 20.7 m) |
 | `hollowStump` | upright cylinder with a flat top, no leaves | the foot | 1.5 m | 0 to 2.1 m |
-| `hollowLog` | **lying cylinder with round ends (a capsule)** | axis 1.65 m up | 1.8 m | top at 3.45 m |
+| `hollowLog` | **lying cylinder with flat ends** | axis 1.65 m up, 7.6 m to each end | 1.8 m | top at 3.45 m |
 
 - **Oak:** in today's format `{ type: 'tree', trunkR: 1.9, trunkH: 15.6, canopyR: 16, canopyH: 10.2 }`. There is about 10 m of air under the leaves, so a low shot passes beneath. The limbs and the swing are not solid.
-- **Log:** the axis runs from local x −5.8 to +5.8 (7.6 less the round end). In the world, local +x points to (cos turn, −sin turn) in (x, z). Treat it as solid all through: the hollow, the stubs and the moss do not count. Bark should take speed off the ball, like a tree trunk.
+- **Log:** the axis runs from local x −7.6 to +7.6. In the world, local +x points to (cos turn, −sin turn) in (x, z). Treat it as solid all through: the hollow, the stubs and the moss do not count. Bark should take speed off the ball, like a tree trunk.
+
+**Changed in VP2** (PM on PR #315: "what you see is what the ball hits"), so a ball never lies inside the drawn wood:
+- **Roots** are round bars that slope into the ground (`roots` in `pieces.js`), and the same bars are solid: oak six, 0.6 m thick to each side, out to 4.05–4.5 m; stump five, 0.4 m, out to 2.6–3 m. The trunks stand on a straighter foot between them. Numbers: `NATURALS.roots` in `src/core/config/physics.js` = the ones in `pieces.js` × the drawn size, so change both together.
+- **The log's ends are flat and solid to the last centimetre** (half length 7.6 m), as drawn; its body is round and even (radius 1.8 m, 12 sides), with the pale rims joined to the bark.
+- Fit at the ground, measured against the drawn triangles from all round: the ball is at most 0.12 m inside the wood or 0.15 m short of it (`tests/naturals.test.js`). Moss is soft.
 
 ## 7. Suggested spots (the course designer decides)
 Coordinates are given where a picture shows the spot; holes 2, 7, 10 and 14 are ideas that were not pictured (hole 3 is in picture 01). "Added" counts the props only.

@@ -119,3 +119,8 @@ export const EVENT_PROPS = Object.freeze({
   teeBox: 1.5, camHalf: 4, camBehind: 12, ahead: 4, teeZone: 15, greenClear: 8, tentGreen: 25, tentPlay: 5,
   scale: Object.freeze([0.9, 1.15]), step: 0.5, stepFar: 1, farFrom: 10, maxTris: 300,
 });
+// K4: the red marker where the aimed shot would hit something (core/warnMarker.js). r: its radius (m), growing by its
+// distance / grow; ring: inner and outer radius of the ring under it (m). VP2, close up: max = its radius at most this ×
+// its distance from the camera (it only matters nearer than about 10 m from the ball); clear: × the ball's own radius on
+// screen that stays free round the ball; gap: m between the ring and the ball.
+export const WARN_MARK = Object.freeze({ r: 0.55, grow: 120, ring: Object.freeze([0.9, 1.3]), max: 0.035, clear: 1.4, gap: 0.12 });

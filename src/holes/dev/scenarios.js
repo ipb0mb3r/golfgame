@@ -43,5 +43,7 @@ export default {
   'np-roll': npSpot(2416, { x: 11, z: -74 }, { x: 8, z: -79 }, 'fairway', 'rolling into the log', 'Take the putter at full power: the ball rolls against the log and stops beside it, never under it.'),
   'np-behind': npSpot(2417, { x: 9, z: -75.3 }, { x: 14, z: -150 }, 'fairway', 'close behind the log', 'The ball lies against the log, the flag beyond it. Turn the aim round: the log goes half see-through where it would hide the ball or the aim mark.'),
   'np-far': npSpot(2418, { x: 10, z: -80.6 }, { x: 4, z: -30 }, 'rough', 'the far side of the log', 'The ball lies on the far side of the log. Turn the aim all the way round it: the ball stays in view.'),
+  'np-root': npSpot(2420, { x: -22.7, z: -110.1 }, { x: 6, z: -180 }, 'rough', 'among the oak\'s roots', 'The ball lies at the oak\'s foot, between two roots. The roots stop a ball just like the trunk.'),
+  'np-end': npSpot(2421, { x: 15.6, z: -74.4 }, { x: 15.4, z: -85 }, 'fairway', 'at the end of the log', 'Take the putter at full power: the ball runs at the open end of the log and stops against the drawn wood, not inside it.'),
   'np-trunk': npSpot(2419, { x: -22.5, z: -109 }, { x: -24, z: -190 }, 'rough', 'behind the oak\'s trunk', 'The ball lies against the great oak\'s trunk. Turn the aim to find a way out; the tree goes half see-through where it would hide the ball.'),
 };

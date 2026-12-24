@@ -25,7 +25,7 @@ export default makeMdwHole({
   intro: mdwIntro({
     par: 4,
     tagline: 'Dev practice spot: the great oak, the stump and the log, all in play.',
-    steps: ['Left: the great oak. Fly under its leaves, or lose speed in them.', 'Ahead: the stump and the fallen log. Balls bounce off both.', 'Test spots: np-under, np-leaves, np-log, np-over, np-stump, np-roll, np-behind, np-far, np-trunk.'],
+    steps: ['Left: the great oak. Fly under its leaves, or lose speed in them.', 'Ahead: the stump and the fallen log. Balls bounce off both.', 'Test spots: np-under, np-leaves, np-log, np-over, np-stump, np-roll, np-behind, np-far, np-root, np-end, np-trunk.'],
     blurb: 'Dev only (VP2): the meadow pieces in play.',
   }),
 });

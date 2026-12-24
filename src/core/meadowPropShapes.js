@@ -185,22 +185,21 @@ export const STONE_WALL = Object.freeze({
 const LEAF = (p, lift) => ({ ...P(p, 'leafLow', 'leafTop'), w: p.w.map(v => Math.max(0, Math.min(1, v * 0.8 + lift))) });
 const BARK = p => P(p, 'dark', 'wood');
 const moss = (x, y, z, rx, ry, rz, seed) => P(lump(x, y, z, rx, ry, rz, seed, { split: false }), 'leafLow', 'leafTop');
-// n flared roots round a foot of radius r
-const roots = (r, n, seed, y = 0.9, len = 1.5) => {
-  const q = rnd(seed);
-  return Array.from({ length: n }, (_, k) => {
-    const a = k / n * TAU + q() * 0.4, L = r * (len + q() * 0.4);
-    return BARK(tube([[Math.cos(a) * r * 0.55, y, Math.sin(a) * r * 0.55, r * 0.42], [Math.cos(a) * L, -0.15, Math.sin(a) * L, r * 0.13]], 5, { wAll: 0.12 + q() * 0.3 }));
-  });
+// roots: round bars from (`from` out, high up) sloping down into the ground (deep under it), at = [[angle, out], ...]. What the
+// ball hits is the same bars (config NATURALS.roots = these numbers × the drawn size), so change the two together
+const roots = (r, from, high, deep, at) => at.map(([a, out], i) => BARK(tube([[Math.cos(a) * from, high, Math.sin(a) * from, r * 1.06], [Math.cos(a) * out, -deep, Math.sin(a) * out, r * 1.06]], 6, { wAll: 0.14 + 0.09 * (i % 4) })));
+// the pale ring between the ends (end 0 = first, 1 = last) of two tubes of n sides
+const rim = (outer, inner, n, end) => {
+  const cut = p => p.positions.slice(end ? -3 * n : 0, end ? undefined : 3 * n), indices = [];
+  for (let i = 0; i < n; i++) { const b = (i + 1) % n; indices.push(i, b, b + n, i, b + n, i + n); }
+  return P({ positions: [...cut(outer), ...cut(inner)], w: Array(2 * n).fill(0.9), indices }, 'cut');
 };
-// an open round end of the log: a pale ring from radius R to r
-const logEnd = (x, y, R, r) => P(xf(lathe([[R, 0, 0.9], [r, 0, 0.9]], 10, { bump: 0.05 }), { rz: Math.PI / 2, x, y }), 'cut');
 
 export const NATURAL_SHAPES = {
   // low and very broad: a flared trunk, three limbs in view, five flat crowns making one umbrella
   greatOak: () => ({
     body: [
-      BARK(tube([[0, -0.4, 0, 1.75], [0, 1.4, 0, 1.25], [0.1, 4.2, 0, 1.1], [0.1, 6.2, 0, 1.2]], 8, { bump: 0.08 })), ...roots(1.75, 6, 3),
+      BARK(tube([[0, -0.4, 0, 1.32], [0, 1.4, 0, 1.25], [0.1, 4.2, 0, 1.1], [0.1, 6.2, 0, 1.2]], 8, { bump: 0.03 })), ...roots(0.4, 0.8, 0.7, 0.55, [[0.2, 2.9], [1.15, 2.7], [2.35, 3], [3.3, 2.7], [4.35, 2.9], [5.35, 2.8]]),
       BARK(tube([[0, 4.6, 0, 0.75], [3.8, 6.4, 0.6, 0.55], [7.6, 7.0, 0.9, 0.42]], 6)), BARK(tube([[0, 4.9, 0, 0.75], [-3.6, 7, -0.4, 0.55], [-7.4, 8.6, -0.6, 0.35]], 6)),
       BARK(tube([[0, 5.6, 0, 0.7], [0.8, 8, -2.6, 0.5]], 6)),
       LEAF(lump(0, 11.2, 0, 6.2, 3.1, 5.2, 2, { flat: 0.6 }), 0.25), LEAF(lump(-7.0, 9.6, -0.6, 4.8, 2.7, 4.2, 3, { flat: 0.6 }), 0.1),
@@ -208,15 +207,13 @@ export const NATURAL_SHAPES = {
     swing: [DARK(box(-0.6, -2.6, 0, 0.12, 5.2, 0.12)), DARK(box(0.6, -2.6, 0, 0.12, 5.2, 0.12)), RED(box(0, -5.2, 0, 1.7, 0.2, 0.65))],
   }),
   // flared roots, a pale rim, a dark hollow, a little moss
-  hollowStump: () => ({ body: [BARK(lathe([[2.5, -0.2, 0], [1.75, 0.8, 0.2], [1.55, 2.3, 0.7]], 9, { bump: 0.1 })),
-    P(lathe([[1.55, 2.3, 0.9], [1.05, 2.35, 0.9]], 9, { bump: 0.1 }), 'cut'), DARK(lathe([[1.05, 2.35, 0], [0.9, 1.0, 0], [0, 1.0, 0]], 9, { bump: 0.1 })),
-    ...roots(2.2, 5, 4, 0.6, 1.35), moss(1.1, 2.4, 0.6, 0.75, 0.4, 0.65, 3), moss(-2.2, 0.3, 1.3, 1, 0.6, 0.8, 5)] }),
+  hollowStump: () => ({ body: [BARK(lathe([[1.72, -0.2, 0], [1.68, 0.8, 0.2], [1.58, 2.3, 0.7]], 10, { bump: 0.03 })),
+    P(lathe([[1.58, 2.3, 0.9], [1.05, 2.35, 0.9]], 10, { bump: 0.03 }), 'cut'), DARK(lathe([[1.05, 2.35, 0], [0.9, 1.0, 0], [0, 1.0, 0]], 10, { bump: 0.03 })),
+    ...roots(0.44, 1, 0.8, 0.6, [[0.15, 3.2], [1.5, 2.9], [2.65, 3.3], [3.95, 3], [5.2, 3.2]]), moss(1.1, 2.4, 0.6, 0.75, 0.4, 0.65, 3), moss(-2.2, 0.3, 1.3, 1, 0.6, 0.8, 5)] }),
   // a fat trunk along x, open at both ends, two branch stubs, moss
   hollowLog: () => {
-    const n = 10, L = 9.5, R = 2.3, r = 1.65;
-    return { body: [BARK(tube([[-L, R * 0.92, 0, R * 1.08], [-3, R * 0.92, 0.1, R], [3, R * 0.88, 0.1, R * 0.95], [L, R * 0.85, 0, R * 0.9]], n, { bump: 0.05 })),
-      P(tube([[-L, R * 0.92, 0, r * 1.08], [L, R * 0.85, 0, r * 0.9]], n, { bump: 0.05, wAll: 0 }), 'dark'),
-      logEnd(-L, R * 0.92, R * 1.08, r * 1.08), logEnd(L, R * 0.85, R * 0.9, r * 0.9),
+    const n = 12, L = 9.5, Y = 2.0625, bark = tube([[-L, Y, 0, 2.33], [-3, Y, 0, 2.29], [3, Y, 0, 2.27], [L, Y, 0, 2.26]], n, { bump: 0.02 }), hollow = tube([[-L, Y, 0, 1.7], [L, Y, 0, 1.62]], n, { bump: 0.02, wAll: 0 });
+    return { body: [BARK(bark), P(hollow, 'dark'), rim(bark, hollow, n, 0), rim(bark, hollow, n, 1),
       BARK(tube([[-3.4, 4, 0, 0.75], [-4.6, 6.2, 0.5, 0.5]], 6, { caps: [false, true] })), BARK(tube([[4.6, 3.6, 0.4, 0.55], [6.0, 5.2, 1.2, 0.35]], 6, { caps: [false, true] })),
       moss(-6.6, 4.3, 0, 2.2, 0.5, 1.3, 3), moss(1.2, 4.2, 0, 2.7, 0.5, 1.4, 4), moss(-8, 0.4, 2.6, 1.2, 0.8, 0.9, 7), moss(7, 0.3, 2.3, 1.5, 0.8, 0.9, 9)] };
   },

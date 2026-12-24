@@ -95,7 +95,7 @@ obstacles: [ greatOak(-46, -178, { turn: -0.3 }), hollowStump(-25, -158), hollow
 - **Room:** oak crown 16 m round (air under it up to 10.5 m), stump 1.5 m, log 15.2 m long and 3.45 m high. Every part of the log must be in bounds and off the tee, fringe and green.
 - **The log wants even ground:** at most 30 % slope along it and 0.6 m of bumps under it, or `validateHole` says so.
 - The log is higher than the aiming camera (2.6 m): from right behind it goes half see-through, from farther back it hides the ground behind it. Keep it off the line from the usual landing spot to the flag.
-- **Drawn feet are wider than the solid:** the oak's roots reach 5 m, the stump's 3.5 m, their solids 1.9 and 1.5 m. A ball can come to rest inside a drawn root (the piece then goes half see-through).
+- **What you see is what the ball hits**, roots and log ends included (the moss is soft). The oak's roots reach 4.5 m and the stump's 3 m from the middle: they must be in bounds and off the tee, fringe and green too.
 - The forest and scenery trees keep clear by themselves, so adding one can take away planted trees near it: look at the hole again. Hand-placed trees do not move; take out the ones it replaces.
 - They change shots, so a hole that gets one needs new baseline shots (the guarded files go through the PM).
 

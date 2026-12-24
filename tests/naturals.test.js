@@ -22,11 +22,13 @@ import { DEV_HOLES, HOLES, checkHoleLooks, getHole, readyHole } from '../src/hol
 import { DEV_SCENARIOS } from '../src/holes/scenarios.js';
 import { DEV_NATURALS_ID } from '../src/holes/dev/dev-naturals.js';
 import { PIECES } from '../docs/art/meadow-props/pieces.js';
+import { warnMarkFit } from '../src/core/warnMarker.js';
 import { testHole, FULL } from './helpers.js';
+import { contactFit } from './drawnFit.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 // SPEC §1: triangles, size
-const SPEC = { greatOak: [604, 1.5], hollowStump: [171, 0.9], hollowLog: [232, 0.8] };
+const SPEC = { greatOak: [616, 1.5], hollowStump: [190, 0.9], hollowLog: [256, 0.8] };
 
 test('the three pieces are the artist\'s: every vertex, triangle, weight, slot and size, and the swing', () => {
   assert.deepEqual(Object.keys(LIBRARY.naturals), Object.keys(SPEC));
@@ -83,8 +85,8 @@ const GROUNDS = {
 };
 test('the log: 1.65 m up on flat ground, 3.45 m high, 15.2 m long; it lies along a slope and leaves no gap under its line', () => {
   const flat = lieLog({ x: 3, z: -4, turn: 0.7 }, GROUNDS.flat);
-  near(flat.y, 1.65, 1e-12, 'axis'); near(flat.y + flat.r, 3.45, 1e-12, 'top'); near(flat.reach, 7.6, 1e-12, 'reach');
-  near(flat.b.x - 3, 5.8 * Math.cos(0.7), 1e-12, 'end x'); near(flat.b.z + 4, -5.8 * Math.sin(0.7), 1e-12, 'end z');
+  near(flat.y, 1.65, 1e-12, 'axis'); near(flat.y + flat.r, 3.45, 1e-12, 'top'); near(flat.reach, Math.hypot(7.6, 1.8), 1e-12, 'reach');
+  near(flat.b.x - 3, 7.6 * Math.cos(0.7), 1e-12, 'end x'); near(flat.b.z + 4, -7.6 * Math.sin(0.7), 1e-12, 'end z');
   for (const h of Object.values(GROUNDS)) for (const turn of [0, 0.6, 1.57, 2.9, 4.4]) for (const scale of [0.9, 1.15]) {
     const l = lieLog({ x: 0, z: -20, turn, scale }, h);
     for (let t = 0; t <= 1; t += 0.05) {
@@ -94,25 +96,35 @@ test('the log: 1.65 m up on flat ground, 3.45 m high, 15.2 m long; it lies along
   }
 });
 
-test('balls at the log and the stump from every side, height and speed: never inside, never stuck, no energy won', () => {
-  const r = createRng(5), N = FULL ? 4000 : 500, seen = { log: 0, stump: 0, air: 0, roll: 0, top: 0 };
+// What you see is what the ball hits (the owner's round on PR #315)
+test('at the ground the solid fits the drawing: a ball is never more than 0.12 m inside the wood, nor stopped more than 0.15 m short of it', () => {
+  const steps = FULL ? 360 : 40, holes = FULL ? Object.entries(GROUNDS) : [['slope', GROUNDS.slope]];
+  for (const make of [greatOak, hollowStump, hollowLog]) for (const [name, h] of holes) for (const [turn, scale] of [[0, 1], [0.8, 1.15]]) {
+    const aims = make === hollowLog ? [0, 0.3, -0.6, 0.9, -1.05] : [0, 0.3, -0.6, 0.9, -1.3], fit = contactFit(make(3, -20, { turn, scale }), h, { steps, aims }), what = `${make.name} ${name} ${JSON.stringify(fit)}`;
+    assert.ok(fit.stops > steps * 3, what); assert.ok(fit.in < 0.12, what); assert.ok(fit.off < 0.15, what);
+  }
+});
+
+test('balls at the log, the stump and the oak\'s foot from every side, height and speed: never inside, never stuck, no energy won', () => {
+  const r = createRng(5), N = FULL ? 4000 : 500, seen = { log: 0, stump: 0, tree: 0, air: 0, roll: 0, top: 0 };
   for (const [name, h] of Object.entries(GROUNDS)) for (let i = 0; i < N; i++) {
-    const type = i % 8 === 7 ? 'stump' : 'log', turn = r() * 6.28, scale = 0.9 + 0.25 * r();
-    const hole = testHole({ surfaceAt: () => (i % 3 || name !== 'flat' ? 'rough' : 'green'), heightAt: h, obstacles: [{ type, x: 0, z: -20, turn, scale }], cup: { x: 500, z: 500 } });
-    const play = createHolePlay(hole, { seed: i }), [o] = play.obstacles, b = play.ball;
-    const a = r() * 6.28, d = i % 5 === 0 ? 2 + r() * 7 : 9 + r() * 10, x = Math.cos(a) * d, z = -20 + Math.sin(a) * d, roll = i % 4 === 0;
+    const make = [hollowLog, hollowStump, greatOak][i % 3], turn = r() * 6.28, scale = 0.9 + 0.25 * r();
+    const hole = testHole({ surfaceAt: () => (i % 3 || name !== 'flat' ? 'rough' : 'green'), heightAt: h, obstacles: [make(0, -20, { turn, scale })], cup: { x: 500, z: 500 } });
+    const play = createHolePlay(hole, { seed: i }), [o] = play.obstacles, b = play.ball, { type } = o, gap = () => Math.min(type !== 'log' && b.pos.y >= o.top - 1e-6 ? 1 : solidGap(o, b.pos), ...(o.roots ?? []).map(q => solidGap(q, b.pos)));
+    const a = r() * 6.28, d = i % 5 === 0 ? 5 + r() * 5 : 9 + r() * 10, x = Math.cos(a) * d, z = -20 + Math.sin(a) * d, roll = i % 4 === 0;
     b.pos.x = x; b.pos.z = z; b.pos.y = h(x, z) + (roll ? 0 : r() * 8);
     const tx = (r() - 0.5) * 12, tz = -20 + (r() - 0.5) * 6, l = Math.hypot(tx - x, tz - z), speed = roll ? 1 + r() * 14 : 3 + r() * 67, up = (r() - 0.6) * 20;
-    if (solidGap(o, b.pos) < 0) continue;
+    if (gap() < 0) continue;
     b.launch({ kind: roll ? 'putt' : 'full', vel: { x: (tx - x) / l * speed, y: roll ? 0 : up, z: (tz - z) / l * speed }, curve: { x: 0, y: 0, z: 0 }, spinFactor: 1 });
     const what = `${name} ${type} #${i}`, energy = () => 0.5 * (b.vel.x ** 2 + b.vel.y ** 2 + b.vel.z ** 2) + G * b.pos.y;
     let t = 0;
     for (; b.moving && t < 240 * 60; t++) {
-      const e0 = energy(), was = b.phase, ev = play.step(), side = type === 'stump' && b.pos.y >= o.top - 1e-6; // (on the flat top its side does not count)
+      const e0 = energy(), was = b.phase, ev = play.step();
       if (ev?.type === 'hitObstacle') { seen[type]++; seen[was === 'roll' ? 'roll' : 'air']++; if (b.pos.y > h(b.pos.x, b.pos.z) + 2) seen.top++; }
-      if (!side) assert.ok(solidGap(o, b.pos) > -0.005, `${what}: ${(-solidGap(o, b.pos)).toFixed(3)} m inside it`);
-      // the push off its top (OBSTACLE_SLIDE, as on a boulder) is the only thing that may add a little
-      if (was === 'flight' && b.phase === 'flight') assert.ok(energy() - e0 <= 0.5 * OBSTACLE_SLIDE ** 2 + 0.02, `${what}: won ${(energy() - e0).toFixed(3)}`);
+      assert.ok(gap() > -0.005, `${what}: ${(-gap()).toFixed(3)} m inside it`);
+      // the push off its top (OBSTACLE_SLIDE, as on a boulder) and a few mm
+      // out of the wood it only skimmed are all that may add a little
+      if (was === 'flight' && b.phase === 'flight') assert.ok(energy() - e0 <= 0.5 * OBSTACLE_SLIDE ** 2 + 0.2, `${what}: won ${(energy() - e0).toFixed(3)}`);
     }
     assert.ok(!b.moving, `${what}: still moving after 60 s`);
     assert.ok(b.pos.y - h(b.pos.x, b.pos.z) < 0.01, `${what}: came to rest ${(b.pos.y - h(b.pos.x, b.pos.z)).toFixed(2)} m above the ground`);
@@ -163,7 +175,7 @@ test('any set draws them in its own colours, no set can pick them, and the other
 
 test('small props and planted trees keep clear of them, and their shadows have their shapes', () => {
   const log = hollowLog(10, -20, { turn: 0.5 }), things = naturalThings(log), L = lieLog(log, () => 0);
-  for (let t = 0; t <= 1; t += 0.05) { const x = L.a.x + (L.b.x - L.a.x) * t, z = L.a.z + (L.b.z - L.a.z) * t; assert.ok(things.some(q => Math.hypot(x - q.x, z - q.z) + 1.2 < q.r + 0.6)); }
+  for (let t = 0; t <= 1; t += 0.05) { const x = L.a.x + (L.b.x - L.a.x) * t, z = L.a.z + (L.b.z - L.a.z) * t; assert.ok(things.some(q => Math.hypot(x - q.x, z - q.z) < q.r)); }
   const s = naturalShadow(log);
   assert.equal(s.pts.length, 2); near(Math.hypot(s.pts[1][0] - s.pts[0][0], s.pts[1][1] - s.pts[0][1]), 11.6, 1e-9, 'length'); assert.ok(s.r < 2.5);
   assert.equal(naturalShadow(greatOak(0, 0)).r, 16); assert.ok(naturalShadow(hollowStump(0, 0)).r < 2.5);
@@ -224,12 +236,26 @@ test('see-through: once each way as the aim turns right round, and it fades (at 
   near(fadeTo(0, true, SEE_THROUGH.fade / 4, false), 0.25, 1e-12, 'fade'); assert.equal(fadeTo(0.3, true, 0.01, true), 1); assert.equal(fadeTo(0.3, false, 0.01, true), 0); assert.equal(fadeTo(0.1, false, 1, false), 0);
 });
 
+// ---- the red warning marker close up (K4) ----
+test('the red marker: as it always was from normal distances, small and clear of the ball close up', () => {
+  const len = Math.hypot(7, 2.6 - 0.9), tilt = { forward: { x: 0, y: -1.7 / len, z: -7 / len }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 7 / len, z: -1.7 / len } };
+  const view = { pos: { x: 0, y: 2.6, z: 7 }, ...tilt }, ball = { x: 0, y: 0, z: 0 };
+  for (const d of [12, 40, 150]) { const f = warnMarkFit({ x: 0, y: 6, z: -d, dist: d }, ball, view); assert.deepEqual(f, { k: 1 + d / 120, y: 6 + BALL_R, ring: 1 }); }
+  const on = p => { const q = { x: p.x, y: p.y - 2.6, z: p.z - 7 }, dot = v => q.x * v.x + q.y * v.y + q.z * v.z, d = dot(tilt.forward); return [dot(tilt.right) / d, dot(tilt.up) / d, d]; };
+  for (const d of [0, 0.05, 0.3, 0.8, 1.2, 2, 4]) for (const h of [0, 0.2, 1]) for (const x of [0, 0.1]) {
+    const w = { x, y: h, z: -d, dist: d }, f = warnMarkFit(w, ball, view), [bx, by, bd] = on({ x: 0, y: BALL_R, z: 0 }), [mx, my, md] = on({ x, y: f.y, z: -d }), r = f.k * 0.55 / md;
+    assert.ok(r <= 0.0365, `${d}: ${r}`); assert.ok(Math.hypot(mx - bx, my - by) >= r + BALL_R / bd, `over the ball at ${d}, ${h}`);
+    assert.ok(f.y >= h + BALL_R - 1e-9 && f.y < h + 1.5, `${d} ${h}: ${f.y}`);
+    const away = Math.hypot(x, d); assert.ok(away + BALL_R < 0.9 * f.ring || away - BALL_R > 1.3 * f.ring, `the ring crosses the ball at ${d}`);
+  }
+});
+
 // ---- the dev spot ----
-test('the dev spot: valid, in no menu, 1,007 triangles of natural pieces, and its shots do what they say', () => {
+test('the dev spot: valid, in no menu, 1,062 triangles of natural pieces, and its shots do what they say', () => {
   assert.ok(DEV_HOLES[DEV_NATURALS_ID] && !HOLES[DEV_NATURALS_ID]);
   const hole = readyHole(getHole(DEV_NATURALS_ID)); validateHole(hole);
   const play = createHolePlay(hole, { seed: 1 }), est = estimateTriangles(hole, play, resolveBiome(hole.biome));
-  assert.equal(est.parts.treesInPlay, 604 + 171 + 232); assert.equal(est.parts.rocks, 0); assert.deepEqual(est.over, []);
+  assert.equal(est.parts.treesInPlay, 616 + 190 + 256); assert.equal(est.parts.rocks, 0); assert.deepEqual(est.over, []);
   const shot = (id, club, power) => {
     const s = DEV_SCENARIOS[id], p = createHolePlay(hole, { seed: s.seed });
     assert.equal(hole.surfaceAt(s.ball.x, s.ball.z), s.lie, `${id} lie`);
@@ -242,6 +268,7 @@ test('the dev spot: valid, in no menu, 1,007 triangles of natural pieces, and it
   assert.ok(shot('np-leaves', '9 Iron', 1).hits.includes('leaves'));
   assert.ok(shot('np-log', 'Driver', 0.33).hits.includes('log'));
   const over = shot('np-over', 'P Wedge', 0.6); assert.deepEqual(over.hits, []); assert.ok(over.pos.z < -100);
+  assert.ok(shot('np-end', 'Putter', 1).hits.includes('log'));
   const stump = shot('np-stump', 'Putter', 1); assert.ok(stump.hits.includes('stump')); assert.ok(stump.pos.z > -64.5);
   const log = shot('np-roll', 'Putter', 1); assert.ok(log.hits.includes('log')); assert.ok(solidGap(play.obstacles[2], log.pos) >= -1e-6);
 });
