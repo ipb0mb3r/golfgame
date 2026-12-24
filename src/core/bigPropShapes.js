@@ -9,6 +9,8 @@
 // facing +z. Drawn flat-shaded (crisp faces) with the toon ramp, from both sides (the artist's mock-up).
 import { lathe } from './trees.js';
 import { cowAssembled } from './cowShape.js';
+import { MEADOW_SHAPES, LONG_PIECES } from './meadowPropShapes.js';
+import { convexHull } from './footprint.js';
 
 const TAU = Math.PI * 2;
 const P = (p, lo, hi = lo) => ({ ...p, lo, hi });
@@ -119,6 +121,7 @@ const SHAPES = {
   // AP7i: the cow (core/cowShape.js, docs/art/cow/SPEC.md; look C): its 3 part groups body / head / tail, assembled
   // standing with patch layout 0 (the drawing places each group about its pivot itself: src/game/bigProps.js)
   cow: () => cowAssembled(),
+  ...MEADOW_SHAPES, // VP1: the meadow's side props (core/meadowPropShapes.js)
 };
 // AP7i: a piece whose footprint must cover more than its standing shape: the grazing cow's head reaches lower and forward
 const REACH = { cow: () => [cowAssembled({ pose: 'graze' })] };
@@ -136,18 +139,24 @@ export function merge(parts) {
   return { ...out, tris: out.indices.length / 3 };
 }
 // → { parts: { <name>: { positions, indices, w, lo, hi, tris } }, tris, radius (m: the farthest point from the
-// foot's vertical axis, the footprint used by the OB rule and the drop onto the terrain), height }. Built once.
+// foot's vertical axis, the footprint used by the OB rule and the drop onto the terrain), height,
+// VP1: outline (the piece seen from above, a convex polygon at 1×: core/footprint.js), rect (its box { x0, x1, z0, z1 }),
+// long (much longer than deep: its shadow and its drop use the rectangle, not the circle) }. Built once.
 const cache = new Map();
 export function bigPropShape(id) {
   if (!SHAPES[id]) throw new Error(`no big-prop shape "${id}" (core/bigPropShapes.js)`);
   if (!cache.has(id)) {
     const parts = Object.fromEntries(Object.entries(SHAPES[id]()).map(([k, v]) => [k, Array.isArray(v) ? merge(v) : v])); // the cow's groups come merged
     let radius = 0, height = 0;
+    const seen = [];
     for (const p of [parts, ...(REACH[id]?.() ?? [])].flatMap(Object.values)) for (let i = 0; i < p.positions.length; i += 3) {
       radius = Math.max(radius, Math.hypot(p.positions[i], p.positions[i + 2]));
       height = Math.max(height, p.positions[i + 1]);
+      seen.push([p.positions[i], p.positions[i + 2]]);
     }
-    cache.set(id, Object.freeze({ parts, tris: Object.values(parts).reduce((n, p) => n + p.tris, 0), radius, height }));
+    const outline = convexHull(seen), xs = outline.map(q => q[0]), zs = outline.map(q => q[1]);
+    const rect = { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+    cache.set(id, Object.freeze({ parts, tris: Object.values(parts).reduce((n, p) => n + p.tris, 0), radius, height, outline, rect, long: LONG_PIECES.includes(id) }));
   }
   return cache.get(id);
 }

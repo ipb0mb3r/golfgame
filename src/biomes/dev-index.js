@@ -18,9 +18,11 @@ import testBigProps from './test-big-props.js';
 // AP7f / AP7g: dev only, fences (?hole=mtn-07&biome=test-fences) and event props (?hole=pl-01&biome=test-event-props)
 import testFences from './test-fences.js';
 import testEventProps from './test-event-props.js';
+// VP1: dev only, the meadow's side props in the Alpine and Island palettes (?hole=dev-side-props&biome=test-side-alpine)
+import { testSideAlpine, testSideIsland } from './test-side-props.js';
 
 
-export const DEV_BIOMES = Object.fromEntries([testModels, testAlpineLook, testIslandLook, testMeadowLook, testTrees, testIslandTrees, testSmallProps, testBigProps, testFences, testEventProps].map(b => [b.id, b]));
+export const DEV_BIOMES = Object.fromEntries([testModels, testAlpineLook, testIslandLook, testMeadowLook, testTrees, testIslandTrees, testSmallProps, testBigProps, testFences, testEventProps, testSideAlpine, testSideIsland].map(b => [b.id, b]));
 registerDevBiomes(Object.values(DEV_BIOMES));
 export const BIOMES = { ...REAL, ...DEV_BIOMES };
 export { resolveBiome, biomeSet, BIOMES as REAL_BIOMES } from './index.js';

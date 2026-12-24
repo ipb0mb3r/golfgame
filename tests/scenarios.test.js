@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENARIOS, DEV_SCENARIOS, SCENARIO_SOURCES, resolveScenario } from '../src/holes/scenarios.js';
-import { HOLES } from '../src/holes/sets.js';
+import { HOLES, DEV_HOLES } from '../src/holes/sets.js';
 import { createHolePlay } from '../src/core/play.js';
 import { sampledHole, fullOnly } from './helpers.js';
 
@@ -33,7 +33,7 @@ for (const [id, sc] of Object.entries(SCENARIOS)) {
 // TL4: each course keeps its spots in its own folder (src/holes/<course>/scenarios.js); the merged list loses none
 test('TL4: scenario ids are unique across courses, and each spot is on a hole of its own course', () => {
   const seen = new Map();
-  for (const s of [...SCENARIO_SOURCES, { id: 'dev', holes: ['dev-deep-rough'], scenarios: DEV_SCENARIOS }]) {
+  for (const s of [...SCENARIO_SOURCES, { id: 'dev', holes: Object.keys(DEV_HOLES), scenarios: DEV_SCENARIOS }]) {
     for (const [id, sc] of Object.entries(s.scenarios)) {
       assert.ok(!seen.has(id), `scenario "${id}" is in both ${seen.get(id)} and ${s.id}`);
       seen.set(id, s.id);

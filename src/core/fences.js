@@ -3,7 +3,9 @@
 // `scenery.fences: [{ id, points: [[x, z], …] }]` (optional: a hole with none is normal); the hole's biome set says
 // which looks it offers (`fences`). One entry = one unbroken fence from the first point to the last, turning at every
 // point in between (a gap or a gate = a new entry). Looks only: no collider, no physics, never in play.
-import { FENCES, TUNABLES } from './config.js';
+import { BIG_PROPS, FENCES, TUNABLES } from './config.js';
+import { LIBRARY } from '../biomes/library.js';
+import { runOutline, inPlayUnder, inPlayError } from './footprint.js';
 import { fenceShape, FENCE_PIECES } from './fenceShapes.js';
 import { obBoxOf } from './bigProps.js';
 
@@ -41,7 +43,9 @@ export function segmentToBox([ax, az], [bx, bz], box) {
 }
 
 // The placement rules that need no biome set (validateHole): every id is a fence look, every leg is at least
-// FENCES.minLeg long and stays FENCES.obClear m (+ the look's half thickness at `scale`) outside the OB stakes' box,
+// FENCES.minLeg long and stays FENCES.obClear m (+ the look's half thickness at `scale`) outside the OB stakes' box
+// (VP1: a look whose library entry says ob: 'edge', the stone wall, instead stands wherever all of it, its thickness and
+// BIG_PROPS.edgeClear m more, is on out-of-bounds ground: core/footprint.js),
 // and the hole has at most FENCES.maxLength m of fence. scale = FENCE_SCALE (the static check uses the default).
 // list = the fences (the hole's scenery.fences, or a dev overlay). → an error message or null.
 export function fencesError(hole, list, scale = TUNABLES.FENCE_SCALE.def) {
@@ -51,13 +55,18 @@ export function fencesError(hole, list, scale = TUNABLES.FENCE_SCALE.def) {
   for (const [i, f] of list.entries()) {
     const where = `scenery.fences[${i}] (${f.id})`;
     if (!FENCE_PIECES.includes(f.id)) return `${where} is not a fence look (the library's fences: ${FENCE_PIECES.join(', ')})`;
-    const need = FENCES.obClear + fenceShape(f.id).halfWidth * scale;
+    const edge = LIBRARY.fences[f.id].ob === 'edge', need = FENCES.obClear + fenceShape(f.id).halfWidth * scale;
     for (const [j, leg] of legs(f.points).entries()) {
       const L = legLength(leg), at = `${where} leg ${j + 1} (${leg[0].join(', ')}) → (${leg[1].join(', ')})`;
       if (L < FENCES.minLeg) return `${at} is ${L.toFixed(2)} m long (at least ${FENCES.minLeg} m)`;
+      total += L;
+      if (edge) {
+        const hit = inPlayUnder(hole.surfaceAt, runOutline(leg[0], leg[1], fenceShape(f.id).halfWidth * scale), BIG_PROPS.edgeClear, BIG_PROPS.edgeStep);
+        if (hit) return inPlayError(at, hit, BIG_PROPS.edgeClear);
+        continue;
+      }
       const d = segmentToBox(leg[0], leg[1], box);
       if (d < need) return `${at} comes ${d.toFixed(2)} m from the OB box (it must stay ${need.toFixed(2)} m outside: OB + ${FENCES.obClear} m and the fence's half thickness)`;
-      total += L;
     }
   }
   if (total > FENCES.maxLength) return `scenery.fences: ${total.toFixed(0)} m of fence on the hole (at most ${FENCES.maxLength} m)`;
@@ -86,10 +95,15 @@ export function postSpots(points, spacing) {
 // One fence laid on the ground (the artist's layFence): every post at its spot, scaled, turned along the line (the
 // mean of its two legs; a spin look turns each post 1.3 rad more), standing FENCES.sink m into the ground at its spot;
 // every span stretched from post to post, its heights sheared between the two posts' ground (so the rails follow the
-// slope and meet both posts) and sunk like the posts. Spans and post spacing grow with `scale` (FENCE_SCALE).
-// heightAt(x, z) = the drawn ground. → { positions, indices, w, lo, hi (one merged part, world space), posts, spans, tris }
+// slope and meet both posts) and sunk like the posts. VP1: a solid look (the stone wall) instead follows the ground all
+// along, at the lowest ground across its thickness, so no daylight shows under it on a hump, in a hollow or on a side slope. Spans and post spacing grow with `scale` (FENCE_SCALE).
+// heightAt(x, z) = the drawn ground. → { positions, indices, w, lo, hi (one merged part, world space), posts, spans, tris,
+// segments (VP1, one per span: { box (core/nearProps.js), ranges: its own [from, to) in indices, the span and its two posts }) }
 export function layFence(id, points, heightAt, scale) {
-  const shape = fenceShape(id), spots = postSpots(points, shape.spacing * scale), ground = spots.map(([x, z]) => heightAt(x, z) - FENCES.sink);
+  const shape = fenceShape(id), spots = postSpots(points, shape.spacing * scale), half = shape.halfWidth * scale;
+  // the ground at (x, z) of a run along (ux, uz)
+  const under = (x, z, ux, uz) => (shape.solid ? Math.min(...[-1, 0, 1].map(k => heightAt(x - uz * half * k, z + ux * half * k))) : heightAt(x, z)) - FENCES.sink;
+  const ground = spots.map(([x, z], i) => { const a = spots[Math.max(0, i - 1)], b = spots[Math.min(spots.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return under(x, z, (b[0] - a[0]) / L, (b[1] - a[1]) / L); });
   const out = { positions: [], indices: [], w: [], lo: [], hi: [] };
   const add = (part, place) => {
     const base = out.positions.length / 3;
@@ -104,10 +118,23 @@ export function layFence(id, points, heightAt, scale) {
   });
   for (let i = 0; i + 1 < spots.length; i++) {
     const [ax, az] = spots[i], [bx, bz] = spots[i + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, ha = ground[i], hb = ground[i + 1];
-    add(shape.span, (t, py, pz) => { const lx = t * L, lz = pz * scale; return [ax + lx * ux - lz * uz, py * scale + ha + (hb - ha) * Math.min(1, Math.max(0, t)), az + lx * uz + lz * ux]; });
+    const seen = new Map(), foot = t => { if (!seen.has(t)) seen.set(t, under(ax + t * L * ux, az + t * L * uz, ux, uz)); return seen.get(t); }; // solid looks
+    add(shape.span, (t, py, pz) => { const lx = t * L, lz = pz * scale; return [ax + lx * ux - lz * uz, py * scale + (shape.solid ? foot(t) : ha + (hb - ha) * Math.min(1, Math.max(0, t))), az + lx * uz + lz * ux]; });
   }
-  return { ...out, posts: spots.length, spans: spots.length - 1, tris: out.indices.length / 3 };
+  const pn = shape.post.indices.length, sn = shape.span.indices.length, first = spots.length * pn; // the posts come first
+  const segments = spots.slice(1).map(([bx, bz], i) => {
+    const [ax, az] = spots[i], L = Math.hypot(bx - ax, bz - az), low = Math.min(ground[i], ground[i + 1]), high = Math.max(ground[i], ground[i + 1]);
+    return {
+      box: { x: ax, z: az, turn: -Math.atan2(bz - az, bx - ax), x0: 0, x1: L, z0: -half, z1: half, y0: low, y1: high + shape.height * scale, open: !shape.solid },
+      ranges: [[first + i * sn, first + (i + 1) * sn], [i * pn, (i + 1) * pn], [(i + 1) * pn, (i + 2) * pn]],
+    };
+  });
+  return { ...out, posts: spots.length, spans: spots.length - 1, tris: out.indices.length / 3, segments };
 }
+
+// VP1: the painted soft shadow of a solid look (the stone wall): one line along it { pts, r } (core/ground.js
+// lineShadows), k × its half thickness wide; the open fences cast none. → [{ pts, r }]
+export const fenceShadows = (list, scale, k) => list.filter(f => fenceShape(f.id).solid).map(f => ({ pts: f.points, r: k * fenceShape(f.id).halfWidth * scale }));
 
 // Where no scenery tree may stand: within `clear` m of any leg (SPEC §7.5). (x, z) → true when a tree may stand
 // there; null when there are no fences.

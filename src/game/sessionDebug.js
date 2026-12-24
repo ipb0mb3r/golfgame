@@ -52,12 +52,12 @@ export function createTestHooks({ hole, play, meter, events, st, view: v, cam, w
     get view() { return st.view; }, viewTap() { wiring.onViewInput(true); wiring.onViewInput(false); return st.view; },
     get camFrame() { return wiring.frame(); }, cameraAt() { return { pos: camera.position.clone(), fov: camera.fov, aspect: camera.aspect }; },
     get warn() { return st.warn; }, get collidersShown() { return colliderOutlines.visible; },
-    bigProps: () => ({ drawn: bigProps.drawn.length, skipped: bigProps.skipped.length, drawCalls: bigProps.drawCalls, tris: bigProps.tris, props: bigProps.drawn }), // AP7e (tools)
+    bigProps: () => ({ drawn: bigProps.drawn.length, skipped: bigProps.skipped.length, drawCalls: bigProps.drawCalls, tris: bigProps.tris, hidden: bigProps.hidden(), props: bigProps.drawn }), // AP7e (tools)
     smallProps: () => smallProps?.stats(ball.pos) ?? null, // AP7c (tools): scattered / drawn, the drawn prop nearest the ball
     juice3d: () => ({ bits: !!v.scene.getObjectByName('juice bits')?.visible, rings: v.scene.children.filter(o => o.name === 'splash ring' && o.visible).length }), // J3 / J4 (tools)
     trail: () => ({ kind: v.props.trailKind, ribbon: !!v.scene.getObjectByName('ball trail')?.visible, glow: !!v.scene.getObjectByName('perfect glow')?.visible, wiggling: v.props.wiggling }), // CZL3 (tools)
     motion: () => v.motion?.stats() ?? null, // CZL2 (tools): what moves (strengths), fluff drawn, butterflies, birds, smoke
-    fences: () => ({ drawn: fences.drawn.length, skipped: fences.skipped.length, drawCalls: fences.drawCalls, tris: fences.tris, posts: fences.posts }), // AP7f (tools)
+    fences: () => ({ drawn: fences.drawn.length, skipped: fences.skipped.length, drawCalls: fences.drawCalls, tris: fences.tris, posts: fences.posts, hidden: fences.hidden() }), // AP7f (tools)
     eventProps: () => ({ drawn: eventProps.drawn.length, skipped: eventProps.skipped.length, drawCalls: eventProps.drawCalls, tris: eventProps.tris, props: eventProps.drawn }), // AP7g (tools)
   };
 }

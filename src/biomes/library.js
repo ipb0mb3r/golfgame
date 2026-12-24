@@ -116,16 +116,29 @@ export const LIBRARY = Object.freeze({
     // AP7i: the cow (docs/art/cow/SPEC.md, look C; core/cowShape.js): 3 part groups (body still; head about the neck,
     // tail about its root: the head bob and the tail swish), 3 painted patch layouts, a pose and a pattern per copy.
     cow: { desc: 'Meadow: a chunky, round, toy-like black-and-white cow (C, 1.4 × 2.2 m, 1.75 m tall before its size): a ball body with face-painted charcoal patches (3 layouts), short legs with dark hooves, a big round head with a wide pink muzzle, dark eyes, pink-and-black ears and two short cream horns, a red strap and a yellow bell; a thin tail with a dark tuft. Stands or grazes (pose), bobs its head and swishes its tail.', slots: { coat: 'cowCoat', patch: 'cowPatch', nose: 'cowNose', horn: 'lip', hornTip: 'propSnow', strap: 'accent', bell: 'subAccent' }, scale: [0.9, 1.1], size: 2, tris: 624 },
+    // VP1: the meadow's side props (the artist's owner-approved docs/art/meadow-props/SPEC.md; shapes in
+    // core/meadowPropShapes.js), beyond OB only, like every man-made piece. ob = which OB rule a piece keeps
+    // (core/bigProps.js obBreach): left out (the buildings, the cow) = its footprint stays 5 m outside the OB stakes'
+    // BOX; 'edge' (all of these, and the stoneWall in `fences`) = it may stand up to the REAL OB edge: every part of it
+    // on out-of-bounds ground, plus 0.5 m, inside the stakes' box too.
+    haycock: { desc: 'Meadow: a haycock, 7.2 × 6.9 m, 5.4 m tall as drawn: two rounded 10-sided tiers of hay, dark at the foot and light on top.', slots: { hayLow: 'hayLow', hay: 'hay' }, scale: [0.9, 1.15], size: 1.8, tris: 150, ob: 'edge' },
+    roundBale: { desc: 'Meadow: a round bale lying along x, 3.5 × 4.4 m, 4.5 m tall as drawn: a 12-sided drum with bevelled rims, a ring pattern on both ends and two dark bands of twine.', slots: { hayLow: 'hayLow', hay: 'hay', twine: 'trunk' }, scale: [0.9, 1.15], size: 1.8, tris: 240, ob: 'edge' },
+    baleStack: { desc: 'Meadow: six round bales stacked 3-2-1, 13.7 × 3.5 m, 12.2 m tall as drawn, their round ends to the front (+z). Flat: turn the front to the player.', slots: { hayLow: 'hayLow', hay: 'hay' }, scale: [0.9, 1.15], size: 1.8, tris: 960, ob: 'edge' },
+    hayCart: { desc: 'Meadow: a loaded hay cart, 11.1 × 6.2 m, 10.6 m tall as drawn: a four-wheel wagon with ladder ends and red hubs, a soft heap of hay and a pitchfork; its long side to the front.', slots: { dark: 'trunk', wood: 'wood', red: 'roof', hayLow: 'hayLow', hay: 'hay' }, scale: [0.9, 1.15], size: 1.8, tris: 784, ob: 'edge' },
+    wallEnd: { desc: 'Meadow: the broken end of a dry stone wall, 8.3 × 3.8 m, 2.4 m tall as drawn: solid on its −x side (where the stoneWall line ends), falling away toward +x into loose stones.', slots: { stone: 'rock', stoneTop: 'propSnow' }, scale: [0.9, 1.15], size: 1.5, tris: 110, ob: 'edge' },
+    wallStile: { desc: 'Meadow: a stile, 6.0 × 4.0 m, 3.6 m tall as drawn: a panel of dry stone wall with wooden steps on both sides and a post; it stands in a 6 m gap of a stoneWall line.', slots: { stone: 'rock', stoneTop: 'propSnow', dark: 'trunk', wood: 'wood' }, scale: [0.9, 1.15], size: 1.5, tris: 268, ob: 'edge' },
+    fieldGate: { desc: 'Meadow: a field gate, 13.8 × 3.9 m, 10 m tall as drawn: two stone pillars, a timber frame, a low red roof and a pale sign with three buttercups; it stands in a 14 m gap of a stoneWall line.', slots: { stone: 'rock', stoneTop: 'propSnow', dark: 'trunk', wood: 'wood', red: 'roof', sun: 'propA' }, scale: [0.9, 1.15], size: 1.6, tris: 189, ob: 'edge' },
   },
   // AP7f: fence looks laid along a line in the hole data (scenery.fences: [{ id, points }], beyond OB + 2 m only); the
   // set lists which it offers (`fences`). The artist's owner-approved spec docs/art/fence/SPEC.md; shapes in
   // core/fenceShapes.js (a post part and a span part, repeated along the line). Flat-shaded toon, fogged, one merged
-  // mesh per look per hole. No collider, no physics. tris = one segment (a post + a span; ≤ 100, tested); spacing = m
+  // mesh per look per hole. No collider, no physics. tris = one segment (a post + a span; ≤ 100, the stone wall 170, tested); spacing = m
   // between posts at 1× (× the FENCE_SCALE tunable, default 1.5, like the size). Each slot pair is lo (foot / underside)
   // → hi (top).
   fences: {
     railFence: { desc: 'Meadow, Alpine: a tidy paddock fence, square posts (0.16 m, 1.2 m tall) and two flat rails at 0.45 and 0.95 m on the posts\' front face, dark at the foot / underside, lighter on top.', slots: { post: 'propWoodDark', postTop: 'propWood', rail: 'propWoodDark', railTop: 'propWood' }, spacing: 3, tris: 36 },
     ropeFence: { desc: 'Island: crooked 5-sided driftwood posts (1.0 m, leaning, each turned its own way) and two sagging ropes at 0.85 and 0.45 m, lighter on top.', slots: { post: 'propWoodDark', postTop: 'bank', rope: 'lip', ropeTop: 'propSnow' }, spacing: 2.6, tris: 63 },
+    stoneWall: { desc: 'Meadow: a dry stone wall (VP1), 1.6 m tall at 1× (2.4 m as drawn): a tall joint stone every 4 m, two courses of big blocks and a row of leaning cap stones. About 28 triangles per metre as drawn: keep a hole under 60 m of it. It may follow the real OB edge (ob: \'edge\'). Its line leaves a gap for a fieldGate (14 m) or a wallStile (6 m) and stops where a wallEnd starts.', slots: { stone: 'rock', stoneTop: 'propSnow' }, spacing: 4, tris: 170, ob: 'edge' },
   },
   // AP7g: event props placed by hand in the hole data (scenery.eventProps: [{ id, x, z, turn, scale }]: at the tee,
   // the side of the course, behind the green; core/eventProps.js checks the zones); the set lists which it offers

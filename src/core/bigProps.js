@@ -6,6 +6,7 @@
 //   the tee end; like Three.js rotation.y), scale = the size (the piece's `scale` range in the library, default 1).
 import { BIG_PROPS, TUNABLES } from './config.js';
 import { bigPropShape } from './bigPropShapes.js';
+import { placePoint, placeOutline, inPlayUnder, inPlayError } from './footprint.js';
 import { COW_ID, COW_KEYS, cowsFormatError, cowFenceError, cowGroundY, cowRestPitch } from './cows.js';
 
 export const BIG_PROP_KEYS = Object.freeze(['id', 'x', 'z', 'turn', 'scale']);
@@ -40,10 +41,20 @@ export function obBoxOf(stakes) {
 export const toBox = (b, x, z) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1));
 // A prop's footprint radius (m): its shape's farthest point from the foot's axis × its scale
 export const footprintOf = p => bigPropShape(p.id).radius * (p.scale ?? 1);
+// VP1: where a drawn piece (p.scale = the effective scale) breaks the OB rule of its library entry, or null:
+//   ob: 'edge' (the walls and the gate): in-play ground under its real outline or within BIG_PROPS.edgeClear m of it
+//   (core/footprint.js inPlayUnder), wherever it stands to the stakes; otherwise: its footprint circle comes within
+//   BIG_PROPS.obClear m of the OB stakes' box → { near: m from the box }
+export const atRealEdge = (piece) => piece.ob === 'edge';
+function obBreach(hole, piece, p, box) {
+  if (atRealEdge(piece)) return inPlayUnder(hole.surfaceAt, placeOutline(p, bigPropShape(p.id).outline), BIG_PROPS.edgeClear, BIG_PROPS.edgeStep);
+  const near = toBox(box, p.x, p.z);
+  return near < footprintOf(p) + BIG_PROPS.obClear ? { near } : null;
+}
 
 // The placement rules that need the set and the library (src/holes/sets.js checkHoleLooks, readyHole): every id is
 // a library piece that the set offers (its `bigProps`), the scale is in the piece's range, and the footprint stays
-// outside the OB box grown by BIG_PROPS.obClear; AP7i: every cow's footprint stays COW.fenceClear m from every fence
+// outside the OB box grown by BIG_PROPS.obClear, or (VP1, a piece with ob: 'edge') all of it on out-of-bounds ground; AP7i: every cow's footprint stays COW.fenceClear m from every fence
 // leg. list = the props (the hole's scenery.bigProps, or a dev overlay), set = the biome set (as written or resolved),
 // fences = the hole's fences (default its scenery.fences; a dev overlay's with it). → an error message or null.
 export function bigPropsError(hole, list, set, library, fences = hole.scenery?.fences) {
@@ -55,15 +66,17 @@ export function bigPropsError(hole, list, set, library, fences = hole.scenery?.f
     if (!offered.includes(p.id)) return `${where}: biome set "${set.id}" does not offer it (its bigProps: ${offered.join(', ') || 'none'})`;
     const s = p.scale ?? 1, [lo, hi] = piece.scale;
     if (s < lo || s > hi) return `${where}.scale must be ${lo}–${hi} (got ${s})`;
-    const r = footprintOf({ ...p, scale: s * piece.size * TUNABLES.BIG_PROP_SCALE.def }), d = toBox(box, p.x, p.z); // at the piece's size × the default BIG_PROP_SCALE, so a placement that would be clipped at runtime fails here
-    if (d < r + BIG_PROPS.obClear) return `${where} at (${p.x}, ${p.z}): its footprint (${r.toFixed(1)} m) comes within ${BIG_PROPS.obClear} m of the OB box (it is ${d.toFixed(1)} m from it; needs ${(r + BIG_PROPS.obClear).toFixed(1)})`;
+    const drawn = { ...p, scale: s * piece.size * TUNABLES.BIG_PROP_SCALE.def }, r = footprintOf(drawn), breach = obBreach(hole, piece, drawn, box); // at the piece's size × the default BIG_PROP_SCALE, so a placement that would be clipped at runtime fails here
+    if (!breach) continue;
+    if (atRealEdge(piece)) return inPlayError(`${where} at (${p.x}, ${p.z})`, breach, BIG_PROPS.edgeClear);
+    return `${where} at (${p.x}, ${p.z}): its footprint (${r.toFixed(1)} m) comes within ${BIG_PROPS.obClear} m of the OB box (it is ${breach.near.toFixed(1)} m from it; needs ${(r + BIG_PROPS.obClear).toFixed(1)})`;
   }
   return cowFenceError(list, fences, p => footprintOf({ ...p, scale: (p.scale ?? 1) * library.bigProps[p.id].size * TUNABLES.BIG_PROP_SCALE.def }));
 }
 
 // The drawn size (looks only): every prop's scale × its piece's `size` (library.bigProps.<id>.size, the owner's
 // per-piece pick) × mult (the BIG_PROP_SCALE tunable, a multiplier on the piece sizes, default 1). A prop whose
-// scaled footprint would come within BIG_PROPS.obClear m of the OB box is left out (the static check,
+// scaled footprint would break its OB rule (obBreach: the box, or the real edge) is left out (the static check,
 // bigPropsError, uses the default mult). library = src/biomes/library.js LIBRARY (passed in, core stays free of data).
 // → { keep: [props with the effective scale], clipped: [the props left out, as asked] }
 export function scaleBigProps(hole, list, mult, library) {
@@ -71,7 +84,7 @@ export function scaleBigProps(hole, list, mult, library) {
   const box = obBoxOf(hole.scenery.stakes), keep = [], clipped = [];
   for (const p of list) {
     const q = { ...p, scale: (p.scale ?? 1) * library.bigProps[p.id].size * mult };
-    if (toBox(box, q.x, q.z) < footprintOf(q) + BIG_PROPS.obClear) clipped.push(p); else keep.push(q);
+    if (obBreach(hole, library.bigProps[p.id], q, box)) clipped.push(p); else keep.push(q);
   }
   return { keep, clipped };
 }
@@ -90,13 +103,35 @@ function placeCow(p, heightAt) {
   q.y = cowGroundY(q, heightAt);
   return { ...q, pitch: cowRestPitch(q, heightAt) };
 }
+// VP1: the lowest ground under a long piece's rectangle, read about every BIG_PROPS.edgeStep m
+function lowestUnder(p, heightAt) {
+  const { x0, x1, z0, z1 } = bigPropShape(p.id).rect, s = p.scale ?? 1;
+  const nx = Math.ceil((x1 - x0) * s / BIG_PROPS.edgeStep), nz = Math.ceil((z1 - z0) * s / BIG_PROPS.edgeStep);
+  let y = Infinity;
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) y = Math.min(y, heightAt(...placePoint(p, x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz)));
+  return y;
+}
+// VP1: a drawn (placed) big prop as a box for core/nearProps.js
+export function propBox(p) {
+  const { rect, height } = bigPropShape(p.id), k = p.scale;
+  return { x: p.x, z: p.z, turn: p.turn, x0: rect.x0 * k, x1: rect.x1 * k, z0: rect.z0 * k, z1: rect.z1 * k, y0: p.y, y1: p.y + height * k, open: false };
+}
+// VP1: what a drawn big prop's painted soft shadow lies under (core/ground.js blobShadows): a round blob of k × its
+// footprint, as always, or for a long piece a line { pts: [a, b], r }: r = k × its half depth, along its length
+export function propShadow(p, k) {
+  const { rect, long } = bigPropShape(p.id);
+  if (!long) return { x: p.x, z: p.z, r: k * footprintOf(p) };
+  const half = (rect.z1 - rect.z0) / 2, z = (rect.z0 + rect.z1) / 2; // (every long piece lies along x)
+  return { pts: [placePoint(p, rect.x0 + half, z), placePoint(p, rect.x1 - half, z)], r: k * half * p.scale };
+}
 // Each prop dropped onto the terrain: y = the lowest heightAt under its footprint (the centre and BIG_PROPS.drop's
-// rings), so it never floats (a sunk foot is fine). radiusOf = the footprint (AP7g: the event props' own).
+// rings; VP1: a long piece reads its own rectangle instead), so it never floats (a sunk foot is fine). radiusOf = the footprint (AP7g: the event props' own).
 // → [{ id, x, y, z, turn, scale }]
 export function placeBigProps(list, heightAt, radiusOf = footprintOf) {
   const { rings, perRing } = BIG_PROPS.drop;
   return list.map(p => {
     if (p.id === COW_ID) return placeCow(p, heightAt); // AP7i: a cow stands on its hooves, its grazing head clear of the grass
+    if (radiusOf === footprintOf && bigPropShape(p.id).long) return { id: p.id, x: p.x, y: lowestUnder(p, heightAt) - BIG_PROPS.longSink, z: p.z, turn: p.turn ?? 0, scale: p.scale ?? 1 };
     const r = radiusOf(p);
     let y = heightAt(p.x, p.z);
     for (const f of rings) for (let k = 0; k < perRing; k++) {

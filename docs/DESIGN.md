@@ -572,6 +572,7 @@ A biome set is **one data file**, `src/biomes/<id>.js`. **Real sets are register
     - `land` (VA2): the colour the ground beyond OB is drawn in (painted map and far ground plane); fallback `deepRough`. `meadow-day` `#faee60`.
     - `propWood` / `propWoodDark` (X50; fallback `wood` / `trunk`).
     - `cowCoat` / `cowPatch` / `cowNose`: fixed defaults `#f6f1e4` / `#2f3134` / `#f1a39b`.
+    - `hay` / `hayLow` (VP1, light and shaded hay): fixed defaults `#ffc21a` / `#c58a52`.
 - **The library** (`src/biomes/library.js`) holds every piece once and says which palette key colours each material slot (and how instanced copies are shaded); `src/game/scene.js` builds each piece. Pieces: `roundTree`, `coneTree`, `pineTree`, `spruceTree`, `palmTree`, `roundCanopy`, `birchTree`, `roundBoulder`, `flatSky`, `gradientSky`, `roundHills`, `hornPeaks`, `hazeHills`, `ocean`, `clothFlag`, `ballMarkers`, `whiteStakes`, `flatPond` (not drawn), plus `LIBRARY.smallProps`, `.bigProps`, `.fences`, `.eventProps` (below).
 - **A tree's look:** an optional `look: '<onTrees piece>'` on a tree in the hole's `obstacles`. When the set picks that piece it is used; otherwise the tree gets a seeded pick from the set's `onTrees` (always the same, and it never moves any other random draw). A `look` that is not a library tree piece fails the hole.
 - **Readability** (ART_STYLE §4.4) is checked by rule: the §4.4 table, plus per stripe `fairwayB/rough` and `greenB/fairwayA`, and the putting grid `gridLine` vs `greenA` and `greenB` (ΔE ≥ 10).
@@ -582,7 +583,7 @@ A biome set is **one data file**, `src/biomes/<id>.js`. **Real sets are register
   - When a colour fails, the minimap draws it **darkened one fixed step** (`MINIMAP_DARKEN` 0.5: each RGB channel half way to black; never searched). If the darkened colour still fails, the set fails (a named waiver is possible like any rule). A colour that passes is drawn as it is (the tests check the rule, not that a set is darkened).
 - **Sets:**
   - Real (`src/biomes/index.js`): `mtn-default` (Mountain 9), `proto-default` (pl-01..03), `meadow-day` (Buttercup Meadows), `alpine-day`, `island-day`.
-  - Dev / test (`src/biomes/dev-index.js`, no menu lists them): `test-models`, `test-small-props`, `test-big-props`, `test-fences`, `test-event-props`, `test-alpine-look`, `test-island-look`, `test-meadow-look`, `test-trees`, `test-island-trees` (each described with its feature below).
+  - Dev / test (`src/biomes/dev-index.js`, no menu lists them): `test-models`, `test-small-props`, `test-big-props`, `test-fences`, `test-event-props`, `test-alpine-look`, `test-island-look`, `test-meadow-look`, `test-trees`, `test-island-trees`, `test-side-alpine`, `test-side-island` (each described with its feature below).
   - **`?biome=<id>`** dresses every hole of the visit in that set (a "BIOME: <id>" badge shows; an unknown id is ignored with a notice).
 
 ### Slot overrides ✅ (X33, artist request)
@@ -652,12 +653,14 @@ One signature building per biome, placed **by hand** beyond OB, **looks only**: 
   - `chalet` (404: 12 × 9 m, 8.5 m tall) and `chaletTall` (404: three floors, 11 m): `stone` → propSnow, `wood` → wood, `roof` → roof, `shut` → accent, `flower` → accent, `leaf` → leaf, `glass` → glass.
   - `beachHut` (114: thatched stilt hut): `wall` → wood, `post` → trunk, `roof` → roof, `door` → water, `trim` → propSnow.
   - `cow` (below).
+  - The meadow's side props (VP1, below): `haycock`, `roundBale`, `baleStack`, `hayCart`, `wallEnd`, `wallStile`, `fieldGate`.
 - **Placement** (hole data): `scenery.bigProps: [{ id, x, z, turn, scale }]`: `x` / `z` = the foot centre (m), `turn` = rad about y (0 = the front faces +z, toward the tee end; default 0), `scale` in the piece's range **0.9–1.15** (default 1). Each prop stands at the **lowest ground under its footprint** (heightAt at the centre and on two rings of 12 points at ½ and 1 × the footprint radius; never floats, a sunk foot is fine); with the `ocean` backdrop on the drawn shore.
 - **Sizes:** each piece has its own drawn `size`: **windmill 2.5×**, **chalet 1.8×**, **chaletTall 1.8×**, **beachHut 1.8×**, **cow 2×**. Effective scale = `scale` × `size` × `BIG_PROP_SCALE` (tunable, default **1**, 0.2–1.6, looks only, for comparing).
 - **Checks:**
   - `validateHole`: the format (a list of `{ id, x, z, turn?, scale? }`, numbers, no other key).
   - `readyHole` / `checkHoleLooks` (they have the set and the library): a prop's id must be in **the hole's own set's** `bigProps`, its scale in range, and its **footprint** (the piece's radius × scale × size: windmill 6.9 m with the sails, chalet 8.8, tall chalet 7.9, hut 3.3) must stay **5 m** off the OB stakes' box (`BIG_PROPS.obClear`; the spec asks the course designer for ≥ 10 m from the OB line). Checked at the piece's size × the default multiplier.
-  - At run time a prop whose **scaled** footprint would come within 5 m of OB is **not drawn** (console note, never fails the visit).
+  - **The meadow's side props** (hay, walls, the gate; VP1, library `ob: 'edge'`) keep the **real OB edge** instead of the box (Side props, below).
+  - At run time a prop whose **scaled** footprint would break its OB rule is **not drawn** (console note, never fails the visit).
   - **`?biome=` override:** a set that doesn't offer a hole's prop **skips** it (a console note names the pieces), never fails the visit.
 - **Drawing:** flat-shaded toon (crisp faces, the scene's 3-band ramp, both sides), fogged, vertex colours mix(slot lo, slot hi, w); one instanced draw call **per piece part per hole** (the windmill: body + sails), so at most 5 draw calls (all four buildings: 1,250 triangles). No far version.
 - **Turning sails** ✅ (AP7j, SPEC §9; `src/core/windmills.js`, tests/windmill.test.js): the `sails` part is built about the hub centre (0, 10.7, 2.0 m before size and scale) and turns about the tower's front axis (+z) by its instance matrix, clockwise seen from the front, steady, one turn per `WINDMILL_TURN` s (`?tune=`, default 14, 4–30, 0 = still). Each windmill starts at its own angle (hash of its list place and position). Off screen the sails hold their angle; in view they turn at any distance. Tower, cap and gallery never move. No extra triangles or draw call (matrices updated with the cows', `bigProps.update`).
@@ -682,8 +685,36 @@ A big prop like the others (placement, OB + 5 m, the set's `bigProps` list, no c
 - **Pastures:** a **closed** fence (its last point = its first) is a pasture: no scenery tree stands inside it (`fencesClear`).
 - **Dev proof:** `test-big-props` offers the cow; its overlay adds a **herd of 4** (2 standing, 2 grazing, the 3 layouts) in a closed rail-fence pasture beyond the right OB line beside mtn-07's tee: `?hole=mtn-07&biome=test-big-props`, aim right ▶. `window.__golf.bigProps()` lists each cow's `pose`, `pattern` and rest `pitch`.
 
+#### Side props: hay, stone walls and a gate ✅ (VP1; the artist's owner-approved spec `docs/art/meadow-props/SPEC.md`, PR #307)
+Man-made things that stand **beside** the course. **Owner's rule: no man-made prop is ever in play.** Looks only, like every big prop. Shapes `src/core/meadowPropShapes.js` (the spec's `pieces.js`, vertex for vertex), the footprint rule `src/core/footprint.js`, tests/side-props.test.js. `meadow-day` offers all of them; no real hole has one yet (the course designer places them). The spec's natural pieces (great oak, hollow stump, hollow log) are obstacles in play and come with VP2.
+
+| Piece | Triangles | `size` | Drawn w × d × h (m) | OB rule |
+|---|---|---|---|---|
+| `haycock` | 150 | 1.8 | 7.2 × 6.9 × 5.4 | real edge |
+| `roundBale` | 240 | 1.8 | 3.5 × 4.4 × 4.5 | real edge |
+| `baleStack` | 960 | 1.8 | 13.7 × 3.5 × 12.2 | real edge |
+| `hayCart` | 784 | 1.8 | 11.1 × 6.2 × 10.6 | real edge |
+| `wallEnd` | 110 | 1.5 | 8.3 × 3.8 × 2.4 | real edge |
+| `wallStile` | 268 | 1.5 | 6.0 × 4.0 × 3.6 | real edge |
+| `fieldGate` | 189 | 1.6 | 13.8 × 3.9 × 10.0 | real edge |
+| `stoneWall` (a **fence** look) | 170 per segment | `FENCE_SCALE` | 6 m per segment, 2.4 high | real edge |
+
+- `scale` 0.9–1.15. Slots → keys: hay → `hay` / `hayLow`, stone → `rock` / `propSnow`, wood → `wood` / `trunk`, red → `roof`, the sign's buttercups → `propA`.
+- **The real-edge rule** (library `ob: 'edge'`: all eight here; left out = the box rule: windmill, chalets, hut, cow): the piece may stand inside the stakes' box, right up to where out of bounds really begins (the edge of the hole's `land`). **Every part of its real outline seen from above** (its convex outline with the roof, steps and loose stones, turned and scaled; for a wall each leg with its thickness and both ends) **plus 0.5 m** (`BIG_PROPS.edgeClear`) must be on `ob` ground, read every 0.5 m. Any other surface (rough, deep rough, water, …) fails `readyHole` / `validateHole`; the error names the piece, the surface and the spot. At run time such a prop is not drawn.
+- **A line of wall** is laid by the fence system, so it turns corners; unlike the open fences it follows the ground **all along** (the lowest ground across its thickness), so no gap shows under it. A gate, a stile and an end are single props in line with it, sunk 0.1 m like the wall; the line leaves **14 m** for the gate, **6 m** for the stile, and stops where a `wallEnd` starts (its centre 3 m further on, its solid side −x toward the wall). Keep a hole under **60 m** of wall (~28 triangles per metre).
+- **Shadows:** the stack, the cart, the gate, the stile, the wall end and the wall get a **long, narrow** painted shadow (a line along the piece, half its depth wide; `core/bigProps.js propShadow`, `core/fences.js fenceShadows`). Every other prop keeps its circle; open fences cast none. Shadows are painted on the course map, which ends 8 m beyond the stakes' box: a prop further out has none (as before).
+- **Never in the way of a shot** (every big prop and every fence, on every hole; `core/nearProps.js`, numbers `NEAR_PROPS`, tests/near-props.test.js). The aiming camera stands 7 m behind the ball and does not avoid props. Each frame (aiming, swing, flight, every view), a big prop or a **single fence segment** is left undrawn while
+  - the camera is inside it or within **0.5 m** of it (an open rail or rope fence: 1 m, and only this rule, since one sees through it), or
+  - it comes within **0.3 m** of the line from the camera to the ball, or
+  - it covers more than **10 %** of the picture, counting only what is nearer than the ball and within 7 m.
+
+  What stands **beyond the ball always stays**. It comes back at wider limits (0.8 / 1.4 m, 0.45 m, 5 %), so a camera resting on a limit doesn't flicker. A plain switch, no fade (the same with Reduce motion); painted shadows stay. No extra draw calls. Event props and trees are not covered. `window.__golf.bigProps().hidden` / `.fences().hidden` = how many are undrawn now.
+- **Drop:** those long pieces stand on the lowest ground under their own rectangle, not under their circle.
+- **Dev proof:** `?hole=dev-side-props` (in no set or menu) shows all eight from the tee; close up `?scenario=sp-wall` and `?scenario=sp-hay`; the camera in the wall `?scenario=sp-camera`; in the other palettes `&biome=test-side-alpine` / `test-side-island`.
+
 ### Fences ✅ (AP7f the engine; the artist's owner-approved spec `docs/art/fence/SPEC.md`, PR #135)
 A fence is a **line**, looks only (no collider, no physics; beyond OB). Shapes `src/core/fenceShapes.js` (the spec's A and I2: a post part and a span part), rules and layout `src/core/fences.js` (tests/fences.test.js), numbers `config.js` `FENCES`, drawing `src/game/fences.js`.
+- **`stoneWall`** (VP1, 170 tris per segment, its own limit `FENCES.maxTrisOf`): a dry stone wall with its own OB rule, see Side props above.
 - **Library** (`LIBRARY.fences`, ≤ 100 tris per segment, tested): `railFence` (36; `post` / `postTop` → propWoodDark / propWood, `rail` / `railTop` → propWoodDark / propWood; posts every 3 m at 1×) and `ropeFence` (63; `post` / `postTop` → propWoodDark / bank, `rope` / `ropeTop` → lip / propSnow; every 2.6 m). Each slot pair is foot / underside → top; an X33 override repaints one slot (a white paddock fence needs all four). The set's **optional** `fences` list says which looks a hole may use.
 - **Placement:** `scenery.fences: [{ id, points: [[x, z], …] }]`, one entry = one unbroken fence (a gap = a new entry). A post on every point; each leg cut into equal spans ≤ spacing × `FENCE_SCALE`; every post on the drawn ground sunk **0.1 m**; the spans stretched and sheared between the two posts' heights so the rails follow the slope.
 - **Checks:** `validateHole` fails fewer than 2 points, a leg < **1 m**, any leg within **OB + 2 m** of the stakes' box (+ the look's half thickness × the default `FENCE_SCALE`), more than **600 m** of fence per hole. `checkHoleLooks` fails a look the hole's set doesn't offer (a `?biome=` set without it skips it with a console note).
@@ -925,6 +956,8 @@ src/
     bigPropShapes.js       ✅ the big-prop shapes (windmill, chalets, beach hut) + the cow
     windmills.js           ✅ the windmill's turning sails
     cowShape.js, cows.js   ✅ the cow: part groups, patch layouts; rules (pose / pattern, ≤ 6, fence clearance), drop, grazing pitch, animation
+    footprint.js, meadowPropShapes.js ✅ VP1: a piece's real outline and the real-OB-edge rule; the hay and wall shapes
+    nearProps.js          ✅ VP1: which big props and fence segments to leave undrawn so they never block the shot
     fences.js, fenceShapes.js ✅ fences: looks, line layout, format / OB / length checks, tree clearing
     eventProps.js, eventPropShapes.js ✅ event props: pieces, zone checks, drop, tree clearing
   biomes/                  ✅ biome sets as data (§8b)
@@ -932,7 +965,7 @@ src/
     index.js               ✅ real sets registry (BIOMES) + resolveBiome(id) (checked); the game imports only these
     dev-index.js           ✅ dev / test sets, loaded only by a ?biome= link naming no real set, and by tests and tools
     mtn-default.js, proto-default.js, meadow-day.js, alpine-day.js, island-day.js ✅ the real sets
-    test-*.js              ✅ dev only: test-models, test-small-props, test-big-props, test-fences, test-event-props, test-alpine-look, test-island-look, test-meadow-look, test-trees, test-island-trees
+    test-*.js              ✅ dev only: test-models, test-small-props, test-big-props, test-fences, test-event-props, test-alpine-look, test-island-look, test-meadow-look, test-trees, test-island-trees, test-side-props (test-side-alpine / -island)
   holes/
     kit/                   ✅ the neutral course kit (L3), one import point kit/index.js (the sketch tool imports only it)
       build.js             ✅ makeCourseHole(spec) → a lazy hole (a biome is required); COURSE_HEAVY
@@ -943,7 +976,7 @@ src/
     meadows/               ✅ Buttercup Meadows: course.js (makeMdwHole, meadow-day, TEE_DRESS), mdw-01.js … mdw-18.js, index.js { id, name, dir, holes, scenarios }, scenarios.js (its ?scenario= spots), plan.js (par / length / difficulty per hole: tests only, tests/course-plan.test.js)
     mountain/              ✅ Mountain 9: course.js (makeMtnHole, mtn-default), mtn-01.js … mtn-09.js, index.js, scenarios.js, plan.js
     prototype/             ✅ pl-01..03 (hole1–3.js), trees.js inPlayTree (holes 1–2's in-bounds trees), index.js, scenarios.js
-    dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough) + its spots in scenarios.js, and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set
+    dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough), dev-side-props (VP1) + their spots in scenarios.js, and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set
     sets.js                ✅ COURSES (one entry per course folder's index, menu order; COURSES_BY_AGE = oldest first), HOLES registry (builds nothing at import), DEV_HOLES, SETS (playlists of any length), resolveHole, resolveSet, readyHole
     scenarios.js           ✅ merges every folder's scenarios.js (TL4: prototype, then COURSES_BY_AGE; a clashing id throws) into SCENARIOS, + DEV_SCENARIOS; resolveScenario (each spot checked when first resolved)
   game/                    ← Three.js + DOM only. Reads core state, never owns rules.
@@ -961,6 +994,7 @@ src/
     juice3d.js             ✅ J3 / J4: the landing puffs and the water splash (one pooled THREE.Points + 3 pooled rings, hidden when idle)
     ballRoll.js            ✅ the drawn ball's roll and backspin (looks only)
     smallProps.js          ✅ the small props drawn (instanced, re-picked as the camera or ball moves)
+    nearProps.js          ✅ VP1: the camera as core/nearProps.js reads it
     bigProps.js            ✅ the big props drawn (instanced per piece part), windmill sails
     cows.js                ✅ the cows drawn (3 instanced draw calls) and animated
     fences.js              ✅ the fences drawn (one merged mesh per look)

@@ -57,8 +57,9 @@ export default {
       { id: 'reeds', perTenM: 1.5, cluster: { count: [2, 3], radius: 1.2 }, on: ['waterEdge'] },
     ],
   },
-  bigProps: ['windmill', 'cow'], // the white smock mill (docs/art/big-props/SPEC.md), high on a hill; the cow (docs/art/cow/SPEC.md), 3-4 in a fenced pasture. Both placed by hand beyond OB (course designer)
-  fences: ['railFence'],      // post & two rails (docs/art/fence/SPEC.md), along OB or around a pasture; look only
+  // + the side props (docs/art/meadow-props/SPEC.md, VP1): hay and field walls, beside the course only, never in play
+  bigProps: ['windmill', 'cow', 'haycock', 'roundBale', 'baleStack', 'hayCart', 'wallEnd', 'wallStile', 'fieldGate'], // the white smock mill (docs/art/big-props/SPEC.md), high on a hill; the cow (docs/art/cow/SPEC.md), 3-4 in a fenced pasture. Both placed by hand beyond OB (course designer)
+  fences: ['railFence', 'stoneWall'], // the dry stone wall (VP1); post & two rails (docs/art/fence/SPEC.md), along OB or around a pasture; look only
   // a "tournament" set (owner 2026-11-24): feather flags (colours swapped so they never read as a hole flag) and tents
   // at the tee, along the course and near the green (docs/art/tee-props/SPEC.md §4)
   eventProps: [{ id: 'featherFlag', slots: { body: 'subAccent', top: 'accent' } }, 'popupTent', 'parkBench'], // + the park bench by the tee (docs/art/bench/SPEC.md)

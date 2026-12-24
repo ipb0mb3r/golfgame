@@ -5,7 +5,7 @@ import { TUNE, GROUND_LOOK, COZY_LOOK } from '../core/config.js';
 import { shadowLook, warmShadow } from '../core/cozy.js';
 import { landColour, paintedSurfaces } from '../core/lookPreview.js';
 import { SURFACE_LOOKS } from '../core/surfaces.js';
-import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, blobShadows, shadowColour, landNear } from '../core/ground.js';
+import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, blobShadows, lineShadows, shadowFalloff, toLine, shadowColour, landNear } from '../core/ground.js';
 
 // AP5: every colour comes from the hole's biome set (DESIGN §8b): surface → palette key (L3: from the surface registry,
 // core/surfaces.js look.paint; fairway and green are striped, painted by their own rule below).
@@ -107,14 +107,35 @@ function lipBand(data, kinds, W, H, res, blob) {
 }
 
 // CZL1 (SPEC §1.5): the soft shadows under the scenery trees, the big props and some small props (things = [{ x, z, r }],
+// or VP1 { pts, r } = a long, narrow one along a line: a wall, a gate, a cart),
 // scene.js buildScene's shadowThings), painted onto the course map at hole load, before its first upload. Only with
 // COZY on (core/cozy.js shadowLook extend); the minimap shows them too, as it does the in-play trees' shadows.
 export function paintMoreShadows(ground, hole, biome, things) {
   const shade = shadowLook(TUNE);
   if (!shade.extend || !things.length || !ground.res) return;
   const p = paintPalette(biome);
-  const spots = blobShadows(things, sceneLight(biome, hole.scenery).sunPos);
-  paintShadowSpots(ground.canvas.getContext('2d'), spots, { map: hole.map, res: ground.res, p, shade });
+  const sun = sceneLight(biome, hole.scenery).sunPos, ctx = ground.canvas.getContext('2d'), o = { map: hole.map, res: ground.res, p, shade };
+  paintShadowSpots(ctx, blobShadows(things.filter(t => !t.pts), sun), o);
+  paintShadowLines(ctx, lineShadows(things.filter(t => t.pts), sun), o);
+}
+
+// VP1: the long shadows (core/ground.js lineShadows), worked out per pixel of the map, so a wall's corner is no darker
+// than the rest of it
+function paintShadowLines(ctx, lines, { map, res, p, shade }) {
+  if (!(shade.blob > 0)) return;
+  const tint = warmShadow(shadowColour(p), shade.warm), { width: W, height: H } = ctx.canvas;
+  for (const { pts, r } of lines) {
+    const px = pts.map(q => (q[0] - map.x0) * res), pz = pts.map(q => (q[1] - map.z0) * res), R = r * res;
+    const x0 = Math.max(0, Math.floor(Math.min(...px) - R)), x1 = Math.min(W, Math.ceil(Math.max(...px) + R));
+    const y0 = Math.max(0, Math.floor(Math.min(...pz) - R)), y1 = Math.min(H, Math.ceil(Math.max(...pz) + R));
+    if (x1 <= x0 || y1 <= y0) continue; // all of it off the painted map
+    const img = ctx.getImageData(x0, y0, x1 - x0, y1 - y0), line = pts.map((_, i) => [px[i], pz[i]]);
+    for (let y = y0, k = 0; y < y1; y++) for (let x = x0; x < x1; x++, k += 4) {
+      const a = Math.min(1, shadowFalloff(toLine(line, x + 0.5, y + 0.5) / R) * shade.blob);
+      if (a > 0) for (let c = 0; c < 3; c++) img.data[k + c] *= 1 - a + a * tint[c] / 255;
+    }
+    ctx.putImageData(img, x0, y0);
+  }
 }
 
 // The flat painted course of before AP6 (GROUND_DETAIL 0), unchanged.

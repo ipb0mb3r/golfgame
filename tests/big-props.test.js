@@ -14,10 +14,10 @@ import { HOLES, checkHoleLooks } from '../src/holes/sets.js';
 import { DEV_BIG_PROPS, DEV_BIG_PROPS_SET, DEV_BIG_PROPS_FENCES, holeBigProps } from '../src/holes/dev/dev-big-props.js';
 
 // the spec's numbers (SPEC §1): triangles per piece
-const SPEC_TRIS = { windmill: 328, chalet: 404, chaletTall: 404, beachHut: 114, cow: 624 }; // AP7i: + the cow (docs/art/cow/SPEC.md)
+const SPEC_TRIS = { windmill: 328, chalet: 404, chaletTall: 404, beachHut: 114, cow: 624, haycock: 150, roundBale: 240, baleStack: 960, hayCart: 784, wallEnd: 110, wallStile: 268, fieldGate: 189 }; // AP7i: + the cow (docs/art/cow/SPEC.md)
 
 test('the pieces (AP7e four + AP7i cow): in the library with desc / slots / tris, the spec\'s triangle counts, each ≤ 1,500', () => {
-  assert.deepEqual(Object.keys(LIBRARY.bigProps), ['windmill', 'chalet', 'chaletTall', 'beachHut', 'cow']);
+  assert.deepEqual(Object.keys(LIBRARY.bigProps), Object.keys(SPEC_TRIS)); // VP1: + the meadow's side props (tests/side-props.test.js)
   assert.deepEqual(BIG_PROP_PIECES, Object.keys(LIBRARY.bigProps));
   for (const [id, piece] of Object.entries(LIBRARY.bigProps)) {
     const shape = bigPropShape(id);
@@ -34,7 +34,8 @@ test('the pieces (AP7e four + AP7i cow): in the library with desc / slots / tris
       assert.equal(part.w.length, n); assert.equal(part.lo.length, n);
       assert.ok(part.indices.every(i => i >= 0 && i < n));
     }
-    assert.equal(Math.min(...shape.parts.body.positions.filter((_, i) => i % 3 === 1)), 0, `${id}: the foot at y 0`);
+    const foot = Math.min(...shape.parts.body.positions.filter((_, i) => i % 3 === 1));
+    assert.ok(Math.abs(foot) <= (piece.ob ? 0.07 : 0), `${id}: the foot at y 0 (${foot})`); // VP1: the round bales, the cart's wheels and the tilted stones are within 7 cm
     const [lo, hi] = piece.scale;
     assert.ok(lo > 0 && lo <= 1 && hi >= 1, id);
   }
@@ -124,7 +125,7 @@ test('?biome= override to a set without the prop: the prop is skipped, never an 
   assert.deepEqual(bigPropsFor(list, []), { keep: [], skipped: list });
   assert.deepEqual(bigPropsFor(undefined, ['windmill']), { keep: [], skipped: [] });
   // a resolved set's bigProps are ids (an X33 override pick resolves to its id)
-  assert.deepEqual(resolveBiome(DEV_BIG_PROPS_SET).bigProps, ['windmill', 'chalet', 'chaletTall', 'beachHut', 'cow']);
+  assert.deepEqual(resolveBiome(DEV_BIG_PROPS_SET).bigProps, Object.keys(SPEC_TRIS));
 });
 
 test('the drop: each prop stands at the lowest ground under its footprint (never floats)', () => {
@@ -165,7 +166,7 @@ test('the dev overlay: only with test-big-props, one of each beyond OB on mtn-07
 });
 
 test('per-piece sizes (owner pick 2026-11-23): windmill 2.5, chalet / chaletTall / beachHut 1.8, in the library', () => {
-  assert.deepEqual(Object.fromEntries(Object.entries(LIBRARY.bigProps).map(([id, p]) => [id, p.size])), { windmill: 2.5, chalet: 1.8, chaletTall: 1.8, beachHut: 1.8, cow: 2 });
+  assert.deepEqual(Object.fromEntries(Object.entries(LIBRARY.bigProps).map(([id, p]) => [id, p.size])), { windmill: 2.5, chalet: 1.8, chaletTall: 1.8, beachHut: 1.8, cow: 2, haycock: 1.8, roundBale: 1.8, baleStack: 1.8, hayCart: 1.8, wallEnd: 1.5, wallStile: 1.5, fieldGate: 1.6 }); // VP1: SPEC §1
   const at = (id, scale, mult) => scaleBigProps(mtn07, [{ id, x: 200, z: -150, scale }], mult, LIBRARY).keep[0].scale;
   assert.ok(Math.abs(at('windmill', 1, 1) - 2.5) < 1e-9);
   assert.ok(Math.abs(at('beachHut', 1.15, 1) - 1.8 * 1.15) < 1e-9);                   // × the hand-placed scale
