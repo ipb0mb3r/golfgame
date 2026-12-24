@@ -62,13 +62,13 @@ Beside the course only, never in play (owner). All in `scenery`; `turn` 0 = the 
 
 ```js
 scenery: {
-  // hay: anywhere at least 5 m (plus its size) outside the OB stakes' box
+  // all of these: up to the real edge of `land`, every part out of bounds + 0.5 m (also inside the OB stakes' box)
   bigProps: [
     { id: 'haycock', x: 21, z: -180 },
     { id: 'roundBale', x: 12, z: -179, turn: 0.8 },   // turn it so a round end shows
     { id: 'baleStack', x: -26, z: -183 },             // flat: turn its front to the player
     { id: 'hayCart', x: 7, z: -181, turn: 0.3 },
-    // walls and the gate: up to the real edge of `land`, every part out of bounds + 0.5 m
+    // the gate and the wall's loose pieces, in line with the wall
     { id: 'fieldGate', x: -7, z: -147 },              // needs a 14 m gap in the wall line
     { id: 'wallStile', x: 9, z: -147 },               // needs a 6 m gap
     { id: 'wallEnd', x: 21, z: -147 },                // 3 m past the line's last point; falls away toward +x (turn: Math.PI for −x)
@@ -84,7 +84,6 @@ scenery: {
 - With `turn: t` the piece's long side runs along (cos t, −sin t) in (x, z): put the wall's points on that line.
 - `scale` 0.9–1.15 (optional). Under 60 m of wall per hole. Triangles: haycock 150, bale 240, stack 960, cart 784, end 110, stile 268, gate 189, wall ~28 per metre.
 - An error "would stand in play … the deepRough at (x, z)" means that spot of the piece is not out of bounds: move the piece out, or pull `land.pts` in there.
-- **The aiming camera stands 7 m behind the ball** and does not avoid props: next to a wall a player aiming away from it can have the camera inside it. Until that is settled keep walls 7 m or more from ground where balls often stop, and check that view.
 - Trees in play and the forest can hide them: `forest.clear` for the trees along the clearing, `land.open` for the scenery forest.
 
 ## 3. Design lessons in one place (details: MAP_STUDY, GENRE_NOTES L12–L21)

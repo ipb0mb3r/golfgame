@@ -659,7 +659,7 @@ One signature building per biome, placed **by hand** beyond OB, **looks only**: 
 - **Checks:**
   - `validateHole`: the format (a list of `{ id, x, z, turn?, scale? }`, numbers, no other key).
   - `readyHole` / `checkHoleLooks` (they have the set and the library): a prop's id must be in **the hole's own set's** `bigProps`, its scale in range, and its **footprint** (the piece's radius × scale × size: windmill 6.9 m with the sails, chalet 8.8, tall chalet 7.9, hut 3.3) must stay **5 m** off the OB stakes' box (`BIG_PROPS.obClear`; the spec asks the course designer for ≥ 10 m from the OB line). Checked at the piece's size × the default multiplier.
-  - **Walls and the gate** (VP1, library `ob: 'edge'`) keep the **real OB edge** instead of the box (Side props, below).
+  - **The meadow's side props** (hay, walls, the gate; VP1, library `ob: 'edge'`) keep the **real OB edge** instead of the box (Side props, below).
   - At run time a prop whose **scaled** footprint would break its OB rule is **not drawn** (console note, never fails the visit).
   - **`?biome=` override:** a set that doesn't offer a hole's prop **skips** it (a console note names the pieces), never fails the visit.
 - **Drawing:** flat-shaded toon (crisp faces, the scene's 3-band ramp, both sides), fogged, vertex colours mix(slot lo, slot hi, w); one instanced draw call **per piece part per hole** (the windmill: body + sails), so at most 5 draw calls (all four buildings: 1,250 triangles). No far version.
@@ -690,21 +690,27 @@ Man-made things that stand **beside** the course. **Owner's rule: no man-made pr
 
 | Piece | Triangles | `size` | Drawn w × d × h (m) | OB rule |
 |---|---|---|---|---|
-| `haycock` | 150 | 1.8 | 7.2 × 6.9 × 5.4 | box + 5 m |
-| `roundBale` | 240 | 1.8 | 3.5 × 4.4 × 4.5 | box + 5 m |
-| `baleStack` | 960 | 1.8 | 13.7 × 3.5 × 12.2 | box + 5 m |
-| `hayCart` | 784 | 1.8 | 11.1 × 6.2 × 10.6 | box + 5 m |
+| `haycock` | 150 | 1.8 | 7.2 × 6.9 × 5.4 | real edge |
+| `roundBale` | 240 | 1.8 | 3.5 × 4.4 × 4.5 | real edge |
+| `baleStack` | 960 | 1.8 | 13.7 × 3.5 × 12.2 | real edge |
+| `hayCart` | 784 | 1.8 | 11.1 × 6.2 × 10.6 | real edge |
 | `wallEnd` | 110 | 1.5 | 8.3 × 3.8 × 2.4 | real edge |
 | `wallStile` | 268 | 1.5 | 6.0 × 4.0 × 3.6 | real edge |
 | `fieldGate` | 189 | 1.6 | 13.8 × 3.9 × 10.0 | real edge |
 | `stoneWall` (a **fence** look) | 170 per segment | `FENCE_SCALE` | 6 m per segment, 2.4 high | real edge |
 
 - `scale` 0.9–1.15. Slots → keys: hay → `hay` / `hayLow`, stone → `rock` / `propSnow`, wood → `wood` / `trunk`, red → `roof`, the sign's buttercups → `propA`.
-- **The real-edge rule** (library `ob: 'edge'`; left out = the box rule): the piece may stand inside the stakes' box, right up to where out of bounds really begins (the edge of the hole's `land`). **Every part of its real outline seen from above** (its convex outline with the roof, steps and loose stones, turned and scaled; for a wall each leg with its thickness and both ends) **plus 0.5 m** (`BIG_PROPS.edgeClear`) must be on `ob` ground, read every 0.5 m. Any other surface (rough, deep rough, water, …) fails `readyHole` / `validateHole`; the error names the piece, the surface and the spot. At run time such a prop is not drawn.
+- **The real-edge rule** (library `ob: 'edge'`: all eight here; left out = the box rule: windmill, chalets, hut, cow): the piece may stand inside the stakes' box, right up to where out of bounds really begins (the edge of the hole's `land`). **Every part of its real outline seen from above** (its convex outline with the roof, steps and loose stones, turned and scaled; for a wall each leg with its thickness and both ends) **plus 0.5 m** (`BIG_PROPS.edgeClear`) must be on `ob` ground, read every 0.5 m. Any other surface (rough, deep rough, water, …) fails `readyHole` / `validateHole`; the error names the piece, the surface and the spot. At run time such a prop is not drawn.
 - **A line of wall** is laid by the fence system, so it turns corners; unlike the open fences it follows the ground **all along** (the lowest ground across its thickness), so no gap shows under it. A gate, a stile and an end are single props in line with it, sunk 0.1 m like the wall; the line leaves **14 m** for the gate, **6 m** for the stile, and stops where a `wallEnd` starts (its centre 3 m further on, its solid side −x toward the wall). Keep a hole under **60 m** of wall (~28 triangles per metre).
 - **Shadows:** the stack, the cart, the gate, the stile, the wall end and the wall get a **long, narrow** painted shadow (a line along the piece, half its depth wide; `core/bigProps.js propShadow`, `core/fences.js fenceShadows`). Every other prop keeps its circle; open fences cast none. Shadows are painted on the course map, which ends 8 m beyond the stakes' box: a prop further out has none (as before).
+- **Never in the way of a shot** (every big prop and every fence, on every hole; `core/nearProps.js`, numbers `NEAR_PROPS`, tests/near-props.test.js). The aiming camera stands 7 m behind the ball and does not avoid props. Each frame (aiming, swing, flight, every view), a big prop or a **single fence segment** is left undrawn while
+  - the camera is inside it or within **0.5 m** of it (an open rail or rope fence: 1 m, and only this rule, since one sees through it), or
+  - it comes within **0.3 m** of the line from the camera to the ball, or
+  - it covers more than **10 %** of the picture, counting only what is nearer than the ball and within 7 m.
+
+  What stands **beyond the ball always stays**. It comes back at wider limits (0.8 / 1.4 m, 0.45 m, 5 %), so a camera resting on a limit doesn't flicker. A plain switch, no fade (the same with Reduce motion); painted shadows stay. No extra draw calls. Event props and trees are not covered. `window.__golf.bigProps().hidden` / `.fences().hidden` = how many are undrawn now.
 - **Drop:** those long pieces stand on the lowest ground under their own rectangle, not under their circle.
-- **Dev proof:** `?hole=dev-side-props` (in no set or menu) shows all eight from the tee; close up `?scenario=sp-wall` and `?scenario=sp-hay`; in the other palettes `&biome=test-side-alpine` / `test-side-island`.
+- **Dev proof:** `?hole=dev-side-props` (in no set or menu) shows all eight from the tee; close up `?scenario=sp-wall` and `?scenario=sp-hay`; the camera in the wall `?scenario=sp-camera`; in the other palettes `&biome=test-side-alpine` / `test-side-island`.
 
 ### Fences ✅ (AP7f the engine; the artist's owner-approved spec `docs/art/fence/SPEC.md`, PR #135)
 A fence is a **line**, looks only (no collider, no physics; beyond OB). Shapes `src/core/fenceShapes.js` (the spec's A and I2: a post part and a span part), rules and layout `src/core/fences.js` (tests/fences.test.js), numbers `config.js` `FENCES`, drawing `src/game/fences.js`.
@@ -951,6 +957,7 @@ src/
     windmills.js           ✅ the windmill's turning sails
     cowShape.js, cows.js   ✅ the cow: part groups, patch layouts; rules (pose / pattern, ≤ 6, fence clearance), drop, grazing pitch, animation
     footprint.js, meadowPropShapes.js ✅ VP1: a piece's real outline and the real-OB-edge rule; the hay and wall shapes
+    nearProps.js          ✅ VP1: which big props and fence segments to leave undrawn so they never block the shot
     fences.js, fenceShapes.js ✅ fences: looks, line layout, format / OB / length checks, tree clearing
     eventProps.js, eventPropShapes.js ✅ event props: pieces, zone checks, drop, tree clearing
   biomes/                  ✅ biome sets as data (§8b)
@@ -987,6 +994,7 @@ src/
     juice3d.js             ✅ J3 / J4: the landing puffs and the water splash (one pooled THREE.Points + 3 pooled rings, hidden when idle)
     ballRoll.js            ✅ the drawn ball's roll and backspin (looks only)
     smallProps.js          ✅ the small props drawn (instanced, re-picked as the camera or ball moves)
+    nearProps.js          ✅ VP1: the camera as core/nearProps.js reads it
     bigProps.js            ✅ the big props drawn (instanced per piece part), windmill sails
     cows.js                ✅ the cows drawn (3 instanced draw calls) and animated
     fences.js              ✅ the fences drawn (one merged mesh per look)

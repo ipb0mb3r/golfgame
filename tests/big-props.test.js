@@ -35,7 +35,7 @@ test('the pieces (AP7e four + AP7i cow): in the library with desc / slots / tris
       assert.ok(part.indices.every(i => i >= 0 && i < n));
     }
     const foot = Math.min(...shape.parts.body.positions.filter((_, i) => i % 3 === 1));
-    assert.ok(Math.abs(foot) <= (piece.ob || piece.slots.hay ? 0.07 : 0), `${id}: the foot at y 0 (${foot})`); // VP1: the round bales, the cart's wheels and the tilted stones are within 7 cm
+    assert.ok(Math.abs(foot) <= (piece.ob ? 0.07 : 0), `${id}: the foot at y 0 (${foot})`); // VP1: the round bales, the cart's wheels and the tilted stones are within 7 cm
     const [lo, hi] = piece.scale;
     assert.ok(lo > 0 && lo <= 1 && hi >= 1, id);
   }

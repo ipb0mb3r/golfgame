@@ -26,4 +26,9 @@ export default {
     hole: DEV_SIDE_PROPS_ID, ball: { x: -3, z: -110 }, strokes: 1, seed: 2406, wind: { x: 0, z: 0 }, lie: 'fairway', aimAt: { x: -3, z: -182 },
     name: 'Side props test: the hay', text: 'Over the gate: a bale stack, a hay cart, a round bale and a haycock.',
   },
+  'sp-camera': { // the camera would stand inside the wall: that segment isn't drawn (core/nearProps.js)
+    name: 'Side props test: the camera in the wall',
+    hole: DEV_SIDE_PROPS_ID, ball: { x: 3, z: -140.2 }, strokes: 1, seed: 2407, wind: { x: 0, z: 0 }, lie: 'rough', aimAt: { x: 3, z: -62 },
+    text: 'Rough beside the stone wall, playing back out. The camera stands where the wall is, so that piece of wall is not drawn and the ball is in full view. Turn the aim slowly both ways: pieces go and come back once, with no flicker.',
+  },
 };

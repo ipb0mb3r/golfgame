@@ -39,7 +39,7 @@ function cowMaterial(toon, patterned) {
 }
 
 // copies = the placed cows ({ x, y, z, turn, scale, pose, pattern }), colours = look('bigProps', 'cow'), toon() = the ramp.
-// → { meshes: [body, head, tail], drawCalls, tris, update(t, camera) }
+// → { meshes: [body, head, tail], drawCalls, tris, update(t, camera), show(i, on) (VP1: undraw a cow that would block the shot) }
 export function addCows(scene, copies, colours, toon) {
   const { groups, tailRoot, tris } = cowGroups(), n = copies.length;
   const base = new THREE.Matrix4(), m = new THREE.Matrix4(), r = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -64,16 +64,22 @@ export function addCows(scene, copies, colours, toon) {
   cows.forEach((c, i) => { body.setMatrixAt(i, c.world); place(i, { pitch: c.rest, swish: 0 }); });
   // the bounding spheres cover every pose (the head lifted or down, the tail out): from the still pose, grown a little
   for (const im of [body, head, tail]) { im.computeBoundingSphere(); im.boundingSphere.radius += 2 * Math.max(...cows.map(c => c.scale)); }
+  const hidden = cows.map(() => false), gone = new THREE.Matrix4().makeScale(0, 0, 0); // VP1
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sphere = new THREE.Sphere();
   return {
     meshes: [body, head, tail], drawCalls: 3, tris: tris * n,
+    show(i, on) {
+      hidden[i] = !on;
+      if (on) { body.setMatrixAt(i, cows[i].world); place(i, { pitch: cows[i].rest, swish: 0 }); } else for (const im of [body, head, tail]) im.setMatrixAt(i, gone);
+      for (const im of [body, head, tail]) im.instanceMatrix.needsUpdate = true;
+    },
     // t = the clock (s). Only cows on screen and within COW_ANIM_FAR m move; the rest hold their last pose.
     update(t, camera) {
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       let moved = false;
       for (const [i, c] of cows.entries()) {
-        if (c.centre.distanceTo(camera.position) > TUNE.COW_ANIM_FAR || !frustum.intersectsSphere(sphere.set(c.centre, c.radius))) continue;
+        if (hidden[i] || c.centre.distanceTo(camera.position) > TUNE.COW_ANIM_FAR || !frustum.intersectsSphere(sphere.set(c.centre, c.radius))) continue;
         place(i, cowMotion(t, c, TUNE));
         moved = true;
       }

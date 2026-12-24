@@ -53,6 +53,18 @@ export const BIG_PROPS = Object.freeze({
   drop: Object.freeze({ rings: Object.freeze([0.5, 1]), perRing: 12 }),
   maxTris: 1500,
 });
+// VP1: when a big prop or a fence segment is left undrawn so it can't block the shot (core/nearProps.js). Pairs are
+// [hide at, show again at]: the gap between them keeps a camera resting on a limit from flickering.
+//   touch / touchOpen: m from the camera to the piece / to an open fence (rails, ropes).
+//   beside: m round the piece that the line from the camera to the ball may not cross. Both under BIG_PROPS.edgeClear, the
+//     least a ball in play is from a wall, so a ball lying beside a wall never hides it by itself.
+//   share: how much of the picture it may cover nearer than `reach` m (the aiming camera is 7 m from the ball) or than the
+//     ball; reachMore: m added to `reach` while hidden; grid: the rays that measure it (across, down).
+//   sight: m from the camera beyond which no piece is ever hidden.
+export const NEAR_PROPS = Object.freeze({
+  touch: Object.freeze([0.5, 0.8]), touchOpen: Object.freeze([1, 1.4]), beside: Object.freeze([0.3, 0.45]),
+  share: Object.freeze([0.1, 0.05]), reach: 7, reachMore: 0.4, grid: Object.freeze([14, 22]), sight: 10,
+});
 // AP7i: the cow, a big prop with a pose, a patch layout and a little animation (DESIGN §8b "Big props" › "The cow",
 // docs/art/cow/SPEC.md; core/cowShape.js, core/cows.js). Looks only.
 //   poses / patterns: what a scenery.bigProps cow may say (pose default 'stand', pattern 0..patterns-1, default 0).

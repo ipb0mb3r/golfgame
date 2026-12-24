@@ -97,7 +97,8 @@ export function postSpots(points, spacing) {
 // every span stretched from post to post, its heights sheared between the two posts' ground (so the rails follow the
 // slope and meet both posts) and sunk like the posts. VP1: a solid look (the stone wall) instead follows the ground all
 // along, at the lowest ground across its thickness, so no daylight shows under it on a hump, in a hollow or on a side slope. Spans and post spacing grow with `scale` (FENCE_SCALE).
-// heightAt(x, z) = the drawn ground. → { positions, indices, w, lo, hi (one merged part, world space), posts, spans, tris }
+// heightAt(x, z) = the drawn ground. → { positions, indices, w, lo, hi (one merged part, world space), posts, spans, tris,
+// segments (VP1, one per span: { box (core/nearProps.js), ranges: its own [from, to) in indices, the span and its two posts }) }
 export function layFence(id, points, heightAt, scale) {
   const shape = fenceShape(id), spots = postSpots(points, shape.spacing * scale), half = shape.halfWidth * scale;
   // the ground at (x, z) of a run along (ux, uz)
@@ -120,7 +121,15 @@ export function layFence(id, points, heightAt, scale) {
     const seen = new Map(), foot = t => { if (!seen.has(t)) seen.set(t, under(ax + t * L * ux, az + t * L * uz, ux, uz)); return seen.get(t); }; // solid looks
     add(shape.span, (t, py, pz) => { const lx = t * L, lz = pz * scale; return [ax + lx * ux - lz * uz, py * scale + (shape.solid ? foot(t) : ha + (hb - ha) * Math.min(1, Math.max(0, t))), az + lx * uz + lz * ux]; });
   }
-  return { ...out, posts: spots.length, spans: spots.length - 1, tris: out.indices.length / 3 };
+  const pn = shape.post.indices.length, sn = shape.span.indices.length, first = spots.length * pn; // the posts come first
+  const segments = spots.slice(1).map(([bx, bz], i) => {
+    const [ax, az] = spots[i], L = Math.hypot(bx - ax, bz - az), low = Math.min(ground[i], ground[i + 1]), high = Math.max(ground[i], ground[i + 1]);
+    return {
+      box: { x: ax, z: az, turn: -Math.atan2(bz - az, bx - ax), x0: 0, x1: L, z0: -half, z1: half, y0: low, y1: high + shape.height * scale, open: !shape.solid },
+      ranges: [[first + i * sn, first + (i + 1) * sn], [i * pn, (i + 1) * pn], [(i + 1) * pn, (i + 2) * pn]],
+    };
+  });
+  return { ...out, posts: spots.length, spans: spots.length - 1, tris: out.indices.length / 3, segments };
 }
 
 // VP1: the painted soft shadow of a solid look (the stone wall): one line along it { pts, r } (core/ground.js

@@ -74,12 +74,12 @@ test('meadow-day offers the seven pieces and the wall; the test sets show them i
 const flat = (surfaceAt = x => (x >= 0 ? 'rough' : 'ob')) => ({ id: 'x', surfaceAt, heightAt: () => 0, scenery: { stakes: { xs: [-100, 100], z0: 100, z1: -100 } } });
 const err = (p, hole = flat()) => bigPropsError(hole, [p], meadow, LIBRARY);
 
-test('which rule: decided per piece in the library. Walls and the gate = the real OB edge, everything else = the box', () => {
-  assert.deepEqual(Object.keys(LIBRARY.bigProps).filter(id => LIBRARY.bigProps[id].ob === 'edge'), WALLS);
+test('which rule: decided per piece in the library. Hay, walls and the gate = the real OB edge, the buildings and the cow = the box', () => {
+  assert.deepEqual(Object.keys(LIBRARY.bigProps).filter(id => LIBRARY.bigProps[id].ob === 'edge'), [...HAY, ...WALLS]);
   assert.deepEqual(Object.keys(LIBRARY.fences).filter(id => LIBRARY.fences[id].ob === 'edge'), ['stoneWall']);
-  // the same out-of-bounds spot inside the box: fine for the gate, refused for the hay and the windmill
-  assert.equal(err({ id: 'fieldGate', x: -40, z: 0 }), null);
-  for (const id of [...HAY, 'windmill', 'cow']) assert.match(err({ id, x: -40, z: 0 }), /comes within 5 m of the OB box/, id);
+  // the same out-of-bounds spot inside the box: fine for the side props, refused for the windmill
+  for (const id of [...HAY, ...WALLS]) { assert.equal(err({ id, x: -40, z: 0 }), null, id); assert.match(err({ id, x: 0, z: 0 }), /would stand in play/, id); }
+  for (const id of ['windmill', 'cow']) assert.match(err({ id, x: -40, z: 0 }), /comes within 5 m of the OB box/, id);
   assert.match(fencesError(flat(), [{ id: 'railFence', points: [[-40, 0], [-40, 20]] }]), /from the OB box/);
   assert.equal(fencesError(flat(), [{ id: 'stoneWall', points: [[-40, 0], [-40, 20]] }]), null);
 });

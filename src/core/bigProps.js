@@ -111,6 +111,11 @@ function lowestUnder(p, heightAt) {
   for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) y = Math.min(y, heightAt(...placePoint(p, x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz)));
   return y;
 }
+// VP1: a drawn (placed) big prop as a box for core/nearProps.js
+export function propBox(p) {
+  const { rect, height } = bigPropShape(p.id), k = p.scale;
+  return { x: p.x, z: p.z, turn: p.turn, x0: rect.x0 * k, x1: rect.x1 * k, z0: rect.z0 * k, z1: rect.z1 * k, y0: p.y, y1: p.y + height * k, open: false };
+}
 // VP1: what a drawn big prop's painted soft shadow lies under (core/ground.js blobShadows): a round blob of k × its
 // footprint, as always, or for a long piece a line { pts: [a, b], r }: r = k × its half depth, along its length
 export function propShadow(p, k) {

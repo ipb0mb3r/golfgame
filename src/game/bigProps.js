@@ -6,25 +6,31 @@
 // no physics, never hidden by the small-props ball rule. Everything is in the hole's scene (disposeScene frees it).
 import * as THREE from 'three';
 import { mixHex } from '../core/backdrop.js';
-import { bigPropsFor, placeBigProps } from '../core/bigProps.js';
+import { bigPropsFor, placeBigProps, propBox } from '../core/bigProps.js';
+import { createNearProps } from '../core/nearProps.js';
+import { viewOf } from './nearProps.js';
 import { bigPropShape } from '../core/bigPropShapes.js';
 import { addCows } from './cows.js';
 import { WINDMILL_ID, WINDMILL_HUB, aboutHub, windmillStart, windmillAngle } from '../core/windmills.js';
 import { TUNE } from '../core/config.js';
 
 // list = the props asked for, biome = the resolved set, look = pieceColours(biome, LIBRARY), toon() = the 3-band ramp.
-// → { drawn, skipped, drawCalls, tris (for tools: window.__golf.bigProps()), update(t, camera) (AP7i: the cows move) }
+// → { drawn, skipped, drawCalls, tris (for tools: window.__golf.bigProps()), update(t, camera, ball) (AP7i: the cows move;
+// VP1: a piece that would block the shot isn't drawn, core/nearProps.js), hidden() (VP1: how many aren't now) }
 // ctx = scene.js buildScene's scene-building context (scene, hole, biome, look, toon; L2); the props stand on its drawnY
 export function addBigProps({ scene, hole, drawnY: heightAt, biome, look, toon }, list) {
   const { keep, skipped } = bigPropsFor(list, biome.bigProps);
   if (skipped.length) console.info(`Pocket Links: biome set "${biome.id}" has no ${[...new Set(skipped.map(p => p.id))].join(', ')}, so ${skipped.length} big prop(s) of ${hole.id} are not drawn.`);
   const placed = placeBigProps(keep, heightAt), ids = [...new Set(placed.map(p => p.id))];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const show = new Map(), gone = new THREE.Matrix4().makeScale(0, 0, 0); // VP1: placed prop → [on => draw or undraw it]
+  for (const p of placed) show.set(p, []);
   let drawCalls = 0, tris = 0, cows = null, mills = null;
   for (const id of ids) {
     const copies = placed.filter(p => p.id === id), shape = bigPropShape(id), colours = look('bigProps', id);
     if (id === 'cow') { // AP7i: 3 draw calls (body, head, tail) for the whole herd, the head and the tail animated
       cows = addCows(scene, copies, colours, toon);
+      copies.forEach((p, i) => show.get(p).push(on => cows.show(i, on)));
       drawCalls += cows.drawCalls; tris += cows.tris;
       continue;
     }
@@ -36,13 +42,19 @@ export function addBigProps({ scene, hole, drawnY: heightAt, biome, look, toon }
       const mesh = new THREE.InstancedMesh(partGeometry(part, colours), mat, copies.length);
       copies.forEach((p, i) => mesh.setMatrixAt(i, m.compose(v.set(p.x, p.y, p.z), q.setFromAxisAngle(up, p.turn), s.setScalar(p.scale))));
       if (turning) mills = windmillSails(mesh, copies);
+      copies.forEach((p, i) => {
+        const at = new THREE.Matrix4(); mesh.getMatrixAt(i, at);
+        show.get(p).push(turning ? on => mills.show(i, on) : on => { mesh.setMatrixAt(i, on ? at : gone); mesh.instanceMatrix.needsUpdate = true; });
+      });
       mesh.computeBoundingSphere();
       mesh.name = `big props: ${id} ${name} (toon, instanced)`;
       scene.add(mesh);
       drawCalls++; tris += part.tris * copies.length;
     }
   }
-  return { drawn: placed, skipped, drawCalls, tris, update: (t, camera) => { cows?.update(t, camera); mills?.update(t, camera); } };
+  const near = createNearProps(placed.map(propBox), (i, hide) => show.get(placed[i]).forEach(f => f(!hide)));
+  return { drawn: placed, skipped, drawCalls, tris, hidden: () => near.hidden.filter(Boolean).length,
+    update: (t, camera, ball) => { cows?.update(t, camera); mills?.update(t, camera); if (placed.length) near.update(viewOf(camera), ball); } };
 }
 
 // A core/bigPropShapes.js part → an indexed geometry, each vertex coloured mix(slot lo, slot hi, w) (sRGB) (also the
@@ -68,11 +80,15 @@ function windmillSails(mesh, copies) {
     world: new THREE.Matrix4().compose(v.set(p.x, p.y, p.z), q.setFromAxisAngle(up, p.turn), s.setScalar(p.scale)).multiply(base.makeTranslation(...WINDMILL_HUB)),
     centre: new THREE.Vector3(p.x, p.y + WINDMILL_HUB[1] * p.scale, p.z), radius: 8 * p.scale + 2 * p.scale,
   }));
-  const place = (i, angle) => mesh.setMatrixAt(i, m.multiplyMatrices(mills[i].world, r.makeRotationZ(angle)));
+  const hidden = mills.map(() => false), gone = new THREE.Matrix4().makeScale(0, 0, 0); // VP1
+  const place = (i, angle) => mesh.setMatrixAt(i, hidden[i] ? gone : m.multiplyMatrices(mills[i].world, r.makeRotationZ(angle)));
+  let last = 0; // the clock of the last update
   mills.forEach((c, i) => place(i, windmillAngle(0, c.start, TUNE.WINDMILL_TURN)));
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sphere = new THREE.Sphere();
   return {
+    show(i, on) { hidden[i] = !on; place(i, windmillAngle(last, mills[i].start, TUNE.WINDMILL_TURN)); mesh.instanceMatrix.needsUpdate = true; },
     update(t, camera) {
+      last = t;
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       let moved = false;
