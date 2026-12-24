@@ -4,9 +4,10 @@
 //
 // A view is { pos: {x,y,z}, look: {x,y,z} } for a perspective camera with a vertical field of view of
 // `fov` degrees. `frame` says where on the screen things must show:
-//   { aspect (width / height), fov (deg), top, bottom } — top/bottom = the free band of the 3D view as
-//   fractions of the canvas height (0 = top edge, 1 = bottom edge): below it sits the meter panel.
-import { TUNE, CAM } from './config.js';
+//   { aspect (width / height), fov (deg), top, bottom, clear? } — top/bottom = the free band of the 3D view as
+//   fractions of the canvas height (0 = top edge, 1 = bottom edge): below it sits the meter panel. clear (X69,
+//   only when a button covers the screen's centre) = the fraction the whole ball must stay above.
+import { TUNE, CAM, BALL_R } from './config.js';
 import { firstHit } from './obstacles.js';
 import { clamp } from './vec.js';
 
@@ -60,7 +61,8 @@ export function lineClear(heightAt, a, b, clear = 0) {
 // (3.5 m, 1.6 m, 5 m). CAM_AIM_HEIGHT: 1 = main's height, the default (owner on #63: "the today camera is the best").
 // The one change: when the ball would show below the free band (landscape phones, where it hid behind
 // the hint line, or facing a steep upslope), the camera tilts down just enough that the ball sits at
-// CAM.ballMax of the band. Same spot; wherever main showed the ball, the view is exactly main's.
+// CAM.ballMax of the band, and (X69) so that no button covers it (keepBallClear). Same spot; wherever the
+// ball was already in view and clear, the view is exactly main's.
 //   ball = {x,y,z}, dir = {x,z} (unit, the aim), putt
 export function aimView(heightAt, { ball, dir, putt = false }, frame) {
   const c = putt ? CAM.putt : CAM.aim;
@@ -73,8 +75,35 @@ export function aimView(heightAt, { ball, dir, putt = false }, frame) {
   if (!frame) return view;
   const s = project(view, ball, frame), y01 = (1 - s.y) / 2;
   const limit = frame.top + CAM.ballMax * (frame.bottom - frame.top);
-  if (s.front && y01 <= limit) return view;
-  return { pos, look: lookPlacing(pos, ball, CAM.ballMax, frame) };
+  if (s.front && y01 <= limit) return keepBallClear(view, ball, frame);
+  return keepBallClear({ pos, look: lookPlacing(pos, ball, CAM.ballMax, frame) }, ball, frame);
+}
+
+// X69: how far (px) the on-screen controls above the meter panel stick up over the screen's centre
+// column, where the ball is. rects = their { left, right, top, height } (height 0 = hidden), width = the
+// screen's, panelTop = the meter panel's top.
+export function controlsOverBall(rects, width, panelTop) {
+  const cx = width / 2;
+  let up = 0;
+  for (const r of rects) {
+    if (r && r.height && r.left < cx + CAM.ballProbe && r.right > cx - CAM.ballProbe) up = Math.max(up, panelTop - r.top);
+  }
+  return up;
+}
+
+// The drawn ball on the screen: its centre (BALL_R over ball.pos) and radius, as fractions of the height
+export function ballOnScreen(view, ball, frame) {
+  const c = { x: ball.x, y: ball.y + BALL_R, z: ball.z }, s = project(view, c, frame);
+  const d = Math.hypot(c.x - view.pos.x, c.y - view.pos.y, c.z - view.pos.z);
+  return { centre: c, y: (1 - s.y) / 2, r: BALL_R / (2 * d * Math.tan(frame.fov * DEG / 2)), front: s.front };
+}
+
+// X69: tilt down (same spot) just enough that the whole ball is above frame.clear
+function keepBallClear(view, ball, frame) {
+  if (frame.clear === undefined) return view;
+  const b = ballOnScreen(view, ball, frame), max = frame.clear - b.r;
+  if (b.front && b.y <= max) return view;
+  return { pos: view.pos, look: lookPlacing(view.pos, b.centre, (max - frame.top) / (frame.bottom - frame.top), frame) };
 }
 
 // V2: the landing view (full shots, the 🔍 button). From behind and above the aim marker, looking at
@@ -108,7 +137,17 @@ export function readView(heightAt, { ball, dir, cup }, mode, frame) {
   const span = (frame.bottom - frame.top) * c.fill, t = Math.tan(frame.fov * DEG / 2);
   const H = clamp((L + c.margin) / (2 * t * span), c.hMin, c.hMax);
   const pos = { x: mid.x - dir.x * H * c.tilt, y: heightAt(mid.x, mid.z) + H, z: mid.z - dir.z * H * c.tilt };
-  return { pos, look: lookPlacing(pos, { x: mid.x, y: heightAt(mid.x, mid.z), z: mid.z }, c.midAt, frame) };
+  const at = { x: mid.x, y: heightAt(mid.x, mid.z), z: mid.z };
+  const view = { pos, look: lookPlacing(pos, at, c.midAt, frame) };
+  // X69: on a short screen a long putt's ball can reach the buttons or the meter panel: the middle moves up the
+  // screen by as much (the ball can be behind the camera's own x/z here, so the view can't be aimed at it)
+  for (let i = 0, f = c.midAt; i < 8; i++) {
+    const b = ballOnScreen(view, ball, frame), over = b.y + b.r - (frame.clear ?? frame.bottom);
+    if (over <= 0) break;
+    f -= (over + 0.001) / (frame.bottom - frame.top);
+    view.look = lookPlacing(pos, at, f, frame);
+  }
+  return view;
 }
 
 // The view buttons (V2) by shot: which views a button press steps through, in order. A tap moves to

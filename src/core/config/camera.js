@@ -12,6 +12,10 @@ export const CAM = Object.freeze({
   aim:  Object.freeze({ back: 7, up: 2.6, ahead: 30, clear: 1.5 }),
   putt: Object.freeze({ back: 3.5, up: 1.6, ahead: 5, clear: 0.8 }),
   ballMax: 0.97, losStep: 2,
+  // X69: the buttons above the meter cover part of the free band (▦ Slopes sits over the middle of a phone
+  // in portrait). Any of them within ballProbe px of the screen's centre column counts, and the whole drawn
+  // ball stays ballGap px above the highest one (measured, game/sessionHud.js).
+  ballProbe: 16, ballGap: 4,
   // V2 views (the buttons while aiming). landing: from backK × the carry behind the marker (clamped),
   // heightK × that above it; the marker shows at markAt of the free band.
   landing:   Object.freeze({ backK: 0.25, backMin: 22, backMax: 60, heightK: 0.6, markAt: 0.55, clear: 2 }),

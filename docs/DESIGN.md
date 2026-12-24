@@ -268,6 +268,7 @@ Where the camera stands is pure math in core (`src/core/views.js`, tests/views.t
 **V1 aiming view**
 - Full shots: 7 m behind the ball on the aim line, looking at the ground 30 m ahead (`CAM.aim`), height 2.6 m × `CAM_AIM_HEIGHT` (default 1, `?tune=`). Putts: 3.5 m back, 1.6 m up, looking 5 m ahead (`CAM.putt`).
 - One correction: when the ball would show below the **free band** (from the lowest top panel over the screen's centre down to the top of the meter panel, `sessionHud.js measureFrame`), the camera tilts down (same spot) so the ball sits at `CAM.ballMax` (97%) of the band.
+- ✅ **The ball is never behind a button (X69).** A button above the meter that covers the screen's centre column (within `CAM.ballProbe` 16 px; ▦ Slopes on a phone in portrait) lowers that limit: the whole drawn ball stays `CAM.ballGap` (4 px) above it (measured while aiming, `sessionHud.js`; kept during the swing, so pressing SWING doesn't move the camera). 👁 Read from above keeps the ball above the buttons and the meter too. Looks only.
 - The marker may be off screen (the 🔍 Landing button shows it). Test: on every hole, scenario and club, portrait and landscape, the ball is in the band.
 
 **V2 view button** (small, above the meter on the left, only while aiming before click 1; ⏩ Skip uses the right side of that row while the ball moves). Optional: nothing needs it.
