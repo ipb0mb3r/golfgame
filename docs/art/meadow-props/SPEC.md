@@ -104,7 +104,7 @@ Story of the round: loose haycocks (3) → a runaway bale (7) → the stack (14)
 **Things found while making the pictures**
 - **The gate cannot be seen right beside hole 1's tee on a phone**: the view is only about 24 m to each side at 100 m. In the picture it stands 140 m ahead, and the land outline on the left is pulled in (points `[-44, -178], [-18, -146], [-17, -100], [-22, -48]`) so that the spot is out of bounds. That narrows the rough there.
 - **Holes 3 and 18** need the forest's trees cleared behind the green (`forest.clear`), otherwise they hide the hay.
-- **Hole 11:** the hollow log is short, so the right side is open. The artist suggests **keeping the right front bunker** and replacing only the left one (picture 07). Waiting for the owner.
+- **Hole 11:** the hollow log is short, so the right side is open. **Owner's pick:** the log replaces the left front bunker and the **right front bunker stays** (picture 07).
 - Keep the log's right end left of the line to the flag: it is 3.5 m high and the aiming camera about 2.6 m up.
 
 ## 8. Flowers beyond OB
