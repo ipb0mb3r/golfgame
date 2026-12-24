@@ -44,7 +44,7 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 | Field | What it does | Notes |
 |---|---|---|
 | `layups: [{ x, z }]` (optional) | **Lay-up aim points** (X63). When the straight line from the ball to the green centre crosses water or OB, the default aim of a full shot is the nearest lay-up point ahead of the ball (closer to the cup, ≥ 30 m away); the auto club reaches it. Going for the green is the player's choice (aim by hand). | Dry ground (validated), where the next shot has a clear line to the green. Not for the tee shot. mdw-09. |
-| `land: { pts }` | The playable **clearing** (closed outline, Chaikin-rounded). Outside it is OB, painted dark, filled with scenery forest. | Keep the OB box (`ob`) around it: props and fences are checked against the box, and the stakes stand on it. |
+| `land: { pts }` | The playable **clearing** (closed outline, Chaikin-rounded). Outside it is OB, painted dark, filled with scenery forest. | Keep the OB box (`ob`) around it: props and fences are checked against the box (walls and the gate against this outline itself, §2b), and the stakes stand on it. |
 | `land.deepBand: { w, wob, seed }` | **Deep rough layer** just inside the clearing's edge (owner L20), width `w`·(1 ± `wob`). | `w: 7–8, wob: 0.75` gives 2–14 m. |
 | `land.deepJoin` | How round (m) the join between the layer and a `deepRoughs` blob is (default 18; L21). | |
 | `land.open: [blob]` | **No trees** (edge clumps or scenery forest) inside: keeps a view open (mdw-04's pasture). | |
@@ -56,6 +56,36 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 | `forest: { edgeGap, inset, clump, back: false }` | With `land`: trees in **clumps of 1–3 along the clearing's edge**. | `clear: [{ pts, w }]` keeps a corridor (the brave line) free. |
 | `oak(x, z, s)` (`meadows/course.js`, from the kit) | A round tree in play. | Must stand on rough / deep rough, ≥ 2 m from water (a test checks). |
 | `TEE_DRESS` (`meadows/course.js`) | Validated tournament-tee spots (tent, flags, bench) for a tee at (0, 0). | |
+
+### 2b. Hay, stone walls and the gate (VP1, DESIGN §8b "Side props"; look: `?hole=dev-side-props`)
+Beside the course only, never in play (owner). All in `scenery`; `turn` 0 = the front faces +z (the tee), the long side runs along x.
+
+```js
+scenery: {
+  // hay: anywhere at least 5 m (plus its size) outside the OB stakes' box
+  bigProps: [
+    { id: 'haycock', x: 21, z: -180 },
+    { id: 'roundBale', x: 12, z: -179, turn: 0.8 },   // turn it so a round end shows
+    { id: 'baleStack', x: -26, z: -183 },             // flat: turn its front to the player
+    { id: 'hayCart', x: 7, z: -181, turn: 0.3 },
+    // walls and the gate: up to the real edge of `land`, every part out of bounds + 0.5 m
+    { id: 'fieldGate', x: -7, z: -147 },              // needs a 14 m gap in the wall line
+    { id: 'wallStile', x: 9, z: -147 },               // needs a 6 m gap
+    { id: 'wallEnd', x: 21, z: -147 },                // 3 m past the line's last point; falls away toward +x (turn: Math.PI for −x)
+  ],
+  // the wall itself is a fence line; one entry per unbroken piece, a corner = one more point
+  fences: [
+    { id: 'stoneWall', points: [[-34, -123], [-34, -147], [-14, -147]] },
+    { id: 'stoneWall', points: [[0, -147], [6, -147]] },
+    { id: 'stoneWall', points: [[12, -147], [18, -147]] },
+  ],
+}
+```
+- With `turn: t` the piece's long side runs along (cos t, −sin t) in (x, z): put the wall's points on that line.
+- `scale` 0.9–1.15 (optional). Under 60 m of wall per hole. Triangles: haycock 150, bale 240, stack 960, cart 784, end 110, stile 268, gate 189, wall ~28 per metre.
+- An error "would stand in play … the deepRough at (x, z)" means that spot of the piece is not out of bounds: move the piece out, or pull `land.pts` in there.
+- **The aiming camera stands 7 m behind the ball** and does not avoid props: next to a wall a player aiming away from it can have the camera inside it. Until that is settled keep walls 7 m or more from ground where balls often stop, and check that view.
+- Trees in play and the forest can hide them: `forest.clear` for the trees along the clearing, `land.open` for the scenery forest.
 
 ## 3. Design lessons in one place (details: MAP_STUDY, GENRE_NOTES L12–L21)
 - A hole is a **place**: a clearing with an irregular edge, rough, a blobby deep-rough layer, then OB forest.
