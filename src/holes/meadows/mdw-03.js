@@ -4,6 +4,7 @@
 // bunker wraps the right side, beside the cup's lobe (the brave pin); a smaller one guards the front left. Safe: the
 // middle of the green. A short ball rolls back down the bank. Deep rough is the layer at the clearing's edge (L20).
 // Props: a bench and two flags at the tee, two flags beside the green (the last tournament dressing of the nine).
+// VP3a: six loose haycocks in an arc beyond the green: the hay harvest starts here and ends at the mill on hole 18.
 import { makeMdwHole, mdwIntro, TEE_DRESS } from './course.js';
 
 const TEE = { x: 0, z: 0 };
@@ -32,9 +33,19 @@ export default makeMdwHole({
     { cx: 30, cz: -146, rx: 7, rz: 12, rot: -0.2, wob: 0.1, seed: 8, depth: 1.5, blend: 0.5, lobes: [{ cx: 24, cz: -163, rx: 7, rz: 6 }] }, // the feature bunker, wrapping the right
   ],
   ob: { x0: -56, x1: 56, z0: -208, z1: 22 },
-  forest: { size: [1.0, 1.6], seed: 103, keep: 5, edgeGap: [5, 14], inset: [3, 8], clump: 3, back: false },
+  // the trees left out stood right in front of a haycock from the tee
+  forest: { clear: [{ pts: [{ x: -32, z: -187 }, { x: -28, z: -190 }], w: 3 }, { pts: [{ x: -5, z: -198.5 }, { x: 2, z: -195 }], w: 3 }, { pts: [{ x: 18, z: -192.5 }, { x: 30, z: -188 }], w: 3 }], size: [1.0, 1.6], seed: 103, keep: 5, edgeGap: [5, 14], inset: [3, 8], clump: 3, back: false },
   obstacles: [],
   scenery: {
+    // the haycocks, all out of bounds
+    bigProps: [
+      { id: 'haycock', x: -34, z: -203, turn: 0 },
+      { id: 'haycock', x: -18, z: -211, turn: 1, scale: 1.12 },
+      { id: 'haycock', x: -2, z: -213, turn: 2, scale: 1.15 },
+      { id: 'haycock', x: 15, z: -212, turn: 3 },
+      { id: 'haycock', x: 31, z: -205, turn: 4, scale: 1.12 },
+      { id: 'haycock', x: 45, z: -193, turn: 5, scale: 1.15 },
+    ],
     eventProps: [
       TEE_DRESS.bench, TEE_DRESS.flagR, TEE_DRESS.flagL,
       // two flags beside the green (never in front of it)
