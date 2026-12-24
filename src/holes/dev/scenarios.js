@@ -37,7 +37,7 @@ export default {
   // VP2
   'np-under': npSpot(2411, { x: -16, z: -62 }, { x: -18, z: -280 }, 'fairway', 'under the oak', 'Take the driver: a low shot flies under the leaves, past the trunk. A full wedge goes into the leaves.'),
   'np-leaves': npSpot(2412, { x: -16, z: -62 }, { x: -19, z: -190 }, 'fairway', 'into the leaves', 'Play the 9 iron the game picks at full power: the oak\'s leaves slow the ball and it drops under the tree.'),
-  'np-log': npSpot(2413, { x: 10, z: -60 }, { x: 8, z: -260 }, 'fairway', 'into the log', 'Take the driver at about a third of the power: the low ball hits the fallen log.'),
+  'np-log': npSpot(2413, { x: 10, z: -60 }, { x: 8, z: -260 }, 'fairway', 'into the log', 'Take the driver at about a third of the power: the low ball hits the fallen log and glances off.'),
   'np-over': npSpot(2414, { x: 10, z: -60 }, { x: 8, z: -160 }, 'fairway', 'over the log', 'Play the wedge the game picks at half power or more: the ball clears the log.'),
   'np-stump': npSpot(2415, { x: -9, z: -61 }, { x: -9, z: -66 }, 'fairway', 'rolling into the stump', 'Take the putter at full power: the ball rolls into the stump and comes back a little.'),
   'np-roll': npSpot(2416, { x: 11, z: -74 }, { x: 8, z: -79 }, 'fairway', 'rolling into the log', 'Take the putter at full power: the ball rolls against the log and stops beside it, never under it.'),

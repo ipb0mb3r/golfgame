@@ -482,7 +482,7 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
   const outlineCyl = new THREE.CylinderGeometry(1, 1, 1, 10); outlineCyl.translate(0, 0.5, 0);
   const wireCyl = new THREE.WireframeGeometry(outlineCyl), ball = new THREE.SphereGeometry(1, 16, 10), wireBall = new THREE.WireframeGeometry(ball);
   if (trunkLines.length) outlines.add(bakedLines(wireCyl, trunkLines, line(0xff4040), 'collider outlines: trunks (debug)'));
-  if (logCyls.length) outlines.add(bakedLines(wireCyl, logCyls, line(0xff8a30), 'collider outlines: logs (debug)'), bakedLines(wireBall, logEnds, line(0xff8a30), 'collider outlines: log ends (debug)'));
+  if (logCyls.length) outlines.add(bakedLines(wireCyl, logCyls, line(0xff4040), 'collider outlines: logs (debug)'), bakedLines(wireBall, logEnds, line(0xff4040), 'collider outlines: log ends (debug)'));
   if (leafLines.length) outlines.add(bakedLines(wireBall, leafLines, line(0xffe040), 'collider outlines: leaves (debug)'));
   if (rockLines.length) outlines.add(bakedLines(wireBall, rockLines, line(0x40e0ff), 'collider outlines: boulders (debug)'));
   outlineCyl.dispose(); wireCyl.dispose(); ball.dispose(); wireBall.dispose(); // only copied from, never drawn
