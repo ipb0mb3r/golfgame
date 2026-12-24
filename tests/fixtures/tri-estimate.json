@@ -513,12 +513,12 @@
   }
  },
  "mdw-08": {
-  "key": "918c2d229052366f:eb570c2394899538",
-  "tee": 188655,
-  "flyover": 189107,
+  "key": "918c2d229052366f:c0a0b24ecc57836f",
+  "tee": 189729,
+  "flyover": 190648,
   "parts": {
    "farGround": 2,
-   "terrain": 92250,
+   "terrain": 93402,
    "water": 0,
    "teeMarkers": 336,
    "stakes": 1344,
@@ -529,14 +529,14 @@
    "bigProps": 328,
    "fences": 0,
    "eventProps": 132,
-   "smallPropsTee": 3485,
-   "smallPropsFlyover": 4653
+   "smallPropsTee": 3407,
+   "smallPropsFlyover": 5042
   },
   "picked": {
    "rung": 0,
    "fits": true,
-   "tee": 188655,
-   "flyover": 189107
+   "tee": 189729,
+   "flyover": 190648
   }
  },
  "mdw-09": {

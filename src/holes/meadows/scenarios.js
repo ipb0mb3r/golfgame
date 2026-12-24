@@ -86,7 +86,7 @@ export default {
   },
   'mdw8-over-the-shoulder': {
     hole: 'mdw-08', ball: { x: 0, z: 0 }, aimAt: { x: -20, z: -222 }, strokes: 0, seed: 2801, wind: { x: 0, z: 0 }, lie: 'tee',
-    name: 'Meadows 8: over the wood', text: 'Over the little wood on the hill\'s shoulder: a full, straight Driver reaches the second leg and leaves about 80 m. Short is in the trees or the bunker at the corner; long finds the bunker beyond.',
+    name: 'Meadows 8: over the wood', text: 'Over the edge of the little wood on the hill\'s shoulder: a full, straight Driver reaches the second leg and leaves about 80 m. Left is in the trees, well short finds the bunker at the corner, right and long finds the bunker beyond.',
   },
   'mdw8-under-the-trees': {
     hole: 'mdw-08', ball: { x: -24, z: -177 }, strokes: 1, seed: 2802, wind: { x: 0, z: 0 }, lie: 'deepRough',
