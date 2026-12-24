@@ -85,6 +85,8 @@ scenery: {
 - `scale` 0.9–1.15 (optional). Under 60 m of wall per hole. Triangles: haycock 150, bale 240, stack 960, cart 784, end 110, stile 268, gate 189, wall ~28 per metre.
 - An error "would stand in play … the deepRough at (x, z)" means that spot of the piece is not out of bounds: move the piece out, or pull `land.pts` in there.
 - Trees in play and the forest can hide them: `forest.clear` for the trees along the clearing, `land.open` for the scenery forest.
+- Trees that stood too close to another tree are thinned out **after** `forest.clear`, so clearing one can bring its neighbour back: list `hole.obstacles` before and after, and widen the corridor a little.
+- On a phone (390 px wide) the tee view reaches about 13° to each side: the gate needs its whole 14 m inside that.
 
 ## 3. Design lessons in one place (details: MAP_STUDY, GENRE_NOTES L12–L21)
 - A hole is a **place**: a clearing with an irregular edge, rough, a blobby deep-rough layer, then OB forest.
