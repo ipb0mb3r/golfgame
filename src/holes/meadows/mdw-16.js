@@ -4,8 +4,8 @@
 // cut into it, about 8 m up, tilting hard toward its front. Safe: round the outside of the bend, where the hillside
 // keeps kicking the ball left, down and away from the green, then an iron up (≈ 120 m). Brave: from the drive zone,
 // straight at the green over the shoulder inside the bend, onto a pocket of fairway high on the shoulder (a pitch of
-// ≈ 55 m left); it takes a full 3 Wood or Driver up the climb, and a little short is the bunker below it. A fenced pasture with three cows
-// left of the drive zone, beyond OB, in full view.
+// ≈ 55 m left); it takes a full 3 Wood or Driver up the climb, and a little short is the bunker below it.
+// A hay field left of the hole, beyond OB, in view from the tee: a cart being loaded and five bales (VP3b).
 // Owner (PR, 2026-12-04): "less like a boomerang, rounder, with a bit less bunkers in places the ball will never get":
 // the fairway is now one smooth arc curving right the whole way, and only the bunkers shots reach are kept.
 // Owner's sketch file (2026-12-05): the pocket is joined to the fairway along the shoulder, so after a long drive a
@@ -30,7 +30,7 @@ export default makeMdwHole({
   base: (x, z) => 9 * ss(-40, 140, x) * ss(200, 420, -z) + 0.4 * Math.sin(x / 19 + 0.3) * Math.cos(z / 33) + 0.25 * Math.sin(z / 23 + x / 41),
   hills: [
     { x: 80, z: -330, r: 45, h: 4 },     // the shoulder inside the bend (the brave second shot flies over it)
-    { x: -76, z: -240, r: 26, h: 2.5 },  // the pasture's knoll beyond the left OB
+    { x: -76, z: -240, r: 26, h: 2.5 },  // a knoll in the field beyond the left OB
   ],
   // on a shelf in the hillside; tilts hard toward its front (down the slope, toward the approach)
   green: { cx: 125, cz: -447, rx: 15, rz: 11, rot: 0.5, wob: 0.07, seed: 161, blend: 0.5, raise: 0.2, bank: 1.0,
@@ -39,8 +39,8 @@ export default makeMdwHole({
   // the clearing: up the first leg, then round the bend and up the hillside; the inside of the bend is in play
   land: { pts: [[-13, 18], [13, 18], [22, -40], [28, -120], [34, -200], [52, -262], [82, -312], [120, -352], [152, -395], [162, -435], [155, -470], [125, -482], [90, -478], [50, -462], [10, -448], [-25, -425], [-42, -380], [-46, -300], [-44, -220], [-34, -130], [-22, -50], [-15, -10]],
     deepBand: { w: 8, wob: 0.75, seed: 161 },
-    // the view (owner): no tree between the course and the pasture with its cows
-    open: [{ cx: -46, cz: -238, rx: 22, rz: 62, wob: 0.06, seed: 16 }] },
+    // the view (owner): no tree between the course and the field beside it; further on, the mown field with the hay
+    open: [{ cx: -46, cz: -238, rx: 22, rz: 62, wob: 0.06, seed: 16 }, { cx: -62, cz: -385, rx: 24, rz: 75, wob: 0.06, seed: 17 }] },
   // the first leg up to the drive zone, on past it round the outside of the bend, then right and up to the green
   // owner's sketch file (2026-12-05): one fairway, the brave pocket joined to it along the shoulder (its inner edge
   // runs up the shoulder to the pocket), the outer edge of the arc pushed out a little
@@ -57,23 +57,30 @@ export default makeMdwHole({
     { cx: 150, cz: -433, rx: 6, rz: 10, rot: 0.3, wob: 0.1, seed: 166, depth: 1.5, blend: 0.5, lobes: [{ cx: 145, cz: -421, rx: 5, rz: 4.5 }] },
   ],
   ob: { x0: -50, x1: 165, z0: -490, z1: 22 },
-  forest: { size: [1.0, 1.6], seed: 160, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
+  forest: { size: [1.0, 1.6], seed: 160, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false,
+    // the view from the tee to the hay field
+    
+    // seven trees at the far left edge that hid the hay field from the tee
+    clear: [{ pts: [{ x: -41, z: -325 }, { x: -33, z: -384 }], w: 5.5 }] },
   // oaks on the shoulder inside the bend (framing the brave line, not on it) and on the outside of the bend
   obstacles: [oak(58, -318, 0.9), oak(78, -346, 1.0), oak(-30, -392, 0.9)],
   scenery: {
-    // the pasture left of the drive zone, on a knoll beyond OB (a closed fence = a pasture); 3 cows (phone budget)
-    fences: [{ id: 'railFence', points: [[-55, -182], [-55, -292], [-85, -302], [-99, -242], [-86, -186], [-55, -182]] }],
+    // VP3b: the field being loaded, on the left past the drive zone, where the tee view reaches, all out of bounds: the cart and five bales, a round end of each
+    // to the tee (in place of the cows and their fence)
     bigProps: [
-      { id: 'cow', x: -64, z: -215, turn: 1.3, pose: 'graze', pattern: 0 },
-      { id: 'cow', x: -71, z: -258, turn: 1.7, pose: 'stand', pattern: 1 },
-      { id: 'cow', x: -81, z: -234, turn: 1.0, pose: 'graze', pattern: 2, scale: 0.95 },
+      { id: 'hayCart', x: -48.5, z: -394, turn: 0.15, scale: 1.15 },
+      { id: 'roundBale', x: -51, z: -346, turn: 1.7, scale: 1.15 },
+      { id: 'roundBale', x: -61, z: -326, turn: 1.3, scale: 1.15 },
+      { id: 'roundBale', x: -41, z: -416, turn: 1.4, scale: 1.15 },
+      { id: 'roundBale', x: -34, z: -424, turn: 1.8, scale: 1.15 },
+      { id: 'roundBale', x: -51, z: -300, turn: 1.4, scale: 1.1 },
     ],
   },
   intro: mdwIntro({
     par: 5, prev: 'mdw-15', next: 'mdw-17',
     tagline: 'A par 5 that curves right and climbs the hillside to a green on a shelf.',
     steps: [
-      'Drive up the flat first leg. The cows are watching from the left.',
+      'Drive up the flat first leg. The hay is being loaded in the field on the left.',
       '<b>Safe:</b> lay up round the outside of the bend (the slope kicks the ball left), then pitch up to the shelf.',
       '<b>Brave:</b> straight at the green over the shoulder inside the bend. Short is in the bunkers.',
     ],
