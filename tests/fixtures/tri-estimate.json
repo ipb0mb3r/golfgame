@@ -810,9 +810,9 @@
   }
  },
  "alp-01": {
-  "key": "090f3b3a5a684b25:33a1c406560645d0",
-  "tee": 245813,
-  "flyover": 246467,
+  "key": "090f3b3a5a684b25:f8887946606729c9",
+  "tee": 250460,
+  "flyover": 250968,
   "parts": {
    "farGround": 2,
    "terrain": 135900,
@@ -821,19 +821,20 @@
    "stakes": 1824,
    "treesInPlay": 33288,
    "rocks": 0,
-   "sceneryTrees": 51876,
+   "sceneryTrees": 50832,
    "backdrop": 10522,
-   "bigProps": 808,
+   "bigProps": 1436,
+   "cableway": 4128,
    "fences": 0,
    "eventProps": 312,
-   "smallPropsTee": 3481,
-   "smallPropsFlyover": 4851
+   "smallPropsTee": 4416,
+   "smallPropsFlyover": 5640
   },
   "picked": {
    "rung": 0,
    "fits": true,
-   "tee": 245813,
-   "flyover": 246467
+   "tee": 250460,
+   "flyover": 250968
   }
  },
  "alp-02": {
@@ -945,9 +946,9 @@
   }
  },
  "alp-06": {
-  "key": "090f3b3a5a684b25:032053bceb26d6be",
-  "tee": 149744,
-  "flyover": 150468,
+  "key": "090f3b3a5a684b25:3774aad65cfa8dc1",
+  "tee": 150714,
+  "flyover": 151670,
   "parts": {
    "farGround": 2,
    "terrain": 69546,
@@ -956,19 +957,20 @@
    "stakes": 1104,
    "treesInPlay": 18428,
    "rocks": 0,
-   "sceneryTrees": 41124,
+   "sceneryTrees": 36648,
    "backdrop": 10522,
-   "bigProps": 808,
+   "bigProps": 1008,
+   "cableway": 6296,
    "fences": 0,
    "eventProps": 132,
-   "smallPropsTee": 4800,
-   "smallPropsFlyover": 6240
+   "smallPropsTee": 3750,
+   "smallPropsFlyover": 5422
   },
   "picked": {
    "rung": 0,
    "fits": true,
-   "tee": 149744,
-   "flyover": 150468
+   "tee": 150714,
+   "flyover": 151670
   }
  },
  "alp-07": {
@@ -1026,9 +1028,9 @@
   }
  },
  "alp-09": {
-  "key": "090f3b3a5a684b25:aa7af1eb523aca4c",
-  "tee": 277364,
-  "flyover": 278033,
+  "key": "090f3b3a5a684b25:3afc18b1f2e10fb8",
+  "tee": 280148,
+  "flyover": 281277,
   "parts": {
    "farGround": 2,
    "terrain": 132606,
@@ -1037,19 +1039,20 @@
    "stakes": 2208,
    "treesInPlay": 33288,
    "rocks": 0,
-   "sceneryTrees": 58812,
+   "sceneryTrees": 54210,
    "backdrop": 10522,
-   "bigProps": 808,
+   "bigProps": 3642,
+   "cableway": 4424,
    "fences": 0,
    "eventProps": 534,
-   "smallPropsTee": 3868,
-   "smallPropsFlyover": 5253
+   "smallPropsTee": 3996,
+   "smallPropsFlyover": 5841
   },
   "picked": {
    "rung": 0,
    "fits": true,
-   "tee": 277364,
-   "flyover": 278033
+   "tee": 280148,
+   "flyover": 281277
   }
  }
 }
