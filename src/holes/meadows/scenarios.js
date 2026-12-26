@@ -124,6 +124,14 @@ export default {
     hole: 'mdw-10', ball: { x: -11, z: -380 }, strokes: 2, seed: 3003, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 10: short left of the green', text: 'In the big bunker short left of the green, the cup just over its lip in the left lobe.',
   },
+  'mdw10-old-wall': {
+    hole: 'mdw-10', ball: { x: 5, z: -377 }, strokes: 2, seed: 3004, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 10: the broken wall', text: 'Just short of the green: a chip of about 25 m to the flag. The old broken wall stands behind the green, in front of the wood.',
+  },
+  'mdw10-stump': {
+    hole: 'mdw-10', ball: { x: 12.6, z: -51.2 }, strokes: 1, seed: 3005, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Meadows 10: against the old stump', text: 'A topped drive rolled up against the hollow stump: play out to one side of it, then on to the landing zone.',
+  },
   'mdw11-front-bunker': {
     hole: 'mdw-11', ball: { x: 10, z: -193 }, strokes: 1, seed: 3101, wind: { x: 0, z: 0 }, lie: 'sand',
     name: 'Meadows 11: in the front bunker', text: 'A tee shot that came up just short: in the big bunker front right, about 37 m to the flag over the green\'s bank.',
