@@ -125,12 +125,16 @@ export default {
     name: 'Meadows 10: short left of the green', text: 'In the big bunker short left of the green, the cup just over its lip in the left lobe.',
   },
   'mdw11-front-bunker': {
-    hole: 'mdw-11', ball: { x: -18, z: -195.5 }, strokes: 1, seed: 3101, wind: { x: 0, z: 0 }, lie: 'sand',
-    name: 'Meadows 11: in the front bunker', text: 'A tee shot that came up just short: in the big bunker front left, about 30 m to the flag over the green\'s bank.',
+    hole: 'mdw-11', ball: { x: 10, z: -193 }, strokes: 1, seed: 3101, wind: { x: 0, z: 0 }, lie: 'sand',
+    name: 'Meadows 11: in the front bunker', text: 'A tee shot that came up just short: in the big bunker front right, about 37 m to the flag over the green\'s bank.',
+  },
+  'mdw11-log': {
+    hole: 'mdw-11', ball: { x: -13, z: -185 }, strokes: 1, seed: 3104, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Meadows 11: against the hollow log', text: 'A tee shot short on the left bounced off the hollow log and stopped right in front of it: play out to the right, or back, then pitch on.',
   },
   'mdw11-layup': {
     hole: 'mdw-11', ball: { x: 0, z: -155 }, strokes: 1, seed: 3102, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Meadows 11: the safe lay-up', text: 'Laid up on the fairway short of the bunkers: a pitch of about 75 m over the sand to the green.',
+    name: 'Meadows 11: the safe lay-up', text: 'Laid up on the fairway: a pitch of about 75 m to the green, between the hollow log and the front bunker.',
   },
   'mdw11-back-pot': {
     hole: 'mdw-11', ball: { x: 12.6, z: -238.4 }, strokes: 1, seed: 3103, wind: { x: 0, z: 0 }, lie: 'sand',
