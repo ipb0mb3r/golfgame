@@ -179,7 +179,7 @@ test('S24: validateHole accepts deep rough, its surfaceOverrides and a scenario 
   for (const [id, sc] of Object.entries(DEV_SCENARIOS)) {
     assert.ok(!Object.hasOwn(SCENARIOS, id));
     assert.doesNotThrow(() => validateScenario(id, sc, all));
-    if (!/^(sp|np|mp)-/.test(id)) assert.equal(resolveScenario(id).scenario.hole, DEV_DEEP_ROUGH_ID); // (VP1, VP2, MP1: sp-*, np-* and mp-* are on their own dev holes)
+    if (!/^(sp|np|mp|rk)-/.test(id)) assert.equal(resolveScenario(id).scenario.hole, DEV_DEEP_ROUGH_ID); // (VP1, VP2, MP1, MP2: sp-*, np-*, mp-* and rk-* are on their own dev holes)
     if (id.startsWith('dr-')) d.push(flatDist(sc.ball, dev.cup)); // (CZL3 adds dev-tap-in, a short putt on the same dev hole)
   }
   assert.deepEqual(Object.entries(DEV_SCENARIOS).filter(([id]) => id.startsWith('dr-')).map(([, s]) => s.lie), ['fairway', 'rough', 'deepRough']);

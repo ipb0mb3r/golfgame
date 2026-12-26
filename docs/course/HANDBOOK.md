@@ -135,6 +135,19 @@ obstacles: [ greatOak(-46, -178, { turn: -0.3 }), hollowStump(-25, -158), hollow
 - The forest and scenery trees keep clear by themselves, so adding one can take away planted trees near it: look at the hole again. Hand-placed trees do not move; take out the ones it replaces.
 - They change shots, so a hole that gets one needs new baseline shots (the guarded files go through the PM).
 
+### 2d. The mountain's rocks (MP2, DESIGN §4; look: `?hole=dev-rocks`)
+Four rocks for Edelweiss Peaks that stand **in play**. In the hole's `obstacles`, with the kit (`./course.js`):
+```js
+obstacles: [ bigBoulder(37, -160, { turn: 0.4, scale: 1.1 }), slab(21, -146, { scale: 0.7 }), crag(-33, -388, { turn: 0.3 }), cliff(30, -150) ]
+```
+- In the data: `{ type: 'rock', look: 'boulder' | 'slab' | 'crag' | 'cliff', x, z, turn, scale, onFairway }`. `turn` in radians, `scale` 0.6–1.15, `onFairway: true` if any part stands on the fairway. `boulder(x, z, r)` is still the small plain one.
+- **Room** at scale 1, from the middle to the farthest stone: boulder 10.3 m, slab 7.3, crag 8.2, cliff 14.1 (it lies along x at turn 0). Height: 10.5, 2.5, 14.6, 16.5 m. **Every stone** must be in bounds and off the tee, fringe and green; the message names the spot.
+- **Ground:** at most 35 % slope under a stone. Water under a rock is fine.
+- **Play:** what you see is what the ball hits. No ball stays on a rock: it rolls off, from the slab in 2–4 s. So the slab is a way across or a bad bounce, never a place to play from.
+- Boulder, crag and cliff are far higher than the aiming camera (2.6 m): keep them off the line from the usual landing spot to the flag. They go half see-through when the ball lies close behind.
+- The spec's spots (SPEC §7) on alp-04 and alp-05 pass. On alp-02 the crag at (−40, −394) is out of bounds: the nearest spot that passes is about (−33, −388).
+- They change shots, so a hole that gets one needs its study and perhaps new baseline shots (the guarded files go through the PM).
+
 ## 3. Design lessons in one place (details: MAP_STUDY, GENRE_NOTES L12–L21)
 - A hole is a **place**: a clearing with an irregular edge, rough, a blobby deep-rough layer, then OB forest.
 - **Fairways have character**: narrow off the tee, a fat landing zone, pinches, leans, splits; they flow into the green.

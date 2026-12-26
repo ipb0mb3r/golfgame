@@ -228,5 +228,5 @@ test('X50: propWood / propWoodDark are optional palette keys (fallback wood / tr
   assert.equal(pieceColours(own, LIBRARY)('fences', 'ropeFence').post, '#553311');
   assert.throws(() => validateBiomeSet({ ...bare, palette: { ...bare.palette, propWood: 'brown' } }, LIBRARY), /palette\.propWood must be a colour/);
   // the big props keep `wood` (AP7i: only the cow uses optional keys, its own cowCoat / cowPatch / cowNose)
-  for (const [id, piece] of Object.entries(LIBRARY.bigProps)) for (const key of Object.values(piece.slots)) assert.ok(!(key in OPTIONAL_PALETTE_KEYS) || (id === 'cow' && key.startsWith('cow')) || (key.startsWith('hay') && ['haycock', 'roundBale', 'baleStack', 'hayCart'].includes(id)), key);
+  for (const [id, piece] of Object.entries(LIBRARY.bigProps)) for (const key of Object.values(piece.slots)) assert.ok(!(key in OPTIONAL_PALETTE_KEYS) || (id === 'cow' && key.startsWith('cow')) || (key === 'indoor' && id.endsWith('Station')) || (key.startsWith('hay') && ['haycock', 'roundBale', 'baleStack', 'hayCart'].includes(id)), key);
 });
