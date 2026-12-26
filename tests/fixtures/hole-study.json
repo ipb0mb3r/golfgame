@@ -304,16 +304,16 @@
   }
  },
  "mdw-11": {
-  "key": "7dd01750bfa70bc7:4de7b7effbc67450",
+  "key": "7dd01750bfa70bc7:1b0304dd624f2ec5",
   "result": {
    "id": "mdw-11",
    "par": 3,
    "difficulty": 2,
    "seeds": 24,
-   "avg": 2.7083333333333335,
-   "vsPar": -0.2916666666666665,
+   "avg": 2.7916666666666665,
+   "vsPar": -0.20833333333333348,
    "birdieRate": 0.2916666666666667,
-   "parRate": 1,
+   "parRate": 0.9583333333333334,
    "penalties": 0,
    "pickups": 0,
    "suggested": 2
