@@ -52,7 +52,7 @@ export default {
   'rk-crag': rkSpot(2443, { x: -22.6, z: -140.6 }, { x: -38.8, z: -248 }, 'rough', 'over the rocky peak', 'An iron or a wedge flies over the peak. Take the driver and the warning says it hits the rocky peak. Try both.'),
   'rk-cliff': rkSpot(2444, { x: 14, z: -130 }, { x: 31, z: -194 }, 'rough', 'against the cliff', 'Play the club the game picks: the ball hits the cliff, falls and rolls back.'),
   'rk-behind-boulder': rkSpot(2445, { x: -28, z: -96.4 }, { x: 0, z: -10 }, 'rough', 'behind the boulder', 'The ball lies on the far side of the boulder. Turn the aim all the way round it: the ball stays in view and the boulder goes half see-through where it would hide it.'),
-  'rk-behind-slab': rkSpot(2446, { x: 28, z: -102.1 }, { x: 0, z: -10 }, 'rough', 'behind the slab', 'The ball lies behind the flat rock. Turn the aim all the way round: a lofted club gets over it.'),
+  'rk-behind-slab': rkSpot(2446, { x: 28, z: -102.1 }, { x: 0, z: -10 }, 'rough', 'behind the slab', 'The ball lies behind the flat rock. It is low, but no club gets over it from this close. Turn the aim round to find the way out.'),
   'rk-behind-crag': rkSpot(2447, { x: -31, z: -195.5 }, { x: 0, z: -100 }, 'rough', 'behind the rocky peak', 'The ball lies behind the peak. Turn the aim round to find the way out.'),
   'rk-behind-cliff': rkSpot(2448, { x: 31, z: -200.1 }, { x: 0, z: -100 }, 'rough', 'behind the cliff', 'The ball lies behind the cliff. Turn the aim round to find the way out.'),
   // VP2
