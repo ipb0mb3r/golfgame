@@ -211,7 +211,7 @@ test('X26: the minimap takes the set\'s colours; a tree too close to fairway or 
 });
 
 test('X50: propWood / propWoodDark are optional palette keys (fallback wood / trunk); a set may define them', () => {
-  assert.deepEqual({ ...OPTIONAL_PALETTE_KEYS }, { propWood: 'wood', propWoodDark: 'trunk', cowCoat: '#f6f1e4', cowPatch: '#2f3134', cowNose: '#f1a39b', hay: '#ffc21a', hayLow: '#c58a52', land: 'deepRough', roughDeep: { from: 'rough', darken: 0.3 } }); // + AP7i's fixed defaults, S24's derived one
+  assert.deepEqual({ ...OPTIONAL_PALETTE_KEYS }, { propWood: 'wood', propWoodDark: 'trunk', cowCoat: '#f6f1e4', cowPatch: '#2f3134', cowNose: '#f1a39b', hay: '#ffc21a', hayLow: '#c58a52', indoor: { from: 'trunk', darken: 0.55 }, land: 'deepRough', roughDeep: { from: 'rough', darken: 0.3 } }); // + AP7i's fixed defaults, S24's derived one
   assert.ok(ALL_PALETTE_KEYS.includes('propWood') && ALL_PALETTE_KEYS.includes('propWoodDark'));
   const base = BIOMES['proto-default'];
   const bare = { ...base, palette: Object.fromEntries(Object.entries(base.palette).filter(([k]) => !(k in OPTIONAL_PALETTE_KEYS))) };
@@ -227,6 +227,6 @@ test('X50: propWood / propWoodDark are optional palette keys (fallback wood / tr
   assert.equal(pieceColours(own, LIBRARY)('fences', 'railFence').postTop, '#aa8855');
   assert.equal(pieceColours(own, LIBRARY)('fences', 'ropeFence').post, '#553311');
   assert.throws(() => validateBiomeSet({ ...bare, palette: { ...bare.palette, propWood: 'brown' } }, LIBRARY), /palette\.propWood must be a colour/);
-  // the big props keep `wood` (AP7i: only the cow uses optional keys, its own cowCoat / cowPatch / cowNose)
+  // the big props keep `wood` (AP7i: only the cow uses optional keys, its own cowCoat / cowPatch / cowNose; MP2: a station's dark inside, indoor)
   for (const [id, piece] of Object.entries(LIBRARY.bigProps)) for (const key of Object.values(piece.slots)) assert.ok(!(key in OPTIONAL_PALETTE_KEYS) || (id === 'cow' && key.startsWith('cow')) || (key === 'indoor' && id.endsWith('Station')) || (key.startsWith('hay') && ['haycock', 'roundBale', 'baleStack', 'hayCart'].includes(id)), key);
 });
