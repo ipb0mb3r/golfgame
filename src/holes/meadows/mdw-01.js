@@ -5,6 +5,9 @@
 // landing-zone bunker is gone (owner, 2026-12-01: "let's keep this hole easy"). Safe: lay back short of the tree (the
 // default aim). Brave: a full drive past it leaves a wedge. Even the easy opener has a feature: a big bunker wrapping the back
 // left of the green. Props: the full tournament tee, two flags behind the green, a windmill on the hill beyond.
+// VP3a (docs/art/meadow-props/SPEC.md §7): the field gate, ahead on the left from the tee, is the way into the course;
+// a stone wall runs from it both ways. All of it is out of bounds: the land outline comes in on the left for it, from
+// z -108 to -196, where the rough is about 10 m wide at its narrowest (short of the landing zone, 170 m and on).
 import { makeMdwHole, mdwIntro, oak, TEE_DRESS } from './course.js';
 
 const TEE = { x: 0, z: 0 };
@@ -25,7 +28,7 @@ export default makeMdwHole({
   ],
   // the playable land: a clearing in the forest, its edge irregular (owner's maps). Beyond it is out of bounds.
   // Deep rough (owner rule L20) is the layer between the rough and OB: a blob band, its width swelling and thinning.
-  land: { pts: [[-13, 22], [13, 22], [22, -14], [34, -64], [52, -122], [64, -190], [58, -250], [36, -290], [42, -330], [36, -376], [18, -399], [-6, -402], [-28, -390], [-40, -360], [-30, -322], [-38, -292], [-60, -250], [-64, -196], [-44, -150], [-30, -100], [-24, -48], [-18, -8]], deepBand: { w: 8, wob: 0.75, seed: 5 } },
+  land: { pts: [[-13, 22], [13, 22], [22, -14], [34, -64], [52, -122], [64, -190], [58, -250], [36, -290], [42, -330], [36, -376], [18, -399], [-6, -402], [-28, -390], [-40, -360], [-30, -322], [-38, -292], [-60, -250], [-64, -196], [-46, -180], [-18.8, -157], [-18.8, -138], [-29, -108], [-24, -48], [-18, -8]], deepBand: { w: 8, wob: 0.75, seed: 5 } },
   // the fairway as an outline: narrow off the tee, a fat landing zone leaning right, a pinch, then the green's width
   fairwayShapes: [{ pts: [[-6, -26], [4, -26], [13, -80], [28, -150], [36, -206], [29, -256], [9, -293], [15, -334], [-11, -334], [-13, -295], [-15, -258], [-15, -208], [-8, -150], [-9, -82]] }],
   // a big bean, the cup in its centre; gently tilted (back right high): putts break a little toward the front left
@@ -44,7 +47,8 @@ export default makeMdwHole({
   deepRoughs: [{ cx: -49, cz: -205, rx: 19, rz: 95, rot: 0.04, wob: 0.08, seed: 6 }],
   ob: { x0: -68, x1: 68, z0: -405, z1: 26 },
   // trees in play: clumps along the clearing's edge (the land outline), no back arc (the forest edge frames the green)
-  forest: { size: [1.0, 1.6], seed: 101, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
+  // the corridor kept clear is the view from the tee to the gate
+  forest: { clear: [{ pts: [{ x: -11, z: -45 }, { x: -20, z: -132 }, { x: -21, z: -170 }], w: 7 }], size: [1.0, 1.6], seed: 101, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
   obstacles: [oak(24, -210, 1.35)],
   scenery: {
     eventProps: [
@@ -53,7 +57,19 @@ export default makeMdwHole({
       { id: 'featherFlag', x: -12, z: -384, turn: 0.25 },
       { id: 'featherFlag', x: 18, z: -380, turn: -0.25 },
     ],
-    bigProps: [{ id: 'windmill', x: 10, z: -450, turn: 0, scale: 1.05 }],
+    bigProps: [
+      { id: 'windmill', x: 10, z: -450, turn: 0, scale: 1.05 },
+      // the gate and its wall (36 m), broken at both ends, with a stile on the left
+      { id: 'fieldGate', x: -27.5, z: -148, turn: 0.5 },
+      { id: 'wallEnd', x: -23.9, z: -131.6, turn: -1.81 },
+      { id: 'wallStile', x: -47.4, z: -137.1, turn: 0.5 },
+      { id: 'wallEnd', x: -63.2, z: -128.5, turn: 0.5 + Math.PI },
+    ],
+    fences: [
+      { id: 'stoneWall', points: [[-22, -148], [-21.6, -141], [-23.2, -134.5]] },
+      { id: 'stoneWall', points: [[-34.2, -144.3], [-44.8, -138.5]] },
+      { id: 'stoneWall', points: [[-50, -135.7], [-60.6, -129.9]] },
+    ],
   },
   intro: mdwIntro({
     par: 4, next: 'mdw-02',

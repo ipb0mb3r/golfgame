@@ -3,8 +3,9 @@
 // frame the landing zone: two on the inside of the corner (right), one long-left. Safe: the left half of the landing
 // zone, a longer but open approach. Brave: the right half, past the inside bunkers, for a shorter approach. A big
 // green in a gentle amphitheatre of mounds, bunkers left of it and front right. The course's last hole gets the full
-// dressing (plan; owner rule L23): the whole tournament tee (tent, three feather flags, bench), six feather flags in an
-// arc behind the green, and a windmill on the hill beyond it.
+// dressing (plan; owner rule L23): the whole tournament tee (tent, three feather flags, bench) and a windmill on the hill
+// beyond the green. VP3a: the harvest has come home to the mill: a cart, a stack, two bales and a haycock stand behind
+// the green, where the six feather flags of L23 were.
 import { makeMdwHole, mdwIntro, oak, TEE_DRESS } from './course.js';
 
 const TEE = { x: 0, z: 0 };
@@ -48,7 +49,8 @@ export default makeMdwHole({
     { cx: 31, cz: -440, rx: 6, rz: 9, rot: 0.2, wob: 0.1, seed: 186, depth: 1.5, blend: 0.5 },
   ],
   ob: { x0: -46, x1: 100, z0: -485, z1: 22 },
-  forest: { size: [1.0, 1.6], seed: 180, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
+  // the trees left out stood in front of the cart, the bales and the stack on the approach
+  forest: { clear: [{ pts: [{ x: 42, z: -467.5 }, { x: 65, z: -470.5 }], w: 3 }, { pts: [{ x: 76, z: -465 }, { x: 83, z: -456.5 }], w: 3 }], size: [1.0, 1.6], seed: 180, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
   // owner's sketch file (2026-12-10, "a bit more interesting"): a lone oak in the middle of the landing zone on a small
   // patch of rough, and one more by the fairway's right edge on the way to the green
   roughs: [{ cx: 4.5, cz: -230, rx: 6, rz: 6, wob: 0.1, seed: 187 }],
@@ -57,16 +59,17 @@ export default makeMdwHole({
     eventProps: [
       // the full tournament tee (the course's last hole)
       TEE_DRESS.tent, TEE_DRESS.flagR, TEE_DRESS.flagL, TEE_DRESS.flagBack, TEE_DRESS.bench,
-      // owner rule L23: the last green gets more flags: six in an arc behind and beside it (never in front)
-      { id: 'featherFlag', x: 28, z: -452, turn: 0.9 },
-      { id: 'featherFlag', x: 40, z: -460, turn: 0.5 },
-      { id: 'featherFlag', x: 53, z: -464, turn: 0.15 },
-      { id: 'featherFlag', x: 66, z: -463, turn: -0.15 },
-      { id: 'featherFlag', x: 79, z: -458, turn: -0.5 },
-      { id: 'featherFlag', x: 89, z: -447, turn: -0.9 },
     ],
-    // the windmill on the hill beyond the green: the finale's backdrop
-    bigProps: [{ id: 'windmill', x: 60, z: -525, turn: 0.1, scale: 1.05 }],
+    // the windmill on the hill beyond the green: the finale's backdrop. VP3a: the harvest stands at its foot, behind
+    // the green and all out of bounds
+    bigProps: [
+      { id: 'windmill', x: 60, z: -525, turn: 0.1, scale: 1.05 },
+      { id: 'hayCart', x: 47, z: -492, turn: 0.2 },
+      { id: 'roundBale', x: 66, z: -492, turn: 1.1 },
+      { id: 'roundBale', x: 73, z: -494, turn: 1.9 },
+      { id: 'baleStack', x: 90, z: -491 },
+      { id: 'haycock', x: 101.5, z: -487 },
+    ],
   },
   intro: mdwIntro({
     par: 4, prev: 'mdw-17',
