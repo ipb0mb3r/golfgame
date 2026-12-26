@@ -758,7 +758,7 @@ Man-made things beside the Alpine course, looks only, **never in play**. Shapes 
   - **Never in the way of a shot:** the towers and each cabin follow the big props' hiding rule (`core/nearProps.js`), a cable only the first part of it, a piece at a time (hidden within 1 m of the camera; one sees past it).
   - No scenery tree stands under the line or within 3 m of it. A set that doesn't offer one of the towers (`?biome=`) draws no line at all.
 - **Cost of a line:** 2 draw calls (cables, cabins) + 1 per kind of tower; 320 triangles per span + 156 per cabin + the towers.
-- **Dev proof:** `?hole=dev-mountain-props`; close up `?scenario=mp-huts | mp-cable | mp-station | mp-valley`; other palettes `&biome=test-mountain-meadow` / `test-mountain-island`. `window.__golf.cableway()` = `{ towers, cabins, run, length, hidden, cablesHidden }`.
+- **Dev proof** (picture: `docs/art/mountain-props/09-in-the-game.jpg`)**:** `?hole=dev-mountain-props`; close up `?scenario=mp-huts | mp-cable | mp-station | mp-valley`; other palettes `&biome=test-mountain-meadow` / `test-mountain-island`. `window.__golf.cableway()` = `{ towers, cabins, run, length, hidden, cablesHidden }`.
 
 ### Fences ✅ (AP7f the engine; the artist's owner-approved spec `docs/art/fence/SPEC.md`, PR #135)
 A fence is a **line**, looks only (no collider, no physics; beyond OB). Shapes `src/core/fenceShapes.js` (the spec's A and I2: a post part and a span part), rules and layout `src/core/fences.js` (tests/fences.test.js), numbers `config.js` `FENCES`, drawing `src/game/fences.js`.
