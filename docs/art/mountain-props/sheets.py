@@ -46,3 +46,6 @@ if os.path.exists(f'{src}/h02.png'):
         ('On the way down', 'one kind per hole', [[('h02', 'hole 2, approach', 400, t), ('h07', 'hole 7, approach', 400, t), ('h08', 'hole 8, approach', 400, t)]]),
         ('Hole 9: everything together', 'church, chalets and the valley station', [[('c09', 'approach', 600, t), ('c09w', 'from closer by', 600, t)]]),
         ('Hole 6: the cable car and a real cliff', 'the cliff needs a camera fix first', [[('c06', 'from the tee', 600, t), ('k06', 'the cliff, looking back at the tee', 600, t)]])])
+if os.path.exists(f'{src}/h02A.png'):
+    sheet('07-hole-2-stones.jpg', 'Hole 2: which rocks on the left?', [(f'{k} · {n}', s, [[('h02' + k, 'hole 2, approach', 560, (0, 380, 780, 755))]]) for k, n, s in [
+        ('A', 'No rocks', 'the A-frame stands alone'), ('B', 'Round boulders', 'low and soft, like on hole 5'), ('C', 'A rocky peak', 'wide at the foot, steps up to a point')]])

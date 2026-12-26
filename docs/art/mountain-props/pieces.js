@@ -109,7 +109,7 @@ const ball = (x, z, r, up, seed, o = {}) => rocky(lump(x, up, z, r * 1.03, r * 1
 const post = (x, z, r, h, seed, n = 10, o = {}) => rocky(lathe([[r * 1.04, -2.5, 0], [r * 1.05, h * 0.3, 0.4], [r * 1.02, h * 0.7, 0.7], [r, h - r * 0.22, 0.9], [r * 0.78, h, 1], [0, h + 0.05, 1]], n, { bump: 0.035, seed, turn: seed }), { at: 0.55, minY: h - r * 0.6, ...o }).map(p => xf(p, { x, z }));
 const CLIFF = [[-8.8, 0, 4.4, 13], [-1.4, -0.6, 4.8, 16], [6.8, 0.2, 4.6, 14], [-5.2, 4, 3.1, 7], [2.8, 4.6, 3.3, 8.4], [10.6, 3.4, 2.8, 6]];
 // what the ball should hit, m as drawn: [x, z, radius, height of the middle] for a ball, [x, z, radius, height of the top] for a post
-export const SOLIDS = { boulder: { balls: [[0, 0, 6.2, 4], [7.2, 2.8, 2.5, 1.6], [-6.4, 3.4, 1.8, 1.1]] }, slab: { posts: [[0, 0, 7, 2.2]] }, needle: { posts: [[0, 0, 3.6, 8.6], [-0.3, -0.2, 2.6, 19.5], [4.9, 1.8, 2.3, 5]] }, cliff: { posts: CLIFF } };
+export const SOLIDS = { boulder: { balls: [[0, 0, 6.2, 4], [7.2, 2.8, 2.5, 1.6], [-6.4, 3.4, 1.8, 1.1]] }, slab: { posts: [[0, 0, 7, 2.2]] }, needle: { posts: [[0, 0, 3.6, 8.6], [-0.3, -0.2, 2.6, 19.5], [4.9, 1.8, 2.3, 5]] }, crag: { posts: [[0, 0, 5, 4.6], [-1, -0.6, 3.9, 8.4], [-0.3, -1.2, 2.8, 11.8], [-1.2, -1.4, 1.7, 14.4], [4.6, 1.8, 3, 2.8], [-4.8, 2.4, 2.4, 2]] }, cliff: { posts: CLIFF } };
 const logs = (x, y, z, w, d, n, h = 1) => Array.from({ length: n }, (_, i) => WOOD(box(x, y + (i + 0.5) * h, z, w - (i % 2) * 0.5, h * 0.92, d - ((i + 1) % 2) * 0.5), 0.25 + (i % 2) * 0.55));
 const flagPole = (x, z, h) => [WOOD(bar([x, 0, z], [x, h, z], 0.35), 0.8), RED(box(x + 1.7, h - 1.2, z, 3.2, 2.2, 0.15)), WHITE(box(x + 1.7, h - 1.2, z, 1.5, 0.45, 0.25)), WHITE(box(x + 1.7, h - 1.2, z, 0.45, 1.5, 0.25))];
 const roofStones = (y, w, d) => [[-w, d], [w * 0.9, -d], [w, d * 0.8], [-w * 0.9, -d * 0.9]].map(([x, z], i) => STONE(lump(x, y, z, 0.7, 0.45, 0.7, i + 2, { split: false }), 0.8));
@@ -127,6 +127,7 @@ const SHAPES = {
   boulder: () => SOLIDS.boulder.balls.map(([x, z, r, up], i) => ball(x, z, r, up, 3 + i, i ? { cap: null } : {})),
   slab: () => rocky(lathe([[6.9, -2, 0], [7.15, 1.1, 0.5], [6.75, 2.2, 1], [0, 2.22, 1]], 14, { bump: 0.02, seed: 4 }), { cap: 'pale', at: 0.9 }),
   needle: () => SOLIDS.needle.posts.map(([x, z, r, h], i) => post(x, z, r, h, 6 + i * 2, 9 - i)),
+  crag: () => SOLIDS.crag.posts.map(([x, z, r, h], i) => post(x, z, r, h, 11 + i * 3, 9 - (i > 2))),
   cliff: () => CLIFF.map(([x, z, r, h], i) => post(x, z, r, h, 3 + i, 9)),
   // huts: mix 2 (owner), the A-frame with a log hut, stacked firewood and the pointed church
   aFrame: () => [STONE(box(0, 0.3, 0, 11, 2, 9.4), 0.7), WOOD(gable(0, 1.2, 0, 9.6, 10, 8.4), 0.7), ...roofs(0, 1.2, 0, 9.6, 10, 8.4, 0.9, 0.7).map(p => ROOF(p)), DARK(box(0, 3, 4.3, 2.2, 3.6, 0.2)), GLASS(box(0, 7, 4.3, 1.5, 1.5, 0.2)), ...flowerbox(0, 5.7, 4.6, 2.4), ...flagPole(7.4, 3, 11)],
