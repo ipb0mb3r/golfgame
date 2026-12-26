@@ -1,6 +1,6 @@
 # Mountain props: build spec (VA4, owner picks 2026-12-26)
 
-Thirteen pieces in three sets for Edelweiss Peaks, so each hole feels like its own place through shapes, never through colour. The reference geometry is `pieces.js` beside this file: `PIECES[id].build()` gives parts in the big-props format (`{ positions, indices, w, lo, hi }`, colour = mix(slot lo, slot hi, w)), foot centre at the origin, front facing +z. **All sizes are already the drawn size, so the library `size` is 1.** Triangle counts, sizes and the fit in §5 come from `node docs/art/mountain-props/check.mjs`.
+Twelve pieces in three sets for Edelweiss Peaks, so each hole feels like its own place through shapes, never through colour. The reference geometry is `pieces.js` beside this file: `PIECES[id].build()` gives parts in the big-props format (`{ positions, indices, w, lo, hi }`, colour = mix(slot lo, slot hi, w)), foot centre at the origin, front facing +z. **All sizes are already the drawn size, so the library `size` is 1.** Triangle counts, sizes and the fit in §5 come from `node docs/art/mountain-props/check.mjs`.
 
 — Agent: artist
 
@@ -12,12 +12,12 @@ Thirteen pieces in three sets for Edelweiss Peaks, so each hole feels like its o
 | `05-hut-mix.jpg` | round 2: huts with or without hay |
 | `06-huts-and-village.jpg` | the huts on holes 2, 7, 8, the village on 9, the cliff on 6 |
 | `07-hole-2-stones.jpg` | hole 2, three choices for the rocks (C picked) |
-| `08-hole-4-and-5.jpg` | the boulders on hole 4; hole 5 with and without the needle |
+| `08-hole-4.jpg` | the boulders on hole 4 |
 
 The pictures are the real game with the pieces slipped in (`rig.cjs`, jobs in `jobs2.cjs`, sheets by `sheets.py`). They are mock-ups: balls hit nothing in them, and the placement rules were switched off.
 
 ## 1. The owner's picks
-Rustic look · cableway **A** (timber and stone) with **moving cabins** · rocks **A** (round and fat) · huts **mix 2**: the A-frame, a log hut, stacked firewood, the pointed church · hole 2 gets the **rocky peak** (`crag`) in place of the two needles. He disliked the hay on poles and the onion dome, so there is **no hay on the mountain**: hay stays special to the meadow.
+Rustic look · cableway **A** (timber and stone) with **moving cabins** · rocks **A** (round and fat) · huts **mix 2**: the A-frame, a log hut, stacked firewood, the pointed church · the **rocky peak** (`crag`) on hole 2 · boulders at hole 4's creek. The tall stone (`needle`, rounds 1 and 2) is **out**: it looked like a concrete pillar. He disliked the hay on poles and the onion dome, so there is **no hay on the mountain**: hay stays special to the meadow.
 
 | Piece id | Triangles | Drawn size, w × d × h (m) | Footprint radius (m) | Kind |
 |---|---|---|---|---|
@@ -27,7 +27,6 @@ Rustic look · cableway **A** (timber and stone) with **moving cabins** · rocks
 | `cabin` | 156 | 4.5 × 6.3, hangs 8 m below the cable | – | hangs on the line (§4) |
 | `boulder` | 240 | 18.0 × 12.8 × 10.5 | 10.3 | natural, **may be in play** |
 | `slab` | 70 | 14.2 × 14.1 × 2.2 | 7.3 | natural, **may be in play** |
-| `needle` | 216 | 11.2 × 7.7 × 19.6 | 7.6 | natural, **may be in play** |
 | `crag` | 459 | 15.2 × 10.4 × 14.5 | 8.2 | natural, **may be in play** |
 | `cliff` | 486 | 26.7 × 13.6 × 16.1 | 14.1 | natural, **may be in play** |
 | `aFrame` | 138 | 16.4 × 10.2 × 11.6 (with its flag) | 11.1 | man-made, beyond OB |
@@ -35,14 +34,14 @@ Rustic look · cableway **A** (timber and stone) with **moving cabins** · rocks
 | `woodPile` | 720 | 14.4 × 5.0 × 6.2 | 7.6 | man-made, beyond OB |
 | `chapel` | 266 | 12.2 × 19.8 × 32.6 | 11.4 | man-made, beyond OB |
 
-Hole `scale` range: man-made pieces 0.9–1.15; rocks 0.6–1.15 (the pictures use needles and slabs down to 0.6). Every piece is under the 1,500 limit.
+Hole `scale` range: man-made pieces 0.9–1.15; rocks 0.6–1.15 (the pictures use 0.65 to 1.1, and 0.6 for one boulder). Every piece is under the 1,500 limit.
 
 ## 2. Shapes in words
 - **mountainStation:** a chalet on a stone base, open at the front (+z), with a big red cable wheel inside and a round red and white sign in the gable.
 - **valleyStation:** the same house with a lower waiting room on its +x side, a bench and a clock on a post.
 - **pylon:** two leaning timber legs on a stone foot, two cross beams, a brace, a small shingle roof. Its wide side is x, so the cables run along z.
 - **cabin:** a square red cabin, a band of windows, a white roof, a steel hanger.
-- **boulder:** one ball-shaped rock with moss on top and two small stones beside it. **slab:** a low round table. **needle:** a tall stone standing on a wider one, a mossy ledge between them, a stump beside it. **crag:** a rocky peak, wide at the foot, four mossy steps up to a point, two low stones beside it. **cliff:** six fat columns, three high at the back and three low in front.
+- **boulder:** one ball-shaped rock with moss on top and two small stones beside it. **slab:** a low round table. **crag:** a rocky peak, wide at the foot, four mossy steps up to a point, two low stones beside it. **cliff:** six fat columns, three high at the back and three low in front.
 - **aFrame:** roofs down to the ground, one window with flowers, a red flag with a white cross on a pole.
 - **logHut:** log walls on four mushroom-shaped stone feet, stones on the roof, two windows with flowers, wooden steps.
 - **woodPile:** three rows of cut logs, ends to the front, under a sloping roof.
@@ -85,16 +84,15 @@ Metres at scale 1, in the piece's own frame (`SOLIDS` in `pieces.js`); multiply 
 |---|---|
 | `boulder` | balls: (0, 0) r 6.2, middle 4.0 up · (7.2, 2.8) r 2.5, 1.6 up · (−6.4, 3.4) r 1.8, 1.1 up |
 | `slab` | post: (0, 0) r 7, top 2.2 |
-| `needle` | posts: (0, 0) r 3.6, top 8.6 · (−0.3, −0.2) r 2.6, top 19.5 · (4.9, 1.8) r 2.3, top 5 |
 | `crag` | posts: (0, 0) r 5, top 4.6 · (−1, −0.6) r 3.9, top 8.4 · (−0.3, −1.2) r 2.8, top 11.8 · (−1.2, −1.4) r 1.7, top 14.4 · (4.6, 1.8) r 3, top 2.8 · (−4.8, 2.4) r 2.4, top 2 |
 | `cliff` | posts: (−8.8, 0) r 4.4, top 13 · (−1.4, −0.6) r 4.8, top 16 · (6.8, 0.2) r 4.6, top 14 · (−5.2, 4) r 3.1, top 7 · (2.8, 4.6) r 3.3, top 8.4 · (10.6, 3.4) r 2.8, top 6 |
 
 - **Fit, measured on the sides:** the drawn rock is at most 0.36 m inside or 0.30 m outside its solid; the `crag` is looser, 0.58 / 0.42 m. That is looser than the meadow's log and stump (0.12 / 0.15 m), because these rocks are three times bigger with flat faces. If the reviewer wants it tighter, use more sides.
 - **Not checked:** the rims on top (the drawing is slightly rounded there), and rocks standing on a slope, where they must follow the ground.
-- A ball can come to rest on the slab, the ledges of the needle and the crag, or the cliff. Please check that it can be played from there, or let it roll off.
+- A ball can come to rest on the slab, the crag's ledges or the cliff. Please check that it can be played from there, or let it roll off.
 
 ## 6. Shadows
-`cliff`, `woodPile` and `pylon` are long or thin and need the narrow shadow (the meadow's `LONG_PIECES`). All three lie along x, as that rule expects. The others keep the round one. For the `boulder` and `needle`, use the big stone's radius, not the whole footprint.
+`cliff`, `woodPile` and `pylon` are long or thin and need the narrow shadow (the meadow's `LONG_PIECES`). All three lie along x, as that rule expects. The others keep the round one. For the `boulder` and `crag`, use the big stone's radius, not the whole footprint.
 
 ## 7. Suggested spots (the course designer decides)
 Checked at 390 × 844 from the shot named. "Trees" = what had to go in the pictures (`forest.clear` in `jobs2.cjs`). None of these spots has been run through the OB rules yet.
@@ -105,13 +103,13 @@ Checked at 390 × 844 from the shot named. "Trees" = what had to go in the pictu
 | **2** | A-frame (26, −434, −0.2, 1.15); crag (−40, −394, 0.3) | approach from (−4, −232) | one lonely hut, one rocky peak | behind the green |
 | **3** | nothing new; take the tall chalet away | – | water leads here | – |
 | **4** | boulders (24, −402, 0.5, 0.65) and (−3, −404, 2.4, 0.6) at the creek, (40, −432, 1.2, 0.8), (−34, −352, 3.6, 0.8); no chalets. **They stand in play, either side of the shot over the creek, so the hole study must be run again** | lay-up (2, −342) and drive (4, −262) | a rock gate over the water, no huts | none |
-| **5** | boulders (37, −160, 0.4, 1.1), (60, −140, 2); slab (21, −146, 0, 0.7); needle (36, −196, 0.4, 0.8), in place of the three rock patches | (2, −66), over the corner | the only rock field, in play. **Open:** the owner may still drop the needle here (it stands nowhere else) | the pines at (24, −146) and (22, −124) |
+| **5** | boulders (37, −160, 0.4, 1.1), (60, −140, 2); slab (21, −146, 0, 0.7) in place of the three rock patches | (2, −66), over the corner | the only rock field, in play. | the pines at (24, −146) and (22, −124) |
 | **6** | pylons (78, −120, 0.15), (55, −268, 0.12), (38, −410, 0.12) and one more out of sight; 6 cabins; no chalets. The cliff: §8 | tee: right of the shot | the cable car passes by | along the line, 18 m wide |
 | **7** | log huts (−20, −480, −0.25, 1.15), (−98, −476, 0.4, 1.15); firewood (−44, −478, 0.1, 1.15) | approach from (14, −262) | a small farm on the slope | behind the green, 34 m wide |
 | **8** | church (−120, −322, 0.8) | tee and approach, left of the green | one spire above the trees | round the church; one pine still hides part of it on the approach |
 | **9** | valley station (−47, −562, 0.9); pylons (30, −590, 1.3), (130, −625, 1.3), 5 cabins; church (−104, −560, 0.5); A-frame (−128, −546, 0.7); log hut (4, −556, −0.2); firewood (22, −552, −0.3); chalets (−78, −592, 0.4), tall (56, −572, −0.5) | approach from (20, −385) | everything together: you have arrived | behind the green, 24 m wide |
 
-Chalets then stand only on hole 9, as the owner wants. Story of the round: leave the cable car (1) → the lonely hut (2) → the rocks (5) → the cable car passes (6) → the farm (7) → the church (8) → the village and the valley station (9).
+Chalets then stand only on hole 9, as the owner wants. Story of the round: leave the cable car (1) → the lonely hut (2) → the rock gate over the creek (4) → the rock field (5) → the cable car passes (6) → the farm (7) → the church (8) → the village and the valley station (9).
 
 **Triangles:** the tee and approach pictures drew 148,000 to 273,000 in total, hole 9 the most. That is one view, not the budget check: run `node tools/tri-estimate.mjs` once they are placed.
 
@@ -123,13 +121,13 @@ So: keep hole 6's ground as it is until the camera can handle a steep edge. The 
 ## 9. Requests for dev
 1. **Add the pieces** to the library with the ids, sizes and slots above. The artist then adds the ids to `alpine-day`.
 2. **The cableway** (§4): cables and moving cabins.
-3. **Rocks in play** (§5): `boulder`, `slab`, `needle`, `cliff` as obstacles with their own look, each made of several balls or posts, with the aim warning and the right mark on the minimap.
+3. **Rocks in play** (§5): `boulder`, `slab`, `crag`, `cliff` as obstacles with their own look, each made of several balls or posts, with the aim warning and the right mark on the minimap.
 4. **Man-made pieces** keep the real OB edge rule (`ob: 'edge'`), as the meadow's do: the station stands right beside hole 1's tee.
 5. **Narrow shadows** (§6).
 6. **The tee camera above a steep edge** (§8). Can wait.
 
 ## 10. Done when
 - Each piece matches `04` and `06` and its count above; a test keeps them within the limit.
-- A dev test set shows all thirteen, the rocks in play and one cableway with moving cabins.
+- A dev test set shows all twelve, the rocks in play and one cableway with moving cabins.
 - A ball bounces off every rock where the rock is drawn.
 - The course designer has placed them and every hole is under 300,000 triangles.

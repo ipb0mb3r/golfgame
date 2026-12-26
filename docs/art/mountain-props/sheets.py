@@ -34,7 +34,7 @@ if os.path.exists(f'{src}/setCable.png'):
     t = (0, 330, 780, 1130)
     sheet('04-picks-on-the-holes.jpg', 'Your picks on the holes', [
         ('Cableway A, moving cabins', 'mountain station, tower, valley station with a waiting room', [[('setCable', 'close up', 600, full)], [('c01', 'hole 1, tee', 400, t), ('c06', 'hole 6, tee', 400, t), ('c09', 'hole 9, approach', 400, t)]]),
-        ('Rocks A', 'the tall stone now has a ledge; every rock is round from above', [[('setRock', 'close up', 600, full)], [('r05', 'hole 5, over the corner', 620, (0, 440, 780, 855))]])])
+        ('Rocks A', 'boulder, slab, rocky peak, cliff', [[('setRock', 'close up', 600, full)], [('r05', 'hole 5, over the corner', 620, (0, 440, 780, 855))]])])
 if os.path.exists(f'{src}/setHut1.png'):  # the round 2 question, for history
     sheet('05-hut-mix.jpg', 'Huts, round 2: with or without hay?', [
         ('Mix 1 · with hay', 'A-frame, hay hut, roofed hay rack, pointed church', [[('setHut1', 'close up', 600, full)]]),
@@ -51,6 +51,5 @@ if os.path.exists(f'{src}/h02A.png'):
         ('A', 'No rocks', 'the A-frame stands alone'), ('B', 'Round boulders', 'low and soft, like on hole 5'), ('C', 'A rocky peak', 'wide at the foot, steps up to a point')]])
 if os.path.exists(f'{src}/h04.png'):
     t = (0, 300, 780, 1100)
-    sheet('08-hole-4-and-5.jpg', 'Holes 4 and 5', [
-        ('Hole 4: boulders at the creek', 'no huts; two boulders make a gate for the shot over the water', [[('h04', 'from the lay-up', 600, t), ('h04d', 'from the drive', 600, t)], [('h04w', 'the creek from the side', 560, (0, 560, 780, 940))]]),
-        ('Hole 5: with or without the tall stone?', 'left with, right without', [[('r05', 'with', 600, t), ('r05n', 'without', 600, t)]])])
+    sheet('08-hole-4.jpg', 'Hole 4', [
+        ('Boulders at the creek', 'no huts; two boulders make a gate for the shot over the water', [[('h04', 'from the lay-up', 600, t), ('h04d', 'from the drive', 600, t)], [('h04w', 'the creek from the side', 560, (0, 560, 780, 940))]])])
