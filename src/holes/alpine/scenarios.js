@@ -104,6 +104,10 @@ export default {
     hole: 'alp-09', ball: { x: 16, z: -273 }, aimAt: { x: -36, z: -485 }, strokes: 1, seed: 3901, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Edelweiss 9: over the creek in two', text: 'After a big drive: a full wood over the wide river\'s second bend toward the last green. A little short, or left, is wet.',
   },
+  'alp9-village': {
+    hole: 'alp-09', ball: { x: 20, z: -385 }, aimAt: { x: -36, z: -485 }, strokes: 2, seed: 3904, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 9: arriving at the village', text: 'A long third shot over the corner of the river. Behind the green: the church, the chalets, and the cable car coming in to its valley station.',
+  },
   'alp9-layup-pitch': {
     hole: 'alp-09', ball: { x: 26, z: -436 }, strokes: 2, seed: 3902, wind: { x: 0, z: 0 }, lie: 'fairway',
     name: 'Edelweiss 9: the third shot home', text: 'Laid up on the narrow dry strip past the river\'s second bend: a pitch to the last green, which tilts toward the river on its left. Pull it and it runs off toward the water.',

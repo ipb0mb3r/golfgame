@@ -1,7 +1,8 @@
 // Edelweiss Peaks, hole 9 "Heimweg" (the way home): par 5, about 485 m, the finale. Difficulty 3.
 // Plan (docs/COURSE_PLAN_ALPINE.md): the course climbs back up toward the chalets. The creek winds in from the left
-// twice: once at the drive zone, once just short of the green, then round the green's left side. The green has a
-// chalet on each side and the last green's flags (L23) in an arc behind it. A dry route runs up the right.
+// twice: once at the drive zone, once just short of the green, then round the green's left side. The village
+// (the church, huts, chalets and the cable car's valley station, MP3a) stands behind the green, with the last green's
+// flags (L23) in an arc between. A dry route runs up the right.
 // Safe: three shots up the dry right side: a drive to the strip between the river and the long right bunker, a wood
 // up the narrow strip right of the river's second bend (a lay-up point), a pitch to a green that tilts toward the
 // river. Brave: a big drive, then a full wood over the river's second bend to reach the green in two.
@@ -24,8 +25,8 @@ export default makeAlpHole({
   // and a big second can't reach in two); soft rolls
   base: (x, z) => -4 * ss(60, 260, -z) + 4 * ss(340, 480, -z) + 0.45 * Math.sin(x / 21 + 0.3) * Math.cos(z / 35) + 0.3 * Math.sin(z / 29 - x / 43),
   hills: [
-    { x: -150, z: -485, r: 50, h: 14 },  // the left chalet's slope, beyond OB
-    { x: 100, z: -495, r: 50, h: 14 },   // the right chalet's slope, beyond OB
+    { x: -150, z: -485, r: 50, h: 14 },  // the left slope, beyond OB
+    { x: 100, z: -495, r: 50, h: 14 },   // the right slope, beyond OB
     { x: -28, z: -555, r: 40, h: 6 },    // the bank behind the green
   ],
   // the clearing: up the valley, wide on the left where the creek winds; deep rough at its edge
@@ -68,14 +69,29 @@ export default makeAlpHole({
       { id: 'featherFlag', x: 20, z: -480, turn: -1.2 },
       { id: 'parkBench', x: 30, z: -464, turn: -2.2 },
     ],
+    // the village (MP3a): you have arrived. The church and the huts stand left and behind the green, the chalet right of
+    // the flag, never behind it; the log hut, the firewood and the tall chalet greet the second shot. All out of bounds
     bigProps: [
-      { id: 'chalet', x: -150, z: -485, turn: 1.57, scale: 1 },      // left of the last green
-      { id: 'chaletTall', x: 96, z: -495, turn: -1.57, scale: 1 },   // right of the last green
+      { id: 'chapel', x: -104, z: -560, turn: 0.5 },
+      { id: 'aFrame', x: -134, z: -543, turn: 0.7 },
+      { id: 'logHut', x: 4, z: -556, turn: -0.2 },
+      { id: 'woodPile', x: 22, z: -552, turn: -0.3 },
+      { id: 'chalet', x: -82, z: -594, turn: 0.4 },
+      { id: 'chaletTall', x: 56, z: -572, turn: -0.5 },
     ],
+    // the cable car's last stretch: it comes in from the right behind the green. The station stands in the gap between the
+    // trees, its open front and the arriving cabins toward the approach; the first pylon lifts the cabins over the bank
+    cableway: {
+      towers: [
+        { id: 'valleyStation', x: -50, z: -557 }, { id: 'pylon', x: -22, z: -541 },
+        { id: 'pylon', x: 84, z: -530 }, { id: 'pylon', x: 184, z: -530 },
+      ],
+      cabins: 7,
+    },
   },
   intro: alpIntro({
     par: 5, prev: 'alp-08',
-    tagline: 'The way home: up the valley to the chalets.',
+    tagline: 'The way home: up the valley to the village.',
     steps: [
       'The last hole climbs back up the valley. A wide river winds in from the left twice, then round the green.',
       '<b>Safe:</b> three shots up the narrow dry strip on the right, between the river and the bunkers.',
