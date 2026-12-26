@@ -43,9 +43,14 @@ if os.path.exists(f'{src}/h02.png'):
     t = (0, 300, 780, 1100)
     sheet('06-huts-and-village.jpg', 'The huts and the village', [
         ('Huts, mix 2', 'A-frame, log hut, stacked firewood, church', [[('setHut', 'close up', 600, full)]]),
-        ('On the way down', 'one kind per hole', [[('h02', 'hole 2, approach', 400, t), ('h07', 'hole 7, approach', 400, t), ('h08', 'hole 8, approach', 400, t)]]),
+        ('On the way down', 'one kind per hole', [[('h02C', 'hole 2, approach', 400, t), ('h07', 'hole 7, approach', 400, t), ('h08', 'hole 8, approach', 400, t)]]),
         ('Hole 9: everything together', 'church, chalets and the valley station', [[('c09', 'approach', 600, t), ('c09w', 'from closer by', 600, t)]]),
         ('Hole 6: the cable car and a real cliff', 'the cliff needs a camera fix first', [[('c06', 'from the tee', 600, t), ('k06', 'the cliff, looking back at the tee', 600, t)]])])
 if os.path.exists(f'{src}/h02A.png'):
     sheet('07-hole-2-stones.jpg', 'Hole 2: which rocks on the left?', [(f'{k} · {n}', s, [[('h02' + k, 'hole 2, approach', 560, (0, 380, 780, 755))]]) for k, n, s in [
         ('A', 'No rocks', 'the A-frame stands alone'), ('B', 'Round boulders', 'low and soft, like on hole 5'), ('C', 'A rocky peak', 'wide at the foot, steps up to a point')]])
+if os.path.exists(f'{src}/h04.png'):
+    t = (0, 300, 780, 1100)
+    sheet('08-hole-4-and-5.jpg', 'Holes 4 and 5', [
+        ('Hole 4: boulders at the creek', 'no huts; two boulders make a gate for the second shot', [[('h04', 'from the lay-up', 600, t), ('h04d', 'from the drive', 600, t)], [('h04w', 'the creek from the side', 560, (0, 560, 780, 940))]]),
+        ('Hole 5: with or without the tall stone?', 'left with, right without', [[('r05', 'with', 600, t), ('r05n', 'without', 600, t)]])])
