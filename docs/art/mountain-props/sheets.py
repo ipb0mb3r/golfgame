@@ -52,5 +52,5 @@ if os.path.exists(f'{src}/h02A.png'):
 if os.path.exists(f'{src}/h04.png'):
     t = (0, 300, 780, 1100)
     sheet('08-hole-4-and-5.jpg', 'Holes 4 and 5', [
-        ('Hole 4: boulders at the creek', 'no huts; two boulders make a gate for the second shot', [[('h04', 'from the lay-up', 600, t), ('h04d', 'from the drive', 600, t)], [('h04w', 'the creek from the side', 560, (0, 560, 780, 940))]]),
+        ('Hole 4: boulders at the creek', 'no huts; two boulders make a gate for the shot over the water', [[('h04', 'from the lay-up', 600, t), ('h04d', 'from the drive', 600, t)], [('h04w', 'the creek from the side', 560, (0, 560, 780, 940))]]),
         ('Hole 5: with or without the tall stone?', 'left with, right without', [[('r05', 'with', 600, t), ('r05n', 'without', 600, t)]])])
