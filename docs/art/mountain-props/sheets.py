@@ -35,6 +35,14 @@ if os.path.exists(f'{src}/setCable.png'):
     sheet('04-picks-on-the-holes.jpg', 'Your picks on the holes', [
         ('Cableway A, moving cabins', 'mountain station, tower, valley station with a waiting room', [[('setCable', 'close up', 600, full)], [('c01', 'hole 1, tee', 400, t), ('c06', 'hole 6, tee', 400, t), ('c09', 'hole 9, approach', 400, t)]]),
         ('Rocks A', 'the tall stone now has a ledge; every rock is round from above', [[('setRock', 'close up', 600, full)], [('r05', 'hole 5, over the corner', 620, (0, 440, 780, 855))]])])
+if os.path.exists(f'{src}/setHut1.png'):  # the round 2 question, for history
     sheet('05-hut-mix.jpg', 'Huts, round 2: with or without hay?', [
         ('Mix 1 · with hay', 'A-frame, hay hut, roofed hay rack, pointed church', [[('setHut1', 'close up', 600, full)]]),
         ('Mix 2 · no hay', 'A-frame, log hut, stacked firewood, pointed church', [[('setHut2', 'close up', 600, full)]])])
+if os.path.exists(f'{src}/h02.png'):
+    t = (0, 300, 780, 1100)
+    sheet('06-huts-and-village.jpg', 'The huts and the village', [
+        ('Huts, mix 2', 'A-frame, log hut, stacked firewood, church', [[('setHut', 'close up', 600, full)]]),
+        ('On the way down', 'one kind per hole', [[('h02', 'hole 2, approach', 400, t), ('h07', 'hole 7, approach', 400, t), ('h08', 'hole 8, approach', 400, t)]]),
+        ('Hole 9: everything together', 'church, chalets and the valley station', [[('c09', 'approach', 600, t), ('c09w', 'from closer by', 600, t)]]),
+        ('Hole 6: the cable car and a real cliff', 'the cliff needs a camera fix first', [[('c06', 'from the tee', 600, t), ('k06', 'the cliff, looking back at the tee', 600, t)]])])

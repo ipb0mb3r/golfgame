@@ -1,5 +1,5 @@
 // Edelweiss Peaks props: the FINAL shapes. Owner's pick for the cableway: A, timber and stone, with moving cabins (2026-12-26).
-// Rocks: A, round and fat. Huts: the A-frame from B with the rest of A, still to be confirmed. Round 1 alternatives: options.js.
+// Rocks: A, round and fat. Huts: mix 2, no hay. Round 1 alternatives: options.js.
 //   PIECES[id].build() → { body: [ { positions, indices, w, lo, hi } ] }: metres AS DRAWN (size 1), y up, foot centre at the
 //   origin, front facing +z (a station's cables leave there); a vertex colour = mix(slot lo, slot hi, w) in sRGB.
 //   The cabin hangs: its origin is the point on the cable. HANG = where the two cables pass: [half the gap, height, z].
@@ -79,7 +79,7 @@ function lump(x, y, z, rx, ry, rz, seed, { split = true, rough = 0.06, flat = 1,
 
 // ─────────────── paints ───────────────
 const WOOD = (p, w = null) => P(p, 'dark', 'wood', w), DARK = p => P(p, 'dark'), RED = p => P(p, 'red'), WHITE = p => P(p, 'white'), GLASS = p => P(p, 'glass');
-const ROOF = (p, w = null) => P(p, 'roof', 'white', w === null ? 0.12 : w), STONE = (p, w = null) => P(p, 'rockLow', 'rock', w), HAY = (p, w = null) => P(p, 'hayLow', 'hay', w), GOLD = p => P(p, 'gold'), STEEL = p => P(p, 'steel', 'white', 0.35);
+const ROOF = (p, w = null) => P(p, 'roof', 'white', w === null ? 0.12 : w), STONE = (p, w = null) => P(p, 'rockLow', 'rock', w), GOLD = p => P(p, 'gold'), STEEL = p => P(p, 'steel', 'white', 0.35);
 // shade by height: dark foot → light head
 const rise = p => { let lo = Infinity, hi = -Infinity; for (let i = 1; i < p.positions.length; i += 3) { lo = Math.min(lo, p.positions[i]); hi = Math.max(hi, p.positions[i]); } return { ...p, w: p.w.map((_, i) => Math.min(1, Math.max(0, (p.positions[i * 3 + 1] - lo) / (hi - lo)))) }; };
 // split a shape: faces that look up get their own colour (moss or pale stone), the rest is rock, light above, dark below
@@ -113,7 +113,6 @@ export const SOLIDS = { boulder: { balls: [[0, 0, 6.2, 4], [7.2, 2.8, 2.5, 1.6],
 const logs = (x, y, z, w, d, n, h = 1) => Array.from({ length: n }, (_, i) => WOOD(box(x, y + (i + 0.5) * h, z, w - (i % 2) * 0.5, h * 0.92, d - ((i + 1) % 2) * 0.5), 0.25 + (i % 2) * 0.55));
 const flagPole = (x, z, h) => [WOOD(bar([x, 0, z], [x, h, z], 0.35), 0.8), RED(box(x + 1.7, h - 1.2, z, 3.2, 2.2, 0.15)), WHITE(box(x + 1.7, h - 1.2, z, 1.5, 0.45, 0.25)), WHITE(box(x + 1.7, h - 1.2, z, 0.45, 1.5, 0.25))];
 const roofStones = (y, w, d) => [[-w, d], [w * 0.9, -d], [w, d * 0.8], [-w * 0.9, -d * 0.9]].map(([x, z], i) => STONE(lump(x, y, z, 0.7, 0.45, 0.7, i + 2, { split: false }), 0.8));
-const drape = (x, y, z, w, h, d, s) => HAY(lump(x, y, z, w, h, d, s, { split: false, rough: 0.1 }));
 
 const station = () => [STONE(box(0, 2, 0, 15, 4.6, 17), 0.75), ...[-6.4, 6.4].map(x => WOOD(box(x, 8, 0, 1.4, 7.6, 16))), WOOD(box(0, 8, -7.4, 13, 7.6, 1.2)), DARK(box(0, 8, -6.6, 11.6, 7.4, 0.3)), WOOD(gable(0, 11.7, -7.6, 14.4, 4.4, 0.8), 0.8), WOOD(gable(0, 11.7, 6.4, 14.4, 4.4, 0.8), 0.8), WOOD(box(0, 11.9, 7.4, 15, 1, 1)),
     ...roofs(0, 11.7, 0, 14.4, 4.6, 16, 2, 0.8).map(p => ROOF(p)), RED(disc(0, 8.8, 3.4, 3, 0.7)), WHITE(disc(0, 8.8, 3.9, 1.9, 0.3)), RED(disc(0, 8.8, 4.2, 0.8, 0.5, 8)), WHITE(disc(0, 14.1, 7, 1.15, 0.3, 10)), RED(disc(0, 14.1, 7.25, 0.65, 0.2, 8)),
@@ -129,17 +128,15 @@ const SHAPES = {
   slab: () => rocky(lathe([[6.9, -2, 0], [7.15, 1.1, 0.5], [6.75, 2.2, 1], [0, 2.22, 1]], 14, { bump: 0.02, seed: 4 }), { cap: 'pale', at: 0.9 }),
   needle: () => SOLIDS.needle.posts.map(([x, z, r, h], i) => post(x, z, r, h, 6 + i * 2, 9 - i)),
   cliff: () => CLIFF.map(([x, z, r, h], i) => post(x, z, r, h, 3 + i, 9)),
-  // huts: the owner likes the A-frame (B); the rest is A. Mix 1 has hay; mix 2 has firewood in its place
+  // huts: mix 2 (owner), the A-frame with a log hut, stacked firewood and the pointed church
   aFrame: () => [STONE(box(0, 0.3, 0, 11, 2, 9.4), 0.7), WOOD(gable(0, 1.2, 0, 9.6, 10, 8.4), 0.7), ...roofs(0, 1.2, 0, 9.6, 10, 8.4, 0.9, 0.7).map(p => ROOF(p)), DARK(box(0, 3, 4.3, 2.2, 3.6, 0.2)), GLASS(box(0, 7, 4.3, 1.5, 1.5, 0.2)), ...flowerbox(0, 5.7, 4.6, 2.4), ...flagPole(7.4, 3, 11)],
-  hayHut: () => [...[-1, 1].flatMap(a => [-1, 1].flatMap(b => [STONE(xf(lathe([[1, -0.8, 0], [0.62, 1.6, 0.6]], 6), { x: a * 3.4, z: b * 2.8 })), STONE(xf(lathe([[0, 1.6, 0], [1.5, 1.6, 0.6], [1.3, 2.05, 1], [0, 2.05, 1]], 7), { x: a * 3.4, z: b * 2.8 }))])), ...logs(0, 2.05, 0, 9, 7.8, 5, 1), WOOD(gable(0, 7, 0, 8.6, 3.2, 7.4), 0.4), ...roofs(0, 7, 0, 8.6, 3.2, 7.4, 1.4, 0.65).map(p => ROOF(p)), DARK(box(0, 4.6, 3.95, 3, 3.6, 0.2)), drape(0, 3.8, 4, 1.7, 1.3, 0.9, 3), ...roofStones(8.9, 2.9, 2.6)],
-  hayRack: () => [...[-6, 0, 6].map(x => WOOD(bar([x, -0.6, 0], [x, 7, 0], 0.55))), ...[-6, 0, 6].map(x => WOOD(bar([x, 0, 2.2], [x, 5, 0], 0.4))), ...[1.7, 3.3, 4.9].map(y => WOOD(box(0, y + 0.6, 0, 14.4, 0.3, 0.3))), ...[1.5, 3.1, 4.7].flatMap((y, k) => [-3, 3].map((x, i) => drape(x, y, 0.1, 2.9, 1.05, 1.1, k * 3 + i))), ...roofs(0, 6.8, 0, 2.2, 1.1, 14, 0.6, 0.35).map(p => xf(ROOF(p), { ry: Math.PI / 2 }))],
   chapel: () => [STONE(box(0, 0.4, 0, 12, 1.8, 19), 0.7), WHITE(box(0, 5.1, -1.2, 10.4, 8, 15)), WHITE(gable(0, 9.1, -1.2, 10.4, 5.4, 15)), ...roofs(0, 9.1, -1.2, 10.4, 5.4, 15, 0.9, 0.6).map(p => ROOF(p)), WHITE(box(0, 9, 6.4, 5.4, 16, 5.4)), DARK(box(0, 14.6, 6.4, 5.6, 2.8, 2.6)), DARK(box(0, 14.6, 6.4, 2.6, 2.8, 5.6)), GOLD(xf(lathe([[1.1, -1.1, 0], [0.8, 0.2, 1], [0, 1, 1]], 8), { y: 14.6, z: 9.1 })), RED(xf(lathe([[4.7, 17, 0], [1.9, 20, 0.5], [0, 30, 1]], 4, { turn: TAU / 8 }), { z: 6.4 })), GOLD(bar([0, 29.6, 6.4], [0, 32.6, 6.4], 0.35)), GOLD(box(0, 31.6, 6.4, 1.5, 0.35, 0.35)), WOOD(box(0, 3.1, 9.2, 2.4, 4.2, 0.3)), GLASS(disc(0, 9.2, 9.2, 1.1, 0.25, 8)), ...[-1, 1].flatMap(s => [-5.4, -1, 3].map(z => GLASS(box(s * 5.25, 5.4, z - 0.6, 0.2, 3.4, 1.5))))],
   logHut: () => [...[-1, 1].flatMap(a => [-1, 1].flatMap(b => [STONE(xf(lathe([[1, -0.8, 0], [0.62, 1.6, 0.6]], 6), { x: a * 3.4, z: b * 2.8 })), STONE(xf(lathe([[0, 1.6, 0], [1.5, 1.6, 0.6], [1.3, 2.05, 1], [0, 2.05, 1]], 7), { x: a * 3.4, z: b * 2.8 }))])), ...logs(0, 2.05, 0, 9, 7.8, 5, 1), WOOD(gable(0, 7, 0, 8.6, 3.2, 7.4), 0.4), ...roofs(0, 7, 0, 8.6, 3.2, 7.4, 1.4, 0.65).map(p => ROOF(p)), WOOD(box(0, 4.2, 4, 2.4, 3.8, 0.25), 1), ...[-1, 1].flatMap(s => [GLASS(box(s * 2.9, 4.8, 3.95, 1.3, 1.4, 0.2)), ...flowerbox(s * 2.9, 3.8, 4.15, 1.7)]), WOOD(box(0, 1.4, 4.9, 2.6, 0.4, 1.4), 1), WOOD(box(0, 0.5, 6, 2.6, 0.4, 1.4), 1), ...roofStones(8.9, 2.9, 2.6)],
   woodPile: () => [...[-6, 6].flatMap(x => [-1.3, 1.3].map(z => WOOD(bar([x, -0.6, z], [x, z > 0 ? 5.6 : 4.8, z], 0.55)))), P(box(0, 2.2, 0, 11.2, 4.2, 1.8), 'dark'), ...Array.from({ length: 27 }, (_, i) => { const row = Math.floor(i / 9); return P(disc(-4.8 + (i % 9) * 1.15 + (row % 2) * 0.55, 0.9 + row * 1.25, 0, 0.6, 2.5, 6), 'wood', 'cut', i % 3 ? 0.75 : 0.45); }), ROOF(xf(box(0, 0, 0, 14.4, 0.5, 5), { y: 5.4, rx: 0.22 }))],
 };
 export const HANG = { mountainStation: [2.6, 10, 9], valleyStation: [2.6, 10, 9], pylon: [5, 25.5, 0] };
 
-const SLOTS = { wood: 'wood', dark: 'trunk', red: 'accent', white: 'propSnow', glass: 'glass', roof: 'roof', rockLow: 'bank', rock: 'path', pale: 'propSnow', mossLow: 'leaf', moss: 'leafTop', hay: 'hay', hayLow: 'hayLow', gold: 'subAccent', steel: 'roof', cut: 'path' };
+const SLOTS = { wood: 'wood', dark: 'trunk', red: 'accent', white: 'propSnow', glass: 'glass', roof: 'roof', rockLow: 'bank', rock: 'path', pale: 'propSnow', mossLow: 'leaf', moss: 'leafTop', gold: 'subAccent', steel: 'roof', cut: 'path' };
 const parts = v => ({ body: v.flat(9) });
 const slotsOf = list => Object.fromEntries([...new Set(list.flatMap(p => [p.lo, p.hi]))].map(k => [k, SLOTS[k]]));
 export const trisOf = list => list.reduce((n, p) => n + p.indices.length / 3, 0);
