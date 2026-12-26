@@ -19,7 +19,7 @@ import { PIECES, HANG as REF_HANG } from '../docs/art/mountain-props/pieces.js';
 
 // SPEC §1: triangles, drawn w × d × h, footprint radius
 const SPEC = {
-  mountainStation: [404, 18.4, 20.0, 16.8, 13.6], valleyStation: [576, 28.7, 20.0, 16.8, 20.8], pylon: [168, 13.6, 5.0, 28.5, 7.1],
+  mountainStation: [428, 18.4, 20.0, 16.8, 13.6], valleyStation: [600, 28.7, 20.0, 16.8, 20.8], pylon: [168, 13.6, 5.0, 28.5, 7.1],
   aFrame: [138, 16.4, 10.2, 11.6, 11.1], logHut: [438, 11.4, 11.8, 10.6, 7.6], woodPile: [720, 14.4, 5.0, 6.2, 7.6], chapel: [266, 12.2, 19.8, 32.6, 11.4],
 };
 const IDS = Object.keys(SPEC), alpine = BIOMES['alpine-day'];
@@ -89,6 +89,6 @@ test('the dev spot shows all seven and a line of 8 cabins, valid, in no set or m
   assert.deepEqual([...new Set([...sc.bigProps, ...sc.cableway.towers].map(p => p.id))].sort(), [...IDS].sort()); assert.equal(sc.cableway.cabins, 8);
   const e = estimateTriangles(hole, createHolePlay(hole, { seed: 1 }), resolveBiome('alpine-day'));
   assert.ok(e.tee < PERF_BUDGET.triangles && e.flyover < PERF_BUDGET.triangles);
-  assert.equal(e.parts.bigProps, 138 + 438 + 720 + 266 + 404 + 576 + 2 * 168);
+  assert.equal(e.parts.bigProps, 138 + 438 + 720 + 266 + 428 + 600 + 2 * 168);
   assert.equal(e.parts.cableway, 8 * 156 + 2 * (3 * 20 + 2) * 8); // the cabins; two cables of 3 spans, and a piece into each station
 });

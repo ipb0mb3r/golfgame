@@ -15,7 +15,7 @@ import { HOLES, checkHoleLooks } from '../src/holes/sets.js';
 import { DEV_BIG_PROPS, DEV_BIG_PROPS_SET, DEV_BIG_PROPS_FENCES, holeBigProps } from '../src/holes/dev/dev-big-props.js';
 
 // the spec's numbers (SPEC §1): triangles per piece
-const SPEC_TRIS = { windmill: 328, chalet: 404, chaletTall: 404, beachHut: 114, cow: 624, haycock: 150, roundBale: 240, baleStack: 960, hayCart: 784, wallEnd: 110, wallStile: 268, fieldGate: 189, mountainStation: 404, valleyStation: 576, pylon: 168, aFrame: 138, logHut: 438, woodPile: 720, chapel: 266 }; // AP7i: + the cow (docs/art/cow/SPEC.md)
+const SPEC_TRIS = { windmill: 328, chalet: 404, chaletTall: 404, beachHut: 114, cow: 624, haycock: 150, roundBale: 240, baleStack: 960, hayCart: 784, wallEnd: 110, wallStile: 268, fieldGate: 189, mountainStation: 428, valleyStation: 600, pylon: 168, aFrame: 138, logHut: 438, woodPile: 720, chapel: 266 }; // AP7i: + the cow (docs/art/cow/SPEC.md)
 
 test('the pieces (AP7e four + AP7i cow): in the library with desc / slots / tris, the spec\'s triangle counts, each ≤ 1,500', () => {
   assert.deepEqual(Object.keys(LIBRARY.bigProps), Object.keys(SPEC_TRIS)); // VP1: + the meadow's side props (tests/side-props.test.js)

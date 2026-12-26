@@ -740,8 +740,8 @@ Man-made things beside the Alpine course, looks only, **never in play**. Shapes 
 
 | Piece | Triangles | Drawn w × d × h (m), `size` 1 |
 |---|---|---|
-| `mountainStation` | 404 | 18.4 × 20.0 × 16.8 |
-| `valleyStation` | 576 | 28.7 × 20.0 × 16.8 |
+| `mountainStation` | 428 | 18.4 × 20.0 × 16.8 |
+| `valleyStation` | 600 | 28.7 × 20.0 × 16.8 |
 | `pylon` | 168 | 13.6 × 5.0 × 28.5 |
 | `aFrame` | 138 | 16.4 × 10.2 × 11.6 |
 | `logHut` | 438 | 11.4 × 11.8 × 10.6 |
@@ -751,14 +751,16 @@ Man-made things beside the Alpine course, looks only, **never in play**. Shapes 
 - `scale` 0.9–1.15; all keep the **real-edge rule** (Side props, above). Slots use only palette keys every set has. `woodPile` and `pylon` get the long, narrow shadow, the others a circle.
 - **The cableway** (`src/core/cableway.js`, drawing `src/game/cableway.js`, numbers `CABLEWAY`, tests/cableway.test.js). Hole data: `scenery.cableway: { towers: [{ id, x, z, turn?, scale? }, …], cabins? }`.
   - `towers` in the order of the line, at least 2: `pylon`s, and a station as the first and / or the last. They are big props in every way (rules, drawing, shadows, trees stepping aside). Without `turn` a station's open front faces the next tower and a pylon splits the bend.
+  - **An end that is a pylon is open:** the line runs on past it by itself, straight ahead, on more pylons, until its end is 480 m from the hole's map box. Over the last 240 m the cables and the cabins fade out evenly; the cabins turn round where nothing of them is left. Both ends may be open (a line passing by). Nothing extra to write.
+  - `cabins` hang between the hole's own towers; a run-on keeps their spacing, with more cabins.
   - **Two cables**, sagging 3.5 % of each span, joined so they never cross; about 20 straight pieces a span, all one merged mesh. **Red cabins** (156 triangles; default 8, at most 16, at least 15 m apart), one instanced draw call, on **one loop at 4 m/s**: down one cable, up the other. Each faces along the cable and hangs straight down. No shadows for either.
-  - **The turn at an end is never seen.** In a station the cabin runs in at the open front, sinks into the stone base like a lift and turns under the floor. An end `pylon` must be hidden **by the ground alone** (trees may be thinned) from cameras up to 40 m over every spot in play and from the whole flyover, else the hole fails: "the line has no hidden end".
+  - **The turn at an end is never seen.** In a station the cabin glides in through the wide opening, beside the wheel, through the dark doorway, and turns behind that wall. At an open end it has faded out long before.
   - **The clock** is the hole's own frame time: the cabins stop while the game is paused or the page hidden and go on from where they were (a long frame is capped). With Reduce motion they hang still.
-  - **Checks** (`readyHole` / `checkHoleLooks`; the hidden end in `validateHole` with its shot checks, so `node --test`): every tower's OB rule; the strip under the cables and cabins (14.5 m wide at a pylon) all out of bounds + 0.5 m; no span across the line of play (tee → landing area → flag); towers turned along the line (within 0.6 rad) and on the drawn land; a cabin at least 1 m over the ground and clear of the trees in play.
+  - **Checks** (`readyHole` / `checkHoleLooks`): every tower's OB rule; the strip under the cables and cabins (16 m wide at a pylon) all out of bounds + 0.5 m; no span across the line of play (tee → landing area → flag); towers turned along the line (within 0.6 rad) and on the drawn land; a cabin at least 1 m over the ground and clear of the trees in play. A run-on keeps the same rules, and it must get 480 m away within 900 m, else the hole is refused: "one would still see it stop at …".
   - **Never in the way of a shot:** the towers and each cabin follow the big props' hiding rule (`core/nearProps.js`), a cable only the first part of it, a piece at a time (hidden within 1 m of the camera; one sees past it).
   - No scenery tree stands under the line or within 3 m of it. A set that doesn't offer one of the towers (`?biome=`) draws no line at all.
-- **Cost of a line:** 2 draw calls (cables, cabins) + 1 per kind of tower; 320 triangles per span + 156 per cabin + the towers.
-- **Dev proof** (picture: `docs/art/mountain-props/09-in-the-game.jpg`)**:** `?hole=dev-mountain-props`; close up `?scenario=mp-huts | mp-cable | mp-station | mp-valley`; other palettes `&biome=test-mountain-meadow` / `test-mountain-island`. `window.__golf.cableway()` = `{ towers, cabins, run, length, hidden, cablesHidden }`.
+- **Cost of a line:** 2 draw calls (cables, cabins) + 1 per kind of tower; 320 triangles per span + 156 per cabin + the towers. An open end adds about 2,000 (1 to 2 pylons, 2 to 3 spans, 4 to 10 cabins).
+- **Dev proof** (picture: `docs/art/mountain-props/09-in-the-game.jpg`, `10-open-line-and-station.jpg`)**:** `?hole=dev-mountain-props`; close up `?scenario=mp-huts | mp-cable | mp-station | mp-valley`; a line open at both ends `?hole=dev-open-line`, `?scenario=mp-open`; other palettes `&biome=test-mountain-meadow` / `test-mountain-island`. `window.__golf.cableway()` = `{ towers, cabins, run, length, hidden, cablesHidden }`.
 
 ### Fences ✅ (AP7f the engine; the artist's owner-approved spec `docs/art/fence/SPEC.md`, PR #135)
 A fence is a **line**, looks only (no collider, no physics; beyond OB). Shapes `src/core/fenceShapes.js` (the spec's A and I2: a post part and a span part), rules and layout `src/core/fences.js` (tests/fences.test.js), numbers `config.js` `FENCES`, drawing `src/game/fences.js`.

@@ -1,7 +1,7 @@
 // Renderer, lights, sky, the terrain mesh (built from the hole's heightAt) and the scenery.
 import * as THREE from 'three';
 import { createRng } from '../core/rng.js';
-import { TUNE, BIG_PROPS, CABLEWAY } from '../core/config.js';
+import { TUNE, BIG_PROPS } from '../core/config.js';
 import { buildTerrainMesh } from '../core/terrainMesh.js';
 import { detailTexture, MASK_AMOUNT, GRID } from '../core/ground.js';
 import { GROUND_LOOK } from '../core/config.js';
@@ -161,7 +161,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   // (on ctx.drawnY, the drawn ground)
   const bigProps = addBigProps(ctx, bigList);
   // MP1: the cables and cabins between the cableway's towers (the last of bigList), looks only
-  const cableway = addCableway(ctx, towers.length ? bigProps.drawn.slice(-towers.length) : [], sc.cableway?.cabins ?? CABLEWAY.cabins);
+  const cableway = addCableway(ctx, towers.length ? bigProps.drawn.slice(-towers.length) : [], layout.cableway);
   // AP7f / AP7g: the fences (one merged mesh per look) and the event props (one instanced draw call per piece), looks only
   const fences = addFences(ctx, fenceAsked, TUNE.FENCE_SCALE);
   const eventProps = addEventProps(ctx, eventAsked);

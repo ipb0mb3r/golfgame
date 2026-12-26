@@ -29,10 +29,10 @@ const roofStones = (y, w, d) => [[-w, d], [w * 0.9, -d], [w, d * 0.8], [-w * 0.9
 
 // a chalet on a stone base, open at the front, a red cable wheel inside, a round sign in the gable
 const station = () => [
-  STONE(box(0, 2, 0, 15, 4.6, 17), 0.75), ...[-6.4, 6.4].map(x => WOOD(box(x, 8, 0, 1.4, 7.6, 16))), WOOD(box(0, 8, -7.4, 13, 7.6, 1.2)), DARK(box(0, 8, -6.6, 11.6, 7.4, 0.3)),
+  STONE(box(0, 0.55, 0, 11.2, 1.7, 17), 0.75), ...[-6.55, 6.55].map(x => STONE(box(x, 2, 0, 1.9, 4.6, 17), 0.75)), ...[-6.4, 6.4].map(x => WOOD(box(x, 8, 0, 1.4, 7.6, 16))), WOOD(box(0, 8, -7.4, 13, 7.6, 1.2)), P(box(0, 6.6, 2.5, 11.6, 10.6, 0.3), 'inside'),
   WOOD(gable(0, 11.7, -7.6, 14.4, 4.4, 0.8), 0.8), WOOD(gable(0, 11.7, 6.4, 14.4, 4.4, 0.8), 0.8), WOOD(box(0, 11.9, 7.4, 15, 1, 1)),
   ...roofs(0, 11.7, 0, 14.4, 4.6, 16, 2, 0.8).map(ROOF),
-  RED(disc(0, 8.8, 3.4, 3, 0.7)), WHITE(disc(0, 8.8, 3.9, 1.9, 0.3)), RED(disc(0, 8.8, 4.2, 0.8, 0.5, 8)), WHITE(disc(0, 14.1, 7, 1.15, 0.3, 10)), RED(disc(0, 14.1, 7.25, 0.65, 0.2, 8)),
+  RED(disc(0, 10.1, 3.4, 2.8, 0.7)), WHITE(disc(0, 10.1, 3.9, 1.75, 0.3)), RED(disc(0, 10.1, 4.2, 0.75, 0.5, 8)), WHITE(disc(0, 14.1, 7, 1.15, 0.3, 10)), RED(disc(0, 14.1, 7.25, 0.65, 0.2, 8)),
   ...[-1, 1].flatMap(s => [GLASS(box(s * 7.15, 8, -2, 0.2, 2.4, 3)), GLASS(box(s * 7.15, 8, 3.6, 0.2, 2.4, 3)), ...flowerbox(0, 0, 0, 3.4).map(p => xf(p, { ry: Math.PI / 2, x: s * 7.4, y: 6.4, z: -2 }))]),
 ];
 
@@ -47,8 +47,8 @@ export const MOUNTAIN_SHAPES = {
   // two leaning timber legs on a stone foot; its wide side is x, so the cables run along z
   pylon: () => ({ body: [
     STONE(box(0, 0.4, 0, 9.5, 2.4, 5, 0.86), 0.7), ...[-1, 1].map(s => WOOD(bar([s * 4, 1, 0], [s * 1.9, 24.5, 0], 1.35, 1.5))), ...[8, 15.5].map(y => WOOD(box(0, y, 0, 8.4 - y * 0.2, 1, 1), 0.9)),
-    WOOD(bar([-3.2, 8, 0], [2.3, 15.5, 0], 0.75), 0.6), WOOD(box(0, 24.2, 0, 13, 1.3, 1.5), 0.9),
-    ...[-1, 1].flatMap(s => [RED(box(s * 5, 25.2, 0, 1.2, 1, 3.4)), WOOD(bar([s * 2.3, 20, 0], [s * 5, 24, 0], 0.7))]),
+    WOOD(bar([-3.2, 8, 0], [2.3, 15.5, 0], 0.75), 0.6), WOOD(box(0, 24.2, 0, 10, 1.3, 1.5), 0.9),
+    ...[-1, 1].flatMap(s => [RED(box(s * 5, 25.2, 0, 0.8, 1, 3.4)), WOOD(bar([s * 2.2, 21.6, 0], [s * 4.1, 24, 0], 0.7))]),
     ...roofs(0, 26.4, 0, 12, 1.8, 2.6, 0.8, 0.5).map(ROOF), WOOD(box(0, 25.8, 0, 0.9, 2.6, 0.9))] }),
   // roofs down to the ground, one window with flowers, a red flag with a white cross
   aFrame: () => ({ body: [
@@ -83,4 +83,4 @@ export const CABIN = () => [
   ...[-1, 1].flatMap(s => [-1, 1].map(q => RED(box(s * 1.75, -4.7, q * 2.65, 0.55, 2.1, 0.55)))), ...[-1, 1].map(s => RED(box(s * 1.85, -4.7, 0, 0.35, 2.1, 0.5))),
   WHITE(box(0, -3.3, 0, 4.5, 0.8, 6.3, 0.72)), WHITE(box(0, -6.4, 0, 4.12, 0.5, 5.92)), DARK(box(0, -7.75, 0, 3.4, 0.5, 5))];
 // where a tower holds the two cables, in its own frame: [half the gap (x), height (y), z]
-export const HANG = Object.freeze({ mountainStation: Object.freeze([2.6, 10, 9]), valleyStation: Object.freeze([2.6, 10, 9]), pylon: Object.freeze([5, 25.5, 0]) });
+export const HANG = Object.freeze({ mountainStation: Object.freeze([3.2, 10, 9]), valleyStation: Object.freeze([3.2, 10, 9]), pylon: Object.freeze([5.75, 25.5, 0]) });

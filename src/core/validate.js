@@ -10,8 +10,7 @@ import { parseSeaSide } from './backdrop.js';
 import { palmColliderError } from './trees.js';
 import { naturalError } from './naturals.js';
 import { bigPropsFormatError } from './bigProps.js';
-import { cablewayFormatError, cablewayEndError } from './cableway.js';
-import { LIBRARY } from '../biomes/library.js';
+import { cablewayFormatError } from './cableway.js';
 import { fencesFormatError, fencesError } from './fences.js';
 import { eventPropsFormatError, eventPropsError } from './eventProps.js';
 import { GROUND_PLANE_MARGIN, GROUND_CHECK_STEP } from './config.js';
@@ -171,7 +170,6 @@ export function validateHole(hole, { shots = true } = {}) {
   // trees, but never in a penalty (water, out of bounds). It replaces the K8 "clean default tee shot"
   // rule. A full swing may run past the aim point into trouble (a par 3 where long is wet, mtn-06).
   if (shots) {
-    { const e = cablewayEndError(hole, LIBRARY); if (e) bad(e); } // MP1: no cabin is ever seen turning round an end
     const play = createHolePlay(hole, { seed: 1 });
     play.reset({ wind: { x: 0, z: 0 } });
     const r = play.restPoint(play.clubIdx, play.aim, Math.min(play.pinPower(), play.lieOf().maxPower));

@@ -57,19 +57,20 @@ export const BIG_PROPS = Object.freeze({
 //   sag: how much lower a cable hangs in the middle, × its span; pieces: the straight pieces a span is drawn in; r: m, half
 //     the cable's thickness. speed: m/s along the loop. cabin: m from its point on the cable: half its width and depth, down
 //     to its floor, up to the grip's top. cabins: on the loop when the hole doesn't say; most on one hole; minGap: m between two.
-//   dock: how a cabin turns inside a station, [y, z] in the station's frame from the cable's end (HANG): it runs in
-//     through the open front, sinks into the stone base and turns there, under the floor, where nobody can see it.
-//   wheelZ: where the drawn cable meets the big red wheel. maxTurn: rad a tower may be turned off its line. minSpan: m.
+//   dockZ, dockDeep: how a cabin turns inside a station: m from its middle (its z) where it stops running in, and how deep
+//     the bend goes: behind the dark wall, between it and the back wall, where nobody can see it. maxTurn: rad a tower may be turned off its line. minSpan: m.
 //   clear: m between the lowest cabin and the ground; from `near` m off a tower on. treeGap: m from a cabin to a tree's leaves.
 //   treeClear: m beside the line where no scenery tree stands. spanStep: m between the ground samples under a span.
-//   seen: an end tower that is not a station must be hidden by the ground from cameras up to `up` m over every spot in play
-//     (a grid of `grid` m) and from the flyover (every `flyover` s), read every `step` m along each view.
+//   open: a line that ends at a pylon runs on past it, straight ahead: at least `min` m and until its end is `far` m from the
+//     hole's map box (never more than `max`: then it is refused). It fades out over the last `fade` m, all gone from `gone` m
+//     before the end on. Its pylons stand at most about `span` m apart, the last one where the fade starts (`slack`: m the
+//     line may do without another one), and only `land` m inside the drawn land.
 export const CABLEWAY = Object.freeze({
   sag: 0.035, pieces: 20, r: 0.16, speed: 4,
   cabin: Object.freeze({ halfW: 2.25, halfD: 3.15, down: 8, up: 0.45 }), cabins: 8, maxCabins: 16, minGap: 15,
-  dock: Object.freeze([[10, 4.6], [3.2, 4.5]].map(Object.freeze)), wheelZ: 4.4,
+  dockZ: -3.4, dockDeep: 0.4,
   maxTurn: 0.6, minSpan: 25, clear: 1, near: 8, treeGap: 0.5, treeClear: 3, spanStep: 1,
-  seen: Object.freeze({ up: 40, grid: 12, step: 4, flyover: 0.5 }),
+  open: Object.freeze({ far: 480, min: 260, max: 900, fade: 240, gone: 12, span: 160, slack: 40, land: 20 }),
 });
 // VP1: when a big prop or a fence segment is left undrawn so it can't block the shot (core/nearProps.js). Pairs are
 // [hide at, show again at]: the gap between them keeps a camera resting on a limit from flickering.

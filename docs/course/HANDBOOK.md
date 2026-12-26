@@ -109,13 +109,15 @@ scenery: {
   },
 }
 ```
-- **Put a station at both ends** (either kind): the cabins turn inside it, out of sight. An end pylon passes only where a hill hides it completely, also from the flyover and the flight cameras. That is rare: a normal hill behind the green is not enough.
-- Every tower, and the 14.5 m strip under the cables (7.25 m to each side), must be out of bounds. "would hang over the course … at (x, z)" names the spot: move the towers out, or pull `land.pts` in.
+- **How a line ends.** With a station: the cabins go in and turn inside. With a pylon: the line is *open*, it runs on straight past that pylon by itself and fades out far away. So hole 1 = station, then pylons; a hole the line only passes = pylons alone; the last hole = pylons, then the valley station.
+- **The last span aims the run-on:** let it lead away from the course or along its side, never back over it. "would hang over the course", "would stand in play" or "one would still see it stop" past an open end: move the last pylon out, or add one.
+- `cabins` counts those between your own towers. The run-on adds more at the same spacing (100 to 150 m of cable per cabin looks right).
+- Every tower, and the 16 m strip under the cables (8 m to each side), must be out of bounds. "would hang over the course … at (x, z)" names the spot: move the towers out, or pull `land.pts` in.
 - "a cabin would be … m over the ground": the span is too long or there is a rise under it. Add a pylon. Next to a station the cable is only 10 m up, so on level ground keep the next pylon within about 150 m.
 - Keep the first bend gentle: a tower may be at most 0.6 rad off either of its spans.
 - "would brush the tree in play": clear it with `forest.clear` along the line. The scenery forest steps aside by itself.
-- Triangles: aFrame 138, logHut 438, woodPile 720, chapel 266, stations 404 / 576, pylon 168, each span 320, each cabin 156.
-- These and the walls (§2b) are checked by `node --test`; the hidden end only there, not when you open the page.
+- Triangles: aFrame 138, logHut 438, woodPile 720, chapel 266, stations 428 / 600, pylon 168, each span 320, each cabin 156, an open end about 2,000 in all.
+- These rules are checked by `node --test` and when the hole loads.
 
 ### 2c. The great oak, the stump and the hollow log (VP2, DESIGN §4; look: `?hole=dev-naturals`)
 Natural pieces that stand **in play**; the ball hits them. In the hole's `obstacles`, with the kit (`../meadows/course.js`):

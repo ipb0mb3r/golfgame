@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 import { LIBRARY } from '../src/biomes/library.js';
 import { BIOMES, resolveBiome } from '../src/biomes/dev-index.js';
 import { CABLEWAY as C, MAX_FRAME_DT } from '../src/core/config.js';
-import { HANG } from '../src/core/mountainPropShapes.js';
-import { cabinAt, cabinBox, cableGeometry, cablewayClear, cablewayEndError, cablewayError, cablewayFormatError, cablewayTowers, layCableway, loopPoint, placedTowers } from '../src/core/cableway.js';
+import { bigPropShape, merge } from '../src/core/bigPropShapes.js';
+import { toBox } from '../src/core/bigProps.js';
+import { CABIN, HANG } from '../src/core/mountainPropShapes.js';
+import { cabinAt, cabinBox, cabinCount, cableGeometry, cablewayClear, cablewayError, cablewayFormatError, cablewayPlan, cablewayTowers, layCableway, lineFade, loopPoint, placedTowers } from '../src/core/cableway.js';
 import { blocksView } from '../src/core/nearProps.js';
 import { sceneLayout } from '../src/core/sceneLayout.js';
 import { createHolePlay } from '../src/core/play.js';
@@ -46,7 +48,7 @@ test('two cables: held where the artist says, sagging 3.5 % of the span, never c
     assert.equal(a.length, 3 * C.pieces + 1);
     const s = Math.sign(a[0][0] - b[0][0]);
     for (let i = 0; i < a.length; i++) { assert.ok(s * (a[i][0] - b[i][0]) > 5, `apart at ${i}`); }
-    near(Math.abs(a[C.pieces][0] - 60), 5, 1e-6, 'gap'); near(a[C.pieces][1], 25.5 - 0.1, 1e-6, 'height on the pylon'); near(a[0][1], 10, 1e-6, 'height at the station'); near(a[0][2], -9, 1e-6, 'at its front');
+    near(Math.abs(a[C.pieces][0] - 60), 5.75, 1e-6, 'gap'); near(a[C.pieces][1], 25.5 - 0.1, 1e-6, 'height on the pylon'); near(a[0][1], 10, 1e-6, 'height at the station'); near(a[0][2], -9, 1e-6, 'at its front');
     const p = a[C.pieces], q = a[2 * C.pieces], L = Math.hypot(...p.map((v, i) => v - q[i])); near(a[1.5 * C.pieces][1], (p[1] + q[1]) / 2 - 0.035 * L, 1e-6, 'sag');
   }
 });
@@ -69,18 +71,30 @@ test('one loop at 4 m/s: evenly spaced cabins hang straight down, face along the
   assert.deepEqual(Object.keys(cabinAt(loop, 0, n, 5)), ['x', 'y', 'z', 'turn']); // no lean
 });
 
-test('in a station a cabin turns under the floor: while it swings round, all of it is inside the stone base', () => {
-  const [t] = placedTowers(flat(GOOD), cablewayTowers(GOOD), LIBRARY), { loop } = lay(GOOD), base = t.y + 4.3; // the base: 15 × 17 m, its top 4.3 m up
-  let sunk = 0;
+test('in a station a cabin glides in through the doorway without touching the house, and turns behind the dark wall', () => {
+  const [t] = placedTowers(flat(GOOD), cablewayTowers(GOOD), LIBRARY), { loop } = lay(GOOD);
+  let turned = 0, front = 0;
   for (let s = 0; s < loop.length; s += 0.1) {
-    const c = cabinAt(loop, 0, 1, s), dz = t.z - c.z; // the front is toward −z
-    if (dz > 6) continue;
-    const spin = Math.abs(Math.sin(c.turn)), front = dz + C.cabin.halfD * Math.abs(Math.cos(c.turn)) + C.cabin.halfW * spin;
-    if (c.y < t.y + 9.9) assert.ok(front < 8.5, `sinks inside the base (${front} at ${s})`);
-    if (spin > 0.15) assert.ok(c.y - 2.9 < base, `the cabin is under the floor before it turns (${spin} at ${c.y})`);
-    if (spin > 0.5) { sunk++; assert.ok(c.y + C.cabin.up < base, `turned ${spin} at ${c.y}`); assert.ok(Math.abs(c.x - t.x) + 4 < 7.5); }
+    const c = cabinAt(loop, 0, 1, s), z = t.z - c.z, x = Math.abs(c.x - t.x); // z in the station's frame: its front is at +8.5
+    if (z > 12) continue;
+    const spin = Math.abs(Math.sin(c.turn)), halfX = C.cabin.halfW * Math.abs(Math.cos(c.turn)) + C.cabin.halfD * spin, halfZ = C.cabin.halfD * Math.abs(Math.cos(c.turn)) + C.cabin.halfW * spin;
+    assert.ok(c.y - C.cabin.down - t.y > 1.4, `over the sill (${c.y - t.y})`);
+    if (z + halfZ > 2.65 && z - halfZ < 8.5) { front++; assert.ok(x + halfX < 5.6, `inside the opening at ${z}`); assert.ok(spin < 0.1, `straight until it is hidden (${spin} at ${z})`); }
+    if (spin > 0.1) { turned++; assert.ok(z + halfZ < 2.65 && z - halfZ > -8 && x + halfX < 7.1, `turns between the walls (${x}, ${z})`); }
   }
-  assert.ok(sunk > 20);
+  assert.ok(turned > 20 && front > 50);
+});
+
+test('on a pylon the hanger and the cabin pass clear of its timber', () => {
+  const { positions } = bigPropShape('pylon').parts.body, { halfW } = C.cabin, [gap, h] = HANG.pylon, part = merge(CABIN());
+  // the widest timber on each side, by height: between two vertices of a leaning part it is never wider than their line, so sample the triangles
+  const idx = bigPropShape('pylon').parts.body.indices; let least = 9;
+  for (let k = 0; k < idx.length; k += 3) for (let u = 0; u <= 6; u++) for (let v = 0; v + u <= 6; v++) {
+    const [x, y] = [0, 1].map(c => (positions[idx[k] * 3 + c] * u + positions[idx[k + 1] * 3 + c] * v + positions[idx[k + 2] * 3 + c] * (6 - u - v)) / 6), d = h - y;
+    if (d > 2.7 && d < 8) least = Math.min(least, gap - halfW - Math.abs(x)); // beside the cabin
+    if (d > 0.5 && d <= 2.7) least = Math.min(least, gap - 0.25 - Math.abs(x)); // beside the hanger
+  }
+  assert.ok(least > 0.05, `${least}`); assert.ok(Math.max(...part.positions.filter((_, i) => i % 3 === 0)) <= halfW);
 });
 
 test('the towers keep the big props\' OB rule, and the message names the tower', () => {
@@ -95,8 +109,8 @@ test('nothing hangs over the course or across the line of play; a line must be l
   assert.match(err({ towers: [M(60, 0), P(60, -150), V(-60, -200)] }), /the line from tower 1 \(pylon\) to tower 2 \(valleyStation\) would hang over the course: the rough at/);
   assert.match(err({ towers: [M(60, 0), P(42, -120), V(20, -240)] }), /would hang over the course|stand in play/);
   // the cable, not only the towers' line: a pylon's cabins reach 7.25 m to the side
-  assert.equal(err({ towers: [M(60, 0), P(37.8, -120, { turn: 0 }), P(37.8, -240, { turn: 0 }), V(60, -360)] }), null);
-  assert.match(err({ towers: [M(60, 0), P(37.7, -120, { turn: 0 }), P(37.7, -240, { turn: 0 }), V(60, -360)] }), /would hang over the course: .* is 0\.\d+ m from it/);
+  assert.equal(err({ towers: [M(60, 0), P(38.5, -120, { turn: 0 }), P(38.5, -240, { turn: 0 }), V(60, -360)] }), null);
+  assert.match(err({ towers: [M(60, 0), P(38.4, -120, { turn: 0 }), P(38.4, -240, { turn: 0 }), V(60, -360)] }), /would hang over the course: .* is 0\.\d+ m from it/);
   // out of bounds all the way under it, but between the tee and the flag
   const island = { surfaceAt: (x, z) => (Math.hypot(x, z) < 15 || Math.hypot(x, z + 250) < 20 ? 'rough' : 'ob') };
   assert.match(err({ towers: [M(-80, -100), P(0, -110), V(90, -120)] }, island), /crosses the line of play \(from the tee\)/);
@@ -108,24 +122,53 @@ test('nothing hangs over the course or across the line of play; a line must be l
 
 test('the cabins clear the ground and the trees in play, and are not too close together', () => {
   assert.match(err({ towers: [M(60, 0), V(60, -200)] }), /a cabin would be .* (under the ground|over the ground) .*add a pylon/);
-  assert.match(err(GOOD, { heightAt: (x, z) => 20 * Math.max(0, 1 - Math.hypot(x - 60, z + 180) / 40) }), /a cabin would be [\d.]+ m under the ground/);
+  assert.match(err(GOOD, { heightAt: (x, z) => 24 * Math.max(0, 1 - Math.hypot(x - 60, z + 180) / 40) }), /a cabin would be (only )?[\d.]+ m (under|over) the ground/);
   const tree = (x, trunkH) => ({ obstacles: [{ type: 'tree', x, z: -180, trunkR: 0.4, trunkH, canopyR: 4, canopyH: 8 }] });
-  assert.match(err({ towers: [M(60, 0), P(38, -120), P(38, -240), V(60, -360)] }, tree(29, 12)), /would brush the tree in play at \(29, -180\).*forest\.clear/);
-  assert.equal(err({ towers: [M(60, 0), P(38, -120), P(38, -240), V(60, -360)] }, tree(29, 5)), null); assert.equal(err({ towers: [M(60, 0), P(38, -120), P(38, -240), V(60, -360)] }, tree(20, 12)), null);
-  assert.match(err({ towers: [M(60, 0), P(60, -40), V(60, -80)], cabins: 16 }), /16 cabins on a [\d.]+ m loop are [\d.]+ m apart \(at least 15 m\): use \d+ or fewer/);
+  assert.match(err({ towers: [M(60, 0), P(39, -120), P(39, -240), V(60, -360)] }, tree(29, 12)), /would brush the tree in play at \(29, -180\).*forest\.clear/);
+  assert.equal(err({ towers: [M(60, 0), P(39, -120), P(39, -240), V(60, -360)] }, tree(29, 5)), null); assert.equal(err({ towers: [M(60, 0), P(39, -120), P(39, -240), V(60, -360)] }, tree(20, 12)), null);
+  assert.match(err({ towers: [M(60, 0), P(60, -40), V(60, -80)], cabins: 16 }), /16 cabins would hang [\d.]+ m apart \(at least 15 m\): use \d+ or fewer/);
 });
 
-test('no hidden end, no line: a pylon at the end must be behind a hill from everywhere; validateHole fails it (node --test)', () => {
-  assert.equal(cablewayEndError(flat(GOOD), LIBRARY), null);
-  const open = { towers: [M(60, 0), P(60, -120), P(60, -420)] };
-  assert.match(cablewayEndError(flat(open), LIBRARY), /the line has no hidden end at tower 2 \(pylon, at \(60, -420\)\).*End the line at a mountainStation or valleyStation/);
-  assert.match(cablewayEndError(flat({ towers: [...open.towers].reverse() }), LIBRARY), /no hidden end at tower 0/);
-  // the same tower behind a ridge higher than every camera
-  const ridge = top => ({ heightAt: (x, z) => top * Math.max(0, 1 - Math.abs(z + 360) / 30) });
-  assert.equal(cablewayEndError(flat(open, ridge(60)), LIBRARY), null); assert.match(cablewayEndError(flat(open, ridge(25)), LIBRARY), /no hidden end/);
-  const cw = { towers: dev.scenery.cableway.towers.slice(0, 3) }, h = { ...dev, scenery: { ...dev.scenery, cableway: cw } };
-  assert.throws(() => validateHole(h), /hole "dev-mountain-props": scenery\.cableway: the line has no hidden end at tower 2/);
-  assert.throws(() => checkHoleLooks({ ...h, scenery: { ...h.scenery, cableway: { towers: [P(0, -60), P(0, -120)] } } }), /hole "dev-mountain-props": scenery\.cableway\.towers\[0\] .*in play/);
+const OPEN = { towers: [P(60, 0), P(60, -120), P(60, -240)], cabins: 6 }, plan = (cw, o) => cablewayPlan(cw, flat(cw, o));
+test('a line that ends at a pylon runs on past it, straight ahead, until it is far from the whole course; a station ends it', () => {
+  assert.deepEqual(plan(GOOD), { towers: cablewayTowers(GOOD), first: 0, own: 4, ends: [null, null] }); assert.equal(cabinCount(GOOD, plan(GOOD)), 8);
+  assert.deepEqual(cablewayPlan(undefined, flat(undefined)), { towers: [], first: 0, own: 0, ends: [null, null] });
+  assert.equal(err(OPEN), null);
+  const p = plan(OPEN), h = flat(OPEN), xs = [p.ends[0], ...p.towers, p.ends[1]];
+  assert.deepEqual(p.towers.slice(p.first, p.first + p.own), cablewayTowers(OPEN)); assert.ok(p.first >= 1 && p.towers.length > p.first + p.own);
+  for (const q of xs) near(q.x, 60, 1e-6, 'straight on');
+  for (let i = 1; i < xs.length; i++) assert.ok(xs[i].z < xs[i - 1].z, 'in the order of the line');
+  for (const e of p.ends) assert.ok(toBox(h.map, e.x, e.z) >= C.open.far);
+  for (let i = 1; i < p.towers.length; i++) assert.ok(p.towers[i - 1].z - p.towers[i].z <= C.open.span + C.open.slack);
+  for (const t of p.towers) assert.ok(lineFade(p.ends, t.x, t.z) > 0.999, 'no pylon stands in the fading part');
+  // the hole's 6 cabins hang between its own towers; the run-on keeps their spacing
+  near(xs[0].z - xs.at(-1).z, 240 * cabinCount(OPEN, p) / 6, 240 / 6, 'spacing');
+  assert.equal(plan({ towers: [M(60, 0), P(60, -120)] }).ends[0], null); assert.ok(plan({ towers: [P(60, 0), V(60, -120)] }).ends[0]);
+});
+
+test('past an open end the line fades out evenly, and the cabins turn only where nothing of them is left; no jump, no pop', () => {
+  const p = plan(OPEN), { loop, lines } = layCableway(placedTowers(flat(OPEN), p.towers, LIBRARY), p.ends), step = C.speed * MAX_FRAME_DT;
+  const g = cableGeometry(lines, p.ends); assert.equal(lines.length, 2); assert.equal(g.alpha.length, g.w.length); assert.equal(Math.min(...g.alpha), 0); assert.equal(Math.max(...g.alpha), 1);
+  let turning = 0;
+  for (let s = 0; s < loop.length; s += step) {
+    const a = cabinAt(loop, 0, 1, s), b = cabinAt(loop, 0, 1, s + step), fa = lineFade(p.ends, a.x, a.z);
+    assert.ok(Math.abs(fa - lineFade(p.ends, b.x, b.z)) < 0.002, 'fades slowly');
+    if (Math.abs(Math.sin(a.turn)) > 0.02) { turning++; assert.equal(fa, 0, `turns at z ${a.z}`); }
+  }
+  assert.ok(turning > 10);
+  assert.ok(Array.from({ length: 300 }, (_, i) => lineFade(p.ends, 60, 20 - i)).every(a => a === 1), 'all there beside the hole');
+  assert.deepEqual([...new Set(cableGeometry(lay(GOOD).lines).alpha)], [1]); // stations at both ends: nothing fades
+});
+
+test('an open end whose end would show, or whose run-on would hang over the course or hit a hill, is refused and says what to do', () => {
+  const fix = /Turn the last span away from the course .* or end the line at a mountainStation or valleyStation/;
+  const cut = { towers: [P(60, -40), P(60, -150), P(45, -190)] }; // its last span heads back over the lane
+  for (const re of [/scenery\.cableway.*runn?(s|ing) on past (this|the) open end/, fix]) assert.match(err(cut), re);
+  const wide = { map: { x0: -40, x1: 1400, z0: -310, z1: 30 } }; // a map the line can't get away from
+  assert.match(err({ towers: [M(60, 0), P(60, -120), P(130, -130)] }, wide), /one would still see it stop at .* m from the course \(at least 480 m\)/);
+  assert.match(err(OPEN, { heightAt: (x, z) => 60 * Math.max(0, 1 - Math.abs(z + 420) / 40) }), /running on past the open end at tower 2: a cabin would be .* the ground at .*end the line at a mountainStation/);
+  const h = { ...dev, scenery: { ...dev.scenery, cableway: { towers: [P(0, -60), P(0, -120)] } } };
+  assert.throws(() => checkHoleLooks(h), /hole "dev-mountain-props": scenery\.cableway\.towers\[0\] .*in play/);
 });
 
 test('drawn as one merged mesh; a cabin in the camera\'s way is hidden, a cable only when the camera is against it', () => {
@@ -139,17 +182,13 @@ test('drawn as one merged mesh; a cabin in the camera\'s way is hidden, a cable 
   assert.equal(blocksView(s, at(0.9), { x: mid.x - 9, y: mid.y, z: mid.z }), true); assert.equal(blocksView(s, at(2), { x: mid.x - 9, y: mid.y, z: mid.z }), false);
 });
 
-test('an end pylon\'s cable goes round the bend beyond the tower, away from the line', () => {
-  const { lines, loop } = lay({ towers: [M(60, 0), P(60, -120)] });
-  assert.equal(lines.length, 3); assert.ok(Math.min(...loop.pts.map(p => p[2])) < -124.9);
-});
-
 test('the scene: the towers join the hole\'s big props, no scenery tree under the line; a set without them draws no line at all', () => {
   const terrain = createHolePlay(dev, { seed: 1 }).terrain, L = sceneLayout(dev, terrain, resolveBiome('alpine-day'));
   assert.equal(L.towers.length, 4); assert.deepEqual(L.bigList.slice(-4), L.towers);
-  const free = cablewayClear(L.towers); assert.ok(L.trees.spots.every(([x, z]) => free(x, z))); assert.equal(free(58, -100), false);
+  const free = cablewayClear(L.towers, L.cableway.ends); assert.deepEqual(L.cableway, { ends: [null, null], cabins: 8 }); assert.ok(L.trees.spots.every(([x, z]) => free(x, z))); assert.equal(free(58, -100), false);
   assert.equal(sceneLayout(dev, terrain, resolveBiome('meadow-day')).towers.length, 0);
   const pl = HOLES['alp-01']; assert.deepEqual(sceneLayout(pl, createHolePlay(pl, { seed: 1 }).terrain, resolveBiome('alpine-day')).towers, []); assert.equal(cablewayClear([]), null);
   for (const h of Object.values(HOLES)) assert.equal(h.scenery.cableway, undefined, h.id); // MP3 places them
-  assert.ok(HANG.pylon);
+  const open = DEV_HOLES['dev-open-line'], O = sceneLayout(open, createHolePlay(open, { seed: 1 }).terrain, resolveBiome('alpine-day'));
+  assert.doesNotThrow(() => validateHole(open)); assert.doesNotThrow(() => checkHoleLooks(open)); assert.ok(O.towers.length > 2 && O.cableway.cabins > 3 && O.cableway.ends.every(Boolean));
 });

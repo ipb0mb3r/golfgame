@@ -10,7 +10,7 @@ import { holeBigProps, devBigPropsFences } from '../holes/dev/dev-big-props.js';
 import { holeFences } from '../holes/dev/dev-fences.js';
 import { holeEventProps } from '../holes/dev/dev-event-props.js';
 import { bigPropsFor, bigPropsClear, footprintOf, scaleBigProps } from './bigProps.js';
-import { cablewayTowers, cablewayClear } from './cableway.js';
+import { cablewayPlan, cablewayClear, cabinCount } from './cableway.js';
 import { fencesClear } from './fences.js';
 import { scaleEventProps, eventPropsClear } from './eventProps.js';
 import { naturalOf, naturalThings, clearOfNaturals } from './naturals.js';
@@ -81,7 +81,8 @@ export function sceneLayout(hole, terrain, biome) {
   const ownBig = scaleBigProps(hole, holeBigProps(hole, biome.id), TUNE.BIG_PROP_SCALE, LIBRARY);
   // MP1: the cableway's towers are big props like the others, after the hole's own; all of them or none (a line with a
   // tower the set doesn't offer, or one BIG_PROP_SCALE would put in play, is not drawn at all)
-  const towersAsked = cablewayTowers(sc.cableway), line = scaleBigProps(hole, towersAsked, TUNE.BIG_PROP_SCALE, LIBRARY);
+  // (an end that is a pylon runs on past it: the plan's extra pylons and its two ends)
+  const plan = cablewayPlan(sc.cableway, hole), line = scaleBigProps(hole, plan.towers, TUNE.BIG_PROP_SCALE, LIBRARY);
   const towers = line.clipped.length || bigPropsFor(line.keep, biome.bigProps).skipped.length ? [] : line.keep;
   const bigList = [...ownBig.keep, ...towers], bigClipped = [...ownBig.clipped, ...(towers.length ? [] : line.clipped)];
   const bigKept = bigPropsFor(bigList, biome.bigProps).keep;
@@ -90,7 +91,7 @@ export function sceneLayout(hole, terrain, biome) {
   // fence leg, nor within BIG_PROPS.treeClear m of an event prop's footprint or in its sight corridor to the tee
   const fenceAsked = [...holeFences(hole, biome.id), ...devBigPropsFences(hole, biome.id)], eventAsked = scaleEventProps(holeEventProps(hole, biome.id), TUNE.EVENT_PROP_SCALE);
   const eventKept = bigPropsFor(eventAsked, biome.eventProps).keep;
-  const treeFree = allOf([bigPropsClear(bigKept, BIG_PROPS.treeClear, hole.tee), cablewayClear(towers), fencesClear(bigPropsFor(fenceAsked, biome.fences).keep, FENCES.treeClear),
+  const treeFree = allOf([bigPropsClear(bigKept, BIG_PROPS.treeClear, hole.tee), cablewayClear(towers, plan.ends), fencesClear(bigPropsFor(fenceAsked, biome.fences).keep, FENCES.treeClear),
     eventPropsClear(eventKept, BIG_PROPS.treeClear, hole.tee), clearOfNaturals(hole.obstacles, BIG_PROPS.treeClear)]); // VP2
   let trees = sceneryTreeSpots(sc.trees, terrain.surfaceAt, shore, treeFree);
   if (grovesOn()) { // VA1 (?tune=TREE_GROVES:1): the same rules for where a tree may stand, no more trees than today
@@ -109,5 +110,5 @@ export function sceneLayout(hole, terrain, biome) {
     const clear = clearOf(things), onLand = shore ? (x, z) => shore.outward(x, z) <= -OCEAN_LOOK.gap / 2 : () => true;
     smallKeep = (x, z) => onLand(x, z) && clear(x, z);
   }
-  return { shore, bigList, towers /* MP1: the last of bigList, the cableway's */, bigClipped, bigKept, fenceAsked, eventAsked, eventKept, trees, smallKeep };
+  return { shore, bigList, towers /* MP1: the last of bigList, the cableway's */, cableway: { ends: plan.ends, cabins: towers.length ? cabinCount(sc.cableway, plan) : 0 }, bigClipped, bigKept, fenceAsked, eventAsked, eventKept, trees, smallKeep };
 }
