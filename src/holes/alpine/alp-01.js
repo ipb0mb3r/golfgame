@@ -1,7 +1,7 @@
 // Edelweiss Peaks, hole 1 "Schuss": par 4, about 380 m, downhill, bending gently left. Difficulty 2 (the hole study's label), the opener.
 // Plan (docs/COURSE_PLAN_ALPINE.md): the course starts with its postcard. The tee sits on a shelf about 20 m above the
 // valley; the fairway runs straight down the slope to a fat, flat landing zone, then bends left to a green on a low
-// shelf with a chalet on the hill behind it. The mountain creek (the course's signature) runs down the whole left side
+// shelf below a wooded hill. The cable car that brought you up runs down the right side (MP3a). The mountain creek (the course's signature) runs down the whole left side
 // in a rocky channel, on the inside of the bend, and slips past the green's left.
 // Safe: the default drive to the flat at the foot of the hill: an iron approach that must carry the bunker guarding the
 // front right of the green. Brave: a full Driver flies about 340 m down the drop; aimed down the left, by the creek
@@ -20,14 +20,14 @@ export default makeAlpHole({
   aimTarget: { x: -6, z: -270 }, // the safe landing: the right half of the flat landing zone
   teePad: { h: 1.0, r: 4.5 },
   // the drop: about 20 m from the tee shelf down to the flat landing zone, then gentle rolls to the green;
-  // the valley's sides rise away from the hole (left beyond the creek, right toward the chalet hill)
+  // the valley's sides rise away from the hole (left beyond the creek, right toward the cable car)
   base: (x, z) => -20 * ss(22, 225, -z) + 0.5 * Math.sin(x / 19 + 0.4) * Math.cos(z / 33) + 0.3 * Math.sin(z / 27 + x / 45),
   hills: [
     { x: 42, z: -120, r: 30, h: 3 },     // the right side of the slope rises: the valley wall
     { x: 52, z: -260, r: 26, h: 2.2 },   // mounds right of the landing zone (feed back toward the fairway)
     { x: -120, z: -200, r: 40, h: 6 },   // the far bank beyond the creek, beyond OB
-    { x: -50, z: -470, r: 50, h: 12 },   // the chalet's hill behind the green, beyond OB
-    { x: 100, z: -330, r: 40, h: 10 },   // the tall chalet's hill, right, beyond OB
+    { x: -50, z: -470, r: 50, h: 12 },   // the hill behind the green, beyond OB
+    { x: 100, z: -330, r: 40, h: 10 },   // the hill on the right, beyond OB
   ],
   // the clearing: narrow at the tee shelf, opening down the slope, wide around the landing zone and the creek, then
   // round behind the green. Deep rough (L20) is the layer at its edge.
@@ -59,10 +59,16 @@ export default makeAlpHole({
   scenery: {
     // the course's first tee (owner, L26): feather flags either side of the box and behind it, and the bench
     eventProps: [TEE_DRESS.flagL, TEE_DRESS.flagR, TEE_DRESS.flagBack, TEE_DRESS.flagBackL, TEE_DRESS.bench],
-    bigProps: [
-      { id: 'chalet', x: -45, z: -478, turn: 0, scale: 1 },          // behind the green: the aim point from the tee
-      { id: 'chaletTall', x: 104, z: -320, turn: -1.57, scale: 1 },  // on the right hillside, facing the hole
-    ],
+    // the cable car you came up with (MP3a): its station stands behind you, right of the tee (a phone only shows it
+    // when you turn the aim right round); the line goes down the right side of the hole and on past the green, always out
+    // of bounds. The last pylon keeps the far cabins right of the aim marker. In place of the two chalets
+    cableway: {
+      towers: [
+        { id: 'mountainStation', x: 23, z: 14 }, { id: 'pylon', x: 50, z: -110 }, { id: 'pylon', x: 64, z: -235 },
+        { id: 'pylon', x: 46, z: -350 }, { id: 'pylon', x: 34, z: -470 }, { id: 'pylon', x: 30, z: -600 },
+      ],
+      cabins: 8,
+    },
   },
   intro: alpIntro({
     par: 4, next: 'alp-02',
