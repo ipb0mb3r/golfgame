@@ -156,3 +156,6 @@ export function propPoint(p, [lx, ly, lz]) {
   const c = Math.cos(p.turn), s = Math.sin(p.turn), k = p.scale;
   return { x: p.x + k * (lx * c + lz * s), y: p.y + k * ly, z: p.z + k * (-lx * s + lz * c) };
 }
+
+// VP2: the angle (rad) of the great oak's swing about its own x at game time t (s), wind share w (0..1); look = config OAK_SWING
+export const oakSwingAngle = (t, w, look) => (look.calm + (look.windy - look.calm) * clamp01(w)) * Math.sin(2 * Math.PI * t / look.period);

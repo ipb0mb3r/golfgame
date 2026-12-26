@@ -23,6 +23,7 @@
 import { TIMING, CAM, TUNE, JUICE_3D } from '../core/config.js';
 import { createHolePlay } from '../core/play.js';
 import { aimTurn } from '../core/aim.js';
+import { windState } from '../core/motion.js';
 import { pinShown } from '../core/obstacles.js';
 import { createMeter, resetMeter, pressMeterAt, tickMeterTo, swingClicks } from '../core/swing.js';
 import { isSwinging, isAimingState, isAimGuide, isBallMoving, isShotEnd } from '../core/states.js';
@@ -48,6 +49,9 @@ import { createJuice3d } from './juice3d.js';
 
 // What the game waits before carrying out core's decision (play.next), in ms
 const DELAY = { aim: TIMING.afterStop, returnToLast: TIMING.afterPenalty, holed: TIMING.afterHoled, pickedUp: TIMING.afterPickUp };
+
+// K2: what the flash says when the ball bounces off something (a tree's trunk: "Off the tree!")
+const OFF = { boulder: 'Off the rock!', stump: 'Off the stump!', log: 'Off the log!' };
 
 // opts = { renderer, input (from bindInput), seed, biome (AP5: the resolved biome set the hole is drawn with),
 //          models (AP3: path → the loaded model geometry or null, main.js's asset cache), start (scenario start or null), info (extra debug lines),
@@ -76,7 +80,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   $intro().classList.toggle('hidden', compact);
   $holeCard().classList.toggle('hidden', !compact);
   const view = buildHoleScene(hole, play, { renderer, biome, models, green, quality });
-  const { scene, camera, colliderOutlines, smallProps, bigProps, fences, water, props, rig, hud, drawMinimap, slopeGrid, motion } = view;
+  const { scene, camera, colliderOutlines, smallProps, bigProps, fences, naturals, water, props, rig, hud, drawMinimap, slopeGrid, motion } = view;
 
   // The session's shared state, read (and, where noted, written) by the parts above:
   //   state: the game state (core/states.js GAME_STATES): intro | flyover | aim | power | grace | nopower | runon | accuracy | contact (TL3) | flight | roll | wait | holed | result
@@ -236,7 +240,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     }
     // K2/K3: the trees and rocks
     if (ev.type === 'hitLeaves' || ev.type === 'hitObstacle') {
-      if (!treeFlash) hud.flash(ev.type === 'hitLeaves' ? 'Into the trees!' : ev.kind === 'boulder' ? 'Off the rock!' : 'Off the tree!');
+      if (!treeFlash) hud.flash(ev.type === 'hitLeaves' ? 'Into the trees!' : OFF[ev.kind] ?? 'Off the tree!');
       treeFlash = true;
       return;
     }
@@ -373,6 +377,10 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     water?.update(ball.pos); // X43: the caustic web stays clear of the white ball
     bigProps.update(t, camera, ball.pos); // AP7i: the cows' head bob and tail swish (on screen and near only); VP1: a piece that would block the shot isn't drawn
     fences.update(camera, ball.pos); // VP1: nor a fence segment
+    // VP2: the oak, the stump and the log go half see-through where they would hide the ball or the aim mark; the oak's swing
+    const landing = st.view === 'landing' && isAim;
+    if (isAim) props.fitWarn(camera); // K4: the red marker's size and place on screen
+    naturals.update(t, dt, camera, { ball: landing ? target : ball.pos, mark: isAim && !landing ? target : null, moving: isBallMoving(st.state), w: windState(wind, TUNE).w, reduced: reducedMotion() });
     smallProps?.update(camera, ball.pos); // AP7c: the props to draw from here (never one that could hide the ball)
     props.fitMarker(camera.position); // PR #63: the landing marker keeps a modest size on screen
     drawMinimap(ball.pos, isAim ? target : null, st.warn, st.marks);
