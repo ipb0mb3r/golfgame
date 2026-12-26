@@ -350,3 +350,30 @@ test('mdw-11 (VP4a): the log guards the front left, the line to the flag stays o
     assert.ok(out >= 1, `${a} m along the log, side ${side}: no way out`);
   }
 });
+
+test('mdw-13 (VP4b): one great oak in the bend; the safe drive passes it, a tight cut meets its leaves unless hit low, and a ball at its foot can be played out', () => {
+  const h = HOLES['mdw-13'], i = h.obstacles.findIndex(o => o.look === 'greatOak'), oak = h.obstacles[i], stump = h.obstacles.find(o => o.type === 'stump');
+  assert.ok(oak && stump);
+  const drive = (deg, club, y = 0) => { // what a straight full shot meets first ('leaves' | 'trunk' | null)
+    const p = startAt(h); p.setClub(p.bag.findIndex(c => c.id === club)); p.setAim(-deg * Math.PI / 180); p.setImpact({ x: 0, y });
+    p.hit(1, 0);
+    for (let n = 0; p.ball.moving && n < 200000; n++) { const e = p.step(); if (e?.type === 'hitLeaves' && e.index === i) return 'leaves'; if (e?.type === 'hitObstacle' && e.index === i) return 'trunk'; }
+    return null;
+  };
+  for (const club of ['driver', '3w', '5i']) for (const deg of [0, 2, -2]) assert.equal(drive(deg, club), null, `${club} at ${deg} degrees left`);
+  assert.equal(drive(6, 'driver'), null, 'the cut past the oak is open');
+  assert.equal(drive(8.5, 'driver'), 'leaves', 'closer in, a normal Driver meets the leaves');
+  assert.equal(drive(8.5, 'driver', 1), null, 'hit low it passes under them');
+  assert.equal(drive(9.5, 'driver', 1), 'trunk', 'further left is the trunk');
+  // beside the trunk, between the roots and beside the stump, some direction gets the ball away with a 7 Iron
+  for (const [o, rs] of [[oak, [2.3, 3.5, 5]], [stump, [1.8, 3]]]) for (const r of rs) for (let a = 0; a < 6; a++) {
+    const ball = { x: o.x + Math.cos(a * Math.PI / 3) * r, z: o.z + Math.sin(a * Math.PI / 3) * r };
+    let out = 0;
+    for (let k = 0; k < 24; k += 2) {
+      const p = startAt(h, ball); p.setAim(p.aim + k * Math.PI / 12);
+      const from = { ...p.ball.pos }, e = shot(p, { club: '7i', power: 0.35 });
+      if (e.ev === 'stopped' && Math.hypot(e.x - from.x, e.z - from.z) > 8) out++;
+    }
+    assert.ok(out >= 1, `${r} m from the ${o.type}, side ${a}: no way out`);
+  }
+});

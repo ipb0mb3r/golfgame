@@ -154,7 +154,19 @@ export default {
   },
   'mdw13-cut-the-corner': {
     hole: 'mdw-13', ball: { x: 0, z: 0 }, aimAt: { x: -25, z: -235 }, strokes: 0, seed: 3301, wind: { x: 0, z: 0 }, lie: 'tee',
-    name: 'Meadows 13: cut the corner', text: 'The brave drive: a full Driver over the corner, past the clump, onto the second leg (about 95 m left). A bit less finds the bunker under the corner.',
+    name: 'Meadows 13: cut the corner', text: 'The brave drive: a full Driver past the edge of the great oak onto the second leg (about 95 m left). A bit less finds the bunker inside the corner.',
+  },
+  'mdw13-under-the-oak': {
+    hole: 'mdw-13', ball: { x: 0, z: 0 }, aimAt: { x: -28, z: -199 }, strokes: 0, seed: 3304, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Meadows 13: under the great oak', text: 'Closer to the oak: a normal full Driver meets the leaves; hit low (the top of the ball) it passes under them.',
+  },
+  'mdw13-oak': {
+    hole: 'mdw-13', ball: { x: 0, z: -100 }, strokes: 1, seed: 3305, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Meadows 13: behind the great oak', text: 'After a short drive the great oak is between you and the flag: a high 7 Iron over it, or a low 3 Wood under its leaves.',
+  },
+  'mdw13-oak-roots': {
+    hole: 'mdw-13', ball: { x: -22.5, z: -151 }, strokes: 1, seed: 3306, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Meadows 13: at the foot of the oak', text: 'A drive that hit the trunk and stopped under the leaves, beside the roots: play out sideways, then on to the green.',
   },
   'mdw13-from-the-corner': {
     hole: 'mdw-13', ball: { x: 10, z: -195 }, strokes: 1, seed: 3302, wind: { x: 0, z: 0 }, lie: 'fairway',
@@ -162,7 +174,7 @@ export default {
   },
   'mdw13-corner-bunker': {
     hole: 'mdw-13', ball: { x: -22, z: -205 }, strokes: 1, seed: 3303, wind: { x: 0, z: 0 }, lie: 'sand',
-    name: 'Meadows 13: in the corner bunker', text: 'A drive that only half cut the corner: in the bunker under the clump, about 110 m to the green.',
+    name: 'Meadows 13: in the corner bunker', text: 'A drive that only half cut the corner: in the bunker inside the corner, about 110 m to the green.',
   },
   'mdw14-high-shelf': {
     hole: 'mdw-14', ball: { x: 0, z: 0 }, aimAt: { x: -22, z: -250 }, strokes: 0, seed: 3401, wind: { x: 0, z: 0 }, lie: 'tee',
