@@ -118,6 +118,10 @@ scenery: {
 - "would brush the tree in play": clear it with `forest.clear` along the line. The scenery forest steps aside by itself.
 - Triangles: aFrame 138, logHut 438, woodPile 720, chapel 266, stations 428 / 600, pylon 168, each span 320, each cabin 156, an open end about 2,000 in all.
 - These rules are checked by `node --test` and when the hole loads.
+- **Lessons from holes 1, 6 and 9 (MP3a).** A phone never shows what stands beside or behind the tee, not in the flyover either (it starts low over the tee, looking ahead). A line on the right from 230 m on shows well without clearing a tree: cabins hang above them.
+- The last pylon sets where the far cabins fade out: keep it a little to the side of the aim marker.
+- To turn a station's open front toward the approach, put the first pylon close to it (about 30 m), on the side of the player. It also lifts the cabins over a bank. Keep white and red houses out from behind the flag as seen from the usual approaches.
+- Moving a tower reshuffles the scenery trees and stones. A stone or tree right at the end of the hole's map leaves a long dark stripe on the ground behind it (an engine flaw): look at the ground behind the green again after every move.
 
 ### 2c. The great oak, the stump and the hollow log (VP2, DESIGN §4; look: `?hole=dev-naturals`)
 Natural pieces that stand **in play**; the ball hits them. In the hole's `obstacles`, with the kit (`../meadows/course.js`):
