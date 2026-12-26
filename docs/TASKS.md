@@ -290,9 +290,9 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 - [x] **VP1** ✅ (dev, #310, QA #311) Hay, stone walls and gate for the side of the course. Hay, walls and gate may stand up to the real OB edge (`ob: 'edge'`), never in play; windmill, chalets and cows keep the box rule. A prop that blocks the camera or the ball is hidden for that moment.
 - [x] **VP2** ✅ (dev, #315, QA #316; includes VG5) Great oak with its swing, hollow stump and hollow log, solid as drawn (roots and log ends too). They go half see-through where they hide the ball or the aim mark (owner to confirm the strength on a phone). The red warning marker stays small and clear of the ball.
 - [x] **X69** ✅ (dev, #312, QA #313) The ball is never hidden behind the Landing and Slopes buttons.
-- [ ] **VP3** (course designer) Side props on the holes, looks only: **a** ✅ mdw-01, 03, 18 (#314; the rough left of mdw-01's gate is about 10 m wide there); **b** mdw-02, 07, 14, 16 (#317, waiting for the owner; does the wall on mdw-02 need to stand out more?).
-- [ ] **VP4** (course designer; is VG4) Natural props in play, one PR per hole and measured the VG0 way: **a** mdw-11 hollow log for the left front bunker (#319, waiting for the owner), **b** mdw-13 great oak for the six oaks inside the bend, with the stump, **c** mdw-10 stump and broken wall (the stump only fits right of the tee, see #315).
-- [ ] **VA4** (M, artist) Mountain props: rocks, cableway, huts. Look sheet for the owner first.
+- [ ] **VP3** (course designer) Side props on the holes, looks only: **a** ✅ mdw-01, 03, 18 (#314; the rough left of mdw-01's gate is about 10 m wide there); **b** ✅ mdw-02, 07, 14, 16 (#317). Open: does the owner want the wall on mdw-02 to stand out more?.
+- [ ] **VP4** (course designer; is VG4) Natural props in play, one PR per hole and measured the VG0 way: **a** mdw-11 ✅ hollow log for the left front bunker (#319), **b** mdw-13 great oak for the six oaks inside the bend, with the stump (#320, waiting for the owner), **c** mdw-10 stump and broken wall (the stump only fits right of the tee, see #315).
+- [ ] **VA4** (M, artist, running with the owner in `session_01Rv6NgARjaibgVwCRJC3GnP`) Mountain props: rocks, cableway, huts. Look sheet for the owner first, then `docs/art/mountain-props/SPEC.md`.
 - [ ] **VA5** (M, course designer) Take away the repeats that VP3 / VP4 don't reach (windmills stay on mdw-01, 08, 15, 18; cows on mdw-04, 07), and place the mountain sets once VA4 is built (chalets stay on alp-09).
 
 **Gameplay (course changes)**
@@ -313,4 +313,5 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 - [ ] **X66** (S, dev) `tools/menu-check.mjs` stalls on main (in `teeOff`, waiting for the `intro` state, before any check prints): find out why and fix the tool.
 - [ ] **X67** (XS, dev, Low, from #304) A ball on a painted-over corner of the oval tee looks like rough but reads "Tee box".
 - [ ] **X70** (S, dev, Low, from #319) The red aim warning only checks the full-power shot: close to a log, stump or tree, a softer shot at the marked power can hit it with no warning.
+- [ ] **X71** (S, dev, Low, from #320) mdw-13, far left end of the corner bunker: the game suggests a 3 Wood, which hits the lip and barely moves; a 5 Iron or shorter gets out.
 - [ ] **X68** (XS, owner's call) alp-08: one grey mountain face fills much of the sky; turn that hole's horizon if the owner dislikes it (`HORIZON_AT.hornPeaks`).
