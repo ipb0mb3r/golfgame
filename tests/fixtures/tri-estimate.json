@@ -567,30 +567,30 @@
   }
  },
  "mdw-10": {
-  "key": "6e9ca8d8462be8e1:5a0c788c785192e5",
-  "tee": 185514,
-  "flyover": 186859,
+  "key": "6e9ca8d8462be8e1:a0b74c06abcc8f22",
+  "tee": 182236,
+  "flyover": 183082,
   "parts": {
    "farGround": 2,
    "terrain": 77526,
    "water": 0,
    "teeMarkers": 336,
    "stakes": 1872,
-   "treesInPlay": 25884,
+   "treesInPlay": 26074,
    "rocks": 0,
-   "sceneryTrees": 59304,
+   "sceneryTrees": 58624,
    "backdrop": 12080,
-   "bigProps": 1872,
-   "fences": 1488,
+   "bigProps": 220,
+   "fences": 520,
    "eventProps": 326,
-   "smallPropsTee": 3572,
-   "smallPropsFlyover": 5633
+   "smallPropsTee": 3404,
+   "smallPropsFlyover": 4966
   },
   "picked": {
    "rung": 0,
    "fits": true,
-   "tee": 185514,
-   "flyover": 186859
+   "tee": 182236,
+   "flyover": 183082
   }
  },
  "mdw-11": {
