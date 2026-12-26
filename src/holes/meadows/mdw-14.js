@@ -27,7 +27,7 @@ export default makeMdwHole({
   // the bank itself is about 14 m wide; soft rolls on top
   base: (x, z) => UP * ss(110, 260, -z) * (1 - ss(BANK(z) - 7, BANK(z) + 7, x)) + 0.3 * Math.sin(x / 17 + 0.4) * Math.cos(z / 29) + 0.2 * Math.sin(z / 23 + x / 41),
   hills: [
-    { x: -20, z: -495, r: 26, h: 8 },    // the windmill's knoll beyond the green, beyond OB
+    { x: -20, z: -495, r: 26, h: 8 },    // the bale stack's knoll beyond the green, beyond OB
     { x: 75, z: -250, r: 26, h: 3 },     // a bank beyond the right rough
   ],
   // on the high level, raised a little so the low side sees its surface (no blind shot); tilts toward the bank
@@ -57,8 +57,9 @@ export default makeMdwHole({
   // an oak on the rough left of the fairway, by the start of the shelf (sketch, 2026-12-04)
   obstacles: [oak(-19.5, -191.5, 1)],
   scenery: {
-    // the aim point: a windmill on the knoll beyond the green
-    bigProps: [{ id: 'windmill', x: -20, z: -495, turn: 0.2, scale: 1 }],
+    // VP3b: the hay is gathered. One bale stack on the knoll beyond the high side, its front to the approach (in
+    // place of the windmill, and like it the aim point from the tee)
+    bigProps: [{ id: 'baleStack', x: -23.5, z: -471, turn: 0.12, scale: 1.15 }],
   },
   intro: mdwIntro({
     par: 4, prev: 'mdw-13', next: 'mdw-15',
