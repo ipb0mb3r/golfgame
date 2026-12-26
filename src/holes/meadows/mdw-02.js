@@ -5,7 +5,7 @@
 // Safe: follow the fairway to the corner (aim at the big lone tree beyond it, map 19), a mid-iron in.
 // Brave: cut across the inside, threading the gap between the clumps, for a wedge. Pinch bunkers on the outside of
 // the corner; bowls either side of a bean green, the cup in its left lobe.
-// Props: a lighter tournament tee (tent + 2 flags), a rail fence along the right OB line.
+// Props: a lighter tournament tee (tent + 2 flags), one long stone wall outside the corner (VP3b).
 import { makeMdwHole, mdwIntro, oak, TEE_DRESS } from './course.js';
 
 const TEE = { x: 0, z: 0 };
@@ -59,8 +59,13 @@ export const MDW02 = {
   ],
   scenery: {
     eventProps: [TEE_DRESS.tent, TEE_DRESS.flagR, TEE_DRESS.flagL],
-    // the edge of the course on the outside of the bend, then away over the bank
-    fences: [{ id: 'railFence', points: [[55, 14], [55, -250], [74, -285]] }],
+    // VP3b: one long stone wall round the outside of the first leg, over the bank at the corner, with one stile, all
+    // out of bounds
+    bigProps: [{ id: 'wallStile', x: 30.0, z: -275.7, turn: -0.82 }],
+    fences: [
+      { id: 'stoneWall', points: [[43.8, -245], [39.5, -257], [32, -273.5]] },
+      { id: 'stoneWall', points: [[27.9, -277.9], [13, -294]] },
+    ],
   },
   intro: mdwIntro({
     par: 4, prev: 'mdw-01', next: 'mdw-03',

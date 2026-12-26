@@ -5,7 +5,8 @@
 // leaving a longer approach across the slope over the front-right bunker. Brave: up the high left side to a flat
 // shelf (a clear look up the length of the green), past a big bunker cut into the bank and a clump of trees above it.
 // The first tricky green: a big bean tilting hard from high back-left down to low front-right, the cup in the upper
-// lobe. Props: a fenced pasture with 3 cows on a knoll right behind the green, beyond OB: the hole's showpiece.
+// lobe. Props: a fenced pasture with 3 cows on a knoll right behind the green, beyond OB: the hole's showpiece,
+// and one round bale that rolled down from it (VP3b).
 import { ss } from '../../core/terrain.js';
 import { makeMdwHole, mdwIntro, oak } from './course.js';
 
@@ -78,6 +79,8 @@ export default makeMdwHole({
     // attraction), as close as the OB + 5 m rule allows (a closed fence = a pasture); 3 cows (phone budget)
     fences: [{ id: 'railFence', points: [[-16, -460], [60, -460], [66, -496], [24, -508], [-16, -492], [-16, -460]] }],
     bigProps: [
+      // VP3b: the runaway bale, out of bounds below the cows, as if it rolled down off the pasture
+      { id: 'roundBale', x: -2.5, z: -449.5, turn: 1.25, scale: 1.15 },
       { id: 'cow', x: 4, z: -472, turn: 0.5, pose: 'graze', pattern: 0 },
       { id: 'cow', x: 26, z: -483, turn: -0.4, pose: 'stand', pattern: 1 },
       { id: 'cow', x: 42, z: -474, turn: 1.0, pose: 'graze', pattern: 2, scale: 0.95 },

@@ -87,6 +87,7 @@ scenery: {
 - Trees in play and the forest can hide them: `forest.clear` for the trees along the clearing, `land.open` for the scenery forest.
 - Trees that stood too close to another tree are thinned out **after** `forest.clear`, so clearing one can bring its neighbour back: list `hole.obstacles` before and after, and widen the corridor a little.
 - On a phone (390 px wide) the tee view reaches about 13° to each side: the gate needs its whole 14 m inside that.
+- A prop beside the first leg is mostly outside that view. Past the drive zone, on the outside of a bend, it shows from the tee, even 400 m away (the cart on mdw-16), and few shots reach the trees you clear there.
 
 ### 2c. The great oak, the stump and the hollow log (VP2, DESIGN §4; look: `?hole=dev-naturals`)
 Natural pieces that stand **in play**; the ball hits them. In the hole's `obstacles`, with the kit (`../meadows/course.js`):
