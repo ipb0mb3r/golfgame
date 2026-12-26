@@ -15,6 +15,7 @@ import { addBigProps } from './bigProps.js';
 import { addCableway } from './cableway.js';
 import { addNaturals } from './naturals.js';
 import { naturalOf } from '../core/naturals.js';
+import { stoneEdges } from '../core/rocks.js';
 import { addFences } from './fences.js';
 import { sceneLayout, gradientSceneryPicks } from '../core/sceneLayout.js';
 import { addEventProps } from './eventProps.js';
@@ -417,7 +418,7 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
   if (!obstacles.length) { scene.add(outlines); return outlines; }
   const line = c => new THREE.LineBasicMaterial({ color: c, depthTest: false, transparent: true, opacity: 0.9 });
   const pose = new THREE.Object3D(), r = createRng(77), rg = createRng(TREE_VARIETY.seed);
-  const rocks = [], trunkLines = [], leafLines = [], rockLines = [], logCyls = [], logEnds = [];
+  const rocks = [], trunkLines = [], leafLines = [], rockLines = [], logCyls = [], logEnds = [], stoneLines = [];
   const trees = obstacles.filter(o => o.type === 'tree');
   const looks = new Map(holeTreeLooks(trees, data, biome.onTrees).map((id, k) => [trees[k], id])); // core/biome.js, the minimap uses the same
   const byLook = new Map(); // look id → { colours, trunks, leaves, leafColors }
@@ -434,6 +435,7 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
         logCyls.push(new THREE.Matrix4().compose(new THREE.Vector3().copy(q.a), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(q.r, L, q.r)));
         if (ends) for (const v of [q.a, q.b]) logEnds.push(at(v.x, v.y, v.z, q.r, q.r, q.r));
       };
+      if (o.type === 'rock') { for (const s of o.stones) stoneEdges(s, stoneLines); continue; } // MP2
       if (o.type === 'log') bar(o, false); else trunkLines.push(at(o.x, o.y0, o.z, o.r, o.top - o.y0, o.r));
       for (const q of o.roots ?? []) bar(q, true);
       if (o.canopy) leafLines.push(at(o.canopy.x, o.canopy.y, o.canopy.z, o.canopy.rx, o.canopy.ry, o.canopy.rx));
@@ -491,6 +493,11 @@ function addObstacles({ scene, hole, biome, look, shapeOf, toon }, obstacles) {
   if (logEnds.length) outlines.add(bakedLines(wireBall, logEnds, line(0xff4040), 'collider outlines: root ends (debug)'));
   if (leafLines.length) outlines.add(bakedLines(wireBall, leafLines, line(0xffe040), 'collider outlines: leaves (debug)'));
   if (rockLines.length) outlines.add(bakedLines(wireBall, rockLines, line(0x40e0ff), 'collider outlines: boulders (debug)'));
+  if (stoneLines.length) {
+    const g = new THREE.BufferGeometry(), m = new THREE.LineSegments(g, line(0x40e0ff));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(stoneLines, 3));
+    m.name = 'collider outlines: rocks (debug)'; outlines.add(m);
+  }
   outlineCyl.dispose(); wireCyl.dispose(); ball.dispose(); wireBall.dispose(); // only copied from, never drawn
   scene.add(outlines);
   return outlines;

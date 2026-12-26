@@ -10,7 +10,7 @@
 //     it the player sees where the shot would go).
 // Each comes back at wider limits, so a camera or an aim resting on one never flickers.
 import { SEE_THROUGH, BALL_R } from './config.js';
-import { solidGap } from './obstacles.js';
+import { solidGap, solidsOf } from './obstacles.js';
 
 // Where the segment from → to first crosses the triangles (tris = [x, y, z, …], 9 numbers each, in the world): the share of
 // it, or Infinity. Both sides of a triangle count (as drawn).
@@ -42,6 +42,7 @@ export function pieceTriangles({ x, y, z, radius, body: { positions: p, indices 
 export function cameraIn({ solid: c }, pos, was = false) {
   const k = was ? 1 : 0;
   const near = SEE_THROUGH.touch[k], gap = q => solidGap(q, { x: pos.x, y: pos.y - BALL_R, z: pos.z }) + BALL_R;
+  if (c.type === 'rock') return c.stones.some(q => gap(q) < near); // MP2
   if ((gap(c) < near && !(c.top !== undefined && pos.y > c.top + near)) || c.roots?.some(q => gap(q) < near)) return true;
   const q = c.canopy;
   return !!q && Math.hypot((pos.x - q.x) / q.rx, (pos.y - q.y) / q.ry, (pos.z - q.z) / q.rx) < SEE_THROUGH.crown[k];
@@ -65,7 +66,7 @@ export function seeThrough({ solid, mesh }, view, at, { mark = null, moving = fa
   }
   if (covered >= (was ? 1 : 2)) return true;
   // the aim mark, behind a piece the ball is close to
-  if (!mark || Math.min(...[solid, ...(solid.roots ?? [])].map(q => solidGap(q, at))) > S.ahead) return false;
+  if (!mark || Math.min(...solidsOf(solid).map(q => solidGap(q, at))) > S.ahead) return false;
   const dx = mark.x - from.x, dz = mark.z - from.z;
   return (was ? [0, S.markSide, -S.markSide] : [0]).some(a => {
     const c = Math.cos(a), s = Math.sin(a);

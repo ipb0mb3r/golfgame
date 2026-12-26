@@ -51,7 +51,7 @@ import { createJuice3d } from './juice3d.js';
 const DELAY = { aim: TIMING.afterStop, returnToLast: TIMING.afterPenalty, holed: TIMING.afterHoled, pickedUp: TIMING.afterPickUp };
 
 // K2: what the flash says when the ball bounces off something (a tree's trunk: "Off the tree!")
-const OFF = { boulder: 'Off the rock!', stump: 'Off the stump!', log: 'Off the log!' };
+const OFF = { boulder: 'Off the rock!', stump: 'Off the stump!', log: 'Off the log!', rock: 'Off the rock!' };
 
 // opts = { renderer, input (from bindInput), seed, biome (AP5: the resolved biome set the hole is drawn with),
 //          models (AP3: path → the loaded model geometry or null, main.js's asset cache), start (scenario start or null), info (extra debug lines),

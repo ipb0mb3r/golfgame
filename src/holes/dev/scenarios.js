@@ -5,6 +5,7 @@ import { DEV_DEEP_ROUGH_ID, DEV_DEEP_ROUGH_SPOTS } from './dev-deep-rough.js';
 import { DEV_SIDE_PROPS_ID } from './dev-side-props.js';
 import { DEV_NATURALS_ID } from './dev-naturals.js';
 import { DEV_MOUNTAIN_PROPS_ID, DEV_OPEN_LINE_ID } from './dev-mountain-props.js';
+import { DEV_ROCKS_ID } from './dev-rocks.js';
 
 const drSpot = (lie, seed, name) => ({
   hole: DEV_DEEP_ROUGH_ID, ball: { ...DEV_DEEP_ROUGH_SPOTS[lie] }, strokes: 1, seed, wind: { x: 0, z: 0 }, lie,
@@ -14,6 +15,8 @@ const drSpot = (lie, seed, name) => ({
 const npSpot = (seed, ball, aimAt, lie, name, text) => ({ hole: DEV_NATURALS_ID, ball, strokes: 1, seed, wind: { x: 0, z: 0 }, lie, aimAt, name: `Oak, stump and log test: ${name}`, text });
 // MP1: the mountain huts and the cableway (DESIGN §8b)
 const mpSpot = (seed, ball, aimAt, lie, name, text) => ({ hole: DEV_MOUNTAIN_PROPS_ID, ball, strokes: 1, seed, wind: { x: 0, z: 0 }, lie, aimAt, name: `Mountain props test: ${name}`, text });
+// MP2: the mountain's rocks in play (DESIGN §4)
+const rkSpot = (seed, ball, aimAt, lie, name, text) => ({ hole: DEV_ROCKS_ID, ball, strokes: 1, seed, wind: { x: 0, z: 0 }, lie, aimAt, name: `Rocks test: ${name}`, text });
 export default {
   'dr-fairway': drSpot('fairway', 2401, 'from the fairway'),
   'dr-rough': drSpot('rough', 2402, 'from the rough'),
@@ -43,6 +46,15 @@ export default {
   'mp-station': mpSpot(2433, { x: 36, z: -80 }, { x: 62, z: -28 }, 'rough', 'the mountain station', 'Looking back at the station: the cabins go in and out through the dark doorway and turn round inside, out of sight.'),
   'mp-open': { ...mpSpot(2435, { x: 10, z: -34 }, { x: 40, z: -230 }, 'fairway', 'a line passing by', 'No station here: past its last pylon the line runs on into the distance and fades out, at both ends.'), hole: DEV_OPEN_LINE_ID },
   'mp-valley': mpSpot(2434, { x: -38, z: -108 }, { x: -60, z: -232 }, 'rough', 'the valley station', 'The other end of the line, behind the huts.'),
+  // MP2
+  'rk-boulder': rkSpot(2441, { x: -20, z: -50 }, { x: -28, z: -92 }, 'rough', 'into the boulder', 'Take the driver at about a third of the power: the low ball hits the boulder and comes back off its drawn faces.'),
+  'rk-slab': rkSpot(2442, { x: 12, z: -40 }, { x: 28, z: -96 }, 'rough', 'onto the slab', 'Play the wedge the game picks at the power it shows: the ball lands on the flat rock, runs over it and rolls off. It never stays up there.'),
+  'rk-crag': rkSpot(2443, { x: -22.6, z: -140.6 }, { x: -38.8, z: -248 }, 'rough', 'over the rocky peak', 'An iron or a wedge flies over the peak. Take the driver and the warning says it hits the rocky peak. Try both.'),
+  'rk-cliff': rkSpot(2444, { x: 14, z: -130 }, { x: 31, z: -194 }, 'rough', 'against the cliff', 'Play the club the game picks: the ball hits the cliff, falls and rolls back.'),
+  'rk-behind-boulder': rkSpot(2445, { x: -28, z: -96.4 }, { x: 0, z: -10 }, 'rough', 'behind the boulder', 'The ball lies on the far side of the boulder. Turn the aim all the way round it: the ball stays in view and the boulder goes half see-through where it would hide it.'),
+  'rk-behind-slab': rkSpot(2446, { x: 28, z: -102.1 }, { x: 0, z: -10 }, 'rough', 'behind the slab', 'The ball lies behind the flat rock. Turn the aim all the way round: a lofted club gets over it.'),
+  'rk-behind-crag': rkSpot(2447, { x: -31, z: -195.5 }, { x: 0, z: -100 }, 'rough', 'behind the rocky peak', 'The ball lies behind the peak. Turn the aim round to find the way out.'),
+  'rk-behind-cliff': rkSpot(2448, { x: 31, z: -200.1 }, { x: 0, z: -100 }, 'rough', 'behind the cliff', 'The ball lies behind the cliff. Turn the aim round to find the way out.'),
   // VP2
   'np-under': npSpot(2411, { x: -16, z: -62 }, { x: -18, z: -280 }, 'fairway', 'under the oak', 'Take the driver: a low shot flies under the leaves, past the trunk. A full wedge goes into the leaves.'),
   'np-leaves': npSpot(2412, { x: -16, z: -62 }, { x: -19, z: -190 }, 'fairway', 'into the leaves', 'Play the 9 iron the game picks at full power: the oak\'s leaves slow the ball and it drops under the tree.'),

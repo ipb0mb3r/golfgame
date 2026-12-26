@@ -188,7 +188,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   // K4 "no blind shots": does a straight shot with club i at this aim and power (default: the lie's
   // cap, the shot the yellow ring shows) hit a tree trunk, a tree's leaves or a boulder before it
   // comes down? The same flight as the ring (no wind, no curve) in the real ball's steps (K11),
-  // checked against the same obstacles as the ball. Returns null (clear) or { kind: 'trunk' | 'leaves' | 'boulder' | 'stump' | 'log', index, x, y, z, dist }
+  // checked against the same obstacles as the ball. Returns null (clear) or { kind: 'trunk' | 'leaves' | 'boulder' | 'stump' | 'log' | 'rock', index, x, y, z, dist, look (a rock's) }
   // where dist = meters from the ball (flat) to where it would hit. Putts: null (they roll).
   // The ⚑ and the auto-pick ignore obstacles on purpose: the warning is the information.
   const warnMemo = new Map(); // key → result, emptied by prepare()
@@ -205,6 +205,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     // edge of the leaves. Until the first obstacle or the ground. About 1 ms; memoised below.
     const q = { ...ball.pos }, q0 = { x: 0, y: 0, z: 0 }, h = PHYSICS_DT;
     const n = LANDING_SIM.maxSteps * LANDING_SIM.dt / h;
+    const found = hit => ({ kind: hit.kind, index: hit.o.i, x: hit.x, y: hit.y, z: hit.z, dist: dist2D(ball.pos, hit), ...(hit.kind === 'rock' && { look: obstacles[hit.o.i].look }) });
     if (!sh) {
       const { vel } = launchVelocity(bag[i], Math.max(power, MIN_POWER), a); // as resolveShot
       const near = nearLine(vel); // X14: only what the flight passes over can be hit (same answer, ~4× faster)
@@ -213,7 +214,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
         vel.y -= G * h;
         q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
         const hit = firstHit(near, q0, q);
-        if (hit) { value = { kind: hit.kind, index: hit.o.i, x: hit.x, y: hit.y, z: hit.z, dist: dist2D(ball.pos, hit) }; break; }
+        if (hit) { value = found(hit); break; }
         if (q.y <= terrain.heightAt(q.x, q.z)) break;
       }
     } else {
@@ -227,7 +228,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
         vel.y -= G * h; vel.x += c.x * h; vel.z += c.z * h; // ball.js flight with no wind
         q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
         const hit = firstHit(near, q0, q);
-        if (hit) { value = { kind: hit.kind, index: hit.o.i, x: hit.x, y: hit.y, z: hit.z, dist: dist2D(ball.pos, hit) }; break; }
+        if (hit) { value = found(hit); break; }
         if (q.y <= terrain.heightAt(q.x, q.z)) break;
       }
     }
@@ -277,7 +278,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     };
     return obstacles.filter(o => o.type === 'tree'
       ? close(o.x, o.z, o.r) || close(o.canopy.x, o.canopy.z, o.canopy.rx)
-      : close(o.x, o.z, o.reach ?? o.r)); // (reach: a log, VP2)
+      : close(o.x, o.z, o.reach ?? o.r)); // (reach: a log, VP2; a rock, MP2)
   }
   // The warning the player sees: the full-power arc, the same shot as the aim marker (S22), with
   // `at: 'full'`. X14 (PM on PR #65): since S22 the ⚑ only shows on putts, so full shots no longer warn

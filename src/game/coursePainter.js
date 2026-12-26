@@ -71,8 +71,8 @@ export function paintGround(hole, surfaceAt, biome, { green: greenOverride = nul
   // soft shadows under the trees in play, multiplied into the ground (no real-time shadows: phone budget)
   const spots = treeShadows(hole.obstacles, sceneLight(biome, hole.scenery).sunPos);
   paintShadowSpots(ctx, spots, { map, res, p, shade });
-  // VP2: the stump's (round) and the log's (long and narrow); the oak's is a tree's
-  const sun = sceneLight(biome, hole.scenery).sunPos, low = (hole.obstacles ?? []).filter(o => o.type === 'stump' || o.type === 'log').map(naturalShadow);
+  // VP2: the stump's (round) and the log's (long and narrow); the oak's is a tree's; MP2: the rocks' (round, the cliff's long)
+  const sun = sceneLight(biome, hole.scenery).sunPos, low = (hole.obstacles ?? []).filter(o => o.type === 'stump' || o.type === 'log' || o.type === 'rock').map(naturalShadow);
   paintShadowSpots(ctx, blobShadows(low.filter(t => !t.pts), sun), { map, res, p, shade });
   paintShadowLines(ctx, lineShadows(low.filter(t => t.pts), sun), { map, res, p, shade });
   return { canvas, mask: level === 2 ? surfaceMask(kinds, W, H, undefined, mix) : null, level, stripe, green, res };

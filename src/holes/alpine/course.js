@@ -4,7 +4,7 @@
 // (src/holes/kit/, makeCourseHole); this file only sets the course's biome, its intro card and its tee props.
 // — Agent: course-designer
 import { makeCourseHole, courseIntro } from '../kit/index.js';
-export { pine, boulder } from '../kit/index.js';
+export { pine, boulder, bigBoulder, slab, crag, cliff } from '../kit/index.js';
 
 export const ALP_BIOME = 'alpine-day';
 

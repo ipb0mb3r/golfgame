@@ -1,11 +1,11 @@
 // VP2: the natural pieces in play, drawn (DESIGN §4 "The great oak, the stump and the log"): the great oak, the hollow stump
-// and the hollow log of a hole's `obstacles`, each where its collider is (core/naturals.js placeNatural). Flat-shaded toon and
+// and the hollow log of a hole's `obstacles` (MP2: and the mountain's rocks), each where its collider is (core/naturals.js placeNatural). Flat-shaded toon and
 // fogged like the big props, one draw call per piece, one more for the oak's swing. A piece that would hide the ball or the
 // aim mark is drawn half see-through (core/seeThrough.js): its depth first (one more draw call), then its nearest faces over
 // what is behind it. The treetop sway does not touch the oak. Everything is in the hole's scene (disposeScene frees it).
 import * as THREE from 'three';
 import { SEE_THROUGH, OAK_SWING } from '../core/config.js';
-import { naturalOf, placeNatural } from '../core/naturals.js';
+import { naturalOf, naturalGroup, placeNatural } from '../core/naturals.js';
 import { pieceTriangles, seeThrough, cameraIn, fadeTo } from '../core/seeThrough.js';
 import { oakSwingAngle } from '../core/motion.js';
 import { partGeometry } from './bigProps.js';
@@ -20,7 +20,7 @@ export function addNaturals({ scene, hole, heightAt, look, toon }, obstacles) {
   for (const c of obstacles) {
     const o = data[c.i], id = naturalOf(o);
     if (!id) continue;
-    const placed = placeNatural(c, o, heightAt), colours = look('naturals', id);
+    const placed = placeNatural(c, o, heightAt), colours = look(naturalGroup(o), id);
     const add = (part, name) => {
       const mat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toon(), side: THREE.DoubleSide });
       mat.flatShading = true;

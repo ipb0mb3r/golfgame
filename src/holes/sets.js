@@ -9,6 +9,7 @@ import ALPINE from './alpine/index.js';
 import { DEV_HOLE_LIST } from './dev/index.js';
 import { validateHole } from '../core/validate.js';
 import { resolveBiome } from '../biomes/index.js';
+import { pickId } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
 import { bigPropsError } from '../core/bigProps.js';
 import { cablewayError } from '../core/cableway.js'; // MP1
@@ -86,6 +87,11 @@ export function checkHoleLooks(hole) {
   const e = bigPropsError(hole, hole.scenery?.bigProps, set, LIBRARY) ?? cablewayError(hole, set, LIBRARY) ?? fencesSetError(hole.scenery?.fences, set) ?? eventPropsSetError(hole.scenery?.eventProps, set);
   if (e) throw new Error(`hole "${hole.id}": ${e}`);
   (hole.obstacles ?? []).forEach((o, i) => {
+    if (o.type === 'rock') { // MP2
+      const offered = (set.bigRocks ?? []).map(pickId);
+      if (!offered.includes(o.look)) throw new Error(`hole "${hole.id}": obstacles[${i}]: biome set "${set.id}" does not offer the rock "${o.look}" (its bigRocks: ${offered.join(', ') || 'none'})`);
+      return;
+    }
     if (o.look !== undefined && !Object.hasOwn(LIBRARY.onTrees, o.look) && !naturalOf(o)) throw new Error(`hole "${hole.id}": obstacles[${i}].look "${o.look}" is not a tree piece (the library's onTrees: ${Object.keys(LIBRARY.onTrees).join(', ')}, or greatOak)`);
   });
   return hole;

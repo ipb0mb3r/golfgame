@@ -4,7 +4,7 @@
 // from the shared library (src/biomes/library.js). No inheritance: every set names all its pieces and
 // all its colours. Physics never comes from a biome set (surfaces.js and the hole data keep it).
 // Pure: no Three.js, no DOM (coding rule 1). The game reads the set; this file only checks it.
-import { UI_COLORS, MINIMAP_DARKEN, DEEP_ROUGH_DARKEN } from './config.js';
+import { UI_COLORS, MINIMAP_DARKEN, DEEP_ROUGH_DARKEN, INDOOR_DARKEN } from './config.js';
 import { createRng } from './rng.js';
 import { modelPieceError } from './assets.js';
 import { naturalOf } from './naturals.js';
@@ -41,6 +41,7 @@ export const PALETTE_KEYS = Object.freeze({
 // tufts and reeds.
 export const OPTIONAL_PALETTE_KEYS = Object.freeze({ propWood: 'wood', propWoodDark: 'trunk', cowCoat: '#f6f1e4', cowPatch: '#2f3134', cowNose: '#f1a39b',
   hay: '#ffc21a', hayLow: '#c58a52', // VP1: light and shaded hay (no palette key is hay-coloured in every set)
+  indoor: Object.freeze({ from: 'trunk', darken: INDOOR_DARKEN }), // MP2: the dark inside of a wooden house (the cableway's stations)
   land: 'deepRough',
   roughDeep: Object.freeze({ from: 'rough', darken: DEEP_ROUGH_DARKEN }) });
 export const ALL_PALETTE_KEYS = Object.freeze([...Object.values(PALETTE_KEYS).flat(), ...Object.keys(OPTIONAL_PALETTE_KEYS)]);
@@ -60,6 +61,7 @@ export const PICKS = Object.freeze({
   onTrees: { group: 'onTrees', list: true, min: 1, max: 3 }, // the look of the trees in play (collisions stay in the hole)
   offTrees: { group: 'offTrees', list: true, min: 1, max: 3 }, // scenery trees outside OB
   rocks: { group: 'rocks', list: true, min: 1 },  // the look of the boulders in play (collisions stay in the hole)
+  bigRocks: { group: 'bigRocks', list: true, optional: true }, // MP2: the big rocks a hole may stand in play (obstacles, type 'rock'); optional, none = []
   sky: { group: 'skies' },
   backdrop: { group: 'backdrops' },               // tint-only (owner, #73)
   furniture: { group: 'furniture', keys: ['flag', 'teeMarkers', 'stakes', 'pond'] }, // the course's own small things

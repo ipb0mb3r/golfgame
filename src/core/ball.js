@@ -10,19 +10,21 @@
 //                                                                 or stopped by the grass after a long crawl (CRAWL_TIME)
 //                                                       'timeout' the ROLL_TIMEOUT safety net (never on a real hole)
 //   { type: 'penalty', surface }          water or out of bounds
-//   { type: 'hitObstacle', kind, index }  K2: bounced off a tree trunk (kind 'trunk') or a boulder ('boulder'); VP2: a 'stump' or a 'log'
+//   { type: 'hitObstacle', kind, index }  K2: bounced off a tree trunk (kind 'trunk') or a boulder ('boulder'); VP2: a 'stump' or a 'log'; MP2: a 'rock'
 //   { type: 'hitLeaves', index }          K3: flew into a tree's leaves: slowed down and turned a little
 //   { type: 'hitFlag', rolling }          FL1: hit the flagstick (in the air, or rolling): it drops dead by the pole
 // After holed / stopped / penalty the ball is at rest (phase 'rest').
 import {
   G, ROLL_G, TUNE, STATIC, CREEP, STOP_SPEED, ROLL_TIMEOUT, BOUNCE_TO_ROLL, BOUNCE_LIFT,
-  CUP_R, CUP_FLY_IN, LIP_OUT, STOP_TIME, CRAWL_TIME, OBSTACLE_SLIDE, OBSTACLE_EVENT_SPEED, BALL_R,
+  CUP_R, CUP_FLY_IN, LIP_OUT, STOP_TIME, CRAWL_TIME, OBSTACLE_SLIDE, OBSTACLE_EVENT_SPEED, BALL_R, ROCKS,
 } from './config.js';
 import { v3, copy, set, dot, dist2D, degToRad } from './vec.js';
+import { stoneFar } from './rocks.js';
 import { firstHit, solidNormal, solidGap, poleHit, rollOff, wedges, freeOf } from './obstacles.js';
 
 // obstacles = colliders from obstacles.makeColliders (K2/K3); none = the ball never checks
 // pole = obstacles.makePole(cup) (FL1): the flagstick; null = no pole (the ⚑'s second ball). Putts never touch it.
+const CORNER = 1e-4; // m: this near a second stone counts as touching it
 export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], pole = null }) {
   const b = {
     pos: v3(), vel: v3(), curve: v3(),
@@ -30,6 +32,7 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
     firstBounce: true, spinFactor: 1, lipped: false, rollT: 0, slowT: 0, crawlT: 0,
     windK: 1, keepK: 1,     // Phase BC: this shot's share of the wind's push, and × the first bounce's keep (core/shape.js)
     leavesHit: new Set(),   // K3: trees whose leaves this shot already went through (once per tree per shot)
+    rockT: 0,               // MP2: s this shot has slid on rocks (the safety net ROCKS.stuck)
     usePole: false,         // FL1: this shot can hit the flagstick (there is a pole and it is not a putt)
     get moving() { return b.phase === 'flight' || b.phase === 'roll'; },
     launch, step,
@@ -40,7 +43,7 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
     b.spinFactor = shot.spinFactor;
     b.windK = shot.windK ?? 1; b.keepK = shot.keepK ?? 1;
     b.firstBounce = true; b.lipped = false; b.rollT = 0; b.slowT = 0; b.crawlT = 0;
-    b.leavesHit.clear();
+    b.leavesHit.clear(); b.rockT = 0;
     b.usePole = !!pole && shot.kind !== 'putt';
     b.phase = shot.kind === 'putt' ? 'roll' : 'flight';
   }
@@ -68,7 +71,11 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
     if (obstacles.length) {
       const hit = firstHit(obstacles, from, pos, { leaves: true, used: b.leavesHit });
       if (hit) {
-        const ev = hit.kind === 'leaves' ? leaves(hit) : solid(hit, false);
+        let ev = hit.kind === 'leaves' ? leaves(hit) : solid(hit, false);
+        if (hit.kind === 'rock') for (const s of wood) { // MP2: in a corner between two stones it touches the other one too
+          if (s !== hit.o && s.type === 'stone' && !stoneFar(s, pos.x, pos.y, pos.z, 1) && solidGap(s, pos) < CORNER) ev = solid({ t: 0, o: s, kind: 'rock' }, false) ?? ev;
+        }
+        if (hit.kind === 'rock' && (b.rockT += dt) > ROCKS.stuck) offRock(obstacles[hit.o.i]);
         const gh = terrain.heightAt(pos.x, pos.z);
         if (pos.y < gh) pos.y = gh; // the ground is checked on the next step
         if (wood.length) clearOfWood(false); // (the ground can push the ball back up into a log's belly)
@@ -107,6 +114,7 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
     if (rolling) pos.y = terrain.heightAt(pos.x, pos.z);
     const vn = dot(vel, n);
     if (vn >= 0) return null; // already moving away
+    if (!rolling && o.type === 'stone' && -vn * TUNE.OBSTACLE_REST < BOUNCE_TO_ROLL) return slide(hit, n, vn);
     const keep = TUNE.OBSTACLE_KEEP, back = -vn * TUNE.OBSTACLE_REST;
     vel.x = (vel.x - n.x * vn) * keep + n.x * back;
     vel.y = (vel.y - n.y * vn) * keep + n.y * back;
@@ -123,6 +131,27 @@ export function createBall({ terrain, surfaces, cup, wind, rng, obstacles = [], 
       }
     }
     return -vn >= OBSTACLE_EVENT_SPEED ? { type: 'hitObstacle', kind: hit.kind, index: o.i } : null;
+  }
+
+  // MP2: a ball that has stopped bouncing on a rock runs down it: it loses its speed into the stone and keeps the rest, so
+  // gravity takes it over the edge (every top of a rock slopes a little, core/mountainPropShapes.js), and on a top it is never
+  // slower than OBSTACLE_SLIDE. Nothing ever comes to rest up there.
+  function slide(hit, n, vn) {
+    const { pos, vel } = b, o = hit.o;
+    vel.x -= n.x * vn; vel.y -= n.y * vn; vel.z -= n.z * vn;
+    const hs = Math.hypot(vel.x, vel.z);
+    if (n.y > 0 && hs < OBSTACLE_SLIDE) {
+      const l = Math.hypot(n.x, n.z), u = l > 1e-3 ? { x: n.x / l, z: n.z / l } : rollOff(o, pos); // downhill
+      vel.x += u.x * (OBSTACLE_SLIDE - hs); vel.z += u.z * (OBSTACLE_SLIDE - hs);
+    }
+    return -vn >= OBSTACLE_EVENT_SPEED ? { type: 'hitObstacle', kind: hit.kind, index: o.i } : null;
+  }
+
+  // The safety net (as ROLL_TIMEOUT for a roll): never on a real shot, tests/rocks.test.js looks for one from all sides
+  function offRock(o) {
+    const { pos } = b, x = pos.x - o.x, z = pos.z - o.z, l = Math.hypot(x, z) || 1;
+    pos.x = o.x + (l > 1e-3 ? x / l : 1) * (o.reach + 1); pos.z = o.z + z / l * (o.reach + 1); pos.y = terrain.heightAt(pos.x, pos.z);
+    set(b.vel, 0, 0, 0); b.rockT = 0;
   }
 
   // FL1: off the flagstick. Like a trunk (K2), but soft: the speed into the pole comes back

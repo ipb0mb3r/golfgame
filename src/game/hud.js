@@ -33,9 +33,10 @@ const PUTT_HINTS = {
 // S18: where the default aim points (PM on PR #27: how a new player learns the aim rule).
 // S19: 'chip' = the cup because the ball is within CHIP_AIM_RANGE of it (any surface), and the line says so.
 // K4: the hint while aiming when the shot would hit an obstacle (play.aimWarning)
-const WARN_TEXT = { trunk: 'a tree', leaves: 'the trees', boulder: 'a rock', stump: 'the stump', log: 'the fallen log' };
+const WARN_TEXT = { trunk: 'a tree', leaves: 'the trees', boulder: 'a rock', stump: 'the stump', log: 'the fallen log',
+  rock: { boulder: 'the big boulder', slab: 'the flat rock', crag: 'the rocky peak', cliff: 'the cliff' } }; // MP2: by its look
 const WARN_AT = { pin: 'at ⚑ power', full: 'at full power', both: 'at ⚑ and full power' }; // PM on PR #33: say which
-export const warnHint = w => `⚠ ${WARN_AT[w.at] ?? ''} this shot hits ${WARN_TEXT[w.kind]} (${yd(w.dist)} yd): aim around it or change your power`.replace('⚠ a', '⚠ A');
+export const warnHint = w => `⚠ ${WARN_AT[w.at] ?? ''} this shot hits ${WARN_TEXT[w.kind][w.look] ?? WARN_TEXT[w.kind]} (${yd(w.dist)} yd): aim around it or change your power`.replace('⚠ a', '⚠ A');
 const FLASH_BAND = 60, FLASH_MIN_W = 120; // px: panels this close above/below the flash text count as beside it
 const FLASH_TILT = Math.sin(3 * Math.PI / 180); // HUD3: the stamp's −3° tilt (index.html #msg)
 
@@ -416,6 +417,12 @@ export function createMinimap(hole, base, cup, obstacles, biome, shore = null) {
       const w = Math.max(3, 2 * o.r * sx);
       if (ringOf) line(w + 1.5, biome.palette[ringOf]);
       line(w, colours.wood);
+      continue;
+    }
+    if (o.type === 'rock') { // MP2: its stones seen from above, one shape: first the rings, then the stones
+      const all = (grow, c) => { bctx.fillStyle = c; for (const s of o.stones) { bctx.beginPath(); bctx.arc((s.x - map.x0) * sx, (s.z - map.z0) * sz, Math.max(1.5, s.r * sx) + grow, 0, 7); bctx.fill(); } };
+      if (ringOf) all(0.75, biome.palette[ringOf]);
+      all(0, colours.rock);
       continue;
     }
     const r = Math.max(1.5, (o.type === 'tree' ? o.canopy.rx : o.r) * sx);

@@ -12,12 +12,14 @@
 //            (so the leaves start canopyH / 2 below the top of the trunk)
 //   boulder  a sphere of radius r, sunk into the ground by sink × r (default BOULDER_SINK)
 //   stump    a trunk without leaves: a vertical cylinder with a flat top
+//   rock     { type: 'rock', look, x, z, turn?, scale? }  MP2: the mountain's rocks, each one to six convex `stones` (core/rocks.js)
 //   log      a lying cylinder with flat ends along the line a → b (lieLog)
 //   root     a bar with round ends a → b (a capsule): only in the `roots` of the great oak and the stump, never on its own
 // The ball is a sphere of radius BALL_R whose lowest point is ball.pos, so the tests below use its
 // centre (pos.y + BALL_R) and grow solid shapes by BALL_R. The leaves are not grown: the ball is in
 // the leaves when its centre is.
 import { BALL_R, BOULDER_SINK, NATURALS, TUNE } from './config.js';
+import { makeRock, segStone, stoneSkin, stoneFar } from './rocks.js';
 
 export function makeColliders(hole, heightAt) {
   return (hole.obstacles ?? []).map((o, i) => {
@@ -35,6 +37,7 @@ export function makeColliders(hole, heightAt) {
       return { type: 'stump', i, x: o.x, z: o.z, y0, r: S.r * k, top: y0 + S.h * k, reach, roots: rootsOf('hollowStump', o, i, 'stump', y0, heightAt) };
     }
     if (o.type === 'log') return { type: 'log', i, x: o.x, z: o.z, y0, ...lieLog(o, heightAt) };
+    if (o.type === 'rock') return makeRock(o, i, heightAt);
     const r = o.r;
     return { type: 'boulder', i, x: o.x, z: o.z, y0, r, y: y0 + r * (1 - (o.sink ?? BOULDER_SINK)) };
   });
@@ -155,7 +158,7 @@ function segLog(ax, ay, az, dx, dy, dz, o) {
 
 // The first obstacle the ball meets moving from a to b (ball positions, i.e. its lowest point) in
 // one step. Leaves count only in the air (`leaves` true) and only for trees not in `used` (one canopy
-// hit per tree per shot, K3). Returns null or { t, kind: 'trunk' | 'boulder' | 'leaves' | 'stump' | 'log', o, cap, x, y, z }
+// hit per tree per shot, K3). Returns null or { t, kind: 'trunk' | 'boulder' | 'leaves' | 'stump' | 'log' | 'rock', o (a rock: the stone), cap, x, y, z }
 // with the ball's position (lowest point) at the moment of contact. cap: true = the top of a trunk or a stump (K10).
 export function firstHit(colliders, a, b, { leaves = true, used = null } = {}) {
   const ay = a.y + BALL_R, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
@@ -180,6 +183,8 @@ export function firstHit(colliders, a, b, { leaves = true, used = null } = {}) {
         const c = o.canopy, k = c.rx / c.ry;
         keep(segSphere(a.x, ay * k, a.z, dx, dy * k, dz, c.x, c.y * k, c.z, c.rx), 'leaves', o);
       }
+    } else if (o.type === 'rock') {
+      for (const s of o.stones) keep(segStone(s, a.x, ay, a.z, dx, dy, dz), 'rock', s);
     } else if (o.type === 'log') keep(segLog(a.x, ay, a.z, dx, dy, dz, o), 'log', o);
     else keep(segSphere(a.x, ay, a.z, dx, dy, dz, o.x, o.y, o.z, o.r + BALL_R), 'boulder', o);
   }
@@ -193,9 +198,9 @@ export function firstHit(colliders, a, b, { leaves = true, used = null } = {}) {
 const onTop = (o, p) => (o.type === 'tree' || o.type === 'stump') && p.y >= o.top - 1e-6;
 export function solidNormal(o, p, flat = false) {
   if (!flat && onTop(o, p)) return { x: 0, y: 1, z: 0 };
-  if (o.type === 'log' || o.type === 'root') { // straight out of the wood; rolling: the flat part of that
-    const n = skin(o, p.x, p.y + BALL_R, p.z), l = Math.hypot(n.x, n.z);
-    return !flat ? n : l < 1e-9 ? logSide(o) : { x: n.x / l, y: 0, z: n.z / l };
+  if (o.type === 'log' || o.type === 'root' || o.type === 'stone') { // straight out of the wood or the stone; rolling: the flat part of that
+    const n = (o.type === 'stone' ? stoneSkin : skin)(o, p.x, p.y + BALL_R, p.z), l = Math.hypot(n.x, n.z);
+    return !flat ? n : l < 1e-3 && o.type === 'stone' ? { ...rollOff(o, p), y: 0 } : l < 1e-9 ? logSide(o) : { x: n.x / l, y: 0, z: n.z / l };
   }
   let nx = p.x - o.x, nz = p.z - o.z, ny = o.type === 'boulder' && !flat ? p.y + BALL_R - o.y : 0;
   let len = Math.hypot(nx, ny, nz);
@@ -208,6 +213,7 @@ export function solidGap(o, p) {
   if (onTop(o, p)) return Math.max(p.y - o.top, Math.hypot(p.x - o.x, p.z - o.z) - (o.r + BALL_R)); // on the top: nothing to push out
   if (o.type === 'tree' || o.type === 'stump') return Math.hypot(p.x - o.x, p.z - o.z) - (o.r + BALL_R);
   if (o.type === 'log' || o.type === 'root') return skin(o, p.x, p.y + BALL_R, p.z).d - BALL_R;
+  if (o.type === 'stone') return stoneSkin(o, p.x, p.y + BALL_R, p.z).d - BALL_R;
   return Math.hypot(p.x - o.x, p.y + BALL_R - o.y, p.z - o.z) - (o.r + BALL_R);
 }
 
@@ -218,8 +224,11 @@ export function rollOff(o, p) {
   const long = o.type === 'log' || o.type === 'root', c = long ? logPoint(o, p.x, p.y + BALL_R, p.z) : o, x = p.x - c.x, z = p.z - c.z, l = Math.hypot(x, z);
   return l > 1e-6 ? { x: x / l, z: z / l } : long ? logSide(o) : { x: 1, z: 0 };
 }
-// VG5: what a ball can be wedged against: the logs, and the roots with the trunk between them. [] on most holes.
-export const wedges = colliders => colliders.flatMap(o => (o.type === 'log' ? [o] : o.roots ? [...o.roots, o] : []));
+// VG5: what a ball can be wedged against: the logs, the roots with the trunk between them, and a rock's stones (MP2). [] on
+// most holes.
+export const wedges = colliders => colliders.flatMap(o => (o.type === 'log' ? [o] : o.type === 'rock' ? o.stones : o.roots ? [...o.roots, o] : []));
+// Every solid part of one collider: itself with its roots, or a rock's stones
+export const solidsOf = o => (o.type === 'rock' ? o.stones : o.roots ? [o, ...o.roots] : [o]);
 // The ball out of every one of them it overlaps. Beside or under the belly it goes out sideways, never down into the ground
 // (the wedge between the wood and the ground is where a ball could get stuck); on the upper half straight out. Moves p (the
 // ball's lowest point). rolling: it stays on the ground.
@@ -227,7 +236,7 @@ export function freeOf(list, p, heightAt, rolling) {
   for (let k = 0, moved = true; k < 24 && moved; k++) {
     moved = false;
     for (const o of list) {
-      if (solidGap(o, p) >= -1e-7) continue;
+      if ((o.type === 'stone' && stoneFar(o, p.x, p.y, p.z, 1)) || solidGap(o, p) >= -1e-7) continue;
       moved = true;
       const n = solidNormal(o, p, rolling), gap = -solidGap(o, p);
       if (!rolling && n.y > 0) { p.x += n.x * gap; p.y += n.y * gap; p.z += n.z * gap; } else {

@@ -41,6 +41,10 @@ export const NATURALS = Object.freeze({
   }),
   treeGap: 4, // m from the oak's crown, the stump and the log where the forest plants no tree in play
 });
+// MP2: the mountain's rocks in play (core/rocks.js; the shapes and sizes: core/mountainPropShapes.js ROCK_SHAPES)
+//   scale: what a hole may ask for. maxSlope: the steepest ground a stone may stand on (rise / run from its middle).
+//   stuck: safety net, s a ball may stay on the rocks before it is put on the ground beside them (never on a real shot).
+export const ROCKS = Object.freeze({ scale: Object.freeze([0.6, 1.15]), maxSlope: 0.35, stuck: 20 });
 export const OBSTACLE_EVENT_SPEED = 0.5; // m/s into the obstacle: slower contacts (a ball resting against a trunk) bounce but send no hitObstacle event
 
 // --- Cup ---
