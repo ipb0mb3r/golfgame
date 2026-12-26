@@ -65,7 +65,7 @@ test('the solid is the drawing: every stone is convex and every drawn face, rims
 const inRock = (rock, p) => Math.max(...rock.stones.map(s => -solidGap(s, p))); // m the ball is in it
 test('balls at every rock from everywhere, on flat and sloping ground: never inside, never stuck, never left on top, no energy won', () => {
   const r = createRng(5), N = FULL ? 4000 : 240, seen = { air: 0, roll: 0, top: 0, beside: 0 }, looks = {};
-  let deep = 0, slow = 0;
+  let deep = 0, most = 0, slow = 0;
   for (const [name, h] of Object.entries(GROUNDS)) for (let i = 0; i < N; i++) {
     const id = ROCK_LOOKS[i % 4], turn = r() * 6.28, scale = 0.6 + 0.55 * r();
     const play = createHolePlay(testHole({ surfaceAt: () => (i % 3 ? 'rough' : 'green'), heightAt: h, obstacles: [MAKE[id](0, -20, { turn, scale })], cup: { x: 500, z: 500 } }), { seed: i });
@@ -75,15 +75,18 @@ test('balls at every rock from everywhere, on flat and sloping ground: never ins
     const tx = (r() - 0.5) * 14, tz = -20 + (r() - 0.5) * 14, l = Math.hypot(tx - x, tz - z), speed = onto ? r() * 10 : roll ? 1 + r() * 14 : 3 + r() * 67, up = onto ? 0 : (r() - 0.6) * 20;
     b.launch({ kind: roll ? 'putt' : 'full', vel: { x: (tx - x) / l * speed, y: roll ? 0 : up, z: (tz - z) / l * speed }, curve: { x: 0, y: 0, z: 0 }, spinFactor: 1 });
     const what = `${name} ${id} #${i}`, energy = () => 0.5 * (b.vel.x ** 2 + b.vel.y ** 2 + b.vel.z ** 2) + G * b.pos.y;
+    let start = energy();
     let t = 0, on = 0;
     for (; b.moving && t < 240 * 60; t++) {
-      const e0 = energy(), y0 = b.pos.y, was = b.phase, ev = play.step(), inside = inRock(o, b.pos);
+      const e0 = energy(), v0 = Math.hypot(b.vel.x, b.vel.y, b.vel.z), was = b.phase, ev = play.step(), inside = inRock(o, b.pos);
       if (ev?.type === 'hitObstacle') { assert.equal(ev.kind, 'rock'); looks[id] = (looks[id] ?? 0) + 1; seen[was === 'roll' ? 'roll' : 'air']++; }
       deep = Math.max(deep, inside);
       assert.ok(inside < 0.005, `${what}: ${inside.toFixed(3)} m inside it`);
       if (b.phase === 'flight' && inside > -0.01 && b.pos.y > h(b.pos.x, b.pos.z) + 0.3) on++;
-      // (the push down a top, and the few mm a fast ball is lifted out of a corner between two stones, may add a little)
-      if (was === 'flight' && b.phase === 'flight') assert.ok(energy() - e0 <= 0.5 * OBSTACLE_SLIDE ** 2 + 0.2 + 0.01 * (e0 - G * y0), `${what}: won ${(energy() - e0).toFixed(3)}`);
+      // One step may add gravity's speed for a fall the rock then stopped (g · v · dt, as at any trunk) and the push down a top; the shot as a whole may not
+      if (was === 'flight' && b.phase === 'flight') assert.ok(energy() - e0 <= G * v0 / 240 + 0.5 * OBSTACLE_SLIDE ** 2 + 0.02, `${what}: won ${(energy() - e0).toFixed(3)} in a step`);
+      if (was === 'roll' || b.phase === 'roll') start = energy(); // (the ground's own roll keeps other books)
+      most = Math.max(most, energy() - start);
     }
     if (on > 60) seen.top++;
     slow = Math.max(slow, on / 240);
@@ -94,7 +97,7 @@ test('balls at every rock from everywhere, on flat and sloping ground: never ins
   }
   assert.ok(Object.values(looks).every(n => n > 20) && Object.keys(looks).length === 4, JSON.stringify(looks));
   assert.ok(seen.air > 100 && seen.roll > 20 && seen.top > 5 && seen.beside > 0, JSON.stringify(seen));
-  if (process.env.SHOW) console.log(JSON.stringify({ deep, slow, seen, looks }));
+  assert.ok(most < 0.5 * OBSTACLE_SLIDE ** 2 + 0.05, `a flight won ${most.toFixed(3)}`);
 });
 
 test('a fast ball cannot pass through: the step finds the face, from outside only, and a plain bounce gives as much back as off a trunk', () => {
