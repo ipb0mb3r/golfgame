@@ -58,18 +58,18 @@ export default makeMdwHole({
   ],
   ob: { x0: -50, x1: 165, z0: -490, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 160, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false,
-    // the view from the tee to the hay field: seven trees at the far left edge hid it
-    clear: [{ pts: [{ x: -41, z: -325 }, { x: -33, z: -384 }], w: 5.5 }] },
+    // the view from the tee to the hay field: five trees at the far left edge hid it
+    clear: [{ pts: [{ x: -41, z: -325 }, { x: -35.5, z: -367 }], w: 5.5 }] },
   // oaks on the shoulder inside the bend (framing the brave line, not on it) and on the outside of the bend
   obstacles: [oak(58, -318, 0.9), oak(78, -346, 1.0), oak(-30, -392, 0.9)],
   scenery: {
     // VP3b: the field being loaded, on the left past the drive zone, where the tee view reaches, all out of
     // bounds: the cart and five bales, a round end of each to the tee (in place of the cows and their fence)
     bigProps: [
-      { id: 'hayCart', x: -48.5, z: -394, turn: 0.15, scale: 1.15 },
+      { id: 'hayCart', x: -49, z: -394, turn: 0.15, scale: 1.15 },
       { id: 'roundBale', x: -51, z: -346, turn: 1.7, scale: 1.15 },
       { id: 'roundBale', x: -61, z: -326, turn: 1.3, scale: 1.15 },
-      { id: 'roundBale', x: -41, z: -416, turn: 1.4, scale: 1.15 },
+      { id: 'roundBale', x: -42.5, z: -415, turn: 1.4, scale: 1.15 },
       { id: 'roundBale', x: -34, z: -424, turn: 1.8, scale: 1.15 },
       { id: 'roundBale', x: -51, z: -300, turn: 1.4, scale: 1.1 },
     ],
