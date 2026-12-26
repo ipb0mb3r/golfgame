@@ -67,7 +67,7 @@ export const BIG_PROPS = Object.freeze({
 export const CABLEWAY = Object.freeze({
   sag: 0.035, pieces: 20, r: 0.16, speed: 4,
   cabin: Object.freeze({ halfW: 2.25, halfD: 3.15, down: 8, up: 0.45 }), cabins: 8, maxCabins: 16, minGap: 15,
-  dock: Object.freeze([[10, 7.6], [8.2, 6.4], [5.8, 5.5], [3.4, 5]].map(Object.freeze)), wheelZ: 4.4,
+  dock: Object.freeze([[10, 4.6], [3.4, 4.5]].map(Object.freeze)), wheelZ: 4.4,
   maxTurn: 0.6, minSpan: 25, clear: 1, near: 8, treeGap: 0.5, treeClear: 3, spanStep: 1,
   seen: Object.freeze({ up: 40, grid: 12, step: 4, flyover: 0.5 }),
 });

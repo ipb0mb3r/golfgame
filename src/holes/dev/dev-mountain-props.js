@@ -17,7 +17,7 @@ export default makeAlpHole({
   green: { cx: 0, cz: -118, rx: 13, rz: 11, raise: 0.2, contour: () => 0 },
   land: {
     pts: [[-16, 20], [16, 20], [30, -10], [42, -40], [42, -90], [34, -128], [10, -142], [-24, -142], [-44, -124], [-44, -70], [-30, -20]],
-    forest: 1, open: [{ cx: 0, cz: -168, rx: 62, rz: 32 }, { cx: 54, cz: -70, rx: 22, rz: 110 }, { cx: 0, cz: -230, rx: 70, rz: 40 }],
+    forest: 1, open: [{ cx: 0, cz: -168, rx: 62, rz: 32 }, { cx: 54, cz: -70, rx: 22, rz: 110 }, { cx: -10, cz: -230, rx: 90, rz: 45 }],
   },
   fairwayShapes: [{ pts: [[-10, -24], [12, -24], [30, -50], [28, -90], [12, -104], [-14, -104], [-28, -84], [-24, -50]] }],
   ob: { x0: -60, x1: 60, z0: -165, z1: 26 },
@@ -29,7 +29,7 @@ export default makeAlpHole({
     cableway: {
       towers: [
         { id: 'mountainStation', x: 62, z: -28 }, { id: 'pylon', x: 58, z: -122 },
-        { id: 'pylon', x: 38, z: -212 }, { id: 'valleyStation', x: -44, z: -236 },
+        { id: 'pylon', x: 38, z: -212 }, { id: 'valleyStation', x: -68, z: -232 },
       ],
       cabins: 8,
     },

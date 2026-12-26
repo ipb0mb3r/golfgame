@@ -34,8 +34,9 @@ export function cablewayFormatError(cw) {
 
 // The towers as big props, each with its turn: its own, else along the line. → [{ id, x, z, turn, scale? }]
 export const cablewayTowers = cw => (cw?.towers ?? []).map((t, i, all) => {
-  const a = all[Math.max(0, i - 1)], b = all[Math.min(all.length - 1, i + 1)], back = i === all.length - 1; // an end faces its only neighbour
-  return { ...t, turn: t.turn ?? (back ? Math.atan2(a.x - t.x, a.z - t.z) : Math.atan2(b.x - a.x, b.z - a.z)) };
+  const way = q => { const L = Math.hypot(q.x - t.x, q.z - t.z) || 1; return [(q.x - t.x) / L, (q.z - t.z) / L]; };
+  const a = all[i - 1], b = all[i + 1], to = b ? way(b) : way(a), from = a && b ? way(a) : [0, 0]; // an end faces its only neighbour, a tower in between splits its bend evenly
+  return { ...t, turn: t.turn ?? Math.atan2(to[0] - from[0], to[1] - from[1]) };
 });
 
 // a tower's own point (lx, ly, lz) in the world
@@ -164,7 +165,7 @@ export function cablewayError(hole, set, library) {
     if (L < C.minSpan) return `${span} is ${f1(L)} m long (at least ${C.minSpan} m)`;
     for (const [j, t, o] of [[i, a, b], [i + 1, b, a]]) {
       const along = Math.atan2(o.x - t.x, o.z - t.z), off = isStation(t.id) ? wrap(t.turn - along) : wrap(2 * (t.turn - along)) / 2;
-      if (Math.abs(off) > C.maxTurn) return `${name(j)} is turned ${Math.abs(off).toFixed(2)} rad off the line (at most ${C.maxTurn}): ${isStation(t.id) ? 'its open front must face the next tower' : 'the cables run along its z'}; leave out \`turn\` or use about ${along.toFixed(2)}`;
+      if (Math.abs(off) > C.maxTurn) return `${name(j)} is turned ${Math.abs(off).toFixed(2)} rad off the line (at most ${C.maxTurn}): ${isStation(t.id) ? 'its open front must face the next tower' : 'the cables run along its z'}; ${cw.towers[j].turn === undefined ? 'the line bends too sharply here: move the towers, or add one' : 'leave out \`turn\`, then it follows the line'}`;
     }
     const hit = inPlayUnder(hole.surfaceAt, strip, BIG_PROPS.edgeClear, C.spanStep);
     if (hit) return `${span} would hang over the course: the ${hit.s} at (${f1(hit.x)}, ${f1(hit.z)}) is ${hit.d > 0 ? `${hit.d.toFixed(2)} m from` : 'under'} it. Cables and cabins stay over out-of-bounds ground (their strip is ${f1(2 * (HANG.pylon[0] + C.cabin.halfW))} m wide): move the towers out`;

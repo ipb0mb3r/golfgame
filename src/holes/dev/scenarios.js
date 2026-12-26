@@ -38,10 +38,10 @@ export default {
     text: 'Rough beside the stone wall, playing back out. The camera stands where the wall is, so that piece of wall is not drawn and the ball is in full view. Turn the aim slowly both ways: pieces go and come back once, with no flicker.',
   },
   // MP1
-  'mp-huts': mpSpot(2431, { x: -5, z: -96 }, { x: -5, z: -164 }, 'fairway', 'the huts and the church', 'An A-frame, a log hut, stacked firewood and the church, beyond the green and out of bounds.'),
+  'mp-huts': mpSpot(2431, { x: -4, z: -62 }, { x: -6, z: -164 }, 'fairway', 'the huts and the church', 'An A-frame, a log hut, stacked firewood and the church, beyond the green and out of bounds.'),
   'mp-cable': mpSpot(2432, { x: 22, z: -62 }, { x: 48, z: -165 }, 'fairway', 'the cable car', 'The cabins go round on one loop, up one cable and down the other. They hang still with Reduce motion on.'),
   'mp-station': mpSpot(2433, { x: 36, z: -80 }, { x: 62, z: -28 }, 'rough', 'the mountain station', 'Looking back at the station: the cabins go in and out through its open front and turn round inside, under the floor.'),
-  'mp-valley': mpSpot(2434, { x: 30, z: -125 }, { x: -30, z: -232 }, 'rough', 'the valley station', 'The other end of the line, behind the huts.'),
+  'mp-valley': mpSpot(2434, { x: -38, z: -108 }, { x: -60, z: -232 }, 'rough', 'the valley station', 'The other end of the line, behind the huts.'),
   // VP2
   'np-under': npSpot(2411, { x: -16, z: -62 }, { x: -18, z: -280 }, 'fairway', 'under the oak', 'Take the driver: a low shot flies under the leaves, past the trunk. A full wedge goes into the leaves.'),
   'np-leaves': npSpot(2412, { x: -16, z: -62 }, { x: -19, z: -190 }, 'fairway', 'into the leaves', 'Play the 9 iron the game picks at full power: the oak\'s leaves slow the ball and it drops under the tree.'),

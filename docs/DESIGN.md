@@ -676,6 +676,7 @@ One signature building per biome, placed **by hand** beyond OB, **looks only**: 
   - `beachHut` (114: thatched stilt hut): `wall` → wood, `post` → trunk, `roof` → roof, `door` → water, `trim` → propSnow.
   - `cow` (below).
   - The meadow's side props (VP1, below): `haycock`, `roundBale`, `baleStack`, `hayCart`, `wallEnd`, `wallStile`, `fieldGate`.
+  - The mountain's huts, church and cableway towers (MP1, below).
 - **Placement** (hole data): `scenery.bigProps: [{ id, x, z, turn, scale }]`: `x` / `z` = the foot centre (m), `turn` = rad about y (0 = the front faces +z, toward the tee end; default 0), `scale` in the piece's range **0.9–1.15** (default 1). Each prop stands at the **lowest ground under its footprint** (heightAt at the centre and on two rings of 12 points at ½ and 1 × the footprint radius; never floats, a sunk foot is fine); with the `ocean` backdrop on the drawn shore.
 - **Sizes:** each piece has its own drawn `size`: **windmill 2.5×**, **chalet 1.8×**, **chaletTall 1.8×**, **beachHut 1.8×**, **cow 2×**. Effective scale = `scale` × `size` × `BIG_PROP_SCALE` (tunable, default **1**, 0.2–1.6, looks only, for comparing).
 - **Checks:**
@@ -733,6 +734,31 @@ Man-made things that stand **beside** the course. **Owner's rule: no man-made pr
   What stands **beyond the ball always stays**. It comes back at wider limits (0.8 / 1.4 m, 0.45 m, 5 %), so a camera resting on a limit doesn't flicker. A plain switch, no fade (the same with Reduce motion); painted shadows stay. No extra draw calls. Event props and trees are not covered. `window.__golf.bigProps().hidden` / `.fences().hidden` = how many are undrawn now.
 - **Drop:** those long pieces stand on the lowest ground under their own rectangle, not under their circle.
 - **Dev proof:** `?hole=dev-side-props` (in no set or menu) shows all eight from the tee; close up `?scenario=sp-wall` and `?scenario=sp-hay`; the camera in the wall `?scenario=sp-camera`; in the other palettes `&biome=test-side-alpine` / `test-side-island`.
+
+#### Mountain huts and the cableway ✅ (MP1; the artist's owner-approved spec `docs/art/mountain-props/SPEC.md`, PR #321)
+Man-made things beside the Alpine course, looks only, **never in play**. Shapes `src/core/mountainPropShapes.js` (the spec's `pieces.js`, vertex for vertex; the building parts it shares with the meadow's shapes are `src/core/propParts.js`), tests/mountain-props.test.js. `alpine-day` offers all seven; no real hole has one yet (MP3 places them). The spec's rocks (boulder, slab, crag, cliff) are obstacles in play and come with MP2.
+
+| Piece | Triangles | Drawn w × d × h (m), `size` 1 |
+|---|---|---|
+| `mountainStation` | 404 | 18.4 × 20.0 × 16.8 |
+| `valleyStation` | 576 | 28.7 × 20.0 × 16.8 |
+| `pylon` | 168 | 13.6 × 5.0 × 28.5 |
+| `aFrame` | 138 | 16.4 × 10.2 × 11.6 |
+| `logHut` | 438 | 11.4 × 11.8 × 10.6 |
+| `woodPile` | 720 | 14.4 × 5.0 × 6.2 |
+| `chapel` | 266 | 12.2 × 19.8 × 32.6 |
+
+- `scale` 0.9–1.15; all keep the **real-edge rule** (Side props, above). Slots use only palette keys every set has. `woodPile` and `pylon` get the long, narrow shadow, the others a circle.
+- **The cableway** (`src/core/cableway.js`, drawing `src/game/cableway.js`, numbers `CABLEWAY`, tests/cableway.test.js). Hole data: `scenery.cableway: { towers: [{ id, x, z, turn?, scale? }, …], cabins? }`.
+  - `towers` in the order of the line, at least 2: `pylon`s, and a station as the first and / or the last. They are big props in every way (rules, drawing, shadows, trees stepping aside). Without `turn` a station's open front faces the next tower and a pylon splits the bend.
+  - **Two cables**, sagging 3.5 % of each span, joined so they never cross; about 20 straight pieces a span, all one merged mesh. **Red cabins** (156 triangles; default 8, at most 16, at least 15 m apart), one instanced draw call, on **one loop at 4 m/s**: down one cable, up the other. Each faces along the cable and hangs straight down. No shadows for either.
+  - **The turn at an end is never seen.** In a station the cabin runs in at the open front, sinks into the stone base like a lift and turns under the floor. An end `pylon` must be hidden **by the ground alone** (trees may be thinned) from cameras up to 40 m over every spot in play and from the whole flyover, else the hole fails: "the line has no hidden end".
+  - **The clock** is the hole's own frame time: the cabins stop while the game is paused or the page hidden and go on from where they were (a long frame is capped). With Reduce motion they hang still.
+  - **Checks** (`readyHole` / `checkHoleLooks`; the hidden end in `validateHole` with its shot checks, so `node --test`): every tower's OB rule; the strip under the cables and cabins (14.5 m wide at a pylon) all out of bounds + 0.5 m; no span across the line of play (tee → landing area → flag); towers turned along the line (within 0.6 rad) and on the drawn land; a cabin at least 1 m over the ground and clear of the trees in play.
+  - **Never in the way of a shot:** the towers and each cabin follow the big props' hiding rule (`core/nearProps.js`), a cable only the first part of it, a piece at a time (hidden within 1 m of the camera; one sees past it).
+  - No scenery tree stands under the line or within 3 m of it. A set that doesn't offer one of the towers (`?biome=`) draws no line at all.
+- **Cost of a line:** 2 draw calls (cables, cabins) + 1 per kind of tower; 320 triangles per span + 156 per cabin + the towers.
+- **Dev proof:** `?hole=dev-mountain-props`; close up `?scenario=mp-huts | mp-cable | mp-station | mp-valley`; other palettes `&biome=test-mountain-meadow` / `test-mountain-island`. `window.__golf.cableway()` = `{ towers, cabins, run, length, hidden, cablesHidden }`.
 
 ### Fences ✅ (AP7f the engine; the artist's owner-approved spec `docs/art/fence/SPEC.md`, PR #135)
 A fence is a **line**, looks only (no collider, no physics; beyond OB). Shapes `src/core/fenceShapes.js` (the spec's A and I2: a post part and a span part), rules and layout `src/core/fences.js` (tests/fences.test.js), numbers `config.js` `FENCES`, drawing `src/game/fences.js`.
@@ -981,6 +1007,8 @@ src/
     warnMarker.js         ✅ VP2: the red K4 marker's size and place on screen close up
     naturals.js, seeThrough.js ✅ VP2: the great oak, the stump and the log in play (fields, checks, where they are drawn); when they go half see-through
     footprint.js, meadowPropShapes.js ✅ VP1: a piece's real outline and the real-OB-edge rule; the hay and wall shapes
+    propParts.js, mountainPropShapes.js ✅ MP1: the shared building parts of prop shapes; the mountain huts, stations, pylon and cabin
+    cableway.js            ✅ MP1: scenery.cableway: format and placement rules, the two cables, the cabins' loop
     nearProps.js          ✅ VP1: which big props and fence segments to leave undrawn so they never block the shot
     fences.js, fenceShapes.js ✅ fences: looks, line layout, format / OB / length checks, tree clearing
     eventProps.js, eventPropShapes.js ✅ event props: pieces, zone checks, drop, tree clearing
@@ -1021,6 +1049,7 @@ src/
     naturals.js           ✅ VP2: draws the great oak, the stump and the log, the swing, the see-through
     nearProps.js          ✅ VP1: the camera as core/nearProps.js reads it
     bigProps.js            ✅ the big props drawn (instanced per piece part), windmill sails
+    cableway.js            ✅ MP1: the cables (one merged mesh) and the moving cabins (one instanced draw call)
     cows.js                ✅ the cows drawn (3 instanced draw calls) and animated
     fences.js              ✅ the fences drawn (one merged mesh per look)
     eventProps.js          ✅ the event props drawn (instanced per piece)

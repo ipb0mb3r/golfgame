@@ -89,6 +89,33 @@ scenery: {
 - On a phone (390 px wide) the tee view reaches about 13° to each side: the gate needs its whole 14 m inside that.
 - A prop beside the first leg is mostly outside that view. Past the drive zone, on the outside of a bend, it shows from the tee, even 400 m away (the cart on mdw-16), and few shots reach the trees you clear there.
 
+### 2b-2. Mountain huts, the church and the cable car (MP1, DESIGN §8b "Mountain huts and the cableway"; look: `?hole=dev-mountain-props`)
+Beside the course only, never in play (owner). `alpine-day` offers them all.
+
+```js
+scenery: {
+  bigProps: [
+    { id: 'aFrame', x: -34, z: -164, turn: 0.3 }, { id: 'logHut', x: -15, z: -164 },
+    { id: 'woodPile', x: 3, z: -161 }, { id: 'chapel', x: 24, z: -166, turn: -0.4 },
+  ],
+  cableway: {
+    // in the order of the line; leave out `turn`, the towers then follow the line
+    towers: [
+      { id: 'mountainStation', x: 62, z: -28 }, { id: 'pylon', x: 58, z: -122 },
+      { id: 'pylon', x: 38, z: -212 }, { id: 'valleyStation', x: -68, z: -232 },
+    ],
+    cabins: 8, // optional
+  },
+}
+```
+- **Put a station at both ends** (either kind): the cabins turn inside it, out of sight. An end pylon passes only where a hill hides it completely, also from the flyover and the flight cameras. That is rare: a normal hill behind the green is not enough.
+- Every tower, and the 14.5 m strip under the cables (7.25 m to each side), must be out of bounds. "would hang over the course … at (x, z)" names the spot: move the towers out, or pull `land.pts` in.
+- "a cabin would be … m over the ground": the span is too long or there is a rise under it. Add a pylon. Next to a station the cable is only 10 m up, so on level ground keep the next pylon within about 150 m.
+- Keep the first bend gentle: a tower may be at most 0.6 rad off either of its spans.
+- "would brush the tree in play": clear it with `forest.clear` along the line. The scenery forest steps aside by itself.
+- Triangles: aFrame 138, logHut 438, woodPile 720, chapel 266, stations 404 / 576, pylon 168, each span 320, each cabin 156.
+- These and the walls (§2b) are checked by `node --test`; the hidden end only there, not when you open the page.
+
 ### 2c. The great oak, the stump and the hollow log (VP2, DESIGN §4; look: `?hole=dev-naturals`)
 Natural pieces that stand **in play**; the ball hits them. In the hole's `obstacles`, with the kit (`../meadows/course.js`):
 ```js
