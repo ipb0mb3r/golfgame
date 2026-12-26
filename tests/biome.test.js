@@ -46,7 +46,7 @@ test('the pick list: every piece exists in the library', () => {
   assert.throws(() => validateBiomeSet(withChange({ sky: 'gradient' }), LIBRARY), /sky: unknown piece "gradient"/);
   assert.throws(() => validateBiomeSet(withChange({ backdrop: 'peaksSnow' }), LIBRARY), /backdrop: unknown piece "peaksSnow"/);
   // (AP7e: the windmill is a library piece now; AP7i: so is the cow, so the unknown piece is a hay hut)
-  assert.throws(() => validateBiomeSet(withChange({ bigProps: ['hayHut'] }), LIBRARY), /bigProps: unknown piece "hayHut" \(the library's bigProps: windmill, chalet, chaletTall, beachHut, cow, haycock, .*fieldGate\)/);
+  assert.throws(() => validateBiomeSet(withChange({ bigProps: ['hayHut'] }), LIBRARY), /bigProps: unknown piece "hayHut" \(the library's bigProps: windmill, chalet, chaletTall, beachHut, cow, haycock, .*fieldGate, .*chapel\)/);
   assert.doesNotThrow(() => validateBiomeSet(withChange({ bigProps: ['windmill', { id: 'chalet', slots: { roof: 'rock' } }] }), LIBRARY));
   assert.throws(() => validateBiomeSet(withChange({ textures: ['grassDabs'] }), LIBRARY), /textures: unknown piece "grassDabs"/);
   assert.throws(() => validateBiomeSet(withChange({ furniture: { ...base.furniture, flag: 'banner' } }), LIBRARY), /furniture\.flag: unknown piece "banner"/);

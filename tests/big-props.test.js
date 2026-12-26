@@ -10,11 +10,12 @@ import { parseTune } from '../src/core/tune.js';
 import { bigPropShape, BIG_PROP_PIECES } from '../src/core/bigPropShapes.js';
 import { bigPropsFormatError, bigPropsError, bigPropsFor, placeBigProps, bigPropsClear, footprintOf, obBoxOf, scaleBigProps } from '../src/core/bigProps.js';
 import { validateHole } from '../src/core/validate.js';
+import { MOUNTAIN_SHAPES } from '../src/core/mountainPropShapes.js';
 import { HOLES, checkHoleLooks } from '../src/holes/sets.js';
 import { DEV_BIG_PROPS, DEV_BIG_PROPS_SET, DEV_BIG_PROPS_FENCES, holeBigProps } from '../src/holes/dev/dev-big-props.js';
 
 // the spec's numbers (SPEC §1): triangles per piece
-const SPEC_TRIS = { windmill: 328, chalet: 404, chaletTall: 404, beachHut: 114, cow: 624, haycock: 150, roundBale: 240, baleStack: 960, hayCart: 784, wallEnd: 110, wallStile: 268, fieldGate: 189 }; // AP7i: + the cow (docs/art/cow/SPEC.md)
+const SPEC_TRIS = { windmill: 328, chalet: 404, chaletTall: 404, beachHut: 114, cow: 624, haycock: 150, roundBale: 240, baleStack: 960, hayCart: 784, wallEnd: 110, wallStile: 268, fieldGate: 189, mountainStation: 428, valleyStation: 600, pylon: 168, aFrame: 138, logHut: 438, woodPile: 720, chapel: 266 }; // AP7i: + the cow (docs/art/cow/SPEC.md)
 
 test('the pieces (AP7e four + AP7i cow): in the library with desc / slots / tris, the spec\'s triangle counts, each ≤ 1,500', () => {
   assert.deepEqual(Object.keys(LIBRARY.bigProps), Object.keys(SPEC_TRIS)); // VP1: + the meadow's side props (tests/side-props.test.js)
@@ -35,7 +36,7 @@ test('the pieces (AP7e four + AP7i cow): in the library with desc / slots / tris
       assert.ok(part.indices.every(i => i >= 0 && i < n));
     }
     const foot = Math.min(...shape.parts.body.positions.filter((_, i) => i % 3 === 1));
-    assert.ok(Math.abs(foot) <= (piece.ob ? 0.07 : 0), `${id}: the foot at y 0 (${foot})`); // VP1: the round bales, the cart's wheels and the tilted stones are within 7 cm
+    assert.ok(MOUNTAIN_SHAPES[id] ? foot <= 0 && foot > -1 : Math.abs(foot) <= (piece.ob ? 0.07 : 0), `${id}: the foot at y 0 (${foot})`); // VP1: the round bales, the cart's wheels and the tilted stones are within 7 cm; MP1: the mountain pieces' stone feet go up to 1 m into the ground
     const [lo, hi] = piece.scale;
     assert.ok(lo > 0 && lo <= 1 && hi >= 1, id);
   }
@@ -166,7 +167,7 @@ test('the dev overlay: only with test-big-props, one of each beyond OB on mtn-07
 });
 
 test('per-piece sizes (owner pick 2026-11-23): windmill 2.5, chalet / chaletTall / beachHut 1.8, in the library', () => {
-  assert.deepEqual(Object.fromEntries(Object.entries(LIBRARY.bigProps).map(([id, p]) => [id, p.size])), { windmill: 2.5, chalet: 1.8, chaletTall: 1.8, beachHut: 1.8, cow: 2, haycock: 1.8, roundBale: 1.8, baleStack: 1.8, hayCart: 1.8, wallEnd: 1.5, wallStile: 1.5, fieldGate: 1.6 }); // VP1: SPEC §1
+  assert.deepEqual(Object.fromEntries(Object.entries(LIBRARY.bigProps).map(([id, p]) => [id, p.size])), { windmill: 2.5, chalet: 1.8, chaletTall: 1.8, beachHut: 1.8, cow: 2, haycock: 1.8, roundBale: 1.8, baleStack: 1.8, hayCart: 1.8, wallEnd: 1.5, wallStile: 1.5, fieldGate: 1.6, mountainStation: 1, valleyStation: 1, pylon: 1, aFrame: 1, logHut: 1, woodPile: 1, chapel: 1 }); // VP1: SPEC §1
   const at = (id, scale, mult) => scaleBigProps(mtn07, [{ id, x: 200, z: -150, scale }], mult, LIBRARY).keep[0].scale;
   assert.ok(Math.abs(at('windmill', 1, 1) - 2.5) < 1e-9);
   assert.ok(Math.abs(at('beachHut', 1.15, 1) - 1.8 * 1.15) < 1e-9);                   // × the hand-placed scale

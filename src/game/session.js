@@ -80,7 +80,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   $intro().classList.toggle('hidden', compact);
   $holeCard().classList.toggle('hidden', !compact);
   const view = buildHoleScene(hole, play, { renderer, biome, models, green, quality });
-  const { scene, camera, colliderOutlines, smallProps, bigProps, fences, naturals, water, props, rig, hud, drawMinimap, slopeGrid, motion } = view;
+  const { scene, camera, colliderOutlines, smallProps, bigProps, cableway, fences, naturals, water, props, rig, hud, drawMinimap, slopeGrid, motion } = view;
 
   // The session's shared state, read (and, where noted, written) by the parts above:
   //   state: the game state (core/states.js GAME_STATES): intro | flyover | aim | power | grace | nopower | runon | accuracy | contact (TL3) | flight | roll | wait | holed | result
@@ -376,6 +376,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
     fx.update(dt); // J3 / J4
     water?.update(ball.pos); // X43: the caustic web stays clear of the white ball
     bigProps.update(t, camera, ball.pos); // AP7i: the cows' head bob and tail swish (on screen and near only); VP1: a piece that would block the shot isn't drawn
+    cableway.update(dt, camera, ball.pos, reducedMotion()); // MP1: the cabins on their loop (still with Reduce motion)
     fences.update(camera, ball.pos); // VP1: nor a fence segment
     // VP2: the oak, the stump and the log go half see-through where they would hide the ball or the aim mark; the oak's swing
     const landing = st.view === 'landing' && isAim;

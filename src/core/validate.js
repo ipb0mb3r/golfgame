@@ -10,6 +10,7 @@ import { parseSeaSide } from './backdrop.js';
 import { palmColliderError } from './trees.js';
 import { naturalError } from './naturals.js';
 import { bigPropsFormatError } from './bigProps.js';
+import { cablewayFormatError } from './cableway.js';
 import { fencesFormatError, fencesError } from './fences.js';
 import { eventPropsFormatError, eventPropsError } from './eventProps.js';
 import { GROUND_PLANE_MARGIN, GROUND_CHECK_STEP } from './config.js';
@@ -151,6 +152,8 @@ export function validateHole(hole, { shots = true } = {}) {
   // AP7e: hand-placed big props (looks only): the format here; the set offers the id, the scale range and the
   // OB clearance need the biome set and the library (src/holes/sets.js checkHoleLooks, core/bigProps.js bigPropsError)
   { const e = bigPropsFormatError(sc?.bigProps); if (e) bad(e); }
+  // MP1: the cableway (looks only): the format here; where its towers, cables and cabins may be in checkHoleLooks
+  { const e = cablewayFormatError(sc?.cableway); if (e) bad(e); }
   // AP7f: fences (looks only): the format, then the line rules (≥ 2 points, legs ≥ 1 m, every leg OB + 2 m clear, ≤ 600 m
   // per hole; core/fences.js); the set offering the look is checked in src/holes/sets.js checkHoleLooks
   { const e = fencesFormatError(sc?.fences) ?? fencesError(hole, sc?.fences); if (e) bad(e); }

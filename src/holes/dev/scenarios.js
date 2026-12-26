@@ -4,6 +4,7 @@
 import { DEV_DEEP_ROUGH_ID, DEV_DEEP_ROUGH_SPOTS } from './dev-deep-rough.js';
 import { DEV_SIDE_PROPS_ID } from './dev-side-props.js';
 import { DEV_NATURALS_ID } from './dev-naturals.js';
+import { DEV_MOUNTAIN_PROPS_ID, DEV_OPEN_LINE_ID } from './dev-mountain-props.js';
 
 const drSpot = (lie, seed, name) => ({
   hole: DEV_DEEP_ROUGH_ID, ball: { ...DEV_DEEP_ROUGH_SPOTS[lie] }, strokes: 1, seed, wind: { x: 0, z: 0 }, lie,
@@ -11,6 +12,8 @@ const drSpot = (lie, seed, name) => ({
 });
 // VP2: the great oak, the stump and the hollow log in play (DESIGN §4)
 const npSpot = (seed, ball, aimAt, lie, name, text) => ({ hole: DEV_NATURALS_ID, ball, strokes: 1, seed, wind: { x: 0, z: 0 }, lie, aimAt, name: `Oak, stump and log test: ${name}`, text });
+// MP1: the mountain huts and the cableway (DESIGN §8b)
+const mpSpot = (seed, ball, aimAt, lie, name, text) => ({ hole: DEV_MOUNTAIN_PROPS_ID, ball, strokes: 1, seed, wind: { x: 0, z: 0 }, lie, aimAt, name: `Mountain props test: ${name}`, text });
 export default {
   'dr-fairway': drSpot('fairway', 2401, 'from the fairway'),
   'dr-rough': drSpot('rough', 2402, 'from the rough'),
@@ -34,6 +37,12 @@ export default {
     hole: DEV_SIDE_PROPS_ID, ball: { x: 3, z: -140.2 }, strokes: 1, seed: 2407, wind: { x: 0, z: 0 }, lie: 'rough', aimAt: { x: 3, z: -62 },
     text: 'Rough beside the stone wall, playing back out. The camera stands where the wall is, so that piece of wall is not drawn and the ball is in full view. Turn the aim slowly both ways: pieces go and come back once, with no flicker.',
   },
+  // MP1
+  'mp-huts': mpSpot(2431, { x: -4, z: -62 }, { x: -6, z: -164 }, 'fairway', 'the huts and the church', 'An A-frame, a log hut, stacked firewood and the church, beyond the green and out of bounds.'),
+  'mp-cable': mpSpot(2432, { x: 22, z: -62 }, { x: 48, z: -165 }, 'fairway', 'the cable car', 'The cabins go round on one loop, up one cable and down the other. They hang still with Reduce motion on.'),
+  'mp-station': mpSpot(2433, { x: 36, z: -80 }, { x: 62, z: -28 }, 'rough', 'the mountain station', 'Looking back at the station: the cabins go in and out through the dark doorway and turn round inside, out of sight.'),
+  'mp-open': { ...mpSpot(2435, { x: 10, z: -34 }, { x: 40, z: -230 }, 'fairway', 'a line passing by', 'No station here: past its last pylon the line runs on into the distance and fades out, at both ends.'), hole: DEV_OPEN_LINE_ID },
+  'mp-valley': mpSpot(2434, { x: -38, z: -108 }, { x: -60, z: -232 }, 'rough', 'the valley station', 'The other end of the line, behind the huts.'),
   // VP2
   'np-under': npSpot(2411, { x: -16, z: -62 }, { x: -18, z: -280 }, 'fairway', 'under the oak', 'Take the driver: a low shot flies under the leaves, past the trunk. A full wedge goes into the leaves.'),
   'np-leaves': npSpot(2412, { x: -16, z: -62 }, { x: -19, z: -190 }, 'fairway', 'into the leaves', 'Play the 9 iron the game picks at full power: the oak\'s leaves slow the ball and it drops under the tree.'),

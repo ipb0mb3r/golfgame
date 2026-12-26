@@ -39,13 +39,13 @@ export function addFences({ scene, hole, drawnY: heightAt, biome, look, toon }, 
     scene.add(mesh);
     drawCalls++; tris += part.tris; posts += laid.reduce((n, l) => n + l.posts, 0);
   }
-  const near = createNearProps(segments.map(s => s.box), i => redraw(segments, near.hidden, segments[i]));
+  const near = createNearProps(segments.map(s => s.box), i => emptySegments(segments, near.hidden, segments[i]));
   return { drawn: keep, skipped, drawCalls, tris, posts, hidden: () => near.hidden.filter(Boolean).length, update: (camera, ball) => { if (segments.length) near.update(viewOf(camera), ball); } };
 }
 
 // VP1: a segment was hidden or shown: its triangles in the merged mesh's index are emptied (all three corners the same
-// vertex, so nothing is drawn) or put back. A post stays away while either segment beside it is hidden.
-function redraw(segments, hidden, { geo }) {
+// vertex, so nothing is drawn) or put back. A post stays away while either segment beside it is hidden. (MP1: also the cableway's cables, game/cableway.js)
+export function emptySegments(segments, hidden, { geo }) {
   const index = geo.index, full = (geo.userData.fullIndex ??= index.array.slice());
   index.array.set(full);
   segments.forEach((s, i) => { if (hidden[i] && s.geo === geo) for (const [a, b] of s.ranges) index.array.fill(full[a], a, b); });

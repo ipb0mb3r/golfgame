@@ -3,8 +3,9 @@
 import devDeepRough from './dev-deep-rough.js';
 import devSideProps from './dev-side-props.js';
 import devNaturals from './dev-naturals.js';
+import devMountainProps, { devOpenLine } from './dev-mountain-props.js';
 import devScenarios from './scenarios.js';
 
-export const DEV_HOLE_LIST = [devDeepRough, devSideProps, devNaturals];
+export const DEV_HOLE_LIST = [devDeepRough, devSideProps, devNaturals, devMountainProps, devOpenLine];
 // TL4: their test spots (?scenario= only), merged by src/holes/scenarios.js
 export const DEV_SCENARIO_LIST = devScenarios;

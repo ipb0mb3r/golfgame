@@ -90,6 +90,35 @@ scenery: {
 - A wall is only 2.4 m high, so it is a thin line from 150 m or more. To be noticed it wants a shot from 50–80 m, e.g. behind the green, in front of trees (mdw-10).
 - A prop beside the first leg is mostly outside that view. Past the drive zone, on the outside of a bend, it shows from the tee, even 400 m away (the cart on mdw-16), and few shots reach the trees you clear there.
 
+### 2b-2. Mountain huts, the church and the cable car (MP1, DESIGN §8b "Mountain huts and the cableway"; look: `?hole=dev-mountain-props`)
+Beside the course only, never in play (owner). `alpine-day` offers them all.
+
+```js
+scenery: {
+  bigProps: [
+    { id: 'aFrame', x: -34, z: -164, turn: 0.3 }, { id: 'logHut', x: -15, z: -164 },
+    { id: 'woodPile', x: 3, z: -161 }, { id: 'chapel', x: 24, z: -166, turn: -0.4 },
+  ],
+  cableway: {
+    // in the order of the line; leave out `turn`, the towers then follow the line
+    towers: [
+      { id: 'mountainStation', x: 62, z: -28 }, { id: 'pylon', x: 58, z: -122 },
+      { id: 'pylon', x: 38, z: -212 }, { id: 'valleyStation', x: -68, z: -232 },
+    ],
+    cabins: 8, // optional
+  },
+}
+```
+- **How a line ends.** With a station: the cabins go in and turn inside. With a pylon: the line is *open*, it runs on straight past that pylon by itself and fades out far away. So hole 1 = station, then pylons; a hole the line only passes = pylons alone; the last hole = pylons, then the valley station.
+- **The last span aims the run-on:** let it lead away from the course or along its side, never back over it. "would hang over the course", "would stand in play" or "one would still see it stop" past an open end: move the last pylon out, or add one.
+- `cabins` counts those between your own towers. The run-on adds more at the same spacing (100 to 150 m of cable per cabin looks right).
+- Every tower, and the 16 m strip under the cables (8 m to each side), must be out of bounds. "would hang over the course … at (x, z)" names the spot: move the towers out, or pull `land.pts` in.
+- "a cabin would be … m over the ground": the span is too long or there is a rise under it. Add a pylon. Next to a station the cable is only 10 m up, so on level ground keep the next pylon within about 150 m.
+- Keep the first bend gentle: a tower may be at most 0.6 rad off either of its spans.
+- "would brush the tree in play": clear it with `forest.clear` along the line. The scenery forest steps aside by itself.
+- Triangles: aFrame 138, logHut 438, woodPile 720, chapel 266, stations 428 / 600, pylon 168, each span 320, each cabin 156, an open end about 2,000 in all.
+- These rules are checked by `node --test` and when the hole loads.
+
 ### 2c. The great oak, the stump and the hollow log (VP2, DESIGN §4; look: `?hole=dev-naturals`)
 Natural pieces that stand **in play**; the ball hits them. In the hole's `obstacles`, with the kit (`../meadows/course.js`):
 ```js

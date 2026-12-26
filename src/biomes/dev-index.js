@@ -20,9 +20,11 @@ import testFences from './test-fences.js';
 import testEventProps from './test-event-props.js';
 // VP1: dev only, the meadow's side props in the Alpine and Island palettes (?hole=dev-side-props&biome=test-side-alpine)
 import { testSideAlpine, testSideIsland } from './test-side-props.js';
+// MP1: dev only, the mountain's huts and cableway in the Meadow and Island palettes (?hole=dev-mountain-props&biome=test-mountain-meadow)
+import { testMountainMeadow, testMountainIsland } from './test-mountain-props.js';
 
 
-export const DEV_BIOMES = Object.fromEntries([testModels, testAlpineLook, testIslandLook, testMeadowLook, testTrees, testIslandTrees, testSmallProps, testBigProps, testFences, testEventProps, testSideAlpine, testSideIsland].map(b => [b.id, b]));
+export const DEV_BIOMES = Object.fromEntries([testModels, testAlpineLook, testIslandLook, testMeadowLook, testTrees, testIslandTrees, testSmallProps, testBigProps, testFences, testEventProps, testSideAlpine, testSideIsland, testMountainMeadow, testMountainIsland].map(b => [b.id, b]));
 registerDevBiomes(Object.values(DEV_BIOMES));
 export const BIOMES = { ...REAL, ...DEV_BIOMES };
 export { resolveBiome, biomeSet, BIOMES as REAL_BIOMES } from './index.js';

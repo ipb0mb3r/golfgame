@@ -21,8 +21,8 @@ Rustic look · cableway **A** (timber and stone) with **moving cabins** · rocks
 
 | Piece id | Triangles | Drawn size, w × d × h (m) | Footprint radius (m) | Kind |
 |---|---|---|---|---|
-| `mountainStation` | 404 | 18.4 × 20.0 × 16.8 | 13.6 | man-made, beyond OB |
-| `valleyStation` | 576 | 28.7 × 20.0 × 16.8 | 20.8 | man-made, beyond OB |
+| `mountainStation` | 428 | 18.4 × 20.0 × 16.8 | 13.6 | man-made, beyond OB |
+| `valleyStation` | 600 | 28.7 × 20.0 × 16.8 | 20.8 | man-made, beyond OB |
 | `pylon` | 168 | 13.6 × 5.0 × 28.5 | 7.1 | man-made, beyond OB |
 | `cabin` | 156 | 4.5 × 6.3, hangs 8 m below the cable | – | hangs on the line (§4) |
 | `boulder` | 240 | 18.0 × 12.8 × 10.5 | 10.3 | natural, **may be in play** |
@@ -39,7 +39,8 @@ Hole `scale` range: man-made pieces 0.9–1.15; rocks 0.6–1.15 (the pictures u
 ## 2. Shapes in words
 - **mountainStation:** a chalet on a stone base, open at the front (+z), with a big red cable wheel inside and a round red and white sign in the gable.
 - **valleyStation:** the same house with a lower waiting room on its +x side, a bench and a clock on a post.
-- **pylon:** two leaning timber legs on a stone foot, two cross beams, a brace, a small shingle roof. Its wide side is x, so the cables run along z.
+  *Changed in MP1 (dev), so the cabins glide in instead of sinking through the stone:* the base is open at the front between two stone sides, a dark doorway stands behind the wheel, the wheel is a little smaller (2.8 m) and 1.3 m higher.
+- **pylon:** *(MP1: the cables hang 0.75 m farther out, the top beam is 10 m and the two small braces are steeper, so no hanger or cabin touches the timber.)* two leaning timber legs on a stone foot, two cross beams, a brace, a small shingle roof. Its wide side is x, so the cables run along z.
 - **cabin:** a square red cabin, a band of windows, a white roof, a steel hanger.
 - **boulder:** one ball-shaped rock with moss on top and two small stones beside it. **slab:** a low round table. **crag:** a rocky peak, wide at the foot, four mossy steps up to a point, two low stones beside it. **cliff:** six fat columns, three high at the back and three low in front.
 - **aFrame:** roofs down to the ground, one window with flowers, a red flag with a white cross on a pole.
@@ -59,6 +60,7 @@ All keys exist in every set, so nothing new is needed.
 | `moss`, `mossLow` | `leafTop`, `leaf` | moss, flower box leaves |
 | `wood`, `dark` | `wood`, `trunk` | timber, shaded wood, door openings |
 | `roof`, `steel` | `roof` | shingles, the cabin's hanger |
+| `inside` | `shadow` | the dark doorway inside a station |
 | `red` | `accent` | cabins, wheel, sign, flag, flowers, spire |
 | `gold` | `subAccent` | bell, cross |
 | `glass` | `glass` | windows |
@@ -67,11 +69,11 @@ All keys exist in every set, so nothing new is needed.
 ## 4. The cableway is a line
 Suggested data: `scenery.cableway: { towers: [{ id, x, z, turn }, …], cabins: 8 }`. The towers are the stations and pylons in order.
 
-- **Cables:** two, one on each side. Each tower holds them at `HANG[id]` = [half the gap, height, z] in its own frame: stations `[2.6, 10, 9]`, pylon `[5, 25.5, 0]`. Join each cable to the nearer side of the next tower, so the two never cross.
+- **Cables:** two, one on each side. Each tower holds them at `HANG[id]` = [half the gap, height, z] in its own frame: stations `[3.2, 10, 9]`, pylon `[5.75, 25.5, 0]`. Join each cable to the nearer side of the next tower, so the two never cross.
 - **Sag:** between two towers the cable hangs 3.5 % of the span lower in the middle: `y −= 0.035 × span × 4t(1 − t)`.
 - **Drawing:** a dark line 0.32 m thick (`#3a4650` in the pictures; pick a palette mix), four-sided, about 20 pieces per span, all merged into one mesh. No shadow.
 - **Cabins (owner: they move):** evenly spaced on one loop, down one cable and up the other, at **4 m/s**. Each faces along the cable and hangs straight down. One instanced mesh, one draw call.
-- **The turn at the end of the loop must never be seen.** It happens inside a station, or at an extra tower out of sight. **Hole 6 needs one more tower** behind the hill: in the picture its line ends at a tower one can see.
+- **The turn at the end of the loop must never be seen.** It happens inside a station, or at an extra tower out of sight. *(MP1: a line that ends at a pylon now runs on and fades out by itself.)* **Hole 6 needs one more tower** behind the hill: in the picture its line ends at a tower one can see.
 - Hold the cabins still with reduce motion on.
 - Nothing on the line stops a ball.
 

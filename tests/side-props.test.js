@@ -18,6 +18,7 @@ import { createHolePlay } from '../src/core/play.js';
 import { validateHole } from '../src/core/validate.js';
 import { HOLES, DEV_HOLES, getHole, checkHoleLooks, readyHole } from '../src/holes/sets.js';
 import { DEV_SIDE_PROPS_ID } from '../src/holes/dev/dev-side-props.js';
+import { MOUNTAIN_SHAPES } from '../src/core/mountainPropShapes.js';
 import { PIECES, WALL, NEW_KEYS } from '../docs/art/meadow-props/pieces.js';
 
 const HAY = ['haycock', 'roundBale', 'baleStack', 'hayCart'], WALLS = ['wallEnd', 'wallStile', 'fieldGate'];
@@ -75,7 +76,7 @@ const flat = (surfaceAt = x => (x >= 0 ? 'rough' : 'ob')) => ({ id: 'x', surface
 const err = (p, hole = flat()) => bigPropsError(hole, [p], meadow, LIBRARY);
 
 test('which rule: decided per piece in the library. Hay, walls and the gate = the real OB edge, the buildings and the cow = the box', () => {
-  assert.deepEqual(Object.keys(LIBRARY.bigProps).filter(id => LIBRARY.bigProps[id].ob === 'edge'), [...HAY, ...WALLS]);
+  assert.deepEqual(Object.keys(LIBRARY.bigProps).filter(id => LIBRARY.bigProps[id].ob === 'edge' && !MOUNTAIN_SHAPES[id]), [...HAY, ...WALLS]); // MP1's: tests/mountain-props.test.js
   assert.deepEqual(Object.keys(LIBRARY.fences).filter(id => LIBRARY.fences[id].ob === 'edge'), ['stoneWall']);
   // the same out-of-bounds spot inside the box: fine for the side props, refused for the windmill
   for (const id of [...HAY, ...WALLS]) { assert.equal(err({ id, x: -40, z: 0 }), null, id); assert.match(err({ id, x: 0, z: 0 }), /would stand in play/, id); }
@@ -137,7 +138,7 @@ test('footprint maths: hull, distance, a placed outline turns as Three.js does',
 
 test('shadows: long and narrow under the stack, cart, gate and wall pieces; every other prop keeps its circle', () => {
   const at = { x: 3, z: 4, turn: 0.7, scale: 1.6 };
-  for (const id of Object.keys(LIBRARY.bigProps)) {
+  for (const id of Object.keys(LIBRARY.bigProps).filter(k => !MOUNTAIN_SHAPES[k])) {
     const p = { id, ...at }, s = propShadow(p, 0.9);
     if (!['baleStack', 'hayCart', ...WALLS].includes(id)) { assert.deepEqual(s, { x: 3, z: 4, r: 0.9 * footprintOf(p) }, id); continue; }
     const { rect } = bigPropShape(id), [a, b] = s.pts;

@@ -53,7 +53,8 @@ export default {
       { id: 'reeds', perTenM: 1.5, cluster: { count: [2, 3], radius: 1.2 }, on: ['waterEdge'] },
     ],
   },
-  bigProps: ['chalet', 'chaletTall'], // the classic and the tall chalet (docs/art/big-props/SPEC.md); placed by hand beyond OB. Later: hay hut
+  bigProps: ['chalet', 'chaletTall', // the classic and the tall chalet (docs/art/big-props/SPEC.md); placed by hand beyond OB
+    'mountainStation', 'valleyStation', 'pylon', 'aFrame', 'logHut', 'woodPile', 'chapel'], // the cableway's towers, the huts and the church (docs/art/mountain-props/SPEC.md)
   fences: ['railFence'],      // post & two rails in dark chalet wood (docs/art/fence/SPEC.md); look only
   // not a tournament set (owner 2026-11-24): no tents, the park bench by the tee (docs/art/bench/SPEC.md); feather flags
   // for a course's first tee (owner 2026-12-15, Edelweiss Peaks 1, GENRE_NOTES L26): the library's default slots,

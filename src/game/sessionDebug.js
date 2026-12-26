@@ -32,7 +32,7 @@ export function sessionDebugText({ hole, round, seed, start, renderer, play, met
 //       cam (sessionCamera.js), wiring (sessionHud.js), slopes, flightHistory, updateHud, place (x, z), endSwing, skip, canSkip }
 export function createTestHooks({ hole, play, meter, events, st, view: v, cam, wiring, slopes, flightHistory, updateHud, place, endSwing, skip, canSkip }) {
   const { terrain, cup, wind, ball } = play;
-  const { camera, hud, colliderOutlines, smallProps, bigProps, fences, eventProps, slopeGrid } = v;
+  const { camera, hud, colliderOutlines, smallProps, bigProps, cableway, fences, eventProps, slopeGrid } = v;
   const windHandle = {
     get x() { return wind.x; }, get y() { return wind.y; }, get z() { return wind.z; },
     set(x, y, z) { wind.x = x; wind.y = y; wind.z = z; updateHud(); return windHandle; },
@@ -53,6 +53,7 @@ export function createTestHooks({ hole, play, meter, events, st, view: v, cam, w
     get camFrame() { return wiring.frame(); }, cameraAt() { return { pos: camera.position.clone(), fov: camera.fov, aspect: camera.aspect }; },
     get warn() { return st.warn; }, get collidersShown() { return colliderOutlines.visible; },
     bigProps: () => ({ drawn: bigProps.drawn.length, skipped: bigProps.skipped.length, drawCalls: bigProps.drawCalls, tris: bigProps.tris, hidden: bigProps.hidden(), props: bigProps.drawn }), // AP7e (tools)
+    cableway: () => cableway.stats(), // MP1 (tools): { towers, cabins: [{ x, y, z, turn }], run, length, hidden, cablesHidden } or null
     smallProps: () => smallProps?.stats(ball.pos) ?? null, // AP7c (tools): scattered / drawn, the drawn prop nearest the ball
     juice3d: () => ({ bits: !!v.scene.getObjectByName('juice bits')?.visible, rings: v.scene.children.filter(o => o.name === 'splash ring' && o.visible).length }), // J3 / J4 (tools)
     trail: () => ({ kind: v.props.trailKind, ribbon: !!v.scene.getObjectByName('ball trail')?.visible, glow: !!v.scene.getObjectByName('perfect glow')?.visible, wiggling: v.props.wiggling }), // CZL3 (tools)

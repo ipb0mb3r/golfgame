@@ -23,6 +23,7 @@ import { cloudPuffs, hornRange, ridgeLayer } from './backdrop.js';
 import { sceneLayout, gradientSceneryPicks } from './sceneLayout.js';
 import { scatterSmallProps, smallPropPart, visibleSmallProps } from './smallProps.js';
 import { bigPropsFor, placeBigProps } from './bigProps.js';
+import { layCableway, cableGeometry } from './cableway.js';
 import { bigPropShape } from './bigPropShapes.js';
 import { cowGroups } from './cowShape.js';
 import { layFence } from './fences.js';
@@ -83,6 +84,7 @@ export function estimateTriangles(hole, play, biome, budget = PERF_BUDGET, { run
     : spots.filter(([x, z]) => kept(x, z)).length * PIECE_TRIS.offTrees[biome.offTrees[0]];
   parts.backdrop = backdropTris(sc, biome, shore);
   parts.bigProps = bigPropTris(layout.bigList, biome, heightAt);
+  if (layout.towers.length) parts.cableway = cableGeometry(layCableway(placeBigProps(layout.towers, heightAt), layout.cableway.ends).lines).tris + layout.cableway.cabins * LIBRARY.cableway.cabin.tris; // MP1 (its towers are big props)
   parts.fences = bigPropsFor(layout.fenceAsked, biome.fences).keep.reduce((n, f) => n + layFence(f.id, f.points, heightAt, TUNE.FENCE_SCALE).tris, 0);
   parts.eventProps = placeEventProps(bigPropsFor(layout.eventAsked, biome.eventProps).keep, heightAt).reduce((n, p) => n + eventPropShape(p.id).tris, 0);
   const scene = Object.values(parts).reduce((a, b) => a + b, 0);

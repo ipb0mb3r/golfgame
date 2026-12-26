@@ -12,6 +12,7 @@ import { SKY_LOOK, HORN_PEAKS_LOOK, HAZE_HILLS_LOOK, OCEAN_LOOK, TREE_VARIETY } 
 import { treeParts, sceneryTree, treeColours, canopyAspect, canopyDrawRy } from '../core/trees.js';
 import { addSmallProps } from './smallProps.js';
 import { addBigProps } from './bigProps.js';
+import { addCableway } from './cableway.js';
 import { addNaturals } from './naturals.js';
 import { naturalOf } from '../core/naturals.js';
 import { addFences } from './fences.js';
@@ -149,7 +150,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   }
   // GB8: where the big props, fences, event props, scenery trees and small props go is core/sceneLayout.js (the
   // node --test triangle estimate, core/triEstimate.js, counts the same spots)
-  const { bigList, bigClipped, eventAsked, fenceAsked, trees, smallKeep: keep } = layout;
+  const { bigList, towers, bigClipped, eventAsked, fenceAsked, trees, smallKeep: keep } = layout;
   if (bigClipped.length) console.info(`Pocket Links: BIG_PROP_SCALE ${TUNE.BIG_PROP_SCALE} would put ${bigClipped.length} big prop(s) of ${hole.id} (${bigClipped.map(p => p.id).join(', ')}) too close to the course (OB + ${BIG_PROPS.obClear} m, or the real OB edge for a wall or gate), so they are not drawn.`);
   addTrees(ctx, trees);
   const colliderOutlines = addObstacles(ctx, obstacles);
@@ -159,6 +160,8 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
   // AP7e: the hand-placed big props (looks only), the hole's own plus the dev overlay with ?biome=test-big-props
   // (on ctx.drawnY, the drawn ground)
   const bigProps = addBigProps(ctx, bigList);
+  // MP1: the cables and cabins between the cableway's towers (the last of bigList), looks only
+  const cableway = addCableway(ctx, towers.length ? bigProps.drawn.slice(-towers.length) : [], layout.cableway);
   // AP7f / AP7g: the fences (one merged mesh per look) and the event props (one instanced draw call per piece), looks only
   const fences = addFences(ctx, fenceAsked, TUNE.FENCE_SCALE);
   const eventProps = addEventProps(ctx, eventAsked);
@@ -171,7 +174,7 @@ export function buildScene(renderer, hole, terrain, painted, obstacles, biome, m
     ...fenceShadows(fences.drawn, TUNE.FENCE_SCALE, SH.bigK), // VP1: a stone wall's, along it
     ...(smallProps?.shadowThings ?? []),
   ];
-  return { scene, camera, colliderOutlines, shore, smallProps, bigProps, fences, naturals, eventProps, water, shadowThings }; // X43: water (or null) follows the ball; AP6b: shore (or null) for the minimap's sea
+  return { scene, camera, colliderOutlines, shore, smallProps, bigProps, cableway, fences, naturals, eventProps, water, shadowThings }; // X43: water (or null) follows the ball; AP6b: shore (or null) for the minimap's sea
 }
 
 // X43 (DESIGN §8b "The water surface"): one see-through mesh over every water area of the hole (core/water.js:
