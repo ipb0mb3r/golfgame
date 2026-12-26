@@ -129,8 +129,8 @@ export default {
     name: 'Meadows 11: in the front bunker', text: 'A tee shot that came up just short: in the big bunker front right, about 37 m to the flag over the green\'s bank.',
   },
   'mdw11-log': {
-    hole: 'mdw-11', ball: { x: -13, z: -185 }, strokes: 1, seed: 3104, wind: { x: 0, z: 0 }, lie: 'rough',
-    name: 'Meadows 11: against the hollow log', text: 'A tee shot short on the left bounced off the hollow log and stopped right in front of it: play out to the right, or back, then pitch on.',
+    hole: 'mdw-11', ball: { x: -16.5, z: -198.7 }, strokes: 1, seed: 3104, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Meadows 11: against the hollow log', text: 'A tee shot that leaned left came down into the hollow log and stopped right in front of it: play out to the right, or back, then pitch on.',
   },
   'mdw11-layup': {
     hole: 'mdw-11', ball: { x: 0, z: -155 }, strokes: 1, seed: 3102, wind: { x: 0, z: 0 }, lie: 'fairway',

@@ -46,10 +46,10 @@ export default makeMdwHole({
   ob: { x0: -60, x1: 66, z0: -276, z1: 20 },
   forest: { size: [1.0, 1.6], seed: 111, keep: 5, edgeGap: [5, 14], inset: [3, 8], clump: 3, back: false },
   // the sketch's three trees: two right of the green, one left of it
-  // the hollow log (VP4a): its right end stays 6 m left of the line to the flag, so the flag is open from the tee. A few metres
-  // nearer the tee than the old bunker: a tee shot that is long enough flies well over it, only a short one hits it. (4 m
-  // farther back, good drives clipped its top and flew on out of bounds.)
-  obstacles: [oak(45.2, -211.6, 1), oak(34.7, -190.8, 1), oak(-27.5, -220.8, 1), hollowLog(-14, -188, { turn: 0.3 })],
+  // the hollow log (VP4a), on the back half of the old bunker: its right end stays 10 m left of the line to the flag, so the
+  // flag is open from the tee. Long shots that lean left come down into its front and stop there. (8 m nearer the tee, they
+  // clipped its top instead and flew on out of bounds.)
+  obstacles: [oak(45.2, -211.6, 1), oak(34.7, -190.8, 1), oak(-27.5, -220.8, 1), hollowLog(-18, -201, { turn: 0.3 })],
   scenery: {
     // a bench beside the tee (bench SPEC §4)
     eventProps: [TEE_DRESS.bench],
@@ -59,7 +59,7 @@ export default makeMdwHole({
     tagline: 'A long par 3: over the deep rough to a green guarded by a hollow log and a big bunker.',
     steps: [
       'The green is about 228 m away, up on a rise. A big hollow log lies short of it on the left, a big bunker on the right.',
-      '<b>Brave:</b> only a strong Driver gets there. Short on the right is sand; short on the left bounces off the log.',
+      '<b>Brave:</b> only a strong Driver gets there. Short on the right is sand; short on the left is stopped by the log.',
       '<b>Safe:</b> lay up on the fairway, then pitch between the log and the bunker.',
     ],
     blurb: 'Buttercup Meadows, hole 11: a long par 3 over the deep rough, past the hollow log.',

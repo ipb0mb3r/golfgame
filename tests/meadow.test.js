@@ -326,3 +326,27 @@ test('mdw-09: the default second shot from the drive landing aims at the lay-up 
   // from the lay-up the line to the green is dry: the default aim is the green centre again
   assert.equal(startAt(h, { ...h.layups[0] }, 2).targetKind, 'green');
 });
+
+test('mdw-11 (VP4a): the log guards the front left, the line to the flag stays open, and a ball beside the log can be played out', () => {
+  const h = HOLES['mdw-11'], log = h.obstacles.find(o => o.type === 'log'), u = [Math.cos(log.turn), -Math.sin(log.turn)], n = [-u[1], u[0]];
+  // its right end is left of the straight line from the tee to the flag (it is higher than the aiming camera)
+  const right = { x: log.x + u[0] * 7.6 + 1.8, z: log.z + u[1] * 7.6 };
+  assert.ok(right.x < h.cup.x * right.z / h.cup.z - 3, `the log's right end is at x ${right.x.toFixed(1)}`);
+  // left is stopped by the log (a full 3 Wood at it ends on the tee's side of it); a Driver at the flag clears everything
+  const short = shot(startAt(h), { at: log, club: '3w', power: 1 });
+  assert.ok(short.ev === 'stopped' && short.z > log.z && short.z < log.z + 15, `a full 3 Wood at the log ends at (${short.x.toFixed(1)}, ${short.z.toFixed(1)})`);
+  const p0 = startAt(h);
+  p0.setAim(Math.atan2(h.cup.x, -h.cup.z)); p0.setClub(p0.bag.findIndex(c => c.id === 'driver'));
+  assert.equal(p0.aimWarning(p0.clubIdx, p0.aim, 1), null);
+  // from right against the log, both sides (1 m from its middle line = under its bulge), some direction gets the ball away with a 7 Iron
+  for (const side of [1, -1]) for (const a of [-6, 0, 6]) {
+    const ball = { x: log.x + u[0] * a + n[0] * side, z: log.z + u[1] * a + n[1] * side };
+    let out = 0;
+    for (let k = 0; k < 24; k += 2) {
+      const p = startAt(h, ball); p.setAim(p.aim + k * Math.PI / 12);
+      const from = { ...p.ball.pos }, e = shot(p, { club: '7i', power: 0.35 });
+      if (e.ev === 'stopped' && Math.hypot(e.x - from.x, e.z - from.z) > 8) out++;
+    }
+    assert.ok(out >= 1, `${a} m along the log, side ${side}: no way out`);
+  }
+});
