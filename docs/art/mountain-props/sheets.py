@@ -29,3 +29,12 @@ if os.path.exists(f'{src}/close-cableA.png'):
         ('A', 'Round and fat', 'soft outlines, moss on top; bounces are easiest to read'), ('B', 'Sharp and cut', 'broken blocks, pointed needles, a tilted slab'), ('C', 'Stacked layers', 'flat plates piled up, a balancing stone')]])
     sheet('03-hut-options.jpg', '3 · Mountain huts: which shapes?', [(f'{k} · {n}', s, [[('close-hut' + k, 'close up: shelter, hay hut, hay rack, chapel', 600, full)], [('p07' + k, 'hole 7, approach', 520, play), ('p08' + k, 'hole 8, approach', 520, play)]]) for k, n, s in [
         ('A', 'Low and broad', 'stone feet, wide roofs, roofed hay rack, pointed spire'), ('B', 'Tall and steep', 'tent-shaped hut, hay on poles, onion dome'), ('C', 'All stone', 'round hut, grass roof, stone posts, open bell wall')]])
+# round 2: the picks (jobs2.cjs)
+if os.path.exists(f'{src}/setCable.png'):
+    t = (0, 330, 780, 1130)
+    sheet('04-picks-on-the-holes.jpg', 'Your picks on the holes', [
+        ('Cableway A, moving cabins', 'mountain station, tower, valley station with a waiting room', [[('setCable', 'close up', 600, full)], [('c01', 'hole 1, tee', 400, t), ('c06', 'hole 6, tee', 400, t), ('c09', 'hole 9, approach', 400, t)]]),
+        ('Rocks A', 'the tall stone now has a ledge; every rock is round from above', [[('setRock', 'close up', 600, full)], [('r05', 'hole 5, over the corner', 620, (0, 440, 780, 855))]])])
+    sheet('05-hut-mix.jpg', 'Huts, round 2: with or without hay?', [
+        ('Mix 1 · with hay', 'A-frame, hay hut, roofed hay rack, pointed church', [[('setHut1', 'close up', 600, full)]]),
+        ('Mix 2 · no hay', 'A-frame, log hut, stacked firewood, pointed church', [[('setHut2', 'close up', 600, full)]])])

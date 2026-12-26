@@ -37,19 +37,25 @@ const renderSession = () => {
   return src;
 }
 
-// cables and cabins between towers that stand on the hole: { k (the look), towers: [prop id + index], cabins: [[span, 0..1, side]] }
+// the cableway: { k (the look, '' = final), towers: [[prop id, which copy]], cabins: how many on the loop }. Cabins go down one
+// cable and up the other; window.__cable(t) puts them where they are after t seconds
 async function addCableway({ list, file }) {
-  const THREE = await import('three'), { HANG, PIECES } = await import(file), { partGeometry } = await import('/src/game/bigProps.js'), { merge } = await import('/src/core/bigPropShapes.js');
-  const s = window.__sess(), pal = s.biome.palette, props = window.__golf.bigProps().props, some = s.scene.children.find(o => /^big props/.test(o.name)), mat = some.material;
-  const KEYS = { red: pal.accent, white: pal.propSnow, glass: pal.glass, steel: pal.roof, dark: pal.trunk, wood: pal.wood };
-  for (const { k, towers, cabins, sag = 0.035, cabinScale = 1 } of list) {
-    const at = towers.map(([id, i]) => { const q = props.filter(o => o.id === id + k)[i], [gap, y, z] = HANG[k][id]; const c = Math.cos(q.turn), n = Math.sin(q.turn);
+  const THREE = await import('three'), { HANG, PROPS } = await import(file), { partGeometry } = await import('/src/game/bigProps.js'), { merge } = await import('/src/core/bigPropShapes.js');
+  const s = window.__sess(), pal = s.biome.palette, props = window.__golf.bigProps().props, mat = s.scene.children.find(o => /^big props/.test(o.name)).material, moves = [];
+  const KEYS = { red: pal.accent, white: pal.propSnow, glass: pal.glass, steel: pal.roof, dark: pal.trunk, wood: pal.wood }, dark = new THREE.MeshBasicMaterial({ color: '#3a4650', fog: true });
+  for (const { k = '', towers, cabins, sag = 0.035, speed = 4 } of list) {
+    const at = towers.map(([id, i]) => { const q = props.filter(o => o.id === id + k)[i], [gap, y, z] = (k ? HANG[k] : HANG)[id], c = Math.cos(q.turn), n = Math.sin(q.turn);
       return [-1, 1].map(e => new THREE.Vector3(q.x + (e * gap * c + z * n) * q.scale, q.y + y * q.scale, q.z + (-e * gap * n + z * c) * q.scale)); });
-    const point = (i, e, t) => { let a = at[i][e], b = at[i + 1][e]; if (at[i][0].distanceTo(at[i + 1][0]) + at[i][1].distanceTo(at[i + 1][1]) > at[i][0].distanceTo(at[i + 1][1]) + at[i][1].distanceTo(at[i + 1][0])) b = at[i + 1][1 - e]; const p = a.clone().lerp(b, t); p.y -= a.distanceTo(b) * sag * 4 * t * (1 - t); return p; };
-    const cab = merge(PIECES['cabin' + k]().body), g = partGeometry(cab, KEYS), dark = new THREE.MeshBasicMaterial({ color: '#3a4650', fog: true });
+    for (let i = 1; i < at.length; i++) { const [a, b] = at[i - 1], [c, d] = at[i]; if (a.distanceTo(c) + b.distanceTo(d) > a.distanceTo(d) + b.distanceTo(c)) at[i].reverse(); } // the two cables never cross
+    const point = (i, e, t) => { const a = at[i][e], b = at[i + 1][e], p = a.clone().lerp(b, t); p.y -= a.distanceTo(b) * sag * 4 * t * (1 - t); return p; };
     for (let i = 0; i + 1 < at.length; i++) for (const e of [0, 1]) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 11 }, (_, j) => point(i, e, j / 10))), 20, 0.16, 4), dark); m.name = 'cableway: line' + k; s.scene.add(m); }
-    for (const [i, t, e] of cabins) { const m = new THREE.Mesh(g, mat), a = point(i, e, t - 0.01), b = point(i, e, t + 0.01); m.position.copy(point(i, e, t)); m.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); m.scale.setScalar(cabinScale); m.name = 'cableway: cabin' + k; s.scene.add(m); }
+    const len = [0, 1].map(e => at.slice(1).map((b, i) => at[i][e].distanceTo(b[e]))), L = len[0].reduce((a, b) => a + b, 0);
+    const along = (e, d) => { let i = 0; const l = len[e], T = l.reduce((a, b) => a + b, 0); d = Math.min(0.9999, Math.max(0, d)) * T; while (i < l.length - 1 && d > l[i]) d -= l[i++]; return point(i, e, Math.min(1, d / l[i])); };
+    const g = partGeometry(merge(PROPS['cabin' + k]().body), KEYS);
+    for (let n = 0; n < cabins; n++) { const m = new THREE.Mesh(g, mat); m.name = 'cableway: cabin' + k; s.scene.add(m);
+      moves.push(t => { const u = ((n + 0.4) / cabins * 2 + t * speed / L) % 2, e = u < 1 ? 0 : 1, f = e ? 2 - u : u, a = along(e, f - 0.004), b = along(e, f + 0.004); m.position.copy(along(e, f)); m.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); }); }
   }
+  window.__cable = t => moves.forEach(f => f(t)); window.__cable(0);
 }
 
 async function run(jobs, out, only) {
@@ -97,6 +103,10 @@ async function run(jobs, out, only) {
         if (now === last && i > 7) break; last = now;
       }
       await p.evaluate(() => { window.__noDraw = false; }); await frames(2);
+      for (let i = 0; i < (v.film?.frames ?? 0); i++) { // the same shot, `step` s further each time
+        await p.evaluate(t => window.__cable(t), i * v.film.step); await frames(1);
+        await p.screenshot({ path: path.join(out, `${v.out}-${String(i).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 88, clip: v.film.clip });
+      }
       const f = path.join(out, v.out + '.png');
       await p.screenshot({ path: f });
       console.log(name, '→', f, JSON.stringify(await p.evaluate(() => { const q = window.__golf.perf(); return { aim: window.__golf.aim, tris: q.triangles ?? q.tris, calls: q.calls ?? q.drawCalls }; })));

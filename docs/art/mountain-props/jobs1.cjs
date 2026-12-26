@@ -5,8 +5,8 @@ const clear = pts => [/forest: \{/, `forest: { clear: ${JSON.stringify(pts)},`];
 const P = (id, x, z, turn = 0, scale = 1) => ({ id, x, z, turn, scale });
 // close-ups: the row stands on hole 4's first fairway, only for the photo
 const close = (out, row, cam) => ({ hole: 'alp-04', w: 640, h: 330, edit: [bare], props: all(k => row.map(([id, x, z, t = 0, s = 1]) => P(id + k, x, z, t, s))), views: per(k => ({ out: out + k, cam, aim: [0, 400] })) });
-const cabinShot = k => ({ k, towers: [['station', 0], ['pylon', 0]], cabins: [[0, 0.5, 1]], sag: 0.02 });
-const way = k => ({ k, towers: [['station', 0], ['pylon', 0], ['pylon', 1], ['pylon', 2]], cabins: [[0, 0.42, 0], [0, 0.8, 1], [1, 0.45, 0], [2, 0.5, 1]] });
+const cabinShot = k => ({ k, towers: [['station', 0], ['pylon', 0]], cabins: 1, sag: 0.02 });
+const way = k => ({ k, towers: [['station', 0], ['pylon', 0], ['pylon', 1], ['pylon', 2]], cabins: 6 });
 module.exports = { pieces: 'options.js', out: process.env.OUT ?? '/tmp/mountain-props', jobs: {
   close1: { ...close('close-cable', [['station', -20, -262, 0.95], ['pylon', 26, -246, 0.75]], [2, 11, -188, 2, 11, -250, 44]), cable: K.map(cabinShot) },
   close2: close('close-rock', [['boulder', -24, -248], ['slab', -5, -240, 0.1], ['needle', 9, -250], ['cliff', 30, -256, -0.15]], [2, 7, -190, 2, 6, -250, 38]),
