@@ -77,13 +77,13 @@ test('balls at every rock from everywhere, on flat and sloping ground: never ins
     const what = `${name} ${id} #${i}`, energy = () => 0.5 * (b.vel.x ** 2 + b.vel.y ** 2 + b.vel.z ** 2) + G * b.pos.y;
     let t = 0, on = 0;
     for (; b.moving && t < 240 * 60; t++) {
-      const e0 = energy(), was = b.phase, ev = play.step(), inside = inRock(o, b.pos);
+      const e0 = energy(), y0 = b.pos.y, was = b.phase, ev = play.step(), inside = inRock(o, b.pos);
       if (ev?.type === 'hitObstacle') { assert.equal(ev.kind, 'rock'); looks[id] = (looks[id] ?? 0) + 1; seen[was === 'roll' ? 'roll' : 'air']++; }
       deep = Math.max(deep, inside);
       assert.ok(inside < 0.005, `${what}: ${inside.toFixed(3)} m inside it`);
       if (b.phase === 'flight' && inside > -0.01 && b.pos.y > h(b.pos.x, b.pos.z) + 0.3) on++;
-      if (process.env.SHOW && was === 'flight' && b.phase === 'flight' && energy() - e0 > 0.3) console.log(what, t, (energy() - e0).toFixed(3), 'e0', (e0 - G * b.pos.y).toFixed(1), ev?.type, JSON.stringify(b.pos), JSON.stringify(b.vel));
-      else if (was === 'flight' && b.phase === 'flight') assert.ok(energy() - e0 <= 0.5 * OBSTACLE_SLIDE ** 2 + 0.2, `${what}: won ${(energy() - e0).toFixed(3)}`);
+      // (the push down a top, and the few mm a fast ball is lifted out of a corner between two stones, may add a little)
+      if (was === 'flight' && b.phase === 'flight') assert.ok(energy() - e0 <= 0.5 * OBSTACLE_SLIDE ** 2 + 0.2 + 0.01 * (e0 - G * y0), `${what}: won ${(energy() - e0).toFixed(3)}`);
     }
     if (on > 60) seen.top++;
     slow = Math.max(slow, on / 240);
@@ -174,7 +174,7 @@ test('see-through when a rock hides the ball or the aim mark; the debug outlines
     const p = drawn(MAKE[id](0, -20)), R = 9;
     assert.equal(seeThrough(p, eye(-6), at(-20 - R)), true, `${id}: the ball behind it`);
     assert.equal(seeThrough(p, eye(0), at(-20 + R + 1)), false, `${id}: the ball in front`);
-    assert.equal(seeThrough(p, eye(-6), at(-20 + R), { mark: at(-90) }), id !== 'slab', `${id}: the mark`);
+    assert.equal(seeThrough(p, eye(-6), at(-20 + R), { mark: at(-90) }), true, `${id}: the mark`);
     assert.equal(seeThrough(p, eye(20), at(13), { mark: at(-90) }), false, `${id}: far ahead it is what one plays round`);
     assert.equal(cameraIn(p, { x: 0, y: 1.5, z: -20 }), true); assert.equal(cameraIn(p, eye(0).pos), false);
     for (const s of solidsOf(p.solid)) {

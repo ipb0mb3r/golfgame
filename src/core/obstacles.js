@@ -184,7 +184,8 @@ export function firstHit(colliders, a, b, { leaves = true, used = null } = {}) {
         keep(segSphere(a.x, ay * k, a.z, dx, dy * k, dz, c.x, c.y * k, c.z, c.rx), 'leaves', o);
       }
     } else if (o.type === 'rock') {
-      for (const s of o.stones) keep(segStone(s, a.x, ay, a.z, dx, dy, dz), 'rock', s);
+      const R = o.reach + 2 * BALL_R + Math.abs(dx) + Math.abs(dz), ex = a.x - o.x, ez = a.z - o.z; // far from the whole rock, or high over it: a quick no
+      if (ex * ex + ez * ez <= R * R && Math.min(a.y, b.y) <= o.top + BALL_R) for (const s of o.stones) keep(segStone(s, a.x, ay, a.z, dx, dy, dz), 'rock', s);
     } else if (o.type === 'log') keep(segLog(a.x, ay, a.z, dx, dy, dz, o), 'log', o);
     else keep(segSphere(a.x, ay, a.z, dx, dy, dz, o.x, o.y, o.z, o.r + BALL_R), 'boulder', o);
   }
