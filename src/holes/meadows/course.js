@@ -5,7 +5,7 @@
 // lip, greens with fringe, trees on rough, banks beyond the fairway); this file only sets the course's
 // biome, its intro card and its tournament-tee props.
 import { makeCourseHole, courseIntro } from '../kit/index.js';
-export { pine, oak } from '../kit/index.js';
+export { pine, oak, greatOak, hollowStump, hollowLog } from '../kit/index.js';
 
 export const MDW_BIOME = 'meadow-day';
 

@@ -33,7 +33,7 @@ const PUTT_HINTS = {
 // S18: where the default aim points (PM on PR #27: how a new player learns the aim rule).
 // S19: 'chip' = the cup because the ball is within CHIP_AIM_RANGE of it (any surface), and the line says so.
 // K4: the hint while aiming when the shot would hit an obstacle (play.aimWarning)
-const WARN_TEXT = { trunk: 'a tree', leaves: 'the trees', boulder: 'a rock' };
+const WARN_TEXT = { trunk: 'a tree', leaves: 'the trees', boulder: 'a rock', stump: 'the stump', log: 'the fallen log' };
 const WARN_AT = { pin: 'at ⚑ power', full: 'at full power', both: 'at ⚑ and full power' }; // PM on PR #33: say which
 export const warnHint = w => `⚠ ${WARN_AT[w.at] ?? ''} this shot hits ${WARN_TEXT[w.kind]} (${yd(w.dist)} yd): aim around it or change your power`.replace('⚠ a', '⚠ A');
 const FLASH_BAND = 60, FLASH_MIN_W = 120; // px: panels this close above/below the flash text count as beside it
@@ -410,15 +410,21 @@ export function createMinimap(hole, base, cup, obstacles, biome, shore = null) {
     bctx.putImageData(img, 0, 0);
   }
   for (const o of obstacles) {
-    const px = (o.x - map.x0) * sx, pz = (o.z - map.z0) * sz;
+    const px = (o.x - map.x0) * sx, pz = (o.z - map.z0) * sz, ringOf = hole.surfaceAt ? SURFACE_LOOKS[hole.surfaceAt(o.x, o.z)]?.ring : undefined;
+    if (o.type === 'log') { // VP2: a bar as long, as thick and as turned as the log (at least 3 px thick), its ends round
+      const line = (w, c) => { bctx.strokeStyle = c; bctx.lineWidth = w; bctx.lineCap = 'round'; bctx.beginPath(); bctx.moveTo((o.a.x - map.x0) * sx, (o.a.z - map.z0) * sz); bctx.lineTo((o.b.x - map.x0) * sx, (o.b.z - map.z0) * sz); bctx.stroke(); };
+      const w = Math.max(3, 2 * o.r * sx);
+      if (ringOf) line(w + 1.5, biome.palette[ringOf]);
+      line(w, colours.wood);
+      continue;
+    }
     const r = Math.max(1.5, (o.type === 'tree' ? o.canopy.rx : o.r) * sx);
-    bctx.fillStyle = o.type === 'tree' ? colours.trees[looks.get(o)] : colours.rock;
+    bctx.fillStyle = o.type === 'tree' ? colours.trees[looks.get(o)] ?? colours.oak : o.type === 'stump' ? colours.wood : colours.rock;
     bctx.beginPath(); bctx.arc(px, pz, r, 0, 7); bctx.fill();
     // S24: on deep rough (darker than the rough) a tree's or boulder's dot gets a thin ring in the rough's colour,
     // which the minimap rules already keep apart from it (X26: minimapTree/rough, minimapRock/rough). L3: the ring's
     // palette key is the surface registry's look.ring (core/surfaces.js)
-    const ring = hole.surfaceAt ? SURFACE_LOOKS[hole.surfaceAt(o.x, o.z)]?.ring : undefined;
-    if (ring) { bctx.strokeStyle = biome.palette[ring]; bctx.lineWidth = 1.5; bctx.stroke(); }
+    if (ringOf) { bctx.strokeStyle = biome.palette[ringOf]; bctx.lineWidth = 1.5; bctx.stroke(); }
   }
   // marks = play.aimMarks() (S22): for a full shot the line ends in a triangle, with ticks at 25/50/75%
   return function draw(ball, target, warn = null, marks = null) {

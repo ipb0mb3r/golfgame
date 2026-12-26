@@ -355,6 +355,7 @@ Trees planted by `forest` may stand in deep rough (like rough); small props stan
 - **Aim warning (K4):** `play.aimWarning(club, aim, power)` flies the aim marker's shot (the lie's full power, or the cap; no wind, no curve) against the same colliders. The hint says "At full power this shot hits…".
   - It flies the real ball's own steps (`PHYSICS_DT`, the same update as `ball.js`), so a straight shot with no wind hits exactly what the warning says, grazes included (K11). It only tests the obstacles near its line seen from above (same answer, tests/aim.test.js), and is worked out again only when the club, aim or ball changes.
   - On a hit (trunk, leaves or boulder): the aim dots past that point and the marker turn red, a red marker hangs where it hits (with a red ring on the ground under it), the minimap shows a red ×, and the hint says "⚠ This shot hits the trees (N yd): aim around it or change your power" (K12).
+  - **Close up (VP2, `core/warnMarker.js`, `WARN_MARK`):** the red marker is at most 3.5 % of its distance from the camera in radius (about 25 px on a phone), and moves up its pole until it is clear of the ball; the ring goes round the ball or stays short of it. Both only change something when the hit is nearer than about 10 m.
   - Putts never warn. The **⚑ and the auto-pick ignore obstacles** (the warning is the information). Because it checks the full-power arc, a weaker swing on a "clear" line can still be caught: that is the cut-the-corner risk.
   - `play.treeCheck()` ("pin" / "full" / "both") stays in core for the mountain course's tree thinning and the K8 "default tee shot is never blocked" test.
 - **Drawing (K5):** `scene.js` draws each trunk, leaf ellipsoid and boulder from the colliders. With the debug overlay open, wireframe outlines of the colliders show on top (trunks red, leaves yellow, boulders cyan). The minimap draws the leaves and boulders in the biome set's colours (§8b "The minimap").
@@ -362,6 +363,26 @@ Trees planted by `forest` may stand in deep rough (like rough); small props stan
   - **Fairness guards** in `validateHole`: an obstacle must be in bounds; never on the tee, fringe or green; never on the fairway unless the data says `onFairway: true` (hole 3's lone tree).
   - ✅ **The default tee shot** (straight along the tee's facing, default club, no wind, straight hit, at the power that finishes at the default aim point) may finish in the rough, a bunker or under trees, or run into a tree (the K4 warning shows it), but **never in a penalty** (water, OB): `validateHole` refuses the hole and names the power and the surface. (A full swing may still run long into trouble, e.g. mtn-06 where long is wet.)
 - **K9:** a scenario may set `aimAt: { x, z }`: the first shot aims there (target kind `'spot'`, "test spot target" on the HUD) and the ⚑ and auto-pick use it. `h3-rock-bounce` uses it to land a normal shot on the rock.
+
+#### The great oak, the stump and the log ✅ (VP2 / VG5; the artist's owner-approved spec `docs/art/meadow-props/SPEC.md`, PR #307)
+The meadow's three **natural** pieces. Unlike the side props (§8b) they may stand **in play**, and the ball hits them. Core `src/core/naturals.js` + `obstacles.js`, drawing `src/game/naturals.js`, sizes `NATURALS`, tests/naturals.test.js. Look and try: `?hole=dev-naturals`, spots `?scenario=np-under` … `np-trunk`.
+
+| Piece | A hole writes (kit) | In the data | Solid at `scale` 1 |
+|---|---|---|---|
+| `greatOak` | `greatOak(x, z, { turn, scale })` | a `tree` with `look: 'greatOak'` and its sizes | trunk 1.9 m round, 15.6 m high; six roots, out to 4.5 m; leaves 16 m round, 10.5–20.7 m up (limbs and swing are not solid) |
+| `hollowStump` | `hollowStump(x, z, { turn, scale })` | `{ type: 'stump', x, z, turn, scale }` | an upright cylinder, 1.5 m round, 2.1 m high, flat top; five roots, out to 3 m |
+| `hollowLog` | `hollowLog(x, z, { turn, scale })` | `{ type: 'log', x, z, turn, scale }` | a **lying cylinder with flat ends**: 1.8 m round, middle line 1.65 m up from −7.6 to +7.6 m along it (15.2 m long, top 3.45 m) |
+
+- `turn` = radians about y (the log lies along (cos turn, −sin turn) in (x, z)), `scale` 0.9–1.15. `onFairway: true` as for every obstacle. The sizes come from `NATURALS` × scale, so the ball always hits what is drawn: `validateHole` refuses other sizes on the oak and unknown keys on all three.
+- **The log on the ground:** it lies as steep as the ground from end to end and sinks to the lowest place under it, so there is no gap under its middle line. `validateHole` refuses more than 30 % slope along it (`maxSlope`), ground that is more than 0.6 m uneven under it (`maxUneven`), and any part of it, end to end, out of bounds, on the tee, the green or the fringe (or on the fairway without `onFairway`).
+- **The ball and the log:** solid all through (the hollow does not count). Same bounce and speed loss as a trunk (`OBSTACLE_REST`, `OBSTACLE_KEEP`), in the air, on the bounce and rolling. A rolling ball bounces off flat; it comes to rest beside the belly, never under it (`freeOf` moves it out sideways, never down into the ground). A ball that stops bouncing on top is nudged off, as on a boulder.
+- **What you see is what the ball hits** (PM on PR #315). The roots of the oak and the stump are solid bars, the ones that are drawn (`NATURALS.roots`), and each follows the ground. At the ground the ball is at most 0.12 m inside the drawn wood or 0.15 m short of it, all round, on slopes and at any scale (`tests/drawnFit.js`). A root counts as the trunk or the stump it belongs to. The moss is soft.
+- Event `hitObstacle` kind `'stump'` / `'log'` (session event `hit` the same), flashes "Off the stump!" / "Off the log!". The warning says "hits the stump" / "hits the fallen log"; the oak is "a tree" / "the trees". The K4 near-line test uses the log's full reach.
+- Minimap: the oak a round crown, the stump a dot, the log a bar with its real length and turn, both in the set's `wood` colour. Painted shadow: round, round, and a long narrow line. Small props, flowers and planted trees keep clear of all three. Collider outlines: red, like the trunks.
+- **They are drawn in any set's colours** but are not a set's pick (library group `naturals`): other trees never get the look, and their own looks and turns do not change when one is added.
+- **Half see-through, never gone** (`core/seeThrough.js`, `SEE_THROUGH`): a side prop that blocks the view is left undrawn, but these also stop the ball, so the player must know they are there. The piece is drawn at 50 % when it covers the ball, or when the ball is within 6 m of it and it covers the aim mark; at 22 % when the camera is in or against it. It fades in 0.2 s (at once with Reduce motion) and comes back at wider limits, so nothing flickers. A log or stump farther ahead stays solid. The red K4 marker shows where the shot would hit it.
+- **The swing** hangs from the oak's limb and moves 0.05 rad (calm) to 0.16 rad (strong wind), 3.6 s a swing; still off screen and with Reduce motion. The treetop sway does not touch the oak.
+- Cost: oak 616 triangles and 2 draw calls, stump 190 and 1, log 256 and 1; one more draw call per part while see-through. Counted in the estimate's `treesInPlay`.
 
 ## 5. Terrain and slopes ✅ (hole 2)
 
@@ -931,7 +952,7 @@ src/
     shape.js               ✅ ball control: the impact point's shot shape, impact UI rules (§3 "Ball control")
     aim.js                 ✅ held-aim turning per frame (aimTurn, §3 "Inputs")
     ball.js                ✅ flight, bounce, roll, cup, flagstick, penalties, trunks / leaves / boulders → events
-    obstacles.js           ✅ colliders from hole `obstacles` (trunk, leaf ellipsoid, boulder, flagstick) + swept hit test
+    obstacles.js           ✅ colliders from hole `obstacles` (trunk, leaf ellipsoid, boulder, stump, log, flagstick) + swept hit test
     events.js              ✅ TL3: the session event list (SESSION_EVENTS, one place with each payload), the emitter (on / off / emit) and the translators from the meter, play.swing, ball.js events and play.proceed
     player.js              ✅ TL3: the player object { handed, golfer, ball } (createPlayer; ?tune=BC_LEFTY:1 maps in), main → session → play
     play.js                ✅ one hole's rules: strokes, lie, auto club, aim marks, accumulator, the hole flow (swing / next / proceed / finished)
@@ -957,6 +978,8 @@ src/
     bigPropShapes.js       ✅ the big-prop shapes (windmill, chalets, beach hut) + the cow
     windmills.js           ✅ the windmill's turning sails
     cowShape.js, cows.js   ✅ the cow: part groups, patch layouts; rules (pose / pattern, ≤ 6, fence clearance), drop, grazing pitch, animation
+    warnMarker.js         ✅ VP2: the red K4 marker's size and place on screen close up
+    naturals.js, seeThrough.js ✅ VP2: the great oak, the stump and the log in play (fields, checks, where they are drawn); when they go half see-through
     footprint.js, meadowPropShapes.js ✅ VP1: a piece's real outline and the real-OB-edge rule; the hay and wall shapes
     nearProps.js          ✅ VP1: which big props and fence segments to leave undrawn so they never block the shot
     fences.js, fenceShapes.js ✅ fences: looks, line layout, format / OB / length checks, tree clearing
@@ -977,7 +1000,7 @@ src/
     meadows/               ✅ Buttercup Meadows: course.js (makeMdwHole, meadow-day, TEE_DRESS), mdw-01.js … mdw-18.js, index.js { id, name, dir, holes, scenarios }, scenarios.js (its ?scenario= spots), plan.js (par / length / difficulty per hole: tests only, tests/course-plan.test.js)
     mountain/              ✅ Mountain 9: course.js (makeMtnHole, mtn-default), mtn-01.js … mtn-09.js, index.js, scenarios.js, plan.js
     prototype/             ✅ pl-01..03 (hole1–3.js), trees.js inPlayTree (holes 1–2's in-bounds trees), index.js, scenarios.js
-    dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough), dev-side-props (VP1) + their spots in scenarios.js, and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set
+    dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough), dev-side-props (VP1), dev-naturals (VP2) + their spots in scenarios.js, and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set
     sets.js                ✅ COURSES (one entry per course folder's index, menu order; COURSES_BY_AGE = oldest first), HOLES registry (builds nothing at import), DEV_HOLES, SETS (playlists of any length), resolveHole, resolveSet, readyHole
     scenarios.js           ✅ merges every folder's scenarios.js (TL4: prototype, then COURSES_BY_AGE; a clashing id throws) into SCENARIOS, + DEV_SCENARIOS; resolveScenario (each spot checked when first resolved)
   game/                    ← Three.js + DOM only. Reads core state, never owns rules.
@@ -995,6 +1018,7 @@ src/
     juice3d.js             ✅ J3 / J4: the landing puffs and the water splash (one pooled THREE.Points + 3 pooled rings, hidden when idle)
     ballRoll.js            ✅ the drawn ball's roll and backspin (looks only)
     smallProps.js          ✅ the small props drawn (instanced, re-picked as the camera or ball moves)
+    naturals.js           ✅ VP2: draws the great oak, the stump and the log, the swing, the see-through
     nearProps.js          ✅ VP1: the camera as core/nearProps.js reads it
     bigProps.js            ✅ the big props drawn (instanced per piece part), windmill sails
     cows.js                ✅ the cows drawn (3 instanced draw calls) and animated
@@ -1052,7 +1076,7 @@ export default {
   intro: { subtitle, tagline, steps, ... },                 // intro card text; {yards} in the subtitle = holeLength; tagline = one line for the compact hole card; grid = a sentence put in place of {grid} in a step only when the green has a grid
   playLine: [tee, { x, z }, ..., cup],                      // optional: how a dogleg plays, for its yardage; default tee → cup
   features: { green, bunkers, pond, hills },                // used by the painter & surfaceAt; green { cx, cz } = approach default aim
-  obstacles: [{ type: 'tree', x, z, trunkR, trunkH, canopyR, canopyH, look }, { type: 'boulder', x, z, r, sink }], // optional (§4 "Obstacles"); look (optional) = an onTrees piece
+  obstacles: [{ type: 'tree', x, z, trunkR, trunkH, canopyR, canopyH, look }, { type: 'boulder', x, z, r, sink }, { type: 'stump' | 'log', x, z, turn, scale }], // optional (§4 "Obstacles"); look (optional) = an onTrees piece, or 'greatOak' (VP2)
   difficulty: 2,                                            // required, 1–5 (HOLE_GUIDELINES §2, rivals)
   heightAt(x, z) { ... },                                   // may use helpers from core/terrain.js
   surfaceAt(x, z) { ... },

@@ -3,11 +3,14 @@
 // The deep-rough practice spot: the same distance (≈ 147 m) from the fairway, the rough and the deep rough.
 import { DEV_DEEP_ROUGH_ID, DEV_DEEP_ROUGH_SPOTS } from './dev-deep-rough.js';
 import { DEV_SIDE_PROPS_ID } from './dev-side-props.js';
+import { DEV_NATURALS_ID } from './dev-naturals.js';
 
 const drSpot = (lie, seed, name) => ({
   hole: DEV_DEEP_ROUGH_ID, ball: { ...DEV_DEEP_ROUGH_SPOTS[lie] }, strokes: 1, seed, wind: { x: 0, z: 0 }, lie,
   name: `Deep rough test: ${name}`, text: 'About 160 yd to the flag, no wind. Fairway, rough (left) and deep rough (right) side by side.',
 });
+// VP2: the great oak, the stump and the hollow log in play (DESIGN §4)
+const npSpot = (seed, ball, aimAt, lie, name, text) => ({ hole: DEV_NATURALS_ID, ball, strokes: 1, seed, wind: { x: 0, z: 0 }, lie, aimAt, name: `Oak, stump and log test: ${name}`, text });
 export default {
   'dr-fairway': drSpot('fairway', 2401, 'from the fairway'),
   'dr-rough': drSpot('rough', 2402, 'from the rough'),
@@ -31,4 +34,16 @@ export default {
     hole: DEV_SIDE_PROPS_ID, ball: { x: 3, z: -140.2 }, strokes: 1, seed: 2407, wind: { x: 0, z: 0 }, lie: 'rough', aimAt: { x: 3, z: -62 },
     text: 'Rough beside the stone wall, playing back out. The camera stands where the wall is, so that piece of wall is not drawn and the ball is in full view. Turn the aim slowly both ways: pieces go and come back once, with no flicker.',
   },
+  // VP2
+  'np-under': npSpot(2411, { x: -16, z: -62 }, { x: -18, z: -280 }, 'fairway', 'under the oak', 'Take the driver: a low shot flies under the leaves, past the trunk. A full wedge goes into the leaves.'),
+  'np-leaves': npSpot(2412, { x: -16, z: -62 }, { x: -19, z: -190 }, 'fairway', 'into the leaves', 'Play the 9 iron the game picks at full power: the oak\'s leaves slow the ball and it drops under the tree.'),
+  'np-log': npSpot(2413, { x: 10, z: -60 }, { x: 8, z: -260 }, 'fairway', 'into the log', 'Take the driver at about a third of the power: the low ball hits the fallen log and glances off.'),
+  'np-over': npSpot(2414, { x: 10, z: -60 }, { x: 8, z: -160 }, 'fairway', 'over the log', 'Play the wedge the game picks at half power or more: the ball clears the log.'),
+  'np-stump': npSpot(2415, { x: -9, z: -61 }, { x: -9, z: -66 }, 'fairway', 'rolling into the stump', 'Take the putter at full power: the ball rolls into the stump and comes back a little.'),
+  'np-roll': npSpot(2416, { x: 11, z: -74 }, { x: 8, z: -79 }, 'fairway', 'rolling into the log', 'Take the putter at full power: the ball rolls against the log and stops beside it, never under it.'),
+  'np-behind': npSpot(2417, { x: 9, z: -75.3 }, { x: 14, z: -150 }, 'fairway', 'close behind the log', 'The ball lies against the log, the flag beyond it. Turn the aim round: the log goes half see-through where it would hide the ball or the aim mark.'),
+  'np-far': npSpot(2418, { x: 10, z: -80.6 }, { x: 4, z: -30 }, 'rough', 'the far side of the log', 'The ball lies on the far side of the log. Turn the aim all the way round it: the ball stays in view.'),
+  'np-root': npSpot(2420, { x: -22.7, z: -110.1 }, { x: 6, z: -180 }, 'rough', 'among the oak\'s roots', 'The ball lies at the oak\'s foot, between two roots. The roots stop a ball just like the trunk.'),
+  'np-end': npSpot(2421, { x: 15.6, z: -74.4 }, { x: 15.4, z: -85 }, 'fairway', 'at the end of the log', 'Take the putter at full power: the ball runs at the open end of the log and stops against the drawn wood, not inside it.'),
+  'np-trunk': npSpot(2419, { x: -22.5, z: -109 }, { x: -24, z: -190 }, 'rough', 'behind the oak\'s trunk', 'The ball lies against the great oak\'s trunk. Turn the aim to find a way out; the tree goes half see-through where it would hide the ball.'),
 };
