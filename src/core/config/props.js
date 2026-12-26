@@ -53,6 +53,24 @@ export const BIG_PROPS = Object.freeze({
   drop: Object.freeze({ rings: Object.freeze([0.5, 1]), perRing: 12 }),
   maxTris: 1500,
 });
+// MP1: the cableway (hole scenery.cableway, DESIGN §8b "The cableway", core/cableway.js). Looks only, but checked like a prop.
+//   sag: how much lower a cable hangs in the middle, × its span; pieces: the straight pieces a span is drawn in; r: m, half
+//     the cable's thickness. speed: m/s along the loop. cabin: m from its point on the cable: half its width and depth, down
+//     to its floor, up to the grip's top. cabins: on the loop when the hole doesn't say; most on one hole; minGap: m between two.
+//   dock: how a cabin turns inside a station, [y, z] in the station's frame from the cable's end (HANG): it runs in
+//     through the open front, sinks into the stone base and turns there, under the floor, where nobody can see it.
+//   wheelZ: where the drawn cable meets the big red wheel. maxTurn: rad a tower may be turned off its line. minSpan: m.
+//   clear: m between the lowest cabin and the ground; from `near` m off a tower on. treeGap: m from a cabin to a tree's leaves.
+//   treeClear: m beside the line where no scenery tree stands. spanStep: m between the ground samples under a span.
+//   seen: an end tower that is not a station must be hidden by the ground from cameras up to `up` m over every spot in play
+//     (a grid of `grid` m) and from the flyover (every `flyover` s), read every `step` m along each view.
+export const CABLEWAY = Object.freeze({
+  sag: 0.035, pieces: 20, r: 0.16, speed: 4,
+  cabin: Object.freeze({ halfW: 2.25, halfD: 3.15, down: 8, up: 0.45 }), cabins: 8, maxCabins: 16, minGap: 15,
+  dock: Object.freeze([[10, 7.6], [8.2, 6.4], [5.8, 5.5], [3.4, 5]].map(Object.freeze)), wheelZ: 4.4,
+  maxTurn: 0.6, minSpan: 25, clear: 1, near: 8, treeGap: 0.5, treeClear: 3, spanStep: 1,
+  seen: Object.freeze({ up: 40, grid: 12, step: 4, flyover: 0.5 }),
+});
 // VP1: when a big prop or a fence segment is left undrawn so it can't block the shot (core/nearProps.js). Pairs are
 // [hide at, show again at]: the gap between them keeps a camera resting on a limit from flickering.
 //   touch / touchOpen: m from the camera to the piece / to an open fence (rails, ropes).

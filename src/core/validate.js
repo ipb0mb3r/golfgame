@@ -10,6 +10,8 @@ import { parseSeaSide } from './backdrop.js';
 import { palmColliderError } from './trees.js';
 import { naturalError } from './naturals.js';
 import { bigPropsFormatError } from './bigProps.js';
+import { cablewayFormatError, cablewayEndError } from './cableway.js';
+import { LIBRARY } from '../biomes/library.js';
 import { fencesFormatError, fencesError } from './fences.js';
 import { eventPropsFormatError, eventPropsError } from './eventProps.js';
 import { GROUND_PLANE_MARGIN, GROUND_CHECK_STEP } from './config.js';
@@ -151,6 +153,8 @@ export function validateHole(hole, { shots = true } = {}) {
   // AP7e: hand-placed big props (looks only): the format here; the set offers the id, the scale range and the
   // OB clearance need the biome set and the library (src/holes/sets.js checkHoleLooks, core/bigProps.js bigPropsError)
   { const e = bigPropsFormatError(sc?.bigProps); if (e) bad(e); }
+  // MP1: the cableway (looks only): the format here; where its towers, cables and cabins may be in checkHoleLooks
+  { const e = cablewayFormatError(sc?.cableway); if (e) bad(e); }
   // AP7f: fences (looks only): the format, then the line rules (≥ 2 points, legs ≥ 1 m, every leg OB + 2 m clear, ≤ 600 m
   // per hole; core/fences.js); the set offering the look is checked in src/holes/sets.js checkHoleLooks
   { const e = fencesFormatError(sc?.fences) ?? fencesError(hole, sc?.fences); if (e) bad(e); }
@@ -167,6 +171,7 @@ export function validateHole(hole, { shots = true } = {}) {
   // trees, but never in a penalty (water, out of bounds). It replaces the K8 "clean default tee shot"
   // rule. A full swing may run past the aim point into trouble (a par 3 where long is wet, mtn-06).
   if (shots) {
+    { const e = cablewayEndError(hole, LIBRARY); if (e) bad(e); } // MP1: no cabin is ever seen turning round an end
     const play = createHolePlay(hole, { seed: 1 });
     play.reset({ wind: { x: 0, z: 0 } });
     const r = play.restPoint(play.clubIdx, play.aim, Math.min(play.pinPower(), play.lieOf().maxPower));

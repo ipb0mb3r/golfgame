@@ -519,6 +519,7 @@ window.__golf = {
   trail: () => api().trail(), // CZL3: { kind (line | ribbon | rainbow), ribbon / glow drawn, wiggling }
   juice3d: () => api().juice3d(), // J3 / J4: { bits (a puff or the splash drops drawn), rings (splash rings drawn) }
   motion: () => api().motion(), // CZL2: { on (strengths), fluff, butterflies, butterfliesVisible, birds, smoke, clouds, wind, gust }
+  cableway: () => api().cableway(), // MP1: { towers, cabins: [{ x, y, z, turn }], run (m), length (m), hidden, cablesHidden } or null
   bigProps: () => api().bigProps(), // AP7e: { drawn, skipped, drawCalls, tris, props: [{ id, x, y, z, turn, scale }] }
   fences: () => api().fences(), // AP7f: { drawn, skipped, drawCalls, tris, posts }
   naturals: () => api().naturals(), // VP2: { drawn, drawCalls, tris, seeThrough, swing }

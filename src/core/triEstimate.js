@@ -12,7 +12,7 @@
 // The frame is about every scene triangle: each kind of object is one instanced or merged mesh that spans the
 // hole, so frustum culling keeps or drops it whole and from the tee nearly all of them are in view. A model
 // piece (AP3) is counted as its procedural fallback (the shape drawn when its file is missing).
-import { TUNE, PERF_BUDGET, HORN_PEAKS_LOOK, HAZE_HILLS_LOOK, OCEAN_LOOK } from './config.js';
+import { TUNE, CABLEWAY, PERF_BUDGET, HORN_PEAKS_LOOK, HAZE_HILLS_LOOK, OCEAN_LOOK } from './config.js';
 import { LIBRARY } from '../biomes/library.js';
 import { holeTreeLooks } from './biome.js';
 import { buildTerrainMesh } from './terrainMesh.js';
@@ -23,6 +23,7 @@ import { cloudPuffs, hornRange, ridgeLayer } from './backdrop.js';
 import { sceneLayout, gradientSceneryPicks } from './sceneLayout.js';
 import { scatterSmallProps, smallPropPart, visibleSmallProps } from './smallProps.js';
 import { bigPropsFor, placeBigProps } from './bigProps.js';
+import { layCableway, cableGeometry } from './cableway.js';
 import { bigPropShape } from './bigPropShapes.js';
 import { cowGroups } from './cowShape.js';
 import { layFence } from './fences.js';
@@ -83,6 +84,7 @@ export function estimateTriangles(hole, play, biome, budget = PERF_BUDGET, { run
     : spots.filter(([x, z]) => kept(x, z)).length * PIECE_TRIS.offTrees[biome.offTrees[0]];
   parts.backdrop = backdropTris(sc, biome, shore);
   parts.bigProps = bigPropTris(layout.bigList, biome, heightAt);
+  if (layout.towers.length) parts.cableway = cableGeometry(layCableway(placeBigProps(layout.towers, heightAt)).lines).tris + (sc.cableway.cabins ?? CABLEWAY.cabins) * LIBRARY.cableway.cabin.tris; // MP1 (its towers are big props)
   parts.fences = bigPropsFor(layout.fenceAsked, biome.fences).keep.reduce((n, f) => n + layFence(f.id, f.points, heightAt, TUNE.FENCE_SCALE).tris, 0);
   parts.eventProps = placeEventProps(bigPropsFor(layout.eventAsked, biome.eventProps).keep, heightAt).reduce((n, p) => n + eventPropShape(p.id).tris, 0);
   const scene = Object.values(parts).reduce((a, b) => a + b, 0);

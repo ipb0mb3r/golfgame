@@ -57,11 +57,12 @@ function obBreach(hole, piece, p, box) {
 // outside the OB box grown by BIG_PROPS.obClear, or (VP1, a piece with ob: 'edge') all of it on out-of-bounds ground; AP7i: every cow's footprint stays COW.fenceClear m from every fence
 // leg. list = the props (the hole's scenery.bigProps, or a dev overlay), set = the biome set (as written or resolved),
 // fences = the hole's fences (default its scenery.fences; a dev overlay's with it). → an error message or null.
-export function bigPropsError(hole, list, set, library, fences = hole.scenery?.fences) {
+// field = what to call the list in an error (MP1: the cableway's towers are checked here too, scenery.cableway.towers).
+export function bigPropsError(hole, list, set, library, fences = hole.scenery?.fences, field = 'bigProps') {
   if (!list?.length) return null;
   const offered = (set.bigProps ?? []).map(pickId), box = obBoxOf(hole.scenery.stakes);
   for (const [i, p] of list.entries()) {
-    const where = `scenery.bigProps[${i}] (${p.id})`, piece = library.bigProps[p.id];
+    const where = `scenery.${field}[${i}] (${p.id})`, piece = library.bigProps[p.id];
     if (!piece) return `${where} is not a big-prop piece (the library's bigProps: ${Object.keys(library.bigProps).join(', ')})`;
     if (!offered.includes(p.id)) return `${where}: biome set "${set.id}" does not offer it (its bigProps: ${offered.join(', ') || 'none'})`;
     const s = p.scale ?? 1, [lo, hi] = piece.scale;
