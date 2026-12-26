@@ -87,6 +87,7 @@ scenery: {
 - Trees in play and the forest can hide them: `forest.clear` for the trees along the clearing, `land.open` for the scenery forest.
 - Trees that stood too close to another tree are thinned out **after** `forest.clear`, so clearing one can bring its neighbour back: list `hole.obstacles` before and after, and widen the corridor a little.
 - On a phone (390 px wide) the tee view reaches about 13° to each side: the gate needs its whole 14 m inside that.
+- A wall is only 2.4 m high, so it is a thin line from 150 m or more. To be noticed it wants a shot from 50–80 m, e.g. behind the green, in front of trees (mdw-10).
 - A prop beside the first leg is mostly outside that view. Past the drive zone, on the outside of a bend, it shows from the tee, even 400 m away (the cart on mdw-16), and few shots reach the trees you clear there.
 
 ### 2c. The great oak, the stump and the hollow log (VP2, DESIGN §4; look: `?hole=dev-naturals`)
@@ -101,6 +102,7 @@ obstacles: [ greatOak(-46, -178, { turn: -0.3 }), hollowStump(-25, -158), hollow
 - **A long shot that only clips the log's top flies on, often out of bounds** (mdw-11). Before you pick its spot, count the log hits that end in a penalty on several lines, also a few degrees off the flag: 10 m along the hole changed that from about 1 shot in 4 to 1 in 50. Best is where the usual shots come down into its front.
 - **The oak in play from the tee: about 150 m out** (mdw-13). A full Driver flies 11–13 m high from 80 to 150 m, then drops: at 150 m it brushes the leaves and a low one (top of the ball) goes under; at 185 m it is down to 7 m and misses them. No tee shot clears the crown (21 m); a high 7 Iron from 60 m does. For the phone's tee view keep the trunk within 10° of the aim.
 - **What you see is what the ball hits**, roots and log ends included (the moss is soft). The oak's roots reach 4.5 m and the stump's 3 m from the middle: they must be in bounds and off the tee, fringe and green too.
+- **The stump by a tee** (mdw-10): 50–60 m out and about 5 m off the drive's line it shows clearly on a phone and every normal drive is high above it. Closer than about 40 m a spot off the line falls outside the screen.
 - The forest and scenery trees keep clear by themselves, so adding one can take away planted trees near it: look at the hole again. Hand-placed trees do not move; take out the ones it replaces.
 - They change shots, so a hole that gets one needs new baseline shots (the guarded files go through the PM).
 
