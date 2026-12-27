@@ -219,17 +219,15 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
       }
     } else {
       // A shaped flight bends: the obstacles near the aim line, widened by how far it strays from it
-      const { dir: d } = sh, flight = shapedFlight(sh, n);
+      const { dir: d } = sh, track = [], flight = shapedFlight(sh, n, track);
       let wide = 0;
       for (const pt of flight.path) wide = Math.max(wide, Math.abs((pt.x - ball.pos.x) * d.z - (pt.z - ball.pos.z) * d.x));
-      const { near, past } = nearLine(d, wide), vel = { ...sh.vel }, c = sh.curve;
-      for (let k = 0; k < n && !past(q); k++) {
+      const { near, past } = nearLine(d, wide);
+      for (let k = 0; k < track.length && !past(q); k += 3) { // the steps that flight just took (X70: not flown twice)
         copy(q0, q);
-        vel.y -= G * h; vel.x += c.x * h; vel.z += c.z * h; // ball.js flight with no wind
-        q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
+        q.x = track[k]; q.y = track[k + 1]; q.z = track[k + 2];
         const hit = firstHit(near, q0, q);
         if (hit) { value = found(hit); break; }
-        if (q.y <= terrain.heightAt(q.x, q.z)) break;
       }
     }
     if (warnMemo.size > 64) warnMemo.clear();
@@ -249,11 +247,13 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   // BC4: the real ball's flight (ball.js: the same PHYSICS_DT steps, no wind, no obstacles) of a shaped
   // shot until it first touches the ground. Returns { land: { x, y, z }, path: [{ x, z }] } (the ground
   // track every SHAPE_PREVIEW.every steps, from the ball to the landing).
-  function shapedFlight(shot, n = LANDING_SIM.maxSteps * LANDING_SIM.dt / PHYSICS_DT) {
+  // `track` (optional array) is filled with x, y, z after every step, the last one before it is put on the ground.
+  function shapedFlight(shot, n = LANDING_SIM.maxSteps * LANDING_SIM.dt / PHYSICS_DT, track = null) {
     const vel = { ...shot.vel }, c = shot.curve, q = { ...ball.pos }, h = PHYSICS_DT, path = [{ x: q.x, z: q.z }];
     for (let k = 0; k < n; k++) {
       vel.y -= G * h; vel.x += c.x * h; vel.z += c.z * h;
       q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
+      track?.push(q.x, q.y, q.z);
       const gh = terrain.heightAt(q.x, q.z);
       if (q.y <= gh) { q.y = gh; break; }
       if (k % SHAPE_PREVIEW.every === 0) path.push({ x: q.x, z: q.z });
