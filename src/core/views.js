@@ -64,6 +64,8 @@ export function lineClear(heightAt, a, b, clear = 0) {
 // the hint line, or facing a steep upslope), the camera tilts down just enough that the ball sits at
 // CAM.ballMax of the band, and (X69) so that no button covers it (keepBallClear). Same spot; wherever the
 // ball was already in view and clear, the view is exactly main's.
+// MP4: on a ball above a steep edge the ground 30 m ahead is far below, so looking at it showed only the foot of the
+// cliff. There (and only there: edgeTilt) a full shot looks down no more steeply than CAM.edge.tilt, as on any other tee.
 //   ball = {x,y,z}, dir = {x,z} (unit, the aim), putt
 export function aimView(heightAt, { ball, dir, putt = false }, frame) {
   const c = putt ? CAM.putt : CAM.aim;
@@ -72,12 +74,29 @@ export function aimView(heightAt, { ball, dir, putt = false }, frame) {
   pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + c.clear);
   const look = { x: ball.x + dir.x * c.ahead, y: 0, z: ball.z + dir.z * c.ahead };
   look.y = heightAt(look.x, look.z);
+  if (!putt) {
+    const L = c.back + c.ahead, down = (pos.y - look.y) / L;
+    const most = down > CAM.edge.tilt ? edgeTilt(heightAt, ball) : Infinity; // an everyday look costs nothing more
+    if (down > most) look.y = pos.y - L * most;
+  }
   const view = { pos, look };
   if (!frame) return view;
   const s = project(view, ball, frame), y01 = (1 - s.y) / 2;
   const limit = frame.top + CAM.ballMax * (frame.bottom - frame.top);
   if (s.front && y01 <= limit) return keepBallClear(view, ball, frame);
   return keepBallClear({ pos, look: lookPlacing(pos, ball, CAM.ballMax, frame) }, ball, frame);
+}
+
+// MP4: the steepest the aiming camera may look down from this ball (m per m; Infinity = no limit). It depends on where the
+// ball lies, not on the aim, so turning from flat to steep ground never makes the view bob or jump.
+export function edgeTilt(heightAt, ball) {
+  const { drop: [from, full], tilt, dirs } = CAM.edge, R = CAM.aim.ahead, gy = heightAt(ball.x, ball.z);
+  let low = gy;
+  for (let i = 0; i < dirs; i++) { const a = i / dirs * 2 * Math.PI; low = Math.min(low, heightAt(ball.x + R * Math.sin(a), ball.z + R * Math.cos(a))); }
+  const k = clamp((gy - low - from) / (full - from), 0, 1);
+  if (!k) return Infinity;
+  const free = (CAM.aim.up + from) / (CAM.aim.back + R); // what the look reaches by itself where the limit starts
+  return free + (tilt - free) * k;
 }
 
 // X69: how far (px) the on-screen controls above the meter panel stick up over the screen's centre
@@ -263,13 +282,22 @@ export function flyoverRoute(hole, teeAim = null) {
   return land ? [pt(hole.tee), pt(land), pt(hole.cup)] : [pt(hole.tee), pt(hole.cup)];
 }
 
+// The s the flyover spends on each of its N − 1 steps of equal length (progress = the share of the way at a share of the time)
+function stepTimes(N, travel, progress) {
+  const at = f => { let lo = 0, hi = 1; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (progress(m) < f) lo = m; else hi = m; } return hi * travel; };
+  const out = [];
+  for (let i = 1, t = 0; i < N; i++) { const u = i === N - 1 ? travel : at(i / (N - 1)); out.push(Math.max(1e-6, u - t)); t = u; }
+  return out;
+}
+
 // The flyover's camera path (owner on #63: slower, start high behind the tee, no dive, smooth).
 // Built once per hole, then read by time:
 //   1. the route (a point startBack m behind the tee, the tee, one lead m down the first leg, the landing
 //      area, a stop endBack m short of the cup) as a centripetal Catmull-Rom spline (no loops or overshoot),
 //   2. smoothed (moving average, smoothPasses × smoothM m) and resampled every `step` m by arc length,
 //   3. the height: the ground smoothed over ±groundSmoothM m plus a profile (startHeight above the tee,
-//      easing to `height`, then to endHeight over the last `descend` m), never under minClear m,
+//      easing to `height`, then to endHeight over the last `descend` m), never under minClear m, and going
+//      down or up no faster than `vertical` m/s (MP4),
 //   4. the look target leads lookAhead m along the path, averaged (damped) over ±lookSmoothM m; it starts
 //      on the tee box (turning ahead over the first teeLook m) and slides onto the flag over the last lookCup m,
 //   5. travel time = length / CAM_FLYOVER_SPEED (clamped to [minTime, maxTime]) with an ease-in / ease-out
@@ -334,6 +362,15 @@ export function flyoverPath(heightAt, route) {
   const N = path.length, step = (() => { let L = 0; for (let i = 1; i < N; i++) L += Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z); return L / (N - 1); })();
   const length = step * (N - 1), dAt = i => i * step;
   const sm = u => u * u * (3 - 2 * u);
+  // 5. time: an ease-in / ease-out speed curve (accelerate over `accel` of the time, slow over `decel`)
+  let travel = clamp(length / TUNE.CAM_FLYOVER_SPEED, c.minTime, c.maxTime);
+  const pause = TUNE.CAM_FLYOVER_PAUSE, orbit = TUNE.CAM_FLYOVER_ORBIT;
+  const A = c.accel, D = c.decel, vmax = 1 / (1 - A / 2 - D / 2); // the share of the path per share of time at full speed
+  const progress = u => {
+    if (u <= A) { const s = u / A; return vmax * A * (s * s * s * (1 - s / 2)) ; } // smooth start (zero speed and zero acceleration)
+    if (u >= 1 - D) { const s = (1 - u) / D; return 1 - vmax * D * (s * s * s * (1 - s / 2)); }
+    return vmax * (A / 2 + (u - A));
+  };
   // Never blind at the start: behind a tee cut into a slope the camera rises until it sees the tee box
   const teeY = heightAt(t0.x, t0.z) + 1, gs = Math.max(heightAt(start.x, start.z), teeY - 1); // startHeight is over the tee too
   let lift = 0;
@@ -351,6 +388,18 @@ export function flyoverPath(heightAt, route) {
   ys[0].y = gs + c.startHeight + lift;
   for (let k = 0; k < 2; k++) ys = smoothArr(ys, wG, v => [v.y], (o, [y]) => { o.y = y; });
   ys = ys.map((v, i) => ({ y: Math.max(v.y, ground[i] + c.minClear) }));
+  // MP4: over a steep edge the smoothed ground still falls (or climbs) faster than the camera may (`vertical` m/s). Then it
+  // stays higher and takes the height off over a longer way: each point is raised to what the rate allows from its
+  // neighbours, and rounded again; the little the rounding adds is taken out by flying that much slower. A path within
+  // the limit is not touched.
+  const cross = stepTimes(N, travel, progress);
+  const fastest = () => cross.reduce((m, s, i) => Math.max(m, Math.abs(ys[i + 1].y - ys[i].y) / s), 0);
+  if (fastest() > c.vertical) {
+    for (let i = 1; i < N; i++) ys[i].y = Math.max(ys[i].y, ys[i - 1].y - c.vertical * cross[i - 1]);
+    for (let i = N - 2; i >= 0; i--) ys[i].y = Math.max(ys[i].y, ys[i + 1].y - c.vertical * cross[i]);
+    ys = smoothArr(ys, Math.round(wG / 4), v => [v.y], (o, [y]) => { o.y = y; });
+    travel *= Math.max(1, fastest() / c.vertical);
+  }
   // 4. the look target: lead along the path, damped, from the tee box to the flag
   const cupPt = { x: b.x, y: heightAt(b.x, b.z), z: b.z }, teePt = { x: t0.x, y: heightAt(t0.x, t0.z), z: t0.z };
   const nLead = Math.round(c.lookAhead / step);
@@ -375,18 +424,9 @@ export function flyoverPath(heightAt, route) {
     return { x, y, z };
   });
   looks[N - 1] = { ...cupPt };
-  // 5. time: an ease-in / ease-out speed curve (accelerate over `accel` of the time, slow over `decel`)
-  const travel = clamp(length / TUNE.CAM_FLYOVER_SPEED, c.minTime, c.maxTime);
-  const pause = TUNE.CAM_FLYOVER_PAUSE, orbit = TUNE.CAM_FLYOVER_ORBIT;
-  const duration = travel + pause + orbit;
-  const A = c.accel, D = c.decel, vmax = 1 / (1 - A / 2 - D / 2); // the share of the path per share of time at full speed
-  const progress = u => {
-    if (u <= A) { const s = u / A; return vmax * A * (s * s * s * (1 - s / 2)) ; } // smooth start (zero speed and zero acceleration)
-    if (u >= 1 - D) { const s = (1 - u) / D; return 1 - vmax * D * (s * s * s * (1 - s / 2)); }
-    return vmax * (A / 2 + (u - A));
-  };
   const sample = (arr, f) => { const x = clamp(f, 0, 1) * (N - 1), i = Math.min(N - 2, Math.floor(x)), r = x - i; return [arr[i], arr[i + 1], r]; };
   const lerp3 = (p, q, r, y0, y1) => ({ x: p.x + (q.x - p.x) * r, y: y0 + (y1 - y0) * r, z: p.z + (q.z - p.z) * r });
+  const duration = travel + pause + orbit;
   const endPos = { x: path[N - 1].x, y: ys[N - 1].y, z: path[N - 1].z };
   function at(t) {
     t = clamp(t, 0, duration);

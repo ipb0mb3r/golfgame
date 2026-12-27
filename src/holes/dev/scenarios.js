@@ -6,6 +6,7 @@ import { DEV_SIDE_PROPS_ID } from './dev-side-props.js';
 import { DEV_NATURALS_ID } from './dev-naturals.js';
 import { DEV_MOUNTAIN_PROPS_ID, DEV_OPEN_LINE_ID } from './dev-mountain-props.js';
 import { DEV_ROCKS_ID } from './dev-rocks.js';
+import { DEV_STEEP_TEE_ID, DEV_STEEP_TEE_25_ID } from './dev-steep-tee.js';
 
 const drSpot = (lie, seed, name) => ({
   hole: DEV_DEEP_ROUGH_ID, ball: { ...DEV_DEEP_ROUGH_SPOTS[lie] }, strokes: 1, seed, wind: { x: 0, z: 0 }, lie,
@@ -17,7 +18,20 @@ const npSpot = (seed, ball, aimAt, lie, name, text) => ({ hole: DEV_NATURALS_ID,
 const mpSpot = (seed, ball, aimAt, lie, name, text) => ({ hole: DEV_MOUNTAIN_PROPS_ID, ball, strokes: 1, seed, wind: { x: 0, z: 0 }, lie, aimAt, name: `Mountain props test: ${name}`, text });
 // MP2: the mountain's rocks in play (DESIGN §4)
 const rkSpot = (seed, ball, aimAt, lie, name, text) => ({ hole: DEV_ROCKS_ID, ball, strokes: 1, seed, wind: { x: 0, z: 0 }, lie, aimAt, name: `Rocks test: ${name}`, text });
+// MP4: the camera above a steep edge (DESIGN §4 "Camera"), the same four spots for the 19 m and the 25 m drop
+const stSpots = (pre, hole, drop, seed) => {
+  const spot = (n, ball, aimAt, lie, strokes, name, text) => ({ hole, ball, strokes, seed: seed + n, wind: { x: 0, z: 0 }, lie, aimAt, name: `Steep edge test (${drop} m): ${name}`, text });
+  const cup = { x: 8, z: -194 };
+  return {
+    [`${pre}-tee`]: spot(0, { x: 0, z: 0 }, cup, 'tee', 0, 'the tee', 'Your ball above the buttons, the green far below, the peaks and the sky behind. Turn the aim all the way round and change the club: the view stays calm.'),
+    [`${pre}-edge`]: spot(1, { x: 3, z: -12 }, cup, 'rough', 1, 'at the edge', 'The ball lies where the ground starts to fall. The view looks out over the edge, not down into it.'),
+    [`${pre}-foot-up`]: spot(2, { x: 12, z: -72 }, { x: 0, z: 0 }, 'rough', 1, 'the foot, looking up', 'At the foot of the cliff, playing back up at the tee.'),
+    [`${pre}-foot-green`]: spot(3, { x: 12, z: -60 }, cup, 'rough', 1, 'the foot, to the green', 'At the foot of the cliff with the rock behind you: the ball stays in view.'),
+  };
+};
 export default {
+  ...stSpots('st', DEV_STEEP_TEE_ID, 19, 2461),
+  ...stSpots('st25', DEV_STEEP_TEE_25_ID, 25, 2465),
   'dr-fairway': drSpot('fairway', 2401, 'from the fairway'),
   'dr-rough': drSpot('rough', 2402, 'from the rough'),
   'dr-deep': drSpot('deepRough', 2403, 'from the deep rough'),
