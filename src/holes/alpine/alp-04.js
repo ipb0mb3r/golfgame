@@ -6,7 +6,7 @@
 // Brave: a big drive, then a full wood over the creek to reach the green in two; the pond guards its left.
 // — Agent: course-designer
 import { ss } from '../../core/terrain.js';
-import { makeAlpHole, alpIntro, pine, TEE_DRESS } from './course.js';
+import { makeAlpHole, alpIntro, pine, bigBoulder, TEE_DRESS } from './course.js';
 
 const TEE = { x: 0, z: 0 };
 const CUP = { x: 33, z: -527 }; // in the middle of the green's back-right lobe (L18), away from the pond
@@ -62,7 +62,10 @@ export default makeAlpHole({
   ob: { x0: -68, x1: 84, z0: -570, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 141, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
   // a lone pine by the creek on the right of the crossing: a long second shot pushed right meets it
-  obstacles: [pine(58, -408, 1.3)],
+  obstacles: [
+    pine(58, -408, 1.3),
+    bigBoulder(-5, -389, { turn: 2.4, scale: 1.15 }), bigBoulder(39, -434, { turn: 1.2, scale: 1.15, onFairway: true }), bigBoulder(27, -409, { turn: 0.5, scale: 0.65 }),
+  ],
   scenery: {
     eventProps: [TEE_DRESS.bench],
   },
