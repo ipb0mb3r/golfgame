@@ -288,6 +288,12 @@ Where the camera stands is pure math in core (`src/core/views.js`, tests/views.t
 
 **A ball that falls from a steep edge stays in the picture (MP4, `ballTip`, `tipLook`).** Only for a shot from above a steep edge (the rule of V1 above): the following camera's look trails the ball, and on the long way down the ball fell out of the picture for about a second. There the look tips down after it, at most 1.6 rad/s, so the ball stays above the meter panel. All other shots are filmed as before.
 
+**A weak shot over a steep edge stays in sight (X79, `core/edgeCamera.js`, `CAM.over`).**
+- Only for a full shot from above a steep edge (the rule of V1 above; of the real holes only alp-06). The ball's whole way is known at the hit (`play.flightTrack`), so the game checks whether the ground, a rock or a tree would hide the ball from the usual camera for more than **0.8 s** in a row (the 1.3 s it lies still before the next aim count too).
+- If so, the camera **cuts once**, when the ball would go out of sight, to a **standing spot** that sees it the rest of the way, and turns with it. Usually that is 4 m above the tee's height, out over the edge, looking down. It takes the nicest spot that never loses the ball for more than 0.1 s: behind the ball rather than beside it, about 14 m from its way, not higher than needed, at least 3 m over the ground, not in or against a rock, in bounds. If no spot is better than the usual camera, nothing changes.
+- **Then the next aiming view:** the camera glides back to it, or cuts there when a rock or the ground is in the way.
+- A shot whose ball stays in sight is filmed exactly as before. A ball that ends out of bounds or in the water doesn't count its lying still. ⏩ Skip before the cut: no cut; after it: the camera turns to where the ball stopped. Looks only. tests/edge-camera.test.js. Try `?scenario=alp6-cliff-tee`, 5 Iron, about 12 %.
+
 **The camera goes over tall rocks (X74, `core/flightAvoid.js`, `CAM.avoid`)**
 - While it follows the ball (the behind view, also after a side or landing camera hands over) the camera never flies through the boulder, the rocky peak, the cliff or the great oak's crown: it **rises over** them and comes down again, 2 m above the top. It only ever goes up; where it stands over the ground and how it follows are as before.
 - Planned once per shot: the ball's way is known at the hit (`play.flightTrack`, the same physics on a second ball, 24 frames of it per drawn frame), so the camera starts rising in good time and the hit has no hitch. A shot that can't get near a piece (`canMeet`) isn't planned at all. It rises at most 12 m/s and comes down at most 16 m/s, corners rounded.
@@ -1055,6 +1061,7 @@ src/
     warnMarker.js         ✅ VP2: the red K4 marker's size and place on screen close up
     rocks.js              ✅ MP2: the mountain's rocks in play: stones, their solids (the drawn faces), the lie on a slope, fields and checks
     flightAvoid.js        ✅ X74: the following camera's lift over tall rocks and the oak's crown
+    edgeCamera.js         ✅ X79: the standing spot for a ball that falls out of sight over a steep edge
     naturals.js, seeThrough.js ✅ VP2: the great oak, the stump and the log in play (fields, checks, where they are drawn); when they go half see-through
     footprint.js, meadowPropShapes.js ✅ VP1: a piece's real outline and the real-OB-edge rule; the hay and wall shapes
     propParts.js, mountainPropShapes.js ✅ MP1: the shared building parts of prop shapes; the mountain huts, stations, pylon and cabin

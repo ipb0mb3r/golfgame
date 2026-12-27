@@ -55,6 +55,7 @@ export function createCameraRig(camera, heightAt, obstacles, inBounds) {
       wantLook.set(ball.x, ball.y, ball.z);
       return (v.isPutt ? CAM.chase.putt : CAM.chase.full).ease;
     }
+    if (v.flight?.kind === 'over') { wantLook.set(ball.x, ball.y, ball.z); lookK = CAM.flightEase.look; } // X79: after ⏩ Skip it turns to where the ball is
     return 1.5; // wait / holed / result: drift toward the last goal
   }
   // V4: ease from where the camera is (the end of the flyover) into the view goal() gives, over `dur` s,
