@@ -153,7 +153,7 @@ test('the aim warning names the rock where the ball then hits it, sees it end to
   for (const look of ROCK_LOOKS) {
     const [p, w] = warn(MAKE[look](look === 'cliff' ? 11 : 0, look === 'slab' ? -14 : -24));
     assert.equal(w?.kind, 'rock', look); assert.equal(w.look, look); assert.equal(w.index, 0);
-    p.setClub(0); p.swing({ power: p.lieOf(0).maxPower, acc: 0, outcome: 'normal' });
+    p.setClub(0); p.swing({ power: w.power, acc: 0, outcome: 'normal' });
     let hit = null;
     for (let i = 0; i < 2000 && !hit; i++) if (p.step()?.type === 'hitObstacle') hit = { ...p.ball.pos };
     near(hit.x, w.x, 0.05, 'x'); near(hit.y, w.y, 0.05, 'y'); near(hit.z, w.z, 0.05, 'z');

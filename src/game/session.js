@@ -349,13 +349,13 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       let len;
       if (play.club.putter) { len = Math.min(play.distToCup(), play.puttMax); Object.assign(target, { x: ball.pos.x + d.x * len, y: 0, z: ball.pos.z + d.z * len }); }
       else { Object.assign(target, play.landingPoint(play.clubIdx)); len = dist2D(ball.pos, target); }
-      st.warn = play.shotWarning(); // K4: the full-power arc (X14: no ⚑ search any more), memoized in core
+      st.warn = play.shotWarning(play.clubIdx, play.aim, 1); // K4 / X70: full power and the shot to the target (its power: one played-out shot a frame), memoized in core
       st.marks = play.aimMarks(); // S22 (memoized in core too); null for a putt
       const marks = st.marks;
       if (marks) { Object.assign(target, { x: marks.x, y: marks.y, z: marks.z }); len = dist2D(ball.pos, target); }
       props.setAimGuide(true, ball.pos, d, len, target, play.club.putter, st.warn, marks);
       // Keep the slope readout and club distance in step with the aim
-      const key = play.aim.toFixed(3) + play.clubIdx;
+      const key = `${play.aim.toFixed(3)}|${play.clubIdx}|${st.warn?.at}|${st.warn?.kind}`; // X70: and the hint with the red marker
       if (key !== lastAimKey) { lastAimKey = key; updateHud(); }
     } else { st.warn = null; st.marks = null; props.setAimGuide(false); }
     slopeGrid.update({ on: !!slopes.on && isAim, putt: !!play.club.putter, centre: st.marks ?? target, ball: ball.pos, cup, nowMs: performance.now() }); // SG1

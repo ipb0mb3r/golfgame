@@ -12,7 +12,7 @@
 //   skip()         (X9) run the rest of the shot at once: the same fixed steps, nothing drawn, same end
 //   proceed()      do it (after whatever delay the game shows): prepares the next shot, or nothing when the hole is over
 import {
-  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, LAYUP_AIM, PUTT, LANDING_SIM, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
+  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, LAYUP_AIM, PUTT, LANDING_SIM, FLAG_POWER, LIP_NEAR, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
 } from './config.js';
 import { v3, copy, set, dist2D, aimAt, dirFromAim, rightFromAim } from './vec.js';
 import { createRng } from './rng.js';
@@ -72,7 +72,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     get pickedUp() { return p.strokes >= hole.maxStrokes; },
     get canSwing() { return !ball.moving && !p.next && !p.finished; },
     reset, newWind, prepare, hit, swing, setClub, setAim, setImpact, advance, skip, step, proceed, returnToLastPos, landingPoint,
-    restPoint, flightTrack, flightReach, aimWarning, shotWarning, treeCheck, aimMarks, flightLanding, clubReach, puttPlaysLike, lieOf, pinPower, distToCup, targetDist, defaultTarget, teeFacing, slope, simulate,
+    restPoint, flightTrack, flightReach, aimWarning, shotWarning, flagPower, treeCheck, aimMarks, flightLanding, clubReach, puttPlaysLike, lieOf, pinPower, distToCup, targetDist, defaultTarget, teeFacing, slope, simulate,
   };
 
   function newWind() {
@@ -208,8 +208,8 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     const found = hit => ({ kind: hit.kind, index: hit.o.i, x: hit.x, y: hit.y, z: hit.z, dist: dist2D(ball.pos, hit), ...(hit.kind === 'rock' && { look: obstacles[hit.o.i].look }) });
     if (!sh) {
       const { vel } = launchVelocity(bag[i], Math.max(power, MIN_POWER), a); // as resolveShot
-      const near = nearLine(vel); // X14: only what the flight passes over can be hit (same answer, ~4× faster)
-      for (let k = 0; k < n; k++) {
+      const { near, past } = nearLine(vel); // X14: only what the flight passes over can be hit (same answer, ~4× faster)
+      for (let k = 0; k < n && !past(q); k++) {
         copy(q0, q);
         vel.y -= G * h;
         q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
@@ -219,17 +219,15 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
       }
     } else {
       // A shaped flight bends: the obstacles near the aim line, widened by how far it strays from it
-      const { dir: d } = sh, flight = shapedFlight(sh, n);
+      const { dir: d } = sh, track = [], flight = shapedFlight(sh, n, track);
       let wide = 0;
       for (const pt of flight.path) wide = Math.max(wide, Math.abs((pt.x - ball.pos.x) * d.z - (pt.z - ball.pos.z) * d.x));
-      const near = nearLine(d, wide), vel = { ...sh.vel }, c = sh.curve;
-      for (let k = 0; k < n; k++) {
+      const { near, past } = nearLine(d, wide);
+      for (let k = 0; k < track.length && !past(q); k += 3) { // the steps that flight just took (X70: not flown twice)
         copy(q0, q);
-        vel.y -= G * h; vel.x += c.x * h; vel.z += c.z * h; // ball.js flight with no wind
-        q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
+        q.x = track[k]; q.y = track[k + 1]; q.z = track[k + 2];
         const hit = firstHit(near, q0, q);
         if (hit) { value = found(hit); break; }
-        if (q.y <= terrain.heightAt(q.x, q.z)) break;
       }
     }
     if (warnMemo.size > 64) warnMemo.clear();
@@ -249,11 +247,13 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   // BC4: the real ball's flight (ball.js: the same PHYSICS_DT steps, no wind, no obstacles) of a shaped
   // shot until it first touches the ground. Returns { land: { x, y, z }, path: [{ x, z }] } (the ground
   // track every SHAPE_PREVIEW.every steps, from the ball to the landing).
-  function shapedFlight(shot, n = LANDING_SIM.maxSteps * LANDING_SIM.dt / PHYSICS_DT) {
+  // `track` (optional array) is filled with x, y, z after every step, the last one before it is put on the ground.
+  function shapedFlight(shot, n = LANDING_SIM.maxSteps * LANDING_SIM.dt / PHYSICS_DT, track = null) {
     const vel = { ...shot.vel }, c = shot.curve, q = { ...ball.pos }, h = PHYSICS_DT, path = [{ x: q.x, z: q.z }];
     for (let k = 0; k < n; k++) {
       vel.y -= G * h; vel.x += c.x * h; vel.z += c.z * h;
       q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
+      track?.push(q.x, q.y, q.z);
       const gh = terrain.heightAt(q.x, q.z);
       if (q.y <= gh) { q.y = gh; break; }
       if (k % SHAPE_PREVIEW.every === 0) path.push({ x: q.x, z: q.z });
@@ -267,30 +267,82 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   // keeps it conservative; the list keeps the obstacles' order, so firstHit picks the same one.
   const NEAR_MARGIN = 1;
   // BC4: `extra` widens the band (m) for a shaped flight, which strays up to that far from the ray.
+  // X70: returns { near, past }: past(q) = the ball is beyond the last of them, so the flight can stop there (same
+  // answer; with nothing near it doesn't start), which pays for flying two shots per aim step.
   function nearLine(vel, extra = 0) {
     const len = Math.hypot(vel.x, vel.z);
-    if (!(len > 0)) return obstacles;
+    if (!(len > 0)) return { near: obstacles, past: () => false };
     const ux = vel.x / len, uz = vel.z / len, bx = ball.pos.x, bz = ball.pos.z;
+    let end = -Infinity;
     const close = (x, z, r) => {
       const ex = x - bx, ez = z - bz, along = ex * ux + ez * uz;
       const R = r + BALL_R + NEAR_MARGIN + extra;
-      return along >= -R && Math.abs(ex * uz - ez * ux) <= R;
+      if (along < -R || Math.abs(ex * uz - ez * ux) > R) return false;
+      end = Math.max(end, along + R);
+      return true;
     };
-    return obstacles.filter(o => o.type === 'tree'
-      ? close(o.x, o.z, o.r) || close(o.canopy.x, o.canopy.z, o.canopy.rx)
+    const near = obstacles.filter(o => o.type === 'tree'
+      ? [close(o.x, o.z, o.r), close(o.canopy.x, o.canopy.z, o.canopy.rx)].some(Boolean) // (both: each moves the end)
       : close(o.x, o.z, o.reach ?? o.r)); // (reach: a log, VP2; a rock, MP2)
+    return { near, past: q => (q.x - bx) * ux + (q.z - bz) * uz > end };
   }
-  // The warning the player sees: the full-power arc, the same shot as the aim marker (S22), with
-  // `at: 'full'`. X14 (PM on PR #65): since S22 the ⚑ only shows on putts, so full shots no longer warn
-  // "at ⚑ power" (a power the player can't see). That ⚑ search (whole rolled-out shots) ran on every
-  // aim frame and was the owner's aiming stutter. Putts never warn.
-  function shotWarning(i = p.clubIdx, a = p.aim) {
+  // X70: the power (0..the lie's cap) at which a straight, windless shot with club i, aimed at the default aim
+  // point, stops there: pinPower's answer found with a handful of played-out shots (within FLAG_POWER.tol m) instead
+  // of ~30, and worked out ONCE per club and shot, never per aim step (a played-out shot costs milliseconds, X14).
+  // So it doesn't move when the player turns the aim: the same swing, pointed elsewhere. null = the putter, or the
+  // target is out of reach with this club from this lie. `shots` = how many shots it may play out now: the game asks
+  // for one per frame, so a club change doesn't hitch on a phone; undefined = not known yet, ask again.
+  const flagMemo = new Map(); // club and target → the search { want, a, k, lo, hi, ... value, done }, emptied by prepare()
+  function flagPower(i = p.clubIdx, shots = Infinity) {
+    if (i === PUTTER) return null;
+    const key = `${i}|${ball.pos.x}|${ball.pos.z}|${p.target.x}|${p.target.z}|${chipShort()}`;
+    let f = flagMemo.get(key);
+    if (!f) flagMemo.set(key, f = { want: Math.max(0, targetDist() - chipShort()), a: aimAt(ball.pos, p.target), k: 0, side: 0, value: null, done: false });
+    for (let n = 0; n < shots && !f.done; n++) flagStep(i, f);
+    return f.done ? f.value : undefined;
+  }
+  // One played-out shot of that search: first the cap (short of the target = out of reach), then between "no swing" and
+  // the cap, on the straight line through both ends; an end that stays put twice counts half (it closes in faster).
+  function flagStep(i, f) {
+    const first = f.k++ === 0, pw = first ? lieOf(i).maxPower : (f.lo * f.eHi - f.hi * f.eLo) / (f.eHi - f.eLo);
+    const e = dist2D(ball.pos, restPoint(i, f.a, pw)) - f.want; // m past the target
+    if (first) {
+      if (e < -FLAG_POWER.tol) { f.done = true; return; }
+      Object.assign(f, { lo: 0, eLo: -f.want, hi: pw, eHi: e, best: e, value: pw });
+    } else {
+      if (Math.abs(e) < Math.abs(f.best)) { f.best = e; f.value = pw; }
+      if (e < 0) { f.lo = pw; f.eLo = e; if (f.side < 0) f.eHi /= 2; f.side = -1; }
+      else { f.hi = pw; f.eHi = e; if (f.side > 0) f.eLo /= 2; f.side = 1; }
+    }
+    f.done = Math.abs(f.best) <= FLAG_POWER.tol || f.k > FLAG_POWER.iters;
+  }
+  // The warning the player sees (X70): the aimed line at full power (the lie's cap, the shot of the aim marker, S22)
+  // AND at the power that takes this club to the target (flagPower). null = both clear, or the putter. Else the hit
+  // (aimWarning) of the shot to the target when that one hits, else of the full shot, with
+  //   at: 'pin' (only the shot to the target hits) | 'full' (only full power) | 'both'
+  //   power: the power of the shot whose hit this is
+  //   to: p.targetKind (what the shot is played to; for the hint's words)
+  //   higher: true when a higher club, hit as hard as the lie allows, flies over it ('pin' and 'both' only)
+  // shots: see flagPower; while its power is not known yet, only full power counts.
+  let shownMemo = null;
+  function shotWarning(i = p.clubIdx, a = p.aim, shots = Infinity) {
     if (i === PUTTER || !obstacles.length) return null;
-    const full = aimWarning(i, a, lieOf(i).maxPower);
-    return full && { ...full, at: 'full' };
+    const cap = lieOf(i).maxPower, soft = flagPower(i, shots), full = aimWarning(i, a, cap);
+    const pin = soft == null ? null : aimWarning(i, a, soft);
+    if (!full && !pin) return null;
+    if (shownMemo && shownMemo.i === i && shownMemo.full === full && shownMemo.pin === pin) return shownMemo.value;
+    const w = pin ?? full, value = { ...w, at: full && pin ? 'both' : pin ? 'pin' : 'full', power: pin ? soft : cap, to: p.targetKind };
+    if (pin) value.higher = higherClears(i, a, w.dist);
+    shownMemo = { i, full, pin, value };
+    return value;
   }
-  // The K4 check of BOTH the full-power arc and the ⚑ arc (PM on PR #33; the player's warning until
-  // X14). Not shown to the player any more; the mountain course's tree thinning (holes/kit/forest.js)
+  // X70: is there a higher club (shorter, more loft) that flies over what club i hits `dist` m away on this line?
+  function higherClears(i, a, dist) {
+    for (let j = i + 1; j < PUTTER; j++) if (!aimWarning(j, a) && clubReach(j, a) > dist) return true;
+    return false;
+  }
+  // The K4 check of BOTH the full-power arc and the ⚑ arc (PM on PR #33), with
+  // pinPower's exact, slow answer for the current aim. Not shown to the player (shotWarning is); the mountain course's tree thinning (holes/kit/forest.js)
   // still builds its holes with it, so their trees stay where they are. Returns null, or the nearer hit
   // with `at`: 'pin' (only the ⚑ shot hits), 'full' (only the full-power shot) or 'both'.
   function treeCheck(i = p.clubIdx, a = p.aim) {
@@ -453,7 +505,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   function prepare(spot = null) {
     p.next = null;
     p.impact = CENTRE; // Phase BC: the impact point resets to the centre every shot
-    pinMemo = null; marksMemo = null; warnMemo.clear(); // a new shot (or new tunables): work the ⚑ and the K4 warning out again
+    pinMemo = null; marksMemo = null; shownMemo = null; warnMemo.clear(); flagMemo.clear(); // a new shot (or new tunables): work the ⚑ and the K4 warning out again
     set(ball.vel, 0, 0, 0); ball.phase = 'rest';
     ball.pos.y = terrain.heightAt(ball.pos.x, ball.pos.z);
     p.lie = terrain.surfaceAt(ball.pos.x, ball.pos.z);
@@ -465,6 +517,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
       p.aim = aimAt(ball.pos, p.target);
       // The auto-pick (S13) for the default aim's distance (S18): see clubs.pickClub
       p.clubIdx = pickClub(bag, { lie: p.lie, dist: targetDist(), cupDist: d, reach: i => clubReach(i) });
+      if (p.lie === 'sand') p.clubIdx = overTheLip(p.clubIdx);
     } else {
       // S21 tee shot: aim straight along the facing. The auto-pick reaches the landing area (aimTarget)
       // or, on a par 3, the green; then the aim point sits at that club's carry on the line (and
@@ -474,6 +527,23 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
       p.clubIdx = pickClub(bag, { lie: p.lie, dist: far, cupDist: d, reach: i => clubReach(i) });
       setTarget(defaultTarget());
     }
+  }
+  // X71: a low club can fly straight into the bunker's own lip, which clubReach doesn't see (landingPoint only looks for
+  // the ground once the ball comes down). From sand the auto-pick moves up to the first club that gets out.
+  function overTheLip(i) {
+    for (let j = i; j < PUTTER; j++) if (!hitsRise(j)) return j;
+    return i;
+  }
+  // Does a straight full shot (the lie's cap) with club i run into the ground within LIP_NEAR m, still climbing? (The
+  // real ball's steps. Farther off it is a hillside, a normal landing.)
+  function hitsRise(i, a = p.aim) {
+    const { vel } = launchVelocity(bag[i], lieOf(i).maxPower, a), q = { ...ball.pos }, h = PHYSICS_DT;
+    while (vel.y > 0 && dist2D(ball.pos, q) < LIP_NEAR) {
+      vel.y -= G * h;
+      q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
+      if (q.y <= terrain.heightAt(q.x, q.z)) return true;
+    }
+    return false;
   }
   function setTarget(t) {
     p.targetKind = t.kind;

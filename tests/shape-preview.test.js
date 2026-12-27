@@ -76,7 +76,7 @@ test('BC4 never blind: on every hole and scenario, every club, a shaped default 
       for (const [j, impact] of IMPACTS.entries()) {
         if (!sampled(k + i + j, 4)) continue;
         p.setImpact(impact);
-        const m = p.aimMarks(), warn = p.shotWarning(), why = `${label} ${p.club.name} (${impact.x}, ${impact.y})`;
+        const m = p.aimMarks(), shown = p.shotWarning(), warn = shown?.at === 'pin' ? null : shown, why = `${label} ${p.club.name} (${impact.x}, ${impact.y})`;
         const real = realShot(hole, start, i, impact);
         if (!m.shape) { assert.ok(p.surfaces[p.lie].shape === 0, `${why}: only a lie with no shaping shows no shape`); continue; }
         assert.ok(m.shape.path.length >= 2 && m.shape.roll.length >= 1, why);

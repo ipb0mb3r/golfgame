@@ -1,6 +1,6 @@
 // X14 (owner 2026-11-19: "aiming on PC stutters a lot… not out of bounds, but a lot on the fairway"):
 // the K4 warning re-ran the ⚑ search (whole rolled-out shots) on every aim frame. PM on PR #65: the
-// player's warning is now the full-power arc only (the ⚑ shows on putts only since S22), the warning
+// player's warning was the full-power arc only (X70: plus the shot to the target, its power found once per shot), the warning
 // flight only tests obstacles near its line, and a held aim turns every frame by game time (aimTurn).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,13 +15,15 @@ import { getHole } from '../src/holes/sets.js';
 
 const fresh = (id, off = 0) => { const p = createHolePlay(getHole(id), { seed: 1 }); p.prepare(); p.setAim(p.aim + off); return p; };
 
-test('X14: the player\'s warning is the full-power arc only, and costs no ⚑ search', () => {
+test('X14 / X70: the player\'s warning is the full-power arc and the shot to the target, and costs no ⚑ search per aim step', () => {
   for (const [id, off] of [['pl-03', -0.1], ['pl-03', 1.3], ['mtn-02', -0.15], ['mtn-04', -0.2], ['mtn-04', 1.3], ['mtn-04', 0.05]]) {
     const p = fresh(id, off);
     for (let k = 0; k < 30; k++) {
       p.setAim(p.aim + 0.0075);
       const full = p.aimWarning(p.clubIdx, p.aim, p.lieOf().maxPower);
-      assert.deepEqual(p.shotWarning(), full && { ...full, at: 'full' }, `${id} ${off} ${k}`);
+      const to = p.flagPower(), pin = to == null ? null : p.aimWarning(p.clubIdx, p.aim, to), w = p.shotWarning(), hit = pin ?? full;
+      assert.equal(w?.at, full && pin ? 'both' : pin ? 'pin' : full ? 'full' : undefined, `${id} ${off} ${k}`);
+      if (w) assert.deepEqual({ ...w, ...hit }, w, `${id} ${off} ${k}: the hit itself`);
     }
   }
   // a fairway aim step on the heaviest hole is cheap now (it was ~40 ms with the ⚑ search)

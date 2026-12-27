@@ -35,14 +35,20 @@ const PUTT_HINTS = {
 // K4: the hint while aiming when the shot would hit an obstacle (play.aimWarning)
 const WARN_TEXT = { trunk: 'a tree', leaves: 'the trees', boulder: 'a rock', stump: 'the stump', log: 'the fallen log',
   rock: { boulder: 'the big boulder', slab: 'the flat rock', crag: 'the rocky peak', cliff: 'the cliff' } }; // MP2: by its look
-const WARN_AT = { pin: 'at ⚑ power', full: 'at full power', both: 'at ⚑ and full power' }; // PM on PR #33: say which
+// X70: which shot hits it: full power, or the shot that stops at the target (w.to = play.targetKind). There is no
+// power mark on a full shot (S22), so the words name the target, never a number. Both: no power named at all.
+const WARN_TO = { cup: 'Played to the flag, this shot', chip: 'Played to the flag, this shot', green: 'Played to the green, this shot',
+  layup: 'Played to the lay-up spot, this shot', spot: 'Played to the target, this shot', tee: 'Just under full power, this shot' };
+const warnShot = w => w.at === 'both' ? 'This shot' : w.at === 'pin' ? WARN_TO[w.to] ?? WARN_TO.spot : 'At full power this shot';
+// ...and only what helps: less power when only the full shot hits, a higher club when core found one that clears it
+const warnAdvice = w => `aim around it${w.at === 'full' ? ' or change your power' : w.higher ? ' or use a higher club' : ''}`;
 // X72: a hit this close can't be played over or under at any power, so no distance and no word about the power
 const nearHint = what => {
   const many = what.endsWith('s'); // ("the trees")
   return `⚠ ${what[0].toUpperCase()}${what.slice(1)} ${many ? 'are' : 'is'} right in front of you: aim around ${many ? 'them' : 'it'}`;
 };
 const warnName = w => WARN_TEXT[w.kind][w.look] ?? WARN_TEXT[w.kind];
-export const warnHint = w => w.dist < WARN_MARK.near ? nearHint(warnName(w)) : `⚠ ${WARN_AT[w.at] ?? ''} this shot hits ${warnName(w)} (${yd(w.dist)} yd): aim around it or change your power`.replace('⚠ a', '⚠ A');
+export const warnHint = w => w.dist < WARN_MARK.near ? nearHint(warnName(w)) : `⚠ ${warnShot(w)} hits ${warnName(w)} (${yd(w.dist)} yd): ${warnAdvice(w)}`;
 const FLASH_BAND = 60, FLASH_MIN_W = 120; // px: panels this close above/below the flash text count as beside it
 const FLASH_TILT = Math.sin(3 * Math.PI / 180); // HUD3: the stamp's −3° tilt (index.html #msg)
 
