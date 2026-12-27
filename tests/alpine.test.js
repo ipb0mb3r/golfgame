@@ -166,7 +166,7 @@ test('alp-05: a dogleg right up a hill; the corner cut is a narrow window (owner
   assert.notEqual(shot(startAt(h), { at: { x: 0, z: -260 }, club: 'driver', power: 1 }).ev, 'penalty');
 });
 
-test('alp-05 (MP3e): the rock field: a full drive flies over the wall, a short one hits it and never gains, the safe way is open, and every pocket has a way out', () => {
+test('alp-05 (MP3e): the rock field: a full drive flies over the cliff, a short one hits it and never gains, the safe way is open, and every pocket has a way out', () => {
   const h = HOLES['alp-05'], rocks = h.obstacles.filter(o => o.type === 'rock');
   assert.equal(rocks.length, 5);
   assert.ok(!h.features.rocks?.length, 'every rock on the hole is solid: no painted outcrop left');
@@ -184,9 +184,9 @@ test('alp-05 (MP3e): the rock field: a full drive flies over the wall, a short o
   const tee = { ball: { x: 0, z: 0 }, strokes: 0, seed: 1, wind: { x: 0, z: 0 } }, brave = { ...tee, aimAt: { x: 45, z: -240 } };
   // safe: the game's own aim, and a miss to each side
   for (const off of [-5, 0, 5]) assert.equal(play(tee, { off }).rock, false, `the safe drive, ${off} degrees`);
-  // brave: over the wall with full power, also a little off line
+  // brave: over the cliff with full power, also a little off line
   for (const off of [-2, -1, 0, 1, 2]) assert.equal(play(brave, { club: 'driver', power: 1, off }).rock, false, `the full drive, ${off} degrees`);
-  // short: into the wall, and it leaves a longer shot than the safe lay-back
+  // short: into the cliff, and it leaves a longer shot than the safe lay-back
   const safe = play(tee);
   for (const power of [0.8, 0.84, 0.88]) {
     const e = play(brave, { club: 'driver', power });
@@ -194,10 +194,10 @@ test('alp-05 (MP3e): the rock field: a full drive flies over the wall, a short o
   }
   // the usual second shots
   for (const [x, z] of [[-6, -192], [0, -196], [6, -192], [12, -180]]) assert.equal(play({ ball: { x, z }, strokes: 1, seed: 1, wind: { x: 0, z: 0 } }).rock, false, `second shot from (${x}, ${z})`);
-  // the card of the test spot alp5-in-the-rocks: straight at the flag is the wall, well left is the fairway
+  // the card of the test spot alp5-in-the-rocks: straight at the flag is the cliff, well left is the fairway
   const pocket = { ball: { x: 20, z: -137 }, strokes: 1, seed: 1, wind: { x: 0, z: 0 } };
   assert.ok(play(pocket).rock);
-  for (const off of [-30, -40]) { const e = play(pocket, { club: 'sw', power: 0.85, off }); assert.ok(!e.rock && e.surface === 'fairway', `chip out ${off} degrees: ${JSON.stringify(e)}`); }
+  for (const off of [-42, -48]) { const e = play(pocket, { club: 'sw', power: 0.85, off }); assert.ok(!e.rock && e.surface === 'fairway', `chip out ${off} degrees: ${JSON.stringify(e)}`); }
   // between the rocks: at least two ways to chip out
   for (const [x, z] of [[24, -134], [20, -139], [40, -148], [56, -144], [22, -118], [36, -100], [112, -268]]) {
     const ways = [0, 45, 90, 135, 180, 225, 270, 315].filter(off => { const e = play({ ball: { x, z }, strokes: 1, seed: 1, wind: { x: 0, z: 0 } }, { club: 'sw', power: 0.5, off }); return !e.pen && e.went > 8; });

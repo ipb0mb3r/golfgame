@@ -54,14 +54,15 @@ export default makeAlpHole({
   // the brave line stays clear of edge trees
   forest: { size: [1.0, 1.6], seed: 151, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false, clear: [{ pts: [{ x: 0, z: -10 }, { x: 66, z: -235 }], w: 10 }] },
   obstacles: [
-    // pines among the rocks, right of the brave line
-    pine(76, -178, 1.3), pine(47, -136, 1.2), pine(56, -186, 1.1),
-    // MP3e, the rock field. The rock wall is the guard: across the brave line, about 10 m high, 148 m out, where a full drive is
-    // about 12 m up and one hit at 92 % about 9 m. A wall, not a boulder: its sheer side throws a short drive back or down, a
+    // pines among the rocks: one behind the cliff on the left (it stood at (24, -146), where the cliff is now; it still catches a
+    // brave drive pulled a little left), the others right of the brave line
+    pine(25, -153, 1.3), pine(76, -178, 1.3), pine(47, -136, 1.2), pine(56, -186, 1.1),
+    // MP3e, the rock field. The small cliff is the guard: across the brave line, about 10 m high, 146 m out, where a full drive is
+    // about 12 m up and one hit at 92 % about 9 m. A cliff, not a boulder: its sheer side throws a short drive back or down, a
     // boulder's round top kicked it on, out of bounds or right to the green. Its tall back faces the tee
-    cliff(26, -145.5, { turn: 3, scale: 0.6 }),
+    cliff(26, -144, { turn: 3.8, scale: 0.6 }),
     bigBoulder(57, -152, { turn: 2, scale: 1 }),       // the big one by the pines, right of the line (was the painted outcrop at (62, -146))
-    bigBoulder(20, -126, { turn: 1, scale: 0.6 }),     // a small one in front of the wall, by the fairway: the corner you walk round
+    bigBoulder(20, -126, { turn: 1, scale: 0.6 }),     // a small one in front of the cliff, by the fairway: the corner you walk round
     slab(28, -97, { scale: 0.8 }),                     // a flat rock right of the first leg (was the painted outcrop at (32, -94))
     bigBoulder(108, -268, { turn: 1, scale: 0.65 }),   // right of the climb, below the green (was the painted outcrop there)
   ],
@@ -74,7 +75,7 @@ export default makeAlpHole({
     steps: [
       'The fairway turns right around a field of big rocks and climbs to a hilltop green.',
       '<b>Safe:</b> lay back short of the corner, then a mid-iron up the hill.',
-      '<b>Brave:</b> a full drive over the rock wall to a narrow bit of fairway: a wedge. Too short and the ball hits the wall.',
+      '<b>Brave:</b> a full drive over the small cliff to a narrow bit of fairway: a wedge. Too short and the ball hits the rock.',
       'Deep bunkers cut into the hill short left of the green.',
     ],
     blurb: 'Edelweiss Peaks, hole 5: a dogleg right up to a hilltop green.',
