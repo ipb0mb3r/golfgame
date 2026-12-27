@@ -57,7 +57,7 @@ export const canMeet = (pieces, { from, reach }, dir) => pieces.some(p => {
 });
 
 // The camera's way over the shot, as game/camera.js will follow it. → [{ cam, standing (a standing flight camera) }]
-function followFrames(heightAt, { track, start, flight, putt, dir }) {
+export function followFrames(heightAt, { track, start, flight, putt, dir }) {
   const c = CAM.avoid, ease = putt ? CAM.chase.putt.ease : CAM.chase.full.ease, dt = c.dt;
   const cam = { ...start }, frames = [], last = track.length + Math.ceil(c.rest / dt);
   let want = cam, k = 0, dropped = false;
