@@ -1,6 +1,6 @@
 // Edelweiss Peaks, hole 4 "Talboden" (the valley floor): par 5, about 525 m, down a long valley. Difficulty 2.
 // Plan (docs/COURSE_PLAN_ALPINE.md): the course's first par 5. It runs gently down the valley floor between two
-// chalet-dotted slopes. The creek crosses the whole hole on a diagonal at the lay-up zone, then a second fairway runs
+// forested slopes. The creek crosses the whole hole on a diagonal at the lay-up zone, then a second fairway runs
 // on to a green with a small glacier pond on its left.
 // Safe (the default): drive, lay up short of the creek (the lay-up point), then a mid-iron over it to the green.
 // Brave: a big drive, then a full wood over the creek to reach the green in two; the pond guards its left.
@@ -20,8 +20,8 @@ export default makeAlpHole({
   // the valley floor falls gently all the way (about 9 m; BC4 shaped-landing check); soft rolls across it
   base: (x, z) => -9 * ss(0, 520, -z) + 0.5 * Math.sin(x / 23 + 0.6) * Math.cos(z / 39) + 0.35 * Math.sin(z / 33 + x / 51),
   hills: [
-    { x: -110, z: -200, r: 60, h: 14 },  // the valley's left slope, beyond OB (a chalet)
-    { x: 120, z: -470, r: 60, h: 14 },   // the right slope, beyond OB (a chalet)
+    { x: -110, z: -200, r: 60, h: 14 },  // the valley's left slope, beyond OB
+    { x: 120, z: -470, r: 60, h: 14 },   // the right slope, beyond OB
     { x: 30, z: -590, r: 40, h: 6 },     // the bank behind the green
     { x: -38, z: -170, r: 24, h: 1.8 },  // mounds in the left rough
   ],
@@ -65,10 +65,6 @@ export default makeAlpHole({
   obstacles: [pine(58, -408, 1.3)],
   scenery: {
     eventProps: [TEE_DRESS.bench],
-    bigProps: [
-      { id: 'chalet', x: -112, z: -196, turn: 1.57, scale: 1 },     // the left slope, facing the valley
-      { id: 'chaletTall', x: 124, z: -478, turn: -1.57, scale: 1 }, // the right slope, by the green
-    ],
   },
   intro: alpIntro({
     par: 5, prev: 'alp-03', next: 'alp-05',

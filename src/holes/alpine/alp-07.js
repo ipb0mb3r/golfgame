@@ -22,8 +22,8 @@ export default makeAlpHole({
   base: (x, z) => 0.08 * x - 0.04 * Math.sqrt(x * x + 100) - 4 * ss(0, 420, -z) + 0.35 * Math.sin(z / 31 + 0.4) * Math.cos(x / 23),
   banks: 0, // the mountainside stays a mountainside: no rough rising away from the fairway (kit default 0.03)
   hills: [
-    { x: -130, z: -300, r: 55, h: 16 },  // the far bank beyond the creek, beyond OB (a chalet)
-    { x: 125, z: -190, r: 45, h: 10 },   // the mountainside above the shelf, beyond OB (the tall chalet)
+    { x: -130, z: -300, r: 55, h: 16 },  // the far bank beyond the creek, beyond OB
+    { x: 125, z: -190, r: 45, h: 10 },   // the mountainside above the shelf, beyond OB
     { x: -36, z: -455, r: 30, h: 3 },    // the bank behind the green
   ],
   // the clearing: along the mountainside, wide on the low side down to the creek; deep rough at its edge
@@ -52,9 +52,12 @@ export default makeAlpHole({
   obstacles: [pine(30, -312, 1.3)],
   scenery: {
     eventProps: [TEE_DRESS.bench],
+    // the small farm on the slope (MP3b): behind the green, seen from the approach; all out of bounds. In place of the
+    // two chalets
     bigProps: [
-      { id: 'chalet', x: -128, z: -300, turn: 1.57, scale: 1 },      // across the creek, on the far bank
-      { id: 'chaletTall', x: 118, z: -190, turn: -1.57, scale: 1 },  // up the mountainside on the right
+      { id: 'logHut', x: -30, z: -470, turn: -0.2, scale: 1.15 },  // right of the flag, on the bank
+      { id: 'woodPile', x: -46, z: -464, turn: 0.1, scale: 1.15 }, // the firewood beside it
+      { id: 'logHut', x: -98, z: -476, turn: 0.4, scale: 1.15 },   // lower down the slope, left of the flag
     ],
   },
   intro: alpIntro({

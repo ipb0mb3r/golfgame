@@ -122,6 +122,8 @@ scenery: {
 - The last pylon sets where the far cabins fade out: keep it a little to the side of the aim marker.
 - To turn a station's open front toward the approach, put the first pylon close to it (about 30 m), on the side of the player. It also lifts the cabins over a bank. Keep white and red houses out from behind the flag as seen from the usual approaches.
 - Moving a tower reshuffles the scenery trees and stones. A stone or tree right at the end of the hole's map leaves a long dark stripe on the ground behind it (an engine flaw): look at the ground behind the green again after every move.
+- **Lessons from holes 2, 7 and 8 (MP3b).** Look from where the default drive really ends (play it 40 times and take the middle), not only from the spec's spot. No tree has to go: line the piece up with a gap in the trees along the clearing, seen from that spot, and put it as close behind them as the rule allows, so it stays in the gap from other spots too.
+- The church shows above every tree; the huts (about as high as a pine) only in a gap or on higher ground. The A-frame's flag stands 9 m to its right (+x): count it in, a phone's view ends about 14° to each side.
 
 ### 2c. The great oak, the stump and the hollow log (VP2, DESIGN §4; look: `?hole=dev-naturals`)
 Natural pieces that stand **in play**; the ball hits them. In the hole's `obstacles`, with the kit (`../meadows/course.js`):

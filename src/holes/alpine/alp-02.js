@@ -1,6 +1,6 @@
 // Edelweiss Peaks, hole 2 "Hangweg" (the slope path): par 4, about 360 m, uphill along a side slope. Difficulty 2.
 // Plan (docs/COURSE_PLAN_ALPINE.md): the opposite of hole 1. It climbs about 14 m from the tee to a raised green, and
-// the whole hole leans: the ground falls from the high left (the valley wall, a chalet above) to the creek at the foot
+// the whole hole leans: the ground falls from the high left (the valley wall) to the creek at the foot
 // of the slope on the far right. The slope feeds every ball right.
 // Safe: the high left-centre (the default aim): a flat-ish lie, but the approach must carry the deep bunker guarding the
 // front left of the green. Brave: down the right, near the foot of the slope, past the lone pine: the green opens up
@@ -21,7 +21,7 @@ export default makeAlpHole({
   base: (x, z) => 14 * ss(40, 335, -z) - 0.05 * x + 0.45 * Math.sin(x / 21 + 1.1) * Math.cos(z / 37) + 0.3 * Math.sin(z / 31 - x / 47),
   hills: [
     { x: -6, z: -400, r: 30, h: 3 },     // the bank behind the green: the green sits on a shelf in front of it
-    { x: -110, z: -250, r: 55, h: 14 },  // the valley wall on the left, beyond OB (the chalet's hill)
+    { x: -110, z: -250, r: 55, h: 14 },  // the valley wall on the left, beyond OB
     { x: 120, z: -330, r: 45, h: 9 },    // the far bank beyond the creek, beyond OB
   ],
   // the clearing: narrow at the tee, widening right toward the creek, round behind the green; deep rough at its edge
@@ -53,10 +53,10 @@ export default makeAlpHole({
   obstacles: [pine(41, -210, 1.3)],
   scenery: {
     eventProps: [TEE_DRESS.bench],
-    bigProps: [
-      { id: 'chalet', x: -112, z: -262, turn: 1.57, scale: 1 },       // high on the valley wall, left, facing the hole
-      { id: 'chaletTall', x: 128, z: -392, turn: -1.2, scale: 1 },   // across the creek, beyond the green
-    ],
+    // the lonely hut (MP3b): one A-frame behind the green on the right, in the gap between a pine and the birch as seen
+    // from the approach; out of bounds. In place of the two chalets. The left side stays free for the rocky peak (crag),
+    // about (-33, -388)
+    bigProps: [{ id: 'aFrame', x: 25, z: -422, turn: -0.3 }],
   },
   intro: alpIntro({
     par: 4, prev: 'alp-01', next: 'alp-03',

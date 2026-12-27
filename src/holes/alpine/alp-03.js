@@ -1,7 +1,7 @@
 // Edelweiss Peaks, hole 3 "Bachsprung" (the creek jump): par 3, about 155 m, over the creek. Difficulty 2.
 // Plan (docs/COURSE_PLAN_ALPINE.md): the course's one forced carry, and a short one. From a tee a few metres up, the
 // creek runs diagonally across the hole: far short of the green on the left (a 100 m carry to the bail-out), right up
-// against the green's front right (the pin). A wide green, a tall chalet on the hill above it.
+// against the green's front right (the pin). A wide green, a hill above it.
 // Safe: left of the flag, onto the wide left half of the green or the bail-out patch of fairway short left: an easy
 // carry, a long putt or a chip. Brave: straight at the flag in the front-right lobe, just over the water.
 // — Agent: course-designer
@@ -19,7 +19,7 @@ export default makeAlpHole({
   base: (x, z) => -6 * ss(15, 110, -z) + 2 * ss(120, 190, -z) + 0.4 * Math.sin(x / 17 + 0.3) * Math.cos(z / 29),
   hills: [
     { x: 6, z: -215, r: 26, h: 3 },      // the bank behind the green: it frames it and stops a long shot
-    { x: 10, z: -290, r: 45, h: 14 },    // the tall chalet's hill, beyond OB
+    { x: 10, z: -290, r: 45, h: 14 },    // the hill behind the green, beyond OB
     { x: -95, z: -90, r: 40, h: 6 },     // the valley side, left, beyond OB
   ],
   // the clearing: the tee chute, then round around the dip and the green; deep rough at its edge
@@ -45,7 +45,6 @@ export default makeAlpHole({
   obstacles: [],
   scenery: {
     eventProps: [TEE_DRESS.bench],
-    bigProps: [{ id: 'chaletTall', x: 10, z: -272, turn: 0, scale: 1 }], // on the hill above the green
   },
   intro: alpIntro({
     par: 3, prev: 'alp-02', next: 'alp-04',

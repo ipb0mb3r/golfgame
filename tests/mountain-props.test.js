@@ -82,7 +82,7 @@ test('narrow shadows for the firewood and the pylon, a circle for the others; bo
   const [p] = placeBigProps([{ id: 'pylon', x: 0, z: 0 }], (x, z) => 0.2 * z); near(p.y, -0.2 * 2.5 - BIG_PROPS.longSink, 0.01, 'pylon');
 });
 
-test('the dev spot shows all seven and a line of 8 cabins, valid, in no set or menu, under budget; no real hole has one yet', () => {
+test('the dev spot shows all seven and a line of 8 cabins, valid, in no set or menu, under budget', () => {
   const hole = DEV_HOLES[DEV_MOUNTAIN_PROPS_ID], sc = hole.scenery;
   assert.ok(!Object.hasOwn(HOLES, DEV_MOUNTAIN_PROPS_ID));
   assert.doesNotThrow(() => validateHole(hole)); assert.doesNotThrow(() => checkHoleLooks(hole));
