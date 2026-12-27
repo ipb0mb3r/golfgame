@@ -95,6 +95,11 @@ test('X70: the power to the target is the game\'s own mark, found once per club 
     p.setAim(p.aim + 0.5); assert.equal(p.flagPower(), to, 'the same swing, pointed elsewhere');
     p.wind.x = 5; assert.equal(p.flagPower(), to, 'no wind in it, like the aim marker');
   }
+  // one played-out shot per call, as the game asks for it: the same answer after a few frames, full power only until then
+  const start = { ball: { x: -12, z: -347 }, strokes: 1, wind: CALM }, whole = at('alp-04', start, '3 Wood').shotWarning(), slow = at('alp-04', start, '3 Wood');
+  let frames = 1;
+  while (!slow.shotWarning(slow.clubIdx, slow.aim, 1)) { assert.equal(slow.flagPower(slow.clubIdx, 0), undefined); assert.ok(frames++ < 8); }
+  assert.deepEqual(slow.shotWarning(), whole); assert.ok(frames > 1);
   const far = at('alp-04', { ball: { x: 0, z: -120 }, strokes: 1, wind: CALM }); // out of reach: no power gets there
   assert.equal(far.flagPower(far.PUTTER - 1), null);
   const putt = at('pl-01', { ball: { x: 0, z: -60 }, strokes: 1, wind: CALM }); assert.equal(putt.shotWarning(putt.PUTTER), null); assert.equal(putt.flagPower(putt.PUTTER), null);

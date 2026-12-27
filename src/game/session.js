@@ -349,7 +349,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       let len;
       if (play.club.putter) { len = Math.min(play.distToCup(), play.puttMax); Object.assign(target, { x: ball.pos.x + d.x * len, y: 0, z: ball.pos.z + d.z * len }); }
       else { Object.assign(target, play.landingPoint(play.clubIdx)); len = dist2D(ball.pos, target); }
-      st.warn = play.shotWarning(); // K4: the full-power arc (X14: no ⚑ search any more), memoized in core
+      st.warn = play.shotWarning(play.clubIdx, play.aim, 1); // K4 / X70: full power and the shot to the target (its power: one played-out shot a frame), memoized in core
       st.marks = play.aimMarks(); // S22 (memoized in core too); null for a putt
       const marks = st.marks;
       if (marks) { Object.assign(target, { x: marks.x, y: marks.y, z: marks.z }); len = dist2D(ball.pos, target); }

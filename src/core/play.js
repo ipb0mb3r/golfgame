@@ -290,28 +290,31 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   // point, stops there: pinPower's answer found with a handful of played-out shots (within FLAG_POWER.tol m) instead
   // of ~30, and worked out ONCE per club and shot, never per aim step (a played-out shot costs milliseconds, X14).
   // So it doesn't move when the player turns the aim: the same swing, pointed elsewhere. null = the putter, or the
-  // target is out of reach with this club from this lie.
-  const flagMemo = new Map(); // club and target → power, emptied by prepare()
-  function flagPower(i = p.clubIdx) {
+  // target is out of reach with this club from this lie. `shots` = how many shots it may play out now: the game asks
+  // for one per frame, so a club change doesn't hitch on a phone; undefined = not known yet, ask again.
+  const flagMemo = new Map(); // club and target → the search { want, a, k, lo, hi, ... value, done }, emptied by prepare()
+  function flagPower(i = p.clubIdx, shots = Infinity) {
     if (i === PUTTER) return null;
     const key = `${i}|${ball.pos.x}|${ball.pos.z}|${p.target.x}|${p.target.z}|${chipShort()}`;
-    if (flagMemo.has(key)) return flagMemo.get(key);
-    const want = Math.max(0, targetDist() - chipShort()), a = aimAt(ball.pos, p.target), cap = lieOf(i).maxPower;
-    const over = pw => dist2D(ball.pos, restPoint(i, a, pw)) - want;
-    let hi = cap, eHi = over(cap), value = null;
-    if (eHi >= -FLAG_POWER.tol) {
-      // Between "no swing" and the cap: the straight line through both ends, halving a side that stays put twice
-      let lo = 0, eLo = -want, best = eHi, side = 0;
-      value = cap;
-      for (let k = 0; k < FLAG_POWER.iters && Math.abs(best) > FLAG_POWER.tol; k++) {
-        const pw = (lo * eHi - hi * eLo) / (eHi - eLo), e = over(pw);
-        if (Math.abs(e) < Math.abs(best)) { best = e; value = pw; }
-        if (e < 0) { lo = pw; eLo = e; if (side < 0) eHi /= 2; side = -1; }
-        else { hi = pw; eHi = e; if (side > 0) eLo /= 2; side = 1; }
-      }
+    let f = flagMemo.get(key);
+    if (!f) flagMemo.set(key, f = { want: Math.max(0, targetDist() - chipShort()), a: aimAt(ball.pos, p.target), k: 0, side: 0, value: null, done: false });
+    for (let n = 0; n < shots && !f.done; n++) flagStep(i, f);
+    return f.done ? f.value : undefined;
+  }
+  // One played-out shot of that search: first the cap (short of the target = out of reach), then between "no swing" and
+  // the cap, on the straight line through both ends; an end that stays put twice counts half (it closes in faster).
+  function flagStep(i, f) {
+    const first = f.k++ === 0, pw = first ? lieOf(i).maxPower : (f.lo * f.eHi - f.hi * f.eLo) / (f.eHi - f.eLo);
+    const e = dist2D(ball.pos, restPoint(i, f.a, pw)) - f.want; // m past the target
+    if (first) {
+      if (e < -FLAG_POWER.tol) { f.done = true; return; }
+      Object.assign(f, { lo: 0, eLo: -f.want, hi: pw, eHi: e, best: e, value: pw });
+    } else {
+      if (Math.abs(e) < Math.abs(f.best)) { f.best = e; f.value = pw; }
+      if (e < 0) { f.lo = pw; f.eLo = e; if (f.side < 0) f.eHi /= 2; f.side = -1; }
+      else { f.hi = pw; f.eHi = e; if (f.side > 0) f.eLo /= 2; f.side = 1; }
     }
-    flagMemo.set(key, value);
-    return value;
+    f.done = Math.abs(f.best) <= FLAG_POWER.tol || f.k > FLAG_POWER.iters;
   }
   // The warning the player sees (X70): the aimed line at full power (the lie's cap, the shot of the aim marker, S22)
   // AND at the power that takes this club to the target (flagPower). null = both clear, or the putter. Else the hit
@@ -320,10 +323,11 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   //   power: the power of the shot whose hit this is
   //   to: p.targetKind (what the shot is played to; for the hint's words)
   //   higher: true when a higher club, hit as hard as the lie allows, flies over it ('pin' and 'both' only)
+  // shots: see flagPower; while its power is not known yet, only full power counts.
   let shownMemo = null;
-  function shotWarning(i = p.clubIdx, a = p.aim) {
+  function shotWarning(i = p.clubIdx, a = p.aim, shots = Infinity) {
     if (i === PUTTER || !obstacles.length) return null;
-    const cap = lieOf(i).maxPower, soft = flagPower(i), full = aimWarning(i, a, cap);
+    const cap = lieOf(i).maxPower, soft = flagPower(i, shots), full = aimWarning(i, a, cap);
     const pin = soft == null ? null : aimWarning(i, a, soft);
     if (!full && !pin) return null;
     if (shownMemo && shownMemo.i === i && shownMemo.full === full && shownMemo.pin === pin) return shownMemo.value;
