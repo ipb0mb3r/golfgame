@@ -23,6 +23,7 @@ import { DEV_SCENARIOS } from '../src/holes/scenarios.js';
 import { DEV_NATURALS_ID } from '../src/holes/dev/dev-naturals.js';
 import { PIECES } from '../docs/art/meadow-props/pieces.js';
 import { warnMarkFit } from '../src/core/warnMarker.js';
+import { edgeStrips, restoreEdge } from '../src/core/ground.js';
 import { testHole, FULL } from './helpers.js';
 import { contactFit } from './drawnFit.js';
 
@@ -272,4 +273,17 @@ test('the dev spot: valid, in no menu, 1,062 triangles of natural pieces, and it
   assert.ok(shot('np-end', 'Putter', 1).hits.includes('log'));
   const stump = shot('np-stump', 'Putter', 1); assert.ok(stump.hits.includes('stump')); assert.ok(stump.pos.z > -64.5);
   const log = shot('np-roll', 'Putter', 1); assert.ok(log.hits.includes('log')); assert.ok(solidGap(play.obstacles[2], log.pos) >= -1e-6);
+});
+
+test('X73: no shadow is left on the edge of the painted map (it was stretched into a stripe beyond the map)', () => {
+  const W = 40, H = 60, m = 16, strips = edgeStrips(W, H, m), seen = new Uint8Array(W * H), out = new Uint8ClampedArray(W * H * 4).fill(100);
+  for (const s of strips) {
+    const after = new Uint8ClampedArray(s.w * s.h * 4).fill(100), before = new Uint8ClampedArray(s.w * s.h * 4).fill(200);
+    restoreEdge(after, before, s, W, H, m);
+    for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const k = (s.y + j) * W + s.x + i; assert.equal(seen[k]++, 0, 'no pixel twice'); out[k * 4] = after[(j * s.w + i) * 4]; }
+  }
+  const at = (x, y) => out[(y * W + x) * 4];
+  for (let x = 0; x < W; x++) for (const y of [0, 7, H - 8, H - 1]) assert.equal(at(x, y), 200, `edge ${x} ${y}`);
+  for (let y = 0; y < H; y++) for (const x of [0, 7, W - 8, W - 1]) assert.equal(at(x, y), 200, `side ${x} ${y}`);
+  assert.equal(at(20, 30), 100); assert.ok(at(20, 11) > 100 && at(20, 11) < 200);
 });

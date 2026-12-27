@@ -404,6 +404,8 @@ Four natural pieces for Edelweiss Peaks that may stand **in play**. They exist b
 - **Beside a tall rock, no veil (X72).** A rock is never faded when the camera is in it or it covers the ball: the part of it nearer than just past the ball is **cut away** instead and a thin dark outline of the whole rock stays (`cutsAway`, `cutDepth`; the cut sweeps in over 0.2 s). A rock more than `SEE_THROUGH.tall` (4 m) above the ball that stands behind it stays **solid**, also where it covers the aim mark: the face in front of the player is what says it is in the way. The slab keeps the see-through for the aim mark.
 - Cost: one draw call each (one more while see-through or cut); triangles count in the estimate's `treesInPlay`. Six rocks (24 stones) in the line of play add about 0.1 ms to an aim step and 0.002 ms a frame to the flight in Node.
 
+**Shadows stop short of the map's edge (X73).** The drawn ground goes on past the painted course map with the map's edge pixels stretched outward, so a shadow reaching the edge drew a long dark stripe there. Every painted shadow now fades out over the last `GROUND_LOOK.shadow.edge` (4 m) of the map (`core/ground.js` `restoreEdge`), all out of bounds.
+
 ## 5. Terrain and slopes ✅ (hole 2)
 
 ### Rules

@@ -23,7 +23,8 @@ export const GROUND_LOOK = Object.freeze({
   seed: 66,
   edge: 0.6, lip: 0.5, bank: 1.4, deep: 6,
   sparkle: Object.freeze([[0.8, 0.45], [0.6, 0.15]]),
-  shadow: Object.freeze({ radius: 1.15, offset: 0.55, light: 0.45, centre: 0.95, mid: 0.75, midAt: 0.7, stretch: 1.25, squash: 0.9 }),
+  shadow: Object.freeze({ radius: 1.15, offset: 0.55, light: 0.45, centre: 0.95, mid: 0.75, midAt: 0.7, stretch: 1.25, squash: 0.9,
+    edge: 4 }), // X73: m inside the painted map's edge where the shadows fade out (ground.js restoreEdge)
   texture: Object.freeze({ size: 512, tile: 16, speck: 3, dabCell: 2, dabLen: 0.8, dabWid: 0.22, turn: 0.4 }),
   maskScale: 0.5,                 // the shader's surface mask: × the course map's resolution
   // the smooth edges (AP6 follow-up): a pixel where the surfaces change is sampled sub × sub times; a pixel

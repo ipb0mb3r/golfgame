@@ -6,7 +6,7 @@ import { shadowLook, warmShadow } from '../core/cozy.js';
 import { landColour, paintedSurfaces } from '../core/lookPreview.js';
 import { SURFACE_LOOKS } from '../core/surfaces.js';
 import { naturalShadow } from '../core/naturals.js';
-import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, blobShadows, lineShadows, shadowFalloff, toLine, shadowColour, landNear } from '../core/ground.js';
+import { paintRes, groundLevel, kindOf, KIND, KINDS, baseKinds, groundKindsAA, groundColour, surfaceMask, treeShadows, blobShadows, lineShadows, edgeStrips, restoreEdge, shadowFalloff, toLine, shadowColour, landNear } from '../core/ground.js';
 
 // AP5: every colour comes from the hole's biome set (DESIGN §8b): surface → palette key (L3: from the surface registry,
 // core/surfaces.js look.paint; fairway and green are striped, painted by their own rule below).
@@ -70,11 +70,13 @@ export function paintGround(hole, surfaceAt, biome, { green: greenOverride = nul
   ctx.putImageData(img, 0, 0);
   // soft shadows under the trees in play, multiplied into the ground (no real-time shadows: phone budget)
   const spots = treeShadows(hole.obstacles, sceneLight(biome, hole.scenery).sunPos);
+  const edges = keepEdges(ctx, res);
   paintShadowSpots(ctx, spots, { map, res, p, shade });
   // VP2: the stump's (round) and the log's (long and narrow); the oak's is a tree's; MP2: the rocks' (round, the cliff's long)
   const sun = sceneLight(biome, hole.scenery).sunPos, low = (hole.obstacles ?? []).filter(o => o.type === 'stump' || o.type === 'log' || o.type === 'rock').map(naturalShadow);
   paintShadowSpots(ctx, blobShadows(low.filter(t => !t.pts), sun), { map, res, p, shade });
   paintShadowLines(ctx, lineShadows(low.filter(t => t.pts), sun), { map, res, p, shade });
+  edges.restore();
   return { canvas, mask: level === 2 ? surfaceMask(kinds, W, H, undefined, mix) : null, level, stripe, green, res };
 }
 
@@ -120,8 +122,25 @@ export function paintMoreShadows(ground, hole, biome, things) {
   if (!shade.extend || !things.length || !ground.res) return;
   const p = paintPalette(biome);
   const sun = sceneLight(biome, hole.scenery).sunPos, ctx = ground.canvas.getContext('2d'), o = { map: hole.map, res: ground.res, p, shade };
+  const edges = keepEdges(ctx, ground.res);
   paintShadowSpots(ctx, blobShadows(things.filter(t => !t.pts), sun), o);
   paintShadowLines(ctx, lineShadows(things.filter(t => t.pts), sun), o);
+  edges.restore();
+}
+
+// X73: the map's edges as they are now; restore() takes the shadows painted since off them again (core/ground.js)
+function keepEdges(ctx, res) {
+  const { width: W, height: H } = ctx.canvas, m = Math.round(GROUND_LOOK.shadow.edge * res);
+  const kept = edgeStrips(W, H, m).map(s => ({ s, before: ctx.getImageData(s.x, s.y, s.w, s.h).data }));
+  return {
+    restore() {
+      for (const { s, before } of kept) {
+        const img = ctx.getImageData(s.x, s.y, s.w, s.h);
+        restoreEdge(img.data, before, s, W, H, m);
+        ctx.putImageData(img, s.x, s.y);
+      }
+    },
+  };
 }
 
 // VP1: the long shadows (core/ground.js lineShadows), worked out per pixel of the map, so a wall's corner is no darker
