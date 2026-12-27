@@ -92,13 +92,29 @@ export default {
     hole: 'alp-05', ball: { x: 66, z: -306 }, strokes: 2, seed: 3503, lie: 'sand',
     name: 'Edelweiss 5: in the hillside bunker', text: 'In the deep bunker cut into the hill short left of the green: up and out to the flag on the back lobe.',
   },
+  'alp6-cliff-tee': {
+    hole: 'alp-06', ball: { x: 0, z: 5 }, strokes: 0, seed: 3604, wind: { x: 0, z: 0 }, lie: 'tee',
+    name: 'Edelweiss 6: the tee on the cliff', text: 'The valley is 25 m below. The game picks the 5 Iron at an easy power: that lands on the long fairway about 30 yd short of the flag. 75% goes to the green.',
+  },
   'alp6-at-the-flag': {
-    hole: 'alp-06', ball: { x: 0, z: 0 }, aimAt: { x: 8, z: -194 }, strokes: 0, seed: 3601, wind: { x: 0, z: 0 }, lie: 'tee',
+    hole: 'alp-06', ball: { x: 0, z: 5 }, aimAt: { x: 8, z: -194 }, strokes: 0, seed: 3601, wind: { x: 0, z: 0 }, lie: 'tee',
     name: 'Edelweiss 6: down at the flag', text: 'From the cliff top at the flag on the lower tier: the drop adds a lot of carry, so a 7 Iron at about 95% is enough. Right is the pot bunker and the creek.',
+  },
+  'alp6-ledge': {
+    hole: 'alp-06', ball: { x: 0, z: -16 }, strokes: 1, seed: 3605, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Edelweiss 6: topped onto the ledge', text: 'A topped tee shot stops here, on the ledge above the wall. The way is clear: the 5 Iron reaches the green over the rocks.',
+  },
+  'alp6-cliff-foot': {
+    hole: 'alp-06', ball: { x: 16.5, z: -41 }, strokes: 1, seed: 3606, wind: { x: 0, z: 0 }, lie: 'rock',
+    name: 'Edelweiss 6: the foot of the wall', text: 'A weak shot fell behind the wall and rolled out through the gap. The rock wall is behind you (turn round to see it), the green in front: a 5 Iron reaches it.',
+  },
+  'alp6-look-back': {
+    hole: 'alp-06', ball: { x: 4, z: -222 }, strokes: 1, seed: 3607, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Edelweiss 6: looking back at the cliff', text: 'A little too long: a Sand Wedge chip back to the flag, with the whole rock wall and the tee above it in front of you.',
   },
   'alp6-apron-chip': {
     hole: 'alp-06', ball: { x: -8, z: -160 }, strokes: 1, seed: 3602, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Edelweiss 6: from the apron', text: 'Came up short at the foot of the cliff: a chip up onto the green, across the step to the flag on the lower tier.',
+    name: 'Edelweiss 6: from the apron', text: 'Came up short on the long fairway, where the default tee shot ends: a chip up onto the green, across the step to the flag on the lower tier.',
   },
   'alp6-tier-putt': {
     hole: 'alp-06', ball: { x: -12, z: -210 }, strokes: 1, seed: 3603, wind: { x: 0, z: 0 }, lie: 'green',
