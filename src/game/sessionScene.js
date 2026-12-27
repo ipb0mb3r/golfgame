@@ -28,7 +28,7 @@ export function buildHoleScene(hole, play, { renderer, biome, models, green, qua
   // CZL2: a world that moves (sway, cloud drift, fluff, grass gusts, life), on the built scene
   const motion = createMotion({ scene, hole, biome, heightAt: terrain.heightAt, surfaceAt: terrain.surfaceAt, rung: pick.rung, uniforms: windU, bigProps, flowerSpots: smallProps?.flowerSpots ?? [] });
   const props = createProps(scene, hole, terrain, cup, biome);
-  const rig = createCameraRig(camera, terrain.heightAt);
+  const rig = createCameraRig(camera, terrain.heightAt, play.obstacles);
   const hud = createHud(play);
   const drawMinimap = createMinimap(hole, minimapBase, cup, play.obstacles, biome, shore);
   const slopeGrid = createSlopeGrid(scene, terrain.heightAt); // SG1: built on first use

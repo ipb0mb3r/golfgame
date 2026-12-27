@@ -285,6 +285,16 @@ Where the camera stands is pure math in core (`src/core/views.js`, tests/views.t
 - **Seeded:** its own RNG stream (`createRng(hole seed ^ CAM.viewSalt)`, 2 numbers per shot), so the physics, lip-outs and leaves never change.
 - **Settings → Flight camera: Varied / Classic** (Classic = always behind; also `?tune=CAM_VARIETY:0`).
 
+**The camera goes over tall rocks (X74, `core/flightAvoid.js`, `CAM.avoid`)**
+- While it follows the ball (the behind view, also after a side or landing camera hands over) the camera never flies through the boulder, the rocky peak, the cliff or the great oak's crown: it **rises over** them and comes down again, 2 m above the top. It only ever goes up; where it stands over the ground and how it follows are as before.
+- Planned once per shot: the ball's way is known at the hit (`play.flightTrack`, the same physics on a second ball, 24 frames of it per drawn frame), so the camera starts rising in good time and the hit has no hitch. A shot that can't get near a piece (`canMeet`) isn't planned at all. It rises at most 12 m/s and comes down at most 16 m/s, corners rounded.
+- **It comes down again** as soon as it is past the piece, also after the ball has stopped. Where it is still over the piece then (the ball stops under the great oak), it stays just above it until the aim view.
+- **The lifted look** turns to the ball, but looks down no more steeply than about 17° while the ball still fits low in the picture, so some horizon stays (`liftLook`). Right over a piece it has to look down more.
+- **Back to the aim view** it comes down only as far as what is under it allows; if the aim view itself stands against a piece, it cuts there.
+- A shot whose camera comes near no piece, and every hole without one, is filmed exactly as before. The oak's crown counts only when the camera would fly into the leaves (a shot under them stays under).
+- A standing side / landing camera is never set inside one of them.
+- **Fallback: the cut-away / see-through of X72**, where rising can't help: the camera already stands in the rock at address (ball right behind it), or there is no room to rise in time. After ⏩ Skip the camera stays as high as it was.
+
 **V4 hole flyover** (`flyoverRoute`, `flyoverPath`)
 - Route: tee → `aimTarget` (else the default tee aim point) → green, never the `playLine` corner; par 3: tee → green. Slow, a high start behind the tee, no dive, smooth.
 - Start 14 m behind the tee box and 20 m above it (from the higher of the tee and the ground behind it; higher still if a bank hides the tee), looking down at the tee and ball; turns ahead over the first 100 m and eases to 20 m over the smoothed ground (never under 8 m).
@@ -386,7 +396,7 @@ The meadow's three **natural** pieces. Unlike the side props (§8b) they may sta
 - Cost: oak 616 triangles and 2 draw calls, stump 190 and 1, log 256 and 1; one more draw call per part while see-through. Counted in the estimate's `treesInPlay`.
 
 #### The mountain's rocks ✅ (MP2; the artist's owner-approved spec `docs/art/mountain-props/SPEC.md` §5)
-Four natural pieces for Edelweiss Peaks that may stand **in play**. They exist beside today's plain boulder (`{ type: 'boulder', x, z, r }`), which is unchanged. Core `src/core/rocks.js`, shapes `mountainPropShapes.js` `ROCK_SHAPES`, limits `ROCKS`, tests/rocks.test.js. Look and try: `?hole=dev-rocks`, spots `?scenario=rk-boulder`, `rk-slab`, `rk-crag`, `rk-cliff`, `rk-behind-…`.
+Four natural pieces for Edelweiss Peaks that may stand **in play**. They exist beside today's plain boulder (`{ type: 'boulder', x, z, r }`), which is unchanged. Core `src/core/rocks.js`, shapes `mountainPropShapes.js` `ROCK_SHAPES`, limits `ROCKS`, tests/rocks.test.js. Look and try: `?hole=dev-rocks`, spots `?scenario=rk-over-crag` (X74), `rk-boulder`, `rk-slab`, `rk-crag`, `rk-cliff`, `rk-behind-…`.
 
 | Rock | A hole writes (kit) | Stones | Size at `scale` 1 (m) | Triangles |
 |---|---|---|---|---|
@@ -1031,6 +1041,7 @@ src/
     cowShape.js, cows.js   ✅ the cow: part groups, patch layouts; rules (pose / pattern, ≤ 6, fence clearance), drop, grazing pitch, animation
     warnMarker.js         ✅ VP2: the red K4 marker's size and place on screen close up
     rocks.js              ✅ MP2: the mountain's rocks in play: stones, their solids (the drawn faces), the lie on a slope, fields and checks
+    flightAvoid.js        ✅ X74: the following camera's lift over tall rocks and the oak's crown
     naturals.js, seeThrough.js ✅ VP2: the great oak, the stump and the log in play (fields, checks, where they are drawn); when they go half see-through
     footprint.js, meadowPropShapes.js ✅ VP1: a piece's real outline and the real-OB-edge rule; the hay and wall shapes
     propParts.js, mountainPropShapes.js ✅ MP1: the shared building parts of prop shapes; the mountain huts, stations, pylon and cabin

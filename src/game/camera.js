@@ -4,8 +4,13 @@ import * as THREE from 'three';
 import { isAimView, isBallMoving, isFlyover } from '../core/states.js';
 import { CAM } from '../core/config.js';
 import { aimView, landingView, readView, flightHolds } from '../core/views.js';
+import { chaseSpot, tallPieces, planLift, canMeet, needAt, liftAt, liftLook } from '../core/flightAvoid.js';
 
-export function createCameraRig(camera, heightAt) {
+export function createCameraRig(camera, heightAt, obstacles) {
+  // X74: the lift over the tall pieces, on top of the followed camPos (which is never changed by it)
+  const pieces = tallPieces(obstacles);
+  let lift = 0, chasing = false;
+  let planned = null, job = null, plan = null, planT = 0; // the flight the plan is for, its making, it, and s since the hit
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   const wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
   const keepAboveGround = (p, clearance) => { p.y = Math.max(p.y, heightAt(p.x, p.z) + clearance); };
@@ -18,7 +23,7 @@ export function createCameraRig(camera, heightAt) {
   let lookK = 0, cut = false; // set by goal(): the look eases at its own speed (0 = with the position); cut = jump there now
   function goal(v) {
     const { ball, dir: d } = v;
-    lookK = 0; cut = false;
+    lookK = 0; cut = false; chasing = false;
     if (isFlyover(v.state) && v.fly) { want(v.fly); cut = true; return 0; } // V4: the path is already smooth
     const gy = heightAt(ball.x, ball.z);
     if (isAimView(v.state)) { // incl. the S8 phases grace / nopower (Gate A A3: this list used to miss them)
@@ -44,12 +49,10 @@ export function createCameraRig(camera, heightAt) {
         lookK = CAM.flightEase.look;
         return 0;
       }
-      const back = v.isPutt ? 3.5 : 11, s = v.shotDir;
-      wantPos.set(ball.x - s.x * back, 0, ball.z - s.z * back);
-      wantPos.y = gy + Math.max((ball.y - gy) * 0.6, 0) + (v.isPutt ? 1.6 : 3.5);
-      keepAboveGround(wantPos, v.isPutt ? 0.8 : 1.5);
+      chasing = true;
+      wantPos.copy(chaseSpot(heightAt, ball, v.shotDir, v.isPutt));
       wantLook.set(ball.x, ball.y, ball.z);
-      return v.isPutt ? 3 : 2.2;
+      return (v.isPutt ? CAM.chase.putt : CAM.chase.full).ease;
     }
     return 1.5; // wait / holed / result: drift toward the last goal
   }
@@ -57,9 +60,43 @@ export function createCameraRig(camera, heightAt) {
   // rising `lift` m mid-way so it passes over the trees
   let ease = null;
   const fromPos = new THREE.Vector3(), fromLook = new THREE.Vector3();
+  // Place the three camera: the followed spot and look, lifted over the tall pieces (X74)
+  const place = v => {
+    camera.position.copy(camPos);
+    if (!lift) { camera.lookAt(camLook); return; }
+    camera.position.y += lift;
+    const l = liftLook(camera.position, camLook, v.ball, lift, v.frame);
+    camera.lookAt(l.x, l.y, l.z);
+  };
+  // X74: the lift of this frame. Planned once per shot from where the camera is as the ball leaves, the ball's way
+  // (v.track = play.flightTrack) worked out a few frames at a time, and only when the shot can get near a piece
+  function lifted(v, dt) {
+    const c = CAM.avoid, moving = isBallMoving(v.state), down = c.down * dt;
+    if (moving && v.flight && v.flight !== planned) {
+      planned = v.flight; plan = null; planT = 0;
+      job = canMeet(pieces, v.reach(), v.shotDir) ? { track: v.track(c.dt), start: { x: camPos.x, y: camPos.y, z: camPos.z }, flight: v.flight, putt: v.isPutt, dir: { ...v.shotDir } } : null;
+    }
+    if (isAimView(v.state)) { // back to the aiming view: down again, but over a piece on the way, never through it
+      job = plan = null;
+      if (!lift) return 0;
+      if (needAt(pieces, wantPos)) { camPos.copy(wantPos); camLook.copy(wantLook); return 0; } // it stands against one: cut
+      return Math.max(lift - down, Math.min(needAt(pieces, camPos), lift + 2 * c.up * dt));
+    }
+    if (job && job.track.more(c.chunk)) { plan = planLift(heightAt, pieces, { ...job, track: job.track.frames }); job = null; }
+    const f = v.flight;
+    if (moving) {
+      planT = v.shotT ?? 0;
+      const hold = f && flightHolds({ putt: v.isPutt, kind: f.kind, t: planT, landed: f.landed });
+      if (f?.spot && !f.dropped && !hold) return 0; // a standing camera
+    } else if (plan) {
+      if (planT < plan.rest - 0.5) return lift; // skipped to the end: it stays
+      planT += dt;
+    } else return lift;
+    return plan ? Math.min(liftAt(plan, planT), lift + 1.5 * c.up * dt) : Math.max(0, lift - down);
+  }
   return {
     easeFrom(dur, lift) { ease = { t: 0, dur, lift }; fromPos.copy(camPos); fromLook.copy(camLook); },
-    snap(v) { ease = null; goal(v); camPos.copy(wantPos); camLook.copy(wantLook); camera.position.copy(camPos); camera.lookAt(camLook); },
+    snap(v) { ease = null; lift = 0; goal(v); camPos.copy(wantPos); camLook.copy(wantLook); place(v); },
     update(v, dt) {
       const k = goal(v);
       if (ease && !isAimView(v.state)) ease = null; // the ball was hit mid-ease: follow it as usual
@@ -76,7 +113,9 @@ export function createCameraRig(camera, heightAt) {
         camPos.lerp(wantPos, a); camLook.lerp(wantLook, al);
       }
       keepAboveGround(camPos, 0.5);
-      camera.position.copy(camPos); camera.lookAt(camLook);
+      if (lift && isBallMoving(v.state)) camLook.lerp(v.ball, 1 - Math.exp(-CAM.flightEase.look * Math.min(1, lift / CAM.avoid.lookFull) * dt)); // lifted: the look keeps up with the ball
+      if (pieces.length) lift = lifted(v, dt);
+      place(v);
     },
   };
 }
