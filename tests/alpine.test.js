@@ -115,6 +115,41 @@ test('alp-04: the creek crosses at the lay-up zone; the default lays up short of
   assert.equal(h.surfaceAt(-12, -508), 'water', 'the glacier pond on the green\'s left');
 });
 
+test('alp-04 (MP3d): the rock gate leaves the safe line and the brave line open, and asks a wide lay-up or a pushed second shot', () => {
+  const h = HOLES['alp-04'], rocks = h.obstacles.filter(o => o.type === 'rock');
+  assert.equal(rocks.length, 3);
+  const play = (ball, { club, power, off = 0, acc = 0 } = {}) => { // a shot at the default aim or the flag: { rock (hit it?), ... }
+    const p = startAt(h, ball);
+    if (club === '3w' && power === 1) p.setAim(Math.atan2(h.cup.x - ball.x, ball.z - h.cup.z));
+    if (club) p.setClub(p.bag.findIndex(c => c.id === club));
+    p.setAim(p.aim + off * Math.PI / 180);
+    const warned = p.shotWarning()?.kind === 'rock';
+    p.hit(Math.min(power ?? p.pinPower(), p.lieOf().maxPower), acc);
+    let rock = false, pen = false;
+    for (let n = 0; p.ball.moving && n < 200000; n++) { const e = p.step(); if (e?.type === 'hitObstacle' && e.kind === 'rock') rock = true; if (e?.type === 'penalty') pen = true; }
+    return { rock, pen, warned, surface: h.surfaceAt(p.ball.pos.x, p.ball.pos.z), x: p.ball.pos.x, z: p.ball.pos.z };
+  };
+  // the lay-up spot and the space round it: the game's own club and aim fly through, also with a late or early click
+  for (const [x, z] of [[2, -342], [-6, -342], [14, -342], [2, -353]]) for (const acc of [-0.06, 0, 0.06]) {
+    const e = play({ x, z }, { acc });
+    assert.ok(!e.rock && !e.pen, `lay-up (${x}, ${z}), timing ${acc}: ${JSON.stringify(e)}`);
+  }
+  // laid up long on the left: the low 3 Wood hits the left boulder and the game says so; the 5 Iron goes over it onto the green
+  const wide = { x: -12, z: -350 }, wood = play(wide, { club: '3w' }), iron = play(wide, { club: '5i' });
+  assert.ok(wood.rock && wood.warned);
+  assert.ok(!iron.rock && iron.surface === 'green', JSON.stringify(iron));
+  assert.equal(startAt(h, wide).club.id, '5i', 'the game picks the 5 Iron there');
+  // the brave 3 Wood: from the left half there is room to push it, from the right half there is not
+  for (const x of [-6, 4]) for (const off of [-2, 0, 2]) assert.equal(play({ x, z: -272 }, { club: '3w', power: 1, off }).rock, false, `brave from x ${x}, ${off} degrees`);
+  const right = { x: 17, z: -270 };
+  assert.equal(play(right, { club: '3w', power: 1 }).rock, false, 'straight at the flag from the right half');
+  const push = play(right, { club: '3w', power: 1, off: 3 });
+  assert.ok(push.rock && push.warned, 'pushed from the right half');
+  // tight behind the right boulder: a short shot out to the left finds the fairway
+  const out = play({ x: 35, z: -430 }, { club: 'sw', power: 0.4, off: -60 });
+  assert.equal(out.surface, 'fairway', JSON.stringify(out));
+});
+
 test('alp-05: a dogleg right up a hill; the corner cut is a narrow window (owner), short of it is sand or deep rough', () => {
   const h = HOLES['alp-05'];
   assert.ok(h.heightAt(90, -305) - h.heightAt(0, 0) > 8, 'the green is on a hilltop');

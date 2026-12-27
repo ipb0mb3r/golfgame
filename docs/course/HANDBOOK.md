@@ -139,6 +139,8 @@ obstacles: [ greatOak(-46, -178, { turn: -0.3 }), hollowStump(-25, -158), hollow
 - **What you see is what the ball hits**, roots and log ends included (the moss is soft). The oak's roots reach 4.5 m and the stump's 3 m from the middle: they must be in bounds and off the tee, fringe and green too.
 - **The stump by a tee** (mdw-10): 50–60 m out and about 5 m off the drive's line it shows clearly on a phone and every normal drive is high above it. Closer than about 40 m a spot off the line falls outside the screen.
 - The forest and scenery trees keep clear by themselves, so adding one can take away planted trees near it: look at the hole again. Hand-placed trees do not move; take out the ones it replaces.
+- **A gate at water** (MP3d, alp-04): a rock only asks something where the ball is low. A full 3 Wood is 14 m up or more from about 60 to 150 m out, 13 m at 160, 10 m at 170, 7 m at 180; a full-size boulder is 10.5 m, 12 m at scale 1.15. So the rock for a long second shot stands about 165 m from the ball, on the far bank, and the rock for the lay-up at most 40 m in front of it (there a 3 Wood at the flag's power is 10 m up, a 5 Iron 13 m). Stagger the two along the water: it looks natural, and each rock asks one shot. On the phone the aim view shows only about 14° to each side of the aim, so a gate has to fit in that.
+- A ball that hits a big boulder's side at full speed flies on 30 to 50 m: near an out-of-bounds line some go out, at any turn of the rock.
 - They change shots, so a hole that gets one needs new baseline shots (the guarded files go through the PM).
 
 ### 2d. The mountain's rocks (MP2, DESIGN §4; look: `?hole=dev-rocks`)
@@ -151,8 +153,8 @@ obstacles: [ bigBoulder(37, -160, { turn: 0.4, scale: 1.1 }), slab(21, -146, { s
 - **Ground:** at most 35 % slope under a stone. Water under a rock is fine.
 - **Play:** what you see is what the ball hits. No ball stays on a rock: it rolls off, from the slab in 2–4 s. So the slab is a way across or a bad bounce, never a place to play from.
 - Boulder, crag and cliff are far higher than the aiming camera (2.6 m): keep them off the line from the usual landing spot to the flag. They go half see-through when the ball lies close behind.
-- The spec's spots (SPEC §7) on alp-04 and alp-05 pass. On alp-02 the spec's crag spot is out of bounds; it stands at (−17, −292) instead (next point).
-- **A peak that asks for the angle** (MP3c, alp-02): behind the green nothing ever hit it. Halfway along the approach, on the line from the rough to the flag, it costs the pulled drive about 0.2 strokes and the usual lines nothing. A 7 Iron is 14–15 m up at its highest, about 70 m out, so with a good lie and swing it just clears a full-size crag there; a 5 Iron (about 11 m) and a 3 Wood do not. The crag's long side runs along the hole at turn 1.5 or −1.6 (only 5 m to each side), and −1.6 puts the tall part on the right.
+- The spec's spots (SPEC §7) on alp-05 pass. On alp-04 they pass but a good shot flies over all four (see the gate below). On alp-02 the spec's crag spot is out of bounds; it stands at (−17, −292) instead (next point).
+- **A peak that asks for the angle** (MP3c, alp-02): behind the green nothing ever hit it. Halfway along the approach, on the line from the rough to the flag, it costs the pulled drive about 0.2 strokes and the usual lines nothing. A 7 Iron is 14–15 m up at its highest, about 70 m out, so with a good lie and swing it just clears a full-size crag there; a 5 Iron (about 11 m) and a 3 Wood aimed at the top do not (a full 5 Iron along the starting aim slips past its right shoulder, QA #333). The crag's long side runs along the hole at turn 1.5 or −1.6 (only 5 m to each side), and −1.6 puts the tall part on the right.
 - They change shots, so a hole that gets one needs its study and perhaps new baseline shots (the guarded files go through the PM).
 
 ## 3. Design lessons in one place (details: MAP_STUDY, GENRE_NOTES L12–L21)
