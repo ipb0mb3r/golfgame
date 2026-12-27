@@ -90,7 +90,7 @@ export default {
   },
   'alp8-drive-the-green': {
     hole: 'alp-08', ball: { x: 0, z: 0 }, aimAt: { x: -59, z: -295 }, strokes: 0, seed: 3801, wind: { x: 0, z: 0 }, lie: 'tee',
-    name: 'Edelweiss 8: over the knee', text: 'A full Driver straight at the chalet, over both arms of the creek\'s knee: a good one finishes around the green for a chip at birdie. Weak is wet.',
+    name: 'Edelweiss 8: over the knee', text: 'A full Driver straight at the flag, over both arms of the creek\'s knee: a good one finishes around the green for a chip at birdie. Weak is wet.',
   },
   'alp8-round-the-knee': {
     hole: 'alp-08', ball: { x: 14, z: -169 }, strokes: 1, seed: 3802, wind: { x: 0, z: 0 }, lie: 'fairway',

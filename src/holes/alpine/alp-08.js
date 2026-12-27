@@ -1,7 +1,7 @@
 // Edelweiss Peaks, hole 8 "Bachknie" (the creek's knee): par 4, about 300 m, drivable. Difficulty 1 (the hole study's label;
 // the plan said 3: a short par 4 plays easy for a good player, as mdw-17).
 // Plan (docs/COURSE_PLAN_ALPINE.md): a short par 4 with a choice. The creek comes down from the left, bends into the
-// hole in a sharp knee and runs away again; the green sits beyond the knee on a small rise, a chalet right behind it.
+// hole in a sharp knee and runs away again; the green sits beyond the knee on a small rise, a church left of it.
 // Safe: an iron out to the right of the knee (the default aim), then a short iron round it to the green: the second
 // shot stays dry. Brave: a Driver straight at the green, over both arms of the creek's knee: a good one finishes
 // around the green (about 20 m, short on the apron or through to the bank behind), a chip for birdie. Short of that
@@ -24,7 +24,7 @@ export default makeAlpHole({
   hills: [
     { x: -56, z: -292, r: 28, h: 2.6 },  // the small rise under the green
     { x: -58, z: -318, r: 18, h: 3 },    // a bank behind the green: a drive that runs on is stopped
-    { x: -56, z: -395, r: 50, h: 14 },   // the chalet's hill behind the green, beyond OB
+    { x: -56, z: -395, r: 50, h: 14 },   // the hill behind the green, beyond OB
     { x: 80, z: -160, r: 40, h: 6 },     // the valley side, right, beyond OB
   ],
   // the clearing: round the creek's knee to the green; deep rough at its edge
@@ -54,15 +54,17 @@ export default makeAlpHole({
   obstacles: [pine(34, -214, 1.2)],
   scenery: {
     eventProps: [TEE_DRESS.bench],
-    bigProps: [{ id: 'chalet', x: -56, z: -372, turn: 0, scale: 1 }], // right behind the green: the aim point
+    // the church (MP3b): left of the green, its spire above the trees; it announces the village on hole 9. Out of
+    // bounds. In place of the chalet behind the green
+    bigProps: [{ id: 'chapel', x: -120, z: -322, turn: 0.8 }],
   },
   intro: alpIntro({
     par: 4, prev: 'alp-07', next: 'alp-09',
     tagline: 'Short and tempting: over the creek\u2019s knee, or round it.',
     steps: [
-      'The creek bends into the hole in a sharp knee. The small green sits beyond it, the chalet right behind.',
+      'The creek bends into the hole in a sharp knee. The small green sits beyond it, the church on its left.',
       '<b>Safe:</b> an iron out to the right of the knee, then a short iron round it to the green.',
-      '<b>Brave:</b> a Driver straight at the chalet, over the creek twice: around the green in one.',
+      '<b>Brave:</b> a Driver straight at the flag, over the creek twice: around the green in one.',
       'Short on the Driver line is the creek or the bunker in front of the green.',
     ],
     blurb: 'Edelweiss Peaks, hole 8: a drivable par 4 over a mountain creek.',
