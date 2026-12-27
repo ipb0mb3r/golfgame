@@ -295,8 +295,8 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 - [x] **VA4** ✅ (M, artist, #321) Mountain props: timber cableway with moving cabins, round rocks and a rocky peak, A-frame, log hut, firewood, pointed church. Spec `docs/art/mountain-props/SPEC.md`. No hay on the mountain (owner).
 - [x] **MP1** ✅ (dev, #324, QA #325) Man-made pieces and the cableway: beyond the real OB edge, cabins move, a line may end at a station or run on out of sight past its last pylon.
 - [x] **MP2** ✅ (dev, #326, QA #328) Rocks in play: boulder, slab, crag and cliff. The ball hits the drawn faces (within 2 mm) and always rolls off the top.
-- [ ] **MP3** (course designer) Placement (SPEC §7). Side props first, after MP1: **a** ✅ (#327) alp-01, 06, 09 (cable car and village), **b** ✅ (#331) alp-02's and 07's huts, 08's church, and the chalets off 02 to 08. After MP2, measured the VG0 way, one PR per hole: **c** ✅ (#332, at (-17, -292), QA #333) alp-02 crag, **d** ✅ (#336) alp-04 rock gate, **e** (running) alp-05 rock field.
-- [ ] **MP4** (S to M, dev, later) The tee camera above a steep edge, so alp-06 can have a real cliff (SPEC §8); then the cliff itself with its own hole study.
+- [x] **MP3** ✅ (course designer) Placement (SPEC §7). Side props first, after MP1: **a** ✅ (#327) alp-01, 06, 09 (cable car and village), **b** ✅ (#331) alp-02's and 07's huts, 08's church, and the chalets off 02 to 08. After MP2, measured the VG0 way, one PR per hole: **c** ✅ (#332, at (-17, -292), QA #333) alp-02 crag, **d** ✅ (#336) alp-04 rock gate, **e** ✅ (#338) alp-05 rock field.
+- [ ] **MP4** (SPEC §8) **a** (S to M, dev, running) The tee camera above a steep edge. **b** (course designer, after a) alp-06's real cliff, with its own hole study.
 - [x] **VA5** ✅ closed: the owner keeps all windmills for now (2026-12-26), so mdw-04, 06, 09 and 12 keep theirs beside the plan's mdw-01, 08, 15, 18. Cows stay on mdw-04 and 07 only.
 
 **Gameplay (course changes)**
@@ -316,11 +316,11 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 **Leftovers from this pass**
 - [ ] **X66** (S, dev) `tools/menu-check.mjs` stalls on main (in `teeOff`, waiting for the `intro` state, before any check prints): find out why and fix the tool.
 - [ ] **X67** (XS, dev, Low, from #304) A ball on a painted-over corner of the oval tee looks like rough but reads "Tee box".
-- [ ] **X70** (S, dev, running, with X71 if small; from #319) The red aim warning only checks the full-power shot: close to a log, stump or tree, a softer shot at the marked power can hit it with no warning.
+- [x] **X70** ✅ (dev, #337, QA #339; X71 done for bunkers) The red aim warning only checks the full-power shot: close to a log, stump or tree, a softer shot at the marked power can hit it with no warning.
 - [ ] **X71** (S, dev, Low, from #320) mdw-13, far left end of the corner bunker: the game suggests a 3 Wood, which hits the lip and barely moves; a 5 Iron or shorter gets out.
 - [x] **X72** ✅ (dev, #330) Ball right against a tall rock: no grey veil over the screen (the camera is inside the rock), the red marker leaves the ball visible, and the warning doesn't say "0 yd" or "change your power" when no power helps. (The two caches are refreshed in MP3b.)
 - [x] **X73** ✅ (dev, #330) A stone or scenery tree right at the end of a hole's map leaves its painted shadow as a long dark stripe on the ground beyond (found in MP3a).
 - [x] **X74** ✅ (dev, #334, QA #335) On a high shot over the rocky peak, the following camera flies through its top and the rock vanishes for about a second (QA #333, B2: alp-02, ball at (-20, -255), full S Wedge at (-17, -292)). Best: the camera rises over or goes round a tall rock.
 - [ ] **X75** (S, dev, Low, from #334) A ball that stops under the great oak (mdw-13 from (17.3, -180), full P Wedge at (-26, -155)) is seen from above the crown until the aim view. Rising and falling alone can't fix it; the camera needs a sideways or backward move.
-- [ ] **X76** (S, dev, from QA #339) Aim warning, second step: name the club that really gets over ("use a 7 Iron") instead of "a higher club", also where only "aim around it" shows; and keep it calm while turning past trees: words that don't change back and forth, no buttons jumping when the message grows to two lines.
+- [ ] **X76** (S, dev, running, from QA #339) Aim warning, second step: name the club that really gets over ("use a 7 Iron") instead of "a higher club", also where only "aim around it" shows; and keep it calm while turning past trees: words that don't change back and forth, no buttons jumping when the message grows to two lines.
 - [ ] **X68** (XS, owner's call) alp-08: one grey mountain face fills much of the sky; turn that hole's horizon if the owner dislikes it (`HORIZON_AT.hornPeaks`).
