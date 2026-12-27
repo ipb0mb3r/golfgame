@@ -146,7 +146,7 @@ export function createHudWiring(st, { play, meter, hud, props, camera, slopes, d
     camera.updateMatrixWorld();
     const v = markPt.set(marks.x, props.pinTop(), marks.z).project(camera); // above the floating marker (PR #63)
     const onScreen = v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1;
-    hud.setAimLabel(onScreen ? aimMarkLabel(marks) : null, (v.x + 1) / 2, (1 - v.y) / 2, marks.capped, !!st.warn, !!marks.hazard);
+    hud.setAimLabel(onScreen ? aimMarkLabel(marks, st.words) : null, (v.x + 1) / 2, (1 - v.y) / 2, marks.capped, !!st.warn, !!marks.hazard);
   }
 
   return {
