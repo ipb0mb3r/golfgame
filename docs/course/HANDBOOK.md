@@ -151,7 +151,8 @@ obstacles: [ bigBoulder(37, -160, { turn: 0.4, scale: 1.1 }), slab(21, -146, { s
 - **Ground:** at most 35 % slope under a stone. Water under a rock is fine.
 - **Play:** what you see is what the ball hits. No ball stays on a rock: it rolls off, from the slab in 2–4 s. So the slab is a way across or a bad bounce, never a place to play from.
 - Boulder, crag and cliff are far higher than the aiming camera (2.6 m): keep them off the line from the usual landing spot to the flag. They go half see-through when the ball lies close behind.
-- The spec's spots (SPEC §7) on alp-04 and alp-05 pass. On alp-02 the crag at (−40, −394) is out of bounds: the nearest spot that passes is about (−33, −388).
+- The spec's spots (SPEC §7) on alp-04 and alp-05 pass. On alp-02 the spec's crag spot is out of bounds; it stands at (−17, −292) instead (next point).
+- **A peak that asks for the angle** (MP3c, alp-02): behind the green nothing ever hit it. Halfway along the approach, on the line from the rough to the flag, it costs the pulled drive about 0.2 strokes and the usual lines nothing. A 7 Iron is 14–15 m up at its highest, about 70 m out, so with a good lie and swing it just clears a full-size crag there; a 5 Iron (about 11 m) and a 3 Wood do not. The crag's long side runs along the hole at turn 1.5 or −1.6 (only 5 m to each side), and −1.6 puts the tall part on the right.
 - They change shots, so a hole that gets one needs its study and perhaps new baseline shots (the guarded files go through the PM).
 
 ## 3. Design lessons in one place (details: MAP_STUDY, GENRE_NOTES L12–L21)

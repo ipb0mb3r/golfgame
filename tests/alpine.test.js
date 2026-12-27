@@ -55,6 +55,41 @@ test('alp-02: uphill along a side slope; the creek-side drive is dry but near tr
   assert.equal(h.surfaceAt(58, -200), 'water');
 });
 
+test('alp-02 (MP3c): the rocky peak leaves both usual lines open, stands in the way of a pulled drive, and a ball beside it can be played out', () => {
+  const h = HOLES['alp-02'], i = h.obstacles.findIndex(o => o.look === 'crag'), peak = h.obstacles[i];
+  assert.ok(peak);
+  const hits = (p, club, power, acc = 0) => { // does the shot at the flag touch the peak?
+    if (club) p.setClub(p.bag.findIndex(c => c.id === club));
+    p.hit(Math.min(power ?? p.pinPower(), p.lieOf().maxPower), acc);
+    for (let n = 0, hit = false; ; n++) { const e = p.step(); if (e?.type === 'hitObstacle' && e.index === i) hit = true; if (!p.ball.moving || n > 200000) return hit; }
+  };
+  // the safe and the brave drive end where the flag is open, also for a shot leaning either way
+  for (const o of [{}, { at: { x: 22, z: -250 }, club: 'driver', power: 1 }]) for (const acc of [-0.06, 0, 0.06]) {
+    const p = startAt(h); shot(p, o);
+    assert.equal(hits(p, null, null, acc), false, `after the drive at ${o.at?.x ?? 'the default aim'}, timing ${acc}`);
+  }
+  // a drive pulled into the left rough: the peak is in the way and the game says so; a few degrees right of it is open
+  const left = { x: -31, z: -182 };
+  for (const club of ['3w', '5i', '7i']) assert.equal(hits(startAt(h, left), club), true, `${club} from the left rough`);
+  assert.equal(startAt(h, left).shotWarning()?.kind, 'rock');
+  const round = startAt(h, left); round.setAim(round.aim + 5 * Math.PI / 180);
+  const e = shot(round, { club: '3w', power: 1 });
+  assert.ok(e.ev === 'stopped' && e.toCup < 40, `round it: ${e.toCup.toFixed(0)} m left`);
+  // from the left edge of the fairway a 7 Iron clears it, a 5 Iron does not
+  assert.equal(hits(startAt(h, { x: -24, z: -215 }), '7i'), false);
+  assert.equal(hits(startAt(h, { x: -24, z: -215 }), '5i'), true);
+  // right beside it, on every side, there is a way out and one that gets nearer the green
+  for (const [x, z] of [[-10, -292], [-14, -286], [-19, -283], [-23, -287], [-24, -293], [-20, -301], [-14, -298]]) {
+    let out = 0, nearer = 0;
+    for (let k = 0; k < 24; k += 2) {
+      const p = startAt(h, { x, z }), d = p.distToCup(); p.setAim(p.aim + k * Math.PI / 12);
+      const s = shot(p, { club: 'sw', power: 0.6 });
+      if (s.ev === 'stopped' && Math.hypot(s.x - x, s.z - z) > 8) { out++; if (d - s.toCup > 8) nearer++; }
+    }
+    assert.ok(out >= 4 && nearer >= 1, `(${x}, ${z}): ${out} ways out, ${nearer} nearer the green`);
+  }
+});
+
 test('alp-03: the creek crosses the hole diagonally; at the flag holds, short of it can find the water, the bail-out is dry', () => {
   const h = HOLES['alp-03'];
   assert.equal(h.surfaceAt(4, -110), 'water', 'the creek crosses the line from the tee');

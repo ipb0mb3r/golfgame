@@ -5,9 +5,10 @@
 // Safe: the high left-centre (the default aim): a flat-ish lie, but the approach must carry the deep bunker guarding the
 // front left of the green. Brave: down the right, near the foot of the slope, past the lone pine: the green opens up
 // from the right (no bunker in the way), but the slope runs a loose drive on toward the creek.
+// The rocky peak (MP3c) stands on the left short of the green: too far left off the tee, it is in the way.
 // — Agent: course-designer
 import { ss } from '../../core/terrain.js';
-import { makeAlpHole, alpIntro, pine, TEE_DRESS } from './course.js';
+import { makeAlpHole, alpIntro, pine, crag, TEE_DRESS } from './course.js';
 
 const TEE = { x: 0, z: 0 };
 const CUP = { x: -10, z: -361 }; // in the middle of the green's back-left lobe (L18), the high side
@@ -49,13 +50,17 @@ export default makeAlpHole({
   ],
   ob: { x0: -62, x1: 86, z0: -418, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 121, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
-  // the lone pine on the right of the landing zone: the brave line goes inside it
-  obstacles: [pine(41, -210, 1.3)],
+  obstacles: [
+    pine(41, -210, 1.3), // the lone pine on the right of the landing zone: the brave line goes inside it
+    // MP3c: the rocky peak, in the rough on the left, about 70 m short of the green. From the middle and the right of the
+    // fairway the flag is open past it; from the left edge only a high 7 Iron clears it, and a drive pulled into the left
+    // rough has to go round. Its long side runs along the hole (turn -1.6), so no stone stands on the fairway
+    crag(-17, -292, { turn: -1.6 }),
+  ],
   scenery: {
     eventProps: [TEE_DRESS.bench],
     // the lonely hut (MP3b): one A-frame behind the green on the right, in the gap between a pine and the birch as seen
-    // from the approach; out of bounds. In place of the two chalets. The left side stays free for the rocky peak (crag),
-    // about (-33, -388)
+    // from the approach; out of bounds. In place of the two chalets
     bigProps: [{ id: 'aFrame', x: 25, z: -422, turn: -0.3 }],
   },
   intro: alpIntro({
@@ -64,7 +69,8 @@ export default makeAlpHole({
     steps: [
       'The hole climbs to a raised green, and the ground falls from left to right all the way.',
       'The creek runs at the foot of the slope, far right.',
-      '<b>Safe:</b> the high left side, then an iron over the deep bunker in front of the green.',
+      '<b>Safe:</b> the high left-centre, then an iron over the deep bunker in front of the green.',
+      '<b>The rocky peak:</b> too far left off the tee and it stands between you and the flag. Go round it, or high over its shoulder.',
       '<b>Brave:</b> down the right, inside the lone pine: the green opens up, but the slope runs on toward the creek.',
     ],
     blurb: 'Edelweiss Peaks, hole 2: an uphill par 4 along a side slope.',
