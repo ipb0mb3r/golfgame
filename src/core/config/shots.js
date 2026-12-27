@@ -24,6 +24,11 @@ export const LANDING_SIM = {          // aim-ring / reach / ⚑ prediction (no w
   restSeed: 1,                       // S15: the roll prediction's own random numbers (lip-outs), restarted every time
 };
 
+// X70: the aim warning's own search for "the power that takes this club to the target" (play.flagPower): stop within
+// tol m of it, after at most iters played-out shots
+export const FLAG_POWER = Object.freeze({ tol: 1, iters: 7 });
+export const LIP_NEAR = 30; // X71: m; from sand the auto-pick skips a club whose full shot hits the ground this close, still climbing (the lip)
+
 // --- Ball control (Phase BC, core/shape.js) ---
 // The per-club amounts are in clubs.js (`shape`); a ?tune= link changes one as <club>.<key>
 // (e.g. driver.start:8, pw.height:9), clamped to these ranges. BC_BACK and BC_LEFTY are TUNABLES.

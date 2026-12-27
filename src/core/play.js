@@ -12,7 +12,7 @@
 //   skip()         (X9) run the rest of the shot at once: the same fixed steps, nothing drawn, same end
 //   proceed()      do it (after whatever delay the game shows): prepares the next shot, or nothing when the hole is over
 import {
-  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, LAYUP_AIM, PUTT, LANDING_SIM, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
+  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, LAYUP_AIM, PUTT, LANDING_SIM, FLAG_POWER, LIP_NEAR, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
 } from './config.js';
 import { v3, copy, set, dist2D, aimAt, dirFromAim, rightFromAim } from './vec.js';
 import { createRng } from './rng.js';
@@ -72,7 +72,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     get pickedUp() { return p.strokes >= hole.maxStrokes; },
     get canSwing() { return !ball.moving && !p.next && !p.finished; },
     reset, newWind, prepare, hit, swing, setClub, setAim, setImpact, advance, skip, step, proceed, returnToLastPos, landingPoint,
-    restPoint, flightTrack, flightReach, aimWarning, shotWarning, treeCheck, aimMarks, flightLanding, clubReach, puttPlaysLike, lieOf, pinPower, distToCup, targetDist, defaultTarget, teeFacing, slope, simulate,
+    restPoint, flightTrack, flightReach, aimWarning, shotWarning, flagPower, treeCheck, aimMarks, flightLanding, clubReach, puttPlaysLike, lieOf, pinPower, distToCup, targetDist, defaultTarget, teeFacing, slope, simulate,
   };
 
   function newWind() {
@@ -280,17 +280,59 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
       ? close(o.x, o.z, o.r) || close(o.canopy.x, o.canopy.z, o.canopy.rx)
       : close(o.x, o.z, o.reach ?? o.r)); // (reach: a log, VP2; a rock, MP2)
   }
-  // The warning the player sees: the full-power arc, the same shot as the aim marker (S22), with
-  // `at: 'full'`. X14 (PM on PR #65): since S22 the ⚑ only shows on putts, so full shots no longer warn
-  // "at ⚑ power" (a power the player can't see). That ⚑ search (whole rolled-out shots) ran on every
-  // aim frame and was the owner's aiming stutter. Putts never warn.
+  // X70: the power (0..the lie's cap) at which a straight, windless shot with club i, aimed at the default aim
+  // point, stops there: pinPower's answer found with a handful of played-out shots (within FLAG_POWER.tol m) instead
+  // of ~30, and worked out ONCE per club and shot, never per aim step (a played-out shot costs milliseconds, X14).
+  // So it doesn't move when the player turns the aim: the same swing, pointed elsewhere. null = the putter, or the
+  // target is out of reach with this club from this lie.
+  const flagMemo = new Map(); // club and target → power, emptied by prepare()
+  function flagPower(i = p.clubIdx) {
+    if (i === PUTTER) return null;
+    const key = `${i}|${ball.pos.x}|${ball.pos.z}|${p.target.x}|${p.target.z}|${chipShort()}`;
+    if (flagMemo.has(key)) return flagMemo.get(key);
+    const want = Math.max(0, targetDist() - chipShort()), a = aimAt(ball.pos, p.target), cap = lieOf(i).maxPower;
+    const over = pw => dist2D(ball.pos, restPoint(i, a, pw)) - want;
+    let hi = cap, eHi = over(cap), value = null;
+    if (eHi >= -FLAG_POWER.tol) {
+      // Between "no swing" and the cap: the straight line through both ends, halving a side that stays put twice
+      let lo = 0, eLo = -want, best = eHi, side = 0;
+      value = cap;
+      for (let k = 0; k < FLAG_POWER.iters && Math.abs(best) > FLAG_POWER.tol; k++) {
+        const pw = (lo * eHi - hi * eLo) / (eHi - eLo), e = over(pw);
+        if (Math.abs(e) < Math.abs(best)) { best = e; value = pw; }
+        if (e < 0) { lo = pw; eLo = e; if (side < 0) eHi /= 2; side = -1; }
+        else { hi = pw; eHi = e; if (side > 0) eLo /= 2; side = 1; }
+      }
+    }
+    flagMemo.set(key, value);
+    return value;
+  }
+  // The warning the player sees (X70): the aimed line at full power (the lie's cap, the shot of the aim marker, S22)
+  // AND at the power that takes this club to the target (flagPower). null = both clear, or the putter. Else the hit
+  // (aimWarning) of the shot to the target when that one hits, else of the full shot, with
+  //   at: 'pin' (only the shot to the target hits) | 'full' (only full power) | 'both'
+  //   power: the power of the shot whose hit this is
+  //   to: p.targetKind (what the shot is played to; for the hint's words)
+  //   higher: true when a higher club, hit as hard as the lie allows, flies over it ('pin' and 'both' only)
+  let shownMemo = null;
   function shotWarning(i = p.clubIdx, a = p.aim) {
     if (i === PUTTER || !obstacles.length) return null;
-    const full = aimWarning(i, a, lieOf(i).maxPower);
-    return full && { ...full, at: 'full' };
+    const cap = lieOf(i).maxPower, soft = flagPower(i), full = aimWarning(i, a, cap);
+    const pin = soft == null ? null : aimWarning(i, a, soft);
+    if (!full && !pin) return null;
+    if (shownMemo && shownMemo.i === i && shownMemo.full === full && shownMemo.pin === pin) return shownMemo.value;
+    const w = pin ?? full, value = { ...w, at: full && pin ? 'both' : pin ? 'pin' : 'full', power: pin ? soft : cap, to: p.targetKind };
+    if (pin) value.higher = higherClears(i, a, w.dist);
+    shownMemo = { i, full, pin, value };
+    return value;
   }
-  // The K4 check of BOTH the full-power arc and the ⚑ arc (PM on PR #33; the player's warning until
-  // X14). Not shown to the player any more; the mountain course's tree thinning (holes/kit/forest.js)
+  // X70: is there a higher club (shorter, more loft) that flies over what club i hits `dist` m away on this line?
+  function higherClears(i, a, dist) {
+    for (let j = i + 1; j < PUTTER; j++) if (!aimWarning(j, a) && clubReach(j, a) > dist) return true;
+    return false;
+  }
+  // The K4 check of BOTH the full-power arc and the ⚑ arc (PM on PR #33), with
+  // pinPower's exact, slow answer for the current aim. Not shown to the player (shotWarning is); the mountain course's tree thinning (holes/kit/forest.js)
   // still builds its holes with it, so their trees stay where they are. Returns null, or the nearer hit
   // with `at`: 'pin' (only the ⚑ shot hits), 'full' (only the full-power shot) or 'both'.
   function treeCheck(i = p.clubIdx, a = p.aim) {
@@ -453,7 +495,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   function prepare(spot = null) {
     p.next = null;
     p.impact = CENTRE; // Phase BC: the impact point resets to the centre every shot
-    pinMemo = null; marksMemo = null; warnMemo.clear(); // a new shot (or new tunables): work the ⚑ and the K4 warning out again
+    pinMemo = null; marksMemo = null; shownMemo = null; warnMemo.clear(); flagMemo.clear(); // a new shot (or new tunables): work the ⚑ and the K4 warning out again
     set(ball.vel, 0, 0, 0); ball.phase = 'rest';
     ball.pos.y = terrain.heightAt(ball.pos.x, ball.pos.z);
     p.lie = terrain.surfaceAt(ball.pos.x, ball.pos.z);
@@ -465,6 +507,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
       p.aim = aimAt(ball.pos, p.target);
       // The auto-pick (S13) for the default aim's distance (S18): see clubs.pickClub
       p.clubIdx = pickClub(bag, { lie: p.lie, dist: targetDist(), cupDist: d, reach: i => clubReach(i) });
+      if (p.lie === 'sand') p.clubIdx = overTheLip(p.clubIdx);
     } else {
       // S21 tee shot: aim straight along the facing. The auto-pick reaches the landing area (aimTarget)
       // or, on a par 3, the green; then the aim point sits at that club's carry on the line (and
@@ -474,6 +517,23 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
       p.clubIdx = pickClub(bag, { lie: p.lie, dist: far, cupDist: d, reach: i => clubReach(i) });
       setTarget(defaultTarget());
     }
+  }
+  // X71: a low club can fly straight into the bunker's own lip, which clubReach doesn't see (landingPoint only looks for
+  // the ground once the ball comes down). From sand the auto-pick moves up to the first club that gets out.
+  function overTheLip(i) {
+    for (let j = i; j < PUTTER; j++) if (!hitsRise(j)) return j;
+    return i;
+  }
+  // Does a straight full shot (the lie's cap) with club i run into the ground within LIP_NEAR m, still climbing? (The
+  // real ball's steps. Farther off it is a hillside, a normal landing.)
+  function hitsRise(i, a = p.aim) {
+    const { vel } = launchVelocity(bag[i], lieOf(i).maxPower, a), q = { ...ball.pos }, h = PHYSICS_DT;
+    while (vel.y > 0 && dist2D(ball.pos, q) < LIP_NEAR) {
+      vel.y -= G * h;
+      q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
+      if (q.y <= terrain.heightAt(q.x, q.z)) return true;
+    }
+    return false;
   }
   function setTarget(t) {
     p.targetKind = t.kind;
