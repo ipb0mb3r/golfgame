@@ -272,8 +272,8 @@ export function flightHolds({ putt, kind, t, landed }) {
 }
 
 // MP4: the look of the following flight camera trails the ball, so a ball falling far from above a steep edge dropped out
-// of the picture for a second (a shot from there only, edgeTilt: the others are filmed as before). ballTip: how much farther down (rad, 0 = none) the look must tip for the ball to stay
-// above the meter panel (frame.bottom), never past CAM.chase.steep in all; tipLook: that look (same spot, same column).
+// of the picture for a second (a shot from there only, edgeTilt: the others are filmed as before).
+// ballTip: how much farther down (rad, 0 = none) the look must tip for the ball to stay above the meter panel (frame.bottom), never past CAM.chase.steep in all; tipLook: that look (same spot, same column).
 // game/camera.js follows it at CAM.chase.tipSpeed at most, so nothing jumps when the ball passes right under the camera.
 export function ballTip(pos, look, ball, frame) {
   const s = project({ pos, look }, ball, frame), low = 1 - 2 * frame.bottom, t = Math.tan(frame.fov * DEG / 2);
