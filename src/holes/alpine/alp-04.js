@@ -4,6 +4,8 @@
 // on to a green with a small glacier pond on its left.
 // Safe (the default): drive, lay up short of the creek (the lay-up point), then a mid-iron over it to the green.
 // Brave: a big drive, then a full wood over the creek to reach the green in two; the pond guards its left.
+// The rock gate (MP3d): three boulders at the creek. The left one asks the lay-up for the middle or a high iron, the right
+// one asks the brave drive for the left half of the fairway. The safe line and the brave line down the left stay open.
 // — Agent: course-designer
 import { ss } from '../../core/terrain.js';
 import { makeAlpHole, alpIntro, pine, bigBoulder, TEE_DRESS } from './course.js';
@@ -61,10 +63,16 @@ export default makeAlpHole({
   ],
   ob: { x0: -68, x1: 84, z0: -570, z1: 22 },
   forest: { size: [1.0, 1.6], seed: 141, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
-  // a lone pine by the creek on the right of the crossing: a long second shot pushed right meets it
   obstacles: [
-    pine(58, -408, 1.3),
-    bigBoulder(-5, -389, { turn: 2.4, scale: 1.15 }), bigBoulder(39, -434, { turn: 1.2, scale: 1.15, onFairway: true }), bigBoulder(27, -409, { turn: 0.5, scale: 0.65 }),
+    pine(58, -408, 1.3), // a lone pine by the creek on the right of the crossing: a long second shot pushed right meets it
+    // MP3d: the rock gate, both sides of the shot over the creek, on the creek's own diagonal. Left, a big boulder in the
+    // stream: from a long lay-up on the left the low 3 Wood hits it, a 5 Iron goes over
+    bigBoulder(-5, -389, { turn: 2.4, scale: 1.15 }),
+    // right, a big one on the far bank, where the brave 3 Wood is coming down (about 10 m up), its back edge just on the
+    // second fairway's corner: a drive down the left half sees the green past it, from the right it stands by the line
+    bigBoulder(39, -434, { turn: 5, scale: 1.15, onFairway: true }),
+    // and a small one in the stream in front of it
+    bigBoulder(27, -409, { turn: 0.5, scale: 0.65 }),
   ],
   scenery: {
     eventProps: [TEE_DRESS.bench],
@@ -74,8 +82,9 @@ export default makeAlpHole({
     tagline: 'The first par 5: down the valley, over the creek.',
     steps: [
       'The hole runs gently down the valley floor. The creek crosses it on a diagonal at the lay-up zone.',
-      '<b>Safe:</b> drive, lay up short of the creek, then a mid-iron over it.',
+      '<b>Safe:</b> drive, lay up in the middle short of the creek, then a mid-iron over it.',
       '<b>Brave:</b> a big drive and a full wood over the creek reach the green in two.',
+      '<b>The rock gate:</b> drive down the left half and the green is open past the right boulder. Lay up too far left and the left one asks for a high iron.',
       "A small glacier pond guards the green's left. The flag is on the right, away from it.",
     ],
     blurb: 'Edelweiss Peaks, hole 4: a par 5 down an alpine valley.',

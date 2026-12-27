@@ -26,7 +26,7 @@ export default {
   },
   'alp2-over-the-peak': {
     hole: 'alp-02', ball: { x: -24, z: -215 }, strokes: 1, seed: 3205, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Edelweiss 2: over the rocky peak', text: 'From the left edge of the fairway: a high 7 Iron just clears the peak. A 5 Iron flies into it.',
+    name: 'Edelweiss 2: over the rocky peak', text: 'From the left edge of the fairway: a full 7 Iron just clears the peak. A 5 Iron at the flag\'s power clips its shoulder; at full power it slips past, just right of the top.',
   },
   'alp2-beside-the-peak': {
     hole: 'alp-02', ball: { x: -19, z: -283 }, strokes: 2, seed: 3206, wind: { x: 0, z: 0 }, lie: 'rough',
@@ -54,11 +54,23 @@ export default {
   },
   'alp4-go-for-it': {
     hole: 'alp-04', ball: { x: 4, z: -275 }, aimAt: { x: 33, z: -527 }, strokes: 1, seed: 3401, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Edelweiss 4: go for it in two', text: 'After a big drive: a full 3 Wood over the creek runs up to the green. Pull it and the glacier pond waits on the left.',
+    name: 'Edelweiss 4: go for it in two', text: 'After a big drive down the middle: a full 3 Wood goes through the rock gate and runs up close to the green. Pull it and the glacier pond waits on the left.',
   },
   'alp4-layup-approach': {
     hole: 'alp-04', ball: { x: 2, z: -342 }, strokes: 2, seed: 3402, wind: { x: 0, z: 0 }, lie: 'fairway',
-    name: 'Edelweiss 4: over the creek from the lay-up', text: 'Laid up short of the creek: a mid-iron over it to the flag on the green\'s back right, the pond on the left.',
+    name: 'Edelweiss 4: over the creek from the lay-up', text: 'Laid up in the middle, short of the creek: between the boulders to the flag on the green\'s back right, the pond on the left.',
+  },
+  'alp4-gate-layup': {
+    hole: 'alp-04', ball: { x: -12, z: -350 }, strokes: 2, seed: 3404, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 4: laid up behind the boulder', text: 'Laid up long and too far left: the big boulder stands between you and the green. The 5 Iron flies over it, the lower 3 Wood hits it.',
+  },
+  'alp4-gate-brave': {
+    hole: 'alp-04', ball: { x: 17, z: -270 }, aimAt: { x: 33, z: -527 }, strokes: 1, seed: 3405, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 4: the brave shot past the gate', text: 'After a big drive down the right half: a full 3 Wood straight at the flag passes left of the right boulder. A little more to the right hits it, so aim a touch left.',
+  },
+  'alp4-beside-the-boulder': {
+    hole: 'alp-04', ball: { x: 35, z: -430 }, strokes: 2, seed: 3406, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Edelweiss 4: beside the boulder', text: 'On the far bank, tight behind the right boulder: turn well left and play a short shot out onto the fairway.',
   },
   'alp4-bunker': {
     hole: 'alp-04', ball: { x: 46, z: -536 }, strokes: 2, seed: 3403, lie: 'sand',
