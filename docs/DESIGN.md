@@ -287,10 +287,13 @@ Where the camera stands is pure math in core (`src/core/views.js`, tests/views.t
 
 **The camera goes over tall rocks (X74, `core/flightAvoid.js`, `CAM.avoid`)**
 - While it follows the ball (the behind view, also after a side or landing camera hands over) the camera never flies through the boulder, the rocky peak, the cliff or the great oak's crown: it **rises over** them and comes down again, 2 m above the top. It only ever goes up; where it stands over the ground and how it follows are as before.
-- Planned once per shot: the ball's way is known at the hit (`play.flightTrack`, the same physics on a second ball), so the camera starts rising in good time (at most 12 m/s up, 8 m/s down, corners rounded). The more it is lifted, the more it looks straight at the ball (fully from 4 m).
+- Planned once per shot: the ball's way is known at the hit (`play.flightTrack`, the same physics on a second ball, 24 frames of it per drawn frame), so the camera starts rising in good time and the hit has no hitch. A shot that can't get near a piece (`canMeet`) isn't planned at all. It rises at most 12 m/s and comes down at most 16 m/s, corners rounded.
+- **It comes down again** as soon as it is past the piece, also after the ball has stopped. Where it is still over the piece then (the ball stops under the great oak), it stays just above it until the aim view.
+- **The lifted look** turns to the ball, but looks down no more steeply than about 17° while the ball still fits low in the picture, so some horizon stays (`liftLook`). Right over a piece it has to look down more.
+- **Back to the aim view** it comes down only as far as what is under it allows; if the aim view itself stands against a piece, it cuts there.
 - A shot whose camera comes near no piece, and every hole without one, is filmed exactly as before. The oak's crown counts only when the camera would fly into the leaves (a shot under them stays under).
 - A standing side / landing camera is never set inside one of them.
-- **Fallback: the cut-away / see-through of X72**, where rising can't help: the camera already stands in the rock at address (ball right behind it), or there is no room to rise in time.
+- **Fallback: the cut-away / see-through of X72**, where rising can't help: the camera already stands in the rock at address (ball right behind it), or there is no room to rise in time. After ⏩ Skip the camera stays as high as it was.
 
 **V4 hole flyover** (`flyoverRoute`, `flyoverPath`)
 - Route: tee → `aimTarget` (else the default tee aim point) → green, never the `playLine` corner; par 3: tee → green. Slow, a high start behind the tee, no dive, smooth.

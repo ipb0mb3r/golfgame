@@ -113,6 +113,7 @@ export function createCameraRig(camera, heightAt, obstacles) {
         camPos.lerp(wantPos, a); camLook.lerp(wantLook, al);
       }
       keepAboveGround(camPos, 0.5);
+      if (lift && isBallMoving(v.state)) camLook.lerp(v.ball, 1 - Math.exp(-CAM.flightEase.look * Math.min(1, lift / CAM.avoid.lookFull) * dt)); // lifted: the look keeps up with the ball
       if (pieces.length) lift = lifted(v, dt);
       place(v);
     },
