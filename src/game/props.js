@@ -257,9 +257,10 @@ export function createProps(scene, hole, terrain, cup, biome) {
     // each frame, once the camera is where it is: the marker's size and height on screen (core/warnMarker.js)
     fitWarn(camera) {
       if (!warnMark.visible || !warnAt) return;
-      const w = warnAt, { k, y, ring: foot } = warnMarkFit(w, warnBall, viewOf(camera)), gy = warnFoot.position.y - 0.1;
+      const w = warnAt, { k, y, ring: foot, pole } = warnMarkFit(w, warnBall, viewOf(camera)), gy = warnFoot.position.y - 0.1;
       warnMark.position.set(w.x, y, w.z); warnMark.scale.setScalar(k);
       warnFoot.scale.setScalar(foot);
+      warnPole.visible = pole;
       warnPole.position.set(w.x, (gy + y) / 2, w.z); warnPole.scale.set(Math.min(1, k), Math.max(0.01, y - gy), Math.min(1, k));
     },
     // Waving flag, pointing downwind. CZL2: look = core/motion.js flagAt (the wave's speed and size × by the wind, a

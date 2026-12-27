@@ -95,6 +95,7 @@ export const NEAR_PROPS = Object.freeze({
 export const SEE_THROUGH = Object.freeze({
   opacity: 0.5, inside: 0.22, fade: 0.2, touch: Object.freeze([0.5, 0.8]), crown: Object.freeze([1.02, 1.08]),
   ball: 0.8, sight: 12, ahead: 6, mark: 1, markSide: 0.02,
+  tall: 4, cut: 0.15, outline: 0.55, // X72: rocks (m above the ball that make one tall; how far past the ball it is cut; its outline's opacity)
 });
 // VP2: the great oak's swing (spec §5): angle = A sin(2πt / period), A from `calm` (no wind) to `windy` (rad)
 export const OAK_SWING = Object.freeze({ period: 3.6, calm: 0.05, windy: 0.16 });
@@ -142,4 +143,5 @@ export const EVENT_PROPS = Object.freeze({
 // distance / grow; ring: inner and outer radius of the ring under it (m). VP2, close up: max = its radius at most this ×
 // its distance from the camera (it only matters nearer than about 10 m from the ball); clear: × the ball's own radius on
 // screen that stays free round the ball; gap: m between the ring and the ball.
-export const WARN_MARK = Object.freeze({ r: 0.55, grow: 120, ring: Object.freeze([0.9, 1.3]), max: 0.035, clear: 1.4, gap: 0.12 });
+export const WARN_MARK = Object.freeze({ r: 0.55, grow: 120, ring: Object.freeze([0.9, 1.3]), max: 0.035, clear: 1.4, gap: 0.12,
+  near: 3, nearMax: 0.022, nearClear: 3 }); // X72: a hit this close (m): a smaller marker, higher over the ball, no pole

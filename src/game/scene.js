@@ -34,6 +34,7 @@ import { horizonTurn, turned, landColour } from '../core/lookPreview.js';
 // Throws when WebGL isn't available (main.js shows a plain message, Gate A C2).
 export function createRenderer(canvas, antialias = TUNE.ANTIALIAS >= 0.5) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias });
+  renderer.localClippingEnabled = true; // X72: a rock is cut away, not faded (naturals.js)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, TUNE.DPR_CAP));
   return renderer;
 }

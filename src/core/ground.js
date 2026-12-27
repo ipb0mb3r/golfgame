@@ -376,6 +376,23 @@ export function surfaceMask(kinds, W, H, look = GROUND_LOOK, mix = null) {
   return { data, width: mW, height: mH };
 }
 
+// X73: the drawn terrain goes on past the painted map with the map's edge pixels stretched outward (the texture is
+// clamped), so a shadow reaching the edge drew a long dark stripe there. After the shadows are painted, the strips along
+// the map's edges go back to how they were: all the way at the edge, not at all `m` px inside it.
+// The four strips of a W × H map, m px wide (none overlaps another): [{ x, y, w, h }]
+export function edgeStrips(W, H, m) {
+  const t = Math.min(m, H), b = Math.min(m, H - t), l = Math.min(m, W), r = Math.min(m, W - l), h = H - t - b;
+  return [{ x: 0, y: 0, w: W, h: t }, { x: 0, y: H - b, w: W, h: b }, { x: 0, y: t, w: l, h }, { x: W - r, y: t, w: r, h }].filter(s => s.w > 0 && s.h > 0);
+}
+// after (RGBA of strip s with the shadows) → back towards before (without), by how near each pixel is to the map's edge.
+// The outer `hold` px go back fully (a far, small drawing of the map averages them).
+export function restoreEdge(after, before, s, W, H, m, hold = m / 2) {
+  for (let j = 0, k = 0; j < s.h; j++) for (let i = 0; i < s.w; i++, k += 4) {
+    const x = s.x + i, y = s.y + j, d = Math.min(x, y, W - 1 - x, H - 1 - y), share = Math.min(1, Math.max(0, (m - d) / (m - hold)));
+    if (share > 0) for (let c = 0; c < 3; c++) after[k + c] += (before[k + c] - after[k + c]) * share;
+  }
+}
+
 // The soft shadows under the trees in play (hole obstacles of type tree): one ellipse per tree, pushed away from
 // the sun (sunPos = toward the sun) and stretched along that way. → [{ x, z, rx, rz, angle }] in m / rad.
 export function treeShadows(obstacles, sunPos, look = GROUND_LOOK) {

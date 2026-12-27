@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { LIBRARY } from '../src/biomes/library.js';
 import { BIOMES, resolveBiome } from '../src/biomes/dev-index.js';
 import { holeTreeLooks, minimapColours, pieceColours, validateBiomeSet } from '../src/core/biome.js';
-import { NATURALS, OAK_SWING, SEE_THROUGH, OBSTACLE_SLIDE, G, BALL_R } from '../src/core/config.js';
+import { NATURALS, OAK_SWING, SEE_THROUGH, OBSTACLE_SLIDE, G, BALL_R, WARN_MARK } from '../src/core/config.js';
 import { makeColliders, lieLog, solidGap } from '../src/core/obstacles.js';
 import { naturalShape, naturalOf, placeNatural, naturalThings, naturalShadow, clearOfNaturals, greatOak, hollowStump, hollowLog } from '../src/core/naturals.js';
 import { segmentHit, pieceTriangles, seeThrough, cameraIn, fadeTo } from '../src/core/seeThrough.js';
@@ -23,6 +23,7 @@ import { DEV_SCENARIOS } from '../src/holes/scenarios.js';
 import { DEV_NATURALS_ID } from '../src/holes/dev/dev-naturals.js';
 import { PIECES } from '../docs/art/meadow-props/pieces.js';
 import { warnMarkFit } from '../src/core/warnMarker.js';
+import { edgeStrips, restoreEdge } from '../src/core/ground.js';
 import { testHole, FULL } from './helpers.js';
 import { contactFit } from './drawnFit.js';
 
@@ -240,10 +241,11 @@ test('see-through: once each way as the aim turns right round, and it fades (at 
 test('the red marker: as it always was from normal distances, small and clear of the ball close up', () => {
   const len = Math.hypot(7, 2.6 - 0.9), tilt = { forward: { x: 0, y: -1.7 / len, z: -7 / len }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 7 / len, z: -1.7 / len } };
   const view = { pos: { x: 0, y: 2.6, z: 7 }, ...tilt }, ball = { x: 0, y: 0, z: 0 };
-  for (const d of [12, 40, 150]) { const f = warnMarkFit({ x: 0, y: 6, z: -d, dist: d }, ball, view); assert.deepEqual(f, { k: 1 + d / 120, y: 6 + BALL_R, ring: 1 }); }
+  for (const d of [12, 40, 150]) { const f = warnMarkFit({ x: 0, y: 6, z: -d, dist: d }, ball, view); assert.deepEqual(f, { k: 1 + d / 120, y: 6 + BALL_R, ring: 1, pole: true }); }
   const on = p => { const q = { x: p.x, y: p.y - 2.6, z: p.z - 7 }, dot = v => q.x * v.x + q.y * v.y + q.z * v.z, d = dot(tilt.forward); return [dot(tilt.right) / d, dot(tilt.up) / d, d]; };
   for (const d of [0, 0.05, 0.3, 0.8, 1.2, 2, 4]) for (const h of [0, 0.2, 1]) for (const x of [0, 0.1]) {
     const w = { x, y: h, z: -d, dist: d }, f = warnMarkFit(w, ball, view), [bx, by, bd] = on({ x: 0, y: BALL_R, z: 0 }), [mx, my, md] = on({ x, y: f.y, z: -d }), r = f.k * 0.55 / md;
+    assert.equal(f.pole, d >= WARN_MARK.near); if (!f.pole) { assert.ok(r <= WARN_MARK.nearMax * 1.05, `small close up ${d}: ${r}`); assert.ok(Math.hypot(mx - bx, my - by) >= r + 2 * BALL_R / bd, `a ball's width clear at ${d}`); } // X72
     assert.ok(r <= 0.0365, `${d}: ${r}`); assert.ok(Math.hypot(mx - bx, my - by) >= r + BALL_R / bd, `over the ball at ${d}, ${h}`);
     assert.ok(f.y >= h + BALL_R - 1e-9 && f.y < h + 1.5, `${d} ${h}: ${f.y}`);
     const away = Math.hypot(x, d); assert.ok(away + BALL_R < 0.9 * f.ring || away - BALL_R > 1.3 * f.ring, `the ring crosses the ball at ${d}`);
@@ -271,4 +273,17 @@ test('the dev spot: valid, in no menu, 1,062 triangles of natural pieces, and it
   assert.ok(shot('np-end', 'Putter', 1).hits.includes('log'));
   const stump = shot('np-stump', 'Putter', 1); assert.ok(stump.hits.includes('stump')); assert.ok(stump.pos.z > -64.5);
   const log = shot('np-roll', 'Putter', 1); assert.ok(log.hits.includes('log')); assert.ok(solidGap(play.obstacles[2], log.pos) >= -1e-6);
+});
+
+test('X73: no shadow is left on the edge of the painted map (it was stretched into a stripe beyond the map)', () => {
+  const W = 40, H = 60, m = 16, strips = edgeStrips(W, H, m), seen = new Uint8Array(W * H), out = new Uint8ClampedArray(W * H * 4).fill(100);
+  for (const s of strips) {
+    const after = new Uint8ClampedArray(s.w * s.h * 4).fill(100), before = new Uint8ClampedArray(s.w * s.h * 4).fill(200);
+    restoreEdge(after, before, s, W, H, m);
+    for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const k = (s.y + j) * W + s.x + i; assert.equal(seen[k]++, 0, 'no pixel twice'); out[k * 4] = after[(j * s.w + i) * 4]; }
+  }
+  const at = (x, y) => out[(y * W + x) * 4];
+  for (let x = 0; x < W; x++) for (const y of [0, 7, H - 8, H - 1]) assert.equal(at(x, y), 200, `edge ${x} ${y}`);
+  for (let y = 0; y < H; y++) for (const x of [0, 7, W - 8, W - 1]) assert.equal(at(x, y), 200, `side ${x} ${y}`);
+  assert.equal(at(20, 30), 100); assert.ok(at(20, 11) > 100 && at(20, 11) < 200);
 });

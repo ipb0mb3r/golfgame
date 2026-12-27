@@ -9,6 +9,9 @@
 //   - it stands near the ball and covers the aim mark (the ball right behind the log: the log blocks the shot, and through
 //     it the player sees where the shot would go).
 // Each comes back at wider limits, so a camera or an aim resting on one never flickers.
+// X72: a rock is never drawn as a veil over the screen. Where the camera is in it or it covers the ball, the part of it
+// nearer than the ball is cut away instead (cutsAway, cutDepth) and its outline stays; a tall rock behind the ball stays
+// solid (no shot goes through it, so there is nothing to see through it).
 import { SEE_THROUGH, BALL_R } from './config.js';
 import { solidGap, solidsOf } from './obstacles.js';
 
@@ -52,26 +55,38 @@ export function cameraIn({ solid: c }, pos, was = false) {
 // aim mark on the ground { x, y, z } or null, moving = the ball is on its way, was = it is see-through now.
 export function seeThrough({ solid, mesh }, view, at, { mark = null, moving = false, was = false } = {}) {
   const S = SEE_THROUGH, from = view.pos;
-  if (cameraIn({ solid }, from, was)) return true;
+  if (cameraIn({ solid }, from, was) || coversBall(mesh, view, at, moving, was)) return true;
+  // the aim mark, behind a piece the ball is close to (X72: not a tall rock)
+  if (!mark || (solid.type === 'rock' && solid.top - at.y > S.tall) || Math.min(...solidsOf(solid).map(q => solidGap(q, at))) > S.ahead) return false;
+  const reach = reacher(mesh, from), dx = mark.x - from.x, dz = mark.z - from.z;
+  return (was ? [0, S.markSide, -S.markSide] : [0]).some(a => {
+    const c = Math.cos(a), s = Math.sin(a);
+    return reach({ x: from.x + dx * c - dz * s, y: mark.y + S.mark, z: from.z + dx * s + dz * c }) < Infinity;
+  });
+}
+// X72: should this rock be cut away (not faded)? The same camera and ball reasons as above; was = it is cut now.
+export function cutsAway({ solid, mesh }, view, at, { moving = false, was = false } = {}) {
+  return solid.type === 'rock' && (cameraIn({ solid }, view.pos, was) || coversBall(mesh, view, at, moving, was));
+}
+// X72: how deep (m along the camera's look) a cut rock is cut away: everything nearer than just past the ball. k 0 … 1
+// sweeps it from the camera to there.
+export const cutDepth = (view, at, k) => k * Math.max(0, (at.x - view.pos.x) * view.forward.x + (at.y + BALL_R - view.pos.y) * view.forward.y + (at.z - view.pos.z) * view.forward.z + SEE_THROUGH.cut);
+// m from `from` to where the line to `to` first meets the piece, or Infinity
+const reacher = (mesh, from) => to => {
+  if (awayFrom(mesh, from, to) > mesh.radius) return Infinity;
+  return segmentHit(mesh.tris, from, to) * Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+};
+function coversBall(mesh, view, at, moving, was) {
+  const S = SEE_THROUGH;
   // the ball: its middle and four points round it
-  const ball = { x: at.x, y: at.y + BALL_R, z: at.z }, reach = to => {
-    if (awayFrom(mesh, from, to) > mesh.radius) return Infinity;
-    return segmentHit(mesh.tris, from, to) * Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
-  };
+  const ball = { x: at.x, y: at.y + BALL_R, z: at.z }, reach = reacher(mesh, view.pos);
   const sight = moving ? S.sight : Infinity, r = BALL_R * S.ball;
   let covered = 0;
   for (const [i, [a, b]] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].entries()) {
     const p = { x: ball.x + (view.right.x * a + view.up.x * b) * r, y: ball.y + (view.right.y * a + view.up.y * b) * r, z: ball.z + (view.right.z * a + view.up.z * b) * r };
     if (reach(p) < sight) covered += i ? 1 : 2; // (hidden: the middle, or two of the four)
   }
-  if (covered >= (was ? 1 : 2)) return true;
-  // the aim mark, behind a piece the ball is close to
-  if (!mark || Math.min(...solidsOf(solid).map(q => solidGap(q, at))) > S.ahead) return false;
-  const dx = mark.x - from.x, dz = mark.z - from.z;
-  return (was ? [0, S.markSide, -S.markSide] : [0]).some(a => {
-    const c = Math.cos(a), s = Math.sin(a);
-    return reach({ x: from.x + dx * c - dz * s, y: mark.y + S.mark, z: from.z + dx * s + dz * c }) < Infinity;
-  });
+  return covered >= (was ? 1 : 2); // (was: one point is enough to stay)
 }
 // m from the middle of the mesh to the segment (a quick no)
 function awayFrom(m, a, b) {
