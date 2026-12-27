@@ -58,6 +58,18 @@ function spotsRound(way, dir, top) {
   return out.sort((p, q) => p.cost - q.cost);
 }
 
+// Would the picture whip round from this spot: the ball passes close by or right under it, or crosses it too fast?
+function whips(s, way) {
+  const c = CAM.over;
+  let last = null;
+  return way.some(q => {
+    const x = q.ball.x - s.x, z = q.ball.z - s.z, h = s.y - q.ball.y, flat = Math.hypot(x, z), p = last;
+    last = { x, z, t: q.t };
+    if (Math.hypot(flat, h) < c.near || flat < c.under * h) return true;
+    return !!p && q.t > p.t && Math.abs(Math.atan2(p.x * z - p.z * x, p.x * x + p.z * z)) > c.turn * (q.t - p.t);
+  });
+}
+
 // The plan of one shot. world = { heightAt, obstacles, inBounds?(x, z) }, shot = { track (flightTrack(dt).frames), dt, eyes
 // (where the camera would be on each of them, and a while after), dir }. → { more(n): looks at up to n spots, true when done; plan: null (the
 // ball stays in sight, or no spot is better) or { at (s after the hit: cut there), spot } }
@@ -68,16 +80,18 @@ export function planOver(world, { track, dt, eyes, dir }) {
   const seen = eyes.slice(0, track.length + (out ? 0 : Math.round(c.stay / dt))).map((eye, i) => ({ t: (i + 1) * dt, dt, ball: track[Math.min(i, track.length - 1)].pos, eye })), now = hiddenRun(world, seen);
   if (now.most <= c.hidden) return job;
   const at = now.at, way = thinned(track, dt, at), spots = spotsRound(way, dir, track[0].pos.y);
-  let i = 0, best = now.most;
+  let i = 0, best = now.most, calm = true; // calm: first only spots from which the picture doesn't whip round
   job.more = (n = Infinity) => {
     for (; n > 0 && i < spots.length; i++) {
       const { cost, ...s } = spots[i];
-      if (s.y < world.heightAt(s.x, s.z) + c.clear || inPiece(world.obstacles, s) || (world.inBounds && !world.inBounds(s.x, s.z))) continue;
+      if (s.y < world.heightAt(s.x, s.z) + c.clear || inPiece(world.obstacles, s) || (world.inBounds && !world.inBounds(s.x, s.z))
+        || (calm && whips(s, way))) continue;
       n--;
       const h = hiddenRun(world, way, s, best).most;
       if (h < best) { best = h; job.plan = { at, spot: s, hidden: h }; }
       if (best <= c.good) { i = spots.length; break; }
     }
+    if (i >= spots.length && calm && best > c.hidden) { calm = false; i = 0; return false; } // none: a quick turn is better than no ball
     return i >= spots.length;
   };
   return job;

@@ -78,8 +78,8 @@ export function createCameraRig(camera, heightAt, obstacles, inBounds) {
   let over = null, stood = false; // the plan in the making; the last shot was filmed from such a spot
   function watchFall(v) {
     if (!over || !isBallMoving(v.state)) { if (isAimView(v.state)) over = null; return; }
-    over.more(CAM.over.chunk);
-    if (!over.plan || (v.shotT ?? 0) < over.plan.at) return;
+    const done = over.more(CAM.over.chunk);
+    if (!over.plan || (v.shotT ?? 0) < over.plan.at || (!done && over.plan.hidden > CAM.over.hidden)) return; // still looking for a good one
     Object.assign(v.flight, { kind: 'over', spot: over.plan.spot, cut: true, dropped: false });
     over = plan = null; stood = true;
   }

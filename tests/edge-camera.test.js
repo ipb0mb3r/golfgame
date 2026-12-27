@@ -36,7 +36,9 @@ test('X79: weak shots over the cliff of mountain 6: the ball is never hidden for
   const clubs = FULL ? ['5 Iron', 'Driver', '3 Wood', '7 Iron', '9 Iron', 'S Wedge'] : ['5 Iron', '9 Iron'];
   const powers = FULL ? [0.07, 0.09, 0.1, 0.12, 0.14, 0.17, 0.21, 0.25] : [0.07, 0.1, 0.12, 0.17], degs = FULL ? [-30, -20, -15, -6, 0, 3, 6, 15, 30] : [-20, -6, 0, 6, 25];
   let shots = 0, cuts = 0;
-  for (const club of clubs) for (const power of powers) for (const deg of degs) {
+  const list = [['3 Wood', 0.07, -3]]; // the one that needs the longest search
+  for (const club of clubs) for (const power of powers) for (const deg of degs) list.push([club, power, deg]);
+  for (const [club, power, deg] of list) {
     const { p, shot, back } = film(club, power, deg), why = `${club} ${power} ${deg}°`, h = p.terrain.heightAt;
     if (!shot.length) continue;
     shots++;
@@ -46,6 +48,10 @@ test('X79: weak shots over the cliff of mountain 6: the ball is never hidden for
       assert.ok(f.pos.y - h(f.pos.x, f.pos.z) > 0.45, `${why}: in the ground at ${f.t.toFixed(1)} s`);
       assert.ok(gapTo(p.obstacles, f.pos) > 0, `${why}: in the rock at ${f.t.toFixed(1)} s`);
       if (i && f.pos.distanceTo(shot[i - 1].pos) > 5) jumps++; // the camera that follows moves less in a frame
+      if (i && f.t > 1.3 && f.pos.equals(shot[i - 1].pos)) { // standing: the picture turns gently, also when the ball passes below
+        const a = f.dir, b = shot[i - 1].dir, turn = Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z)) * 180 / Math.PI * FPS;
+        assert.ok(turn < 180, `${why}: whips round at ${turn.toFixed(0)}°/s, ${f.t.toFixed(1)} s`);
+      }
     });
     assert.ok(most <= 1, `${why}: hidden for ${most.toFixed(1)} s`);
     assert.ok(jumps <= 1, `${why}: ${jumps} cuts`);
@@ -92,7 +98,8 @@ test('X79: planOver and its helpers on a plain step: no plan while the ball is i
   const seen = planOver(world, { track: way(-5), dt, eyes, dir });
   assert.ok(seen.more() && seen.plan === null);
   const lost = planOver(world, { track: way(-14), dt, eyes, dir });
-  assert.ok(lost.more() && lost.plan && ballInSight(world, lost.plan.spot, { x: 0, y: -20, z: -14 }), 'a spot that sees it');
+  while (!lost.more());
+  assert.ok(lost.plan && ballInSight(world, lost.plan.spot, { x: 0, y: -20, z: -14 }), 'a spot that sees it');
   assert.ok(planOver(world, { track: [], dt, eyes: [], dir }).more());
   assert.ok(wayClear(world, { x: 0, y: 5, z: 0 }, { x: 0, y: 5, z: -30 }) && !wayClear(world, { x: 0, y: 5, z: 0 }, { x: 0, y: -15, z: -20 }));
 });
