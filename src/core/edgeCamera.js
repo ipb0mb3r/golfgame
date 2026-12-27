@@ -7,28 +7,30 @@ import { CAM } from './config.js';
 import { firstHit } from './obstacles.js';
 import { inPiece } from './flightAvoid.js';
 
-// Is the ball in sight from `eye`: no ground and nothing in play (wood, leaves, rock) on the line between them? world = { heightAt, obstacles }
-export function ballInSight({ heightAt, obstacles = [] }, eye, ball) {
+// Is the ball in sight from `eye`: no ground and nothing in play (wood, leaves, rock) on the line between them? world = { heightAt, obstacles }. graze:
+// how steeply (m per m) the line must leave the ground under it at the ball, so a ball it only skims to counts as hidden
+export function ballInSight({ heightAt, obstacles = [] }, eye, ball, graze = 0) {
   const c = CAM.over, D = Math.hypot(eye.x - ball.x, eye.y - ball.y, eye.z - ball.z);
   if (D < c.step) return true;
   const ux = (eye.x - ball.x) / D, uy = (eye.y - ball.y) / D, uz = (eye.z - ball.z) / D, by = ball.y + c.lift;
-  for (let s = c.step; s < D; s += c.step) if (by + uy * s < heightAt(ball.x + ux * s, ball.z + uz * s)) return false;
+  for (let s = c.step; s < D; s += c.step) if (by + (uy - graze) * s < heightAt(ball.x + ux * s, ball.z + uz * s)) return false;
   const near = { x: ball.x + ux * c.step, y: by + uy * c.step, z: ball.z + uz * c.step }; // off the rock it rolls along
   return !firstHit(obstacles, eye, near);
 }
 
-// The longest time in a row (s) the ball is hidden and when that starts, over samples [{ t, dt, ball, eye? }] (eye: where the
+// The longest time in a row (s) the ball is hidden, and when the first run longer than CAM.over.hidden starts, over samples [{ t, dt, ball, eye? }] (eye: where the
 // camera is then, else the fixed `spot`). enough: stop looking once it is longer than this.
 export function hiddenRun(world, samples, spot = null, enough = Infinity) {
-  let run = 0, most = 0, at = 0, from = 0, total = 0;
+  let run = 0, most = 0, at = null, from = 0;
   for (const s of samples) {
-    if (ballInSight(world, spot ?? s.eye, s.ball)) { run = 0; continue; }
+    if (ballInSight(world, spot ?? s.eye, s.ball, CAM.over.graze[spot ? 1 : 0])) { run = 0; continue; }
     if (!run) from = s.t;
-    run += s.dt; total += s.dt;
-    if (run > most) { most = run; at = from; }
+    run += s.dt;
+    most = Math.max(most, run);
+    if (at === null && run > CAM.over.hidden) at = from;
     if (most > enough) break;
   }
-  return { most, at, total };
+  return { most, at };
 }
 
 // The ball's way after `from` s, thinned to a sample every CAM.over.every m, each standing for the time until the next one
@@ -57,12 +59,13 @@ function spotsRound(way, dir, top) {
 }
 
 // The plan of one shot. world = { heightAt, obstacles, inBounds?(x, z) }, shot = { track (flightTrack(dt).frames), dt, eyes
-// (where the camera would be on each of them), dir }. → { more(n): looks at up to n spots, true when done; plan: null (the
+// (where the camera would be on each of them, and a while after), dir }. → { more(n): looks at up to n spots, true when done; plan: null (the
 // ball stays in sight, or no spot is better) or { at (s after the hit: cut there), spot } }
 export function planOver(world, { track, dt, eyes, dir }) {
   const c = CAM.over, job = { plan: null, more: () => true };
   if (!track.length) return job;
-  const seen = track.map((f, i) => ({ t: (i + 1) * dt, dt, ball: f.pos, eye: eyes[i] })), now = hiddenRun(world, seen);
+  const end = track[track.length - 1].pos, out = world.inBounds && !world.inBounds(end.x, end.z); // out: it isn't played from there
+  const seen = eyes.slice(0, track.length + (out ? 0 : Math.round(c.stay / dt))).map((eye, i) => ({ t: (i + 1) * dt, dt, ball: track[Math.min(i, track.length - 1)].pos, eye })), now = hiddenRun(world, seen);
   if (now.most <= c.hidden) return job;
   const at = now.at, way = thinned(track, dt, at), spots = spotsRound(way, dir, track[0].pos.y);
   let i = 0, best = now.most;
