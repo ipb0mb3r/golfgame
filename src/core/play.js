@@ -12,7 +12,7 @@
 //   skip()         (X9) run the rest of the shot at once: the same fixed steps, nothing drawn, same end
 //   proceed()      do it (after whatever delay the game shows): prepares the next shot, or nothing when the hole is over
 import {
-  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, LAYUP_AIM, PUTT, LANDING_SIM, FLAG_POWER, LIP_NEAR, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
+  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, LAYUP_AIM, PUTT, LANDING_SIM, FLAG_POWER, WARN_WORDS, LIP_NEAR, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
 } from './config.js';
 import { v3, copy, set, dist2D, aimAt, dirFromAim, rightFromAim } from './vec.js';
 import { createRng } from './rng.js';
@@ -72,7 +72,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     get pickedUp() { return p.strokes >= hole.maxStrokes; },
     get canSwing() { return !ball.moving && !p.next && !p.finished; },
     reset, newWind, prepare, hit, swing, setClub, setAim, setImpact, advance, skip, step, proceed, returnToLastPos, landingPoint,
-    restPoint, flightTrack, flightReach, aimWarning, shotWarning, flagPower, treeCheck, aimMarks, flightLanding, clubReach, puttPlaysLike, lieOf, pinPower, distToCup, targetDist, defaultTarget, teeFacing, slope, simulate,
+    restPoint, flightTrack, flightReach, aimWarning, shotWarning, clubOverSearch, flagPower, treeCheck, aimMarks, flightLanding, clubReach, puttPlaysLike, lieOf, pinPower, distToCup, targetDist, defaultTarget, teeFacing, slope, simulate,
   };
 
   function newWind() {
@@ -322,7 +322,6 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   //   at: 'pin' (only the shot to the target hits) | 'full' (only full power) | 'both'
   //   power: the power of the shot whose hit this is
   //   to: p.targetKind (what the shot is played to; for the hint's words)
-  //   higher: true when a higher club, hit as hard as the lie allows, flies over it ('pin' and 'both' only)
   // shots: see flagPower; while its power is not known yet, only full power counts.
   let shownMemo = null;
   function shotWarning(i = p.clubIdx, a = p.aim, shots = Infinity) {
@@ -332,14 +331,29 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     if (!full && !pin) return null;
     if (shownMemo && shownMemo.i === i && shownMemo.full === full && shownMemo.pin === pin) return shownMemo.value;
     const w = pin ?? full, value = { ...w, at: full && pin ? 'both' : pin ? 'pin' : 'full', power: pin ? soft : cap, to: p.targetKind };
-    if (pin) value.higher = higherClears(i, a, w.dist);
     shownMemo = { i, full, pin, value };
     return value;
   }
-  // X70: is there a higher club (shorter, more loft) that flies over what club i hits `dist` m away on this line?
-  function higherClears(i, a, dist) {
-    for (let j = i + 1; j < PUTTER; j++) if (!aimWarning(j, a) && clubReach(j, a) > dist) return true;
-    return false;
+  // X76: the first club after club i, going up in loft, that really gets over what club i hits `dist` m away on this
+  // line: it carries past it and at least WARN_WORDS.minReachK of the way to the target, and played with it nothing
+  // is warned (full power and the shot to the target, shotWarning's own two). Returns a function to call until it
+  // answers: its bag index, null (no club does), or undefined (not known yet). One call does at most one club's
+  // full-power flight and one played-out shot, so the game asks once a frame (X14).
+  function clubOverSearch(i, a, dist) {
+    let j = i + 1;
+    const min = targetDist() * WARN_WORDS.minReachK;
+    return () => {
+      for (; j < PUTTER; j++) {
+        const reach = clubReach(j, a);
+        if (reach <= dist || reach < min) continue;
+        if (aimWarning(j, a)) { j++; return undefined; }
+        const soft = flagPower(j, 1);
+        if (soft === undefined) return undefined;
+        if (soft != null && aimWarning(j, a, soft)) { j++; return undefined; }
+        return j;
+      }
+      return null;
+    };
   }
   // The K4 check of BOTH the full-power arc and the ⚑ arc (PM on PR #33), with
   // pinPower's exact, slow answer for the current aim. Not shown to the player (shotWarning is); the mountain course's tree thinning (holes/kit/forest.js)
