@@ -1,7 +1,7 @@
 // Edelweiss Peaks, hole 5 "Felsenecke" (the rock corner): par 4, about 330 m, dogleg right, uphill to a hilltop
 // green. Difficulty 2, the breather before the big par 3.
 // Plan (docs/COURSE_PLAN_ALPINE.md): the fairway runs straight out, then turns right and climbs to a green on a
-// hilltop, a chalet on the next hill. The inside of the corner is deep rough, pines, a bunker and a rock outcrop.
+// hilltop, a hill beyond it. The inside of the corner is deep rough, pines, a bunker and a rock outcrop.
 // Safe (the default): lay back short of the corner, then a mid-iron up the hill. Brave: straight at the green over
 // the corner, between the pines: only a full drive, well aimed, reaches the narrow fairway at the foot of the climb
 // (owner, 2026-12-16: possible, not easy) and leaves a wedge. Short is the corner bunker or a punch-out from the deep
@@ -23,7 +23,7 @@ export default makeAlpHole({
   hills: [
     { x: 94, z: -310, r: 62, h: 11 },    // the hilltop: the second leg climbs it to the green
     { x: 62, z: -146, r: 20, h: 1 },     // the low knoll under the rock outcrop
-    { x: 170, z: -300, r: 45, h: 14 },   // the chalet's hill, beyond OB
+    { x: 170, z: -300, r: 45, h: 14 },   // the next hill, beyond OB
     { x: -70, z: -160, r: 40, h: 6 },    // the valley side, left, beyond OB
   ],
   // the clearing: out straight, then round the corner and up to the hilltop; deep rough at its edge
@@ -62,7 +62,6 @@ export default makeAlpHole({
   obstacles: [pine(24, -146, 1.3), pine(22, -124, 1.1), pine(76, -178, 1.3), pine(47, -136, 1.2), pine(56, -186, 1.1)],
   scenery: {
     eventProps: [TEE_DRESS.bench],
-    bigProps: [{ id: 'chalet', x: 168, z: -300, turn: -1.57, scale: 1 }], // on the next hill, beside the green
   },
   intro: alpIntro({
     par: 4, prev: 'alp-04', next: 'alp-06',
