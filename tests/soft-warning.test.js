@@ -6,6 +6,9 @@ import { createHolePlay } from '../src/core/play.js';
 import { crag, hollowLog, hollowStump } from '../src/core/naturals.js';
 import { createRng } from '../src/core/rng.js';
 import { warnHint } from '../src/game/hud.js';
+import { createWarnWords } from '../src/core/warnWords.js';
+import { WARN_WORDS } from '../src/core/config.js';
+import { aimTurn } from '../src/core/aim.js';
 import { HOLES, getHole } from '../src/holes/sets.js';
 import { SCENARIOS } from '../src/holes/scenarios.js';
 import { FULL, testHole } from './helpers.js';
@@ -25,13 +28,19 @@ function realHit(p, start, club, aim, power) {
   return null;
 }
 
-test('X70: alp-04 behind the left boulder, a 3 Wood played to the green is warned, a higher club is offered and is clear', () => {
+// The named club as the game finds it, a step per frame
+const clubOver = (p, w, i = p.clubIdx) => { const step = p.clubOverSearch(i, p.aim, w.dist); let j, n = 0; while ((j = step()) === undefined) assert.ok(n++ < 80); return j; };
+
+test('X70: alp-04 behind the left boulder, a 3 Wood played to the green is warned, a club is named and is clear', () => {
   const p = at('alp-04', { ball: { x: -12, z: -347 }, strokes: 1, wind: CALM }, '3 Wood');
   assert.equal(p.aimWarning(), null, 'full power passes, so nothing warned before');
   const w = p.shotWarning();
-  assert.equal(w.kind, 'rock'); assert.equal(w.look, 'boulder'); assert.equal(w.at, 'pin'); assert.equal(w.to, 'green'); assert.ok(w.higher);
-  assert.match(warnHint(w), /^⚠ Played to the green, this shot hits the big boulder \(\d+ yd\): aim around it or use a higher club$/);
-  p.setClub(p.clubIdx + 1); assert.equal(p.shotWarning(), null, 'the 5 Iron flies over it');
+  assert.equal(w.kind, 'rock'); assert.equal(w.look, 'boulder'); assert.equal(w.at, 'pin'); assert.equal(w.to, 'green');
+  assert.match(warnHint(w), /^⚠ Played to the green, this shot hits the big boulder \(\d+ yd\): aim around it$/);
+  const j = clubOver(p, w);
+  assert.equal(p.bag[j].name, '5 Iron');
+  assert.match(warnHint({ ...w, club: p.bag[j].name }), /: aim around it or use the 5 Iron$/);
+  p.setClub(j); assert.equal(p.shotWarning(), null, 'the 5 Iron flies over it');
 });
 
 test('X70: alp-02 over the peak, the 5 Iron clips it on the way to the green and slips past at full power', () => {
@@ -108,11 +117,11 @@ test('X70: the power to the target is the game\'s own mark, found once per club 
 test('X70: the words: one message, which shot, and only advice that helps', () => {
   const w = { kind: 'trunk', dist: 50, power: 0.8 };
   assert.equal(warnHint({ ...w, at: 'full', to: 'green' }), '⚠ At full power this shot hits a tree (55 yd): aim around it or change your power');
-  assert.equal(warnHint({ ...w, at: 'pin', to: 'cup', higher: true }), '⚠ Played to the flag, this shot hits a tree (55 yd): aim around it or use a higher club');
-  assert.equal(warnHint({ ...w, at: 'pin', to: 'chip', higher: false }), '⚠ Played to the flag, this shot hits a tree (55 yd): aim around it');
-  assert.equal(warnHint({ ...w, at: 'pin', to: 'tee', higher: false }), '⚠ Just under full power, this shot hits a tree (55 yd): aim around it');
-  assert.equal(warnHint({ ...w, at: 'both', to: 'layup', higher: false }), '⚠ This shot hits a tree (55 yd): aim around it');
-  assert.equal(warnHint({ ...w, at: 'both', to: 'spot', higher: true }), '⚠ This shot hits a tree (55 yd): aim around it or use a higher club');
+  assert.equal(warnHint({ ...w, at: 'pin', to: 'cup', club: '7 Iron' }), '⚠ Played to the flag, this shot hits a tree (55 yd): aim around it or use the 7 Iron');
+  assert.equal(warnHint({ ...w, at: 'pin', to: 'chip' }), '⚠ Played to the flag, this shot hits a tree (55 yd): aim around it');
+  assert.equal(warnHint({ ...w, at: 'pin', to: 'tee' }), '⚠ Just under full power, this shot hits a tree (55 yd): aim around it');
+  assert.equal(warnHint({ ...w, at: 'both', to: 'layup' }), '⚠ This shot hits a tree (55 yd): aim around it');
+  assert.equal(warnHint({ ...w, at: 'both', to: 'spot', club: 'P Wedge' }), '⚠ This shot hits a tree (55 yd): aim around it or use the P Wedge');
 });
 
 test('X71: from the far left end of mdw-13\'s corner bunker the suggested club gets out over the lip', () => {
@@ -123,4 +132,56 @@ test('X71: from the far left end of mdw-13\'s corner bunker the suggested club g
   }
   // where the 3 Wood gets out it is still the pick
   assert.equal(at('mdw-13', SCENARIOS['mdw13-corner-bunker']).club.name, '3 Wood');
+});
+
+test('X76: on spots of every hole the named club really gets over, no club before it does, and none is named when none does', () => {
+  const ids = Object.keys(HOLES).filter((id, k) => FULL || k % 5 === 0 || id === 'alp-04');
+  let warned = 0, named = 0;
+  for (const id of ids) {
+    const h = HOLES[id], p = createHolePlay(h, { seed: 1 }), r = createRng(76);
+    for (let k = 0, n = 0; k < 600 && n < (FULL ? 25 : 12); k++) {
+      const z = h.tee.z + (h.cup.z - h.tee.z) * (0.1 + 0.85 * r()), x = h.tee.x + (h.cup.x - h.tee.x) * r() + (r() - 0.5) * 110;
+      if (!['fairway', 'rough', 'sand'].includes(p.terrain.surfaceAt(x, z))) continue;
+      const start = { ball: { x, z }, strokes: 1, wind: CALM };
+      p.reset(start); n++;
+      for (let c = 0; c < p.PUTTER; c++) {
+        p.reset(start); p.setClub(c);
+        const w = p.shotWarning();
+        if (!w || w.at === 'full') continue;
+        warned++;
+        const aim = p.aim, j = clubOver(p, w), why = `${id} (${x.toFixed(1)}, ${z.toFixed(1)}) ${p.bag[c].name}`;
+        // gets over: far enough, and what the real ball does at full power and played to the target
+        const over = m => {
+          p.reset(start); p.setClub(m); p.setAim(aim);
+          const reach = p.clubReach(m, aim);
+          if (reach <= w.dist || reach < p.targetDist() * WARN_WORDS.minReachK) return false;
+          const full = p.lieOf(m).maxPower, soft = p.flagPower(m);
+          return !realHit(p, start, m, aim, full) && (soft == null || (p.reset(start), !realHit(p, start, m, aim, soft)));
+        };
+        for (let m = c + 1; m < (j ?? p.PUTTER); m++) assert.ok(!over(m), `${why}: ${p.bag[m].name} already gets over`);
+        if (j != null) { named++; assert.ok(j > c && over(j), `${why}: the ${p.bag[j].name} gets over`); }
+      }
+    }
+  }
+  assert.ok(warned > 10 && named > 5, `${named} of ${warned} name a club`);
+});
+
+test('X76: turning past the oak the words stay calm and settle on a club; the warning is never late and never stays', () => {
+  for (const club of ['3 Wood', 'Driver']) for (const dir of [1, -1]) {
+    const p = at('mdw-13', SCENARIOS['mdw13-oak'], club), words = createWarnWords(p), turn = 40 * Math.PI / 180, dt = 1 / 60;
+    p.setAim(p.aim - dir * turn / 2);
+    let w, v, last = null, changes = 0;
+    const frame = () => {
+      w = p.shotWarning(p.clubIdx, p.aim, 1); v = words(w, dt);
+      assert.equal(!!v, !!w, 'words exactly while something is hit');
+      const text = v && warnHint(v).replace(/\d+ yd/, '');
+      if (last && text && text !== last) changes++;
+      last = text;
+    };
+    for (let k = 0; k < 60; k++) frame();
+    for (let held = 0, turned = 0; turned < turn; held += dt) { const d = aimTurn(held, dt); turned += d; p.setAim(p.aim + dir * d); frame(); }
+    for (let k = 0; k < 90; k++) frame();
+    assert.ok(changes <= 2, `${club} ${dir}: ${changes} changes`);
+    if (w && w.at !== 'full') { const j = clubOver(p, w); assert.equal(v.club, j == null ? undefined : p.bag[j].name, `${club} ${dir}: settled`); assert.equal(v.at, w.at); }
+  }
 });

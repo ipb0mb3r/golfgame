@@ -22,6 +22,7 @@
 // listens (`session.events.on(name, fn)`: later the audio and the golfer). dispose() drops every listener.
 import { TIMING, CAM, TUNE, JUICE_3D } from '../core/config.js';
 import { createHolePlay } from '../core/play.js';
+import { createWarnWords } from '../core/warnWords.js';
 import { aimTurn } from '../core/aim.js';
 import { windState } from '../core/motion.js';
 import { pinShown } from '../core/obstacles.js';
@@ -33,7 +34,7 @@ import { DEFAULT_PLAYER } from '../core/player.js';
 import { resultName, resultText } from '../core/scoring.js';
 import { dist2D, dirFromAim } from '../core/vec.js';
 import { disposeScene } from './scene.js';
-import { setupHolePage, fitMinimap, yd } from './hud.js';
+import { setupHolePage, fitMinimap, warnHint, yd } from './hud.js';
 import { greenStyle } from '../core/menu.js';
 import { buildHoleScene } from './sessionScene.js';
 import { createShotCamera } from './sessionCamera.js';
@@ -88,11 +89,12 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   //   warn:  K4, where the aimed shot would hit an obstacle (play.aimWarning), or null
   //   marks: S22, play.aimMarks() while aiming a full shot (the marker, ticks and label)
   //   shotT: X9, game time since the hit
-  const st = { state: 'intro', view: null, warn: null, marks: null, shotT: 0 };
+  const st = { state: 'intro', view: null, warn: null, words: null, marks: null, shotT: 0 };
   let disposed = false, paused = false;
   const timers = createTimers();
   const later = (fn, ms) => timers.later(fn, ms);
   const shown = { x: 0, y: 0, z: 0 }; // where the ball is drawn (differs from the ball only while it drops in the cup)
+  const warnWords = createWarnWords(play); // X76
   let holedT = 0, t = 0, lastAimKey = '';
   let aimHeld = 0, aimHeldDir = 0; // X14: how long (game s) the aim has been held in this direction
   let treeFlash = false; // one obstacle flash per shot is enough (a ball can rattle through branches)
@@ -350,14 +352,15 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       if (play.club.putter) { len = Math.min(play.distToCup(), play.puttMax); Object.assign(target, { x: ball.pos.x + d.x * len, y: 0, z: ball.pos.z + d.z * len }); }
       else { Object.assign(target, play.landingPoint(play.clubIdx)); len = dist2D(ball.pos, target); }
       st.warn = play.shotWarning(play.clubIdx, play.aim, 1); // K4 / X70: full power and the shot to the target (its power: one played-out shot a frame), memoized in core
+      st.words = st.state === 'aim' ? warnWords(st.warn, dt) : st.warn; // X76: the words, calm while turning
       st.marks = play.aimMarks(); // S22 (memoized in core too); null for a putt
       const marks = st.marks;
       if (marks) { Object.assign(target, { x: marks.x, y: marks.y, z: marks.z }); len = dist2D(ball.pos, target); }
       props.setAimGuide(true, ball.pos, d, len, target, play.club.putter, st.warn, marks);
       // Keep the slope readout and club distance in step with the aim
-      const key = `${play.aim.toFixed(3)}|${play.clubIdx}|${st.warn?.at}|${st.warn?.kind}`; // X70: and the hint with the red marker
+      const key = `${play.aim.toFixed(3)}|${play.clubIdx}|${st.words && warnHint(st.words)}`; // X70: and the hint with the red marker
       if (key !== lastAimKey) { lastAimKey = key; updateHud(); }
-    } else { st.warn = null; st.marks = null; props.setAimGuide(false); }
+    } else { st.warn = st.words = null; st.marks = null; props.setAimGuide(false); }
     slopeGrid.update({ on: !!slopes.on && isAim, putt: !!play.club.putter, centre: st.marks ?? target, ball: ball.pos, cup, nowMs: performance.now() }); // SG1
 
     // FL1: hidden only near the cup on a putt. CZL3: a holed ball puts it back, so its wiggle shows (FLAG_WIGGLE)

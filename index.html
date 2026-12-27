@@ -111,8 +111,13 @@
   /* Bottom: meter + controls */
   #bottom { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(640px, calc(100% - 24px));
     display: flex; flex-direction: column; gap: 7px; }
+  /* X76: the hint's row is one line high and a longer message grows UPWARD out of it, into the free line the buttons
+     over the panel stand back for (--hint-line), so nothing moves when it wraps */
+  #hintRow { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 26px; }
+  #hintRow > * { flex-shrink: 0; }
+  :root { --hint-line: 17px; }
   /* HUD1: the hint is a small pill in the panel colours, readable on snow and sand; hidden (keeping its row) when empty */
-  #hint { align-self: center; max-width: 100%; padding: 3px 12px 4px; border-radius: var(--r-pill); text-align: center; font-size: 13px; font-weight: 700; line-height: 1.3;
+  #hint { text-wrap: balance; max-width: 100%; padding: 3px 12px 4px; border-radius: var(--r-pill); text-align: center; font-size: 13px; font-weight: 700; line-height: 1.3;
     color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
   #hint:empty { visibility: hidden; }
   #hint.warn { color: var(--clay); background: var(--clay-soft); border-color: rgba(180, 83, 43, .25); } /* K4: the shot would hit a tree or a rock */
@@ -155,13 +160,13 @@
   #club .name b { display: block; font: 600 17px/1.1 var(--font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #club .name small { color: var(--p-soft); font-size: 12px; font-weight: 700; white-space: nowrap; }
   /* X9: ⏩ Skip, above the meter on the right while the ball flies or rolls (doesn't move the layout) */
-  #skipBtn { position: absolute; right: 0; bottom: calc(100% + 8px); display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 14px; font-size: 13px; font-weight: 800; }
+  #skipBtn { position: absolute; right: 0; bottom: calc(100% + 8px + var(--hint-line)); display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 14px; font-size: 13px; font-weight: 800; }
   #skipBtn[hidden] { display: none; }
   /* Phase V (V2): the optional view button while aiming, small, above the meter on the left (⏩ Skip's
      row; the two never show at the same time) */
   /* SG1: the ▦ Slopes toggle sits next to it (#aimTools lines the two up; a toggle shows "on" while pressed) */
   /* GB (QA #197): a clear 14 px gap between 🔍 and ▦, so a thumb between them picks neither by mistake */
-  #aimTools { position: absolute; left: 0; bottom: calc(100% + 8px); display: flex; gap: 14px; pointer-events: none; }
+  #aimTools { position: absolute; left: 0; bottom: calc(100% + 8px + var(--hint-line)); display: flex; gap: 14px; pointer-events: none; }
   /* HUD1: pills 36 px tall (the 44 px tap area kept), an SVG icon + the label; on = the "on" colours */
   #viewBtn, #slopeBtn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; padding: 5px 13px; min-height: 36px; pointer-events: auto;
     touch-action: none; white-space: nowrap; }
@@ -171,7 +176,7 @@
   body.flyover #meterWrap, body.flyover #controls, body.flyover #aimTools, body.flyover #skipBtn, body.flyover #tuned, body.flyover #biomeBadge { display: none; }
   /* Phase BC (BC5): the ball icon, bottom right in ⏩ Skip's row (it shows only while aiming, Skip only
      while the ball moves). Tap or drag on the ball to place the clay impact dot, double tap = centre. */
-  #impactBox { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
+  #impactBox { position: absolute; right: 0; bottom: calc(100% + 8px + var(--hint-line)); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
   /* the caption pill sits above the ball, so on a 320 px phone it never reaches the 🔍 view button on the left */
   #impactBox[hidden] { display: none; }
   #impactCap { font: 700 11px/1.2 var(--font-body); color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh);
@@ -553,6 +558,10 @@
     #swingBtn { min-width: 0; padding: 0 16px; font-size: 18px; }
     #club .name b { font-size: 15px; }
   }
+  /* X76: narrow phones: the warning in a slightly smaller type, so the longest one is two lines (320 px: it may take
+     three, and the buttons stand back one line more) */
+  @media (max-width: 400px) { #hint.warn { font-size: 12px; padding-left: 8px; padding-right: 8px; } }
+  @media (max-width: 340px) { :root { --hint-line: 33px; } }
   /* M5: the narrowest phones (320 px): the controls row fits (SWING was cut off on the right) */
   @media (max-width: 360px) {
     #controls { gap: 5px; }
@@ -852,6 +861,7 @@
 <link rel="modulepreload" href="src/core/vec.js">
 <link rel="modulepreload" href="src/core/touch.js">
 <link rel="modulepreload" href="src/core/play.js">
+<link rel="modulepreload" href="src/core/warnWords.js">
 <link rel="modulepreload" href="src/core/aim.js">
 <link rel="modulepreload" href="src/core/motion.js">
 <link rel="modulepreload" href="src/core/obstacles.js">
@@ -1012,7 +1022,7 @@
   </div>
   <div id="tuned" hidden></div>
   <div id="biomeBadge" hidden></div>
-  <div id="hint">Click or press Space to start your swing</div>
+  <div id="hintRow"><div id="hint">Click or press Space to start your swing</div></div>
   <div id="meterWrap">
     <!-- HUD9a: bar A. The 12 px track (clips its fill), then under it the numbers and the accuracy target strip + ▲,
          and over it the lines (set power, ⚑, the marker), which stick out above and below the track -->
