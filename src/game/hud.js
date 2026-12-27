@@ -40,8 +40,8 @@ const WARN_TEXT = { trunk: 'a tree', leaves: 'the trees', boulder: 'a rock', stu
 const WARN_TO = { cup: 'Played to the flag, this shot', chip: 'Played to the flag, this shot', green: 'Played to the green, this shot',
   layup: 'Played to the lay-up spot, this shot', spot: 'Played to the target, this shot', tee: 'Just under full power, this shot' };
 const warnShot = w => w.at === 'both' ? 'This shot' : w.at === 'pin' ? WARN_TO[w.to] ?? WARN_TO.spot : 'At full power this shot';
-// ...and only what helps: less power when only the full shot hits, a higher club when core found one that clears it
-const warnAdvice = w => `aim around it${w.at === 'full' ? ' or change your power' : w.higher ? ' or use a higher club' : ''}`;
+// ...and only what helps: less power when only the full shot hits; else the club that gets over (X76), when one does
+const warnAdvice = w => `aim around it${w.at === 'full' ? ' or change your power' : w.club ? ` or use the ${w.club}` : ''}`;
 // X72: a hit this close can't be played over or under at any power, so no distance and no word about the power
 const nearHint = what => {
   const many = what.endsWith('s'); // ("the trees")

@@ -27,6 +27,10 @@ export const LANDING_SIM = {          // aim-ring / reach / ⚑ prediction (no w
 // X70: the aim warning's own search for "the power that takes this club to the target" (play.flagPower): stop within
 // tol m of it, after at most iters played-out shots
 export const FLAG_POWER = Object.freeze({ tol: 1, iters: 7 });
+// X76: the warning's words. settle: s the aim must be still before the words are worked out again (while turning, the
+// last message stays as long as the same thing is hit); minReachK: the club named to get over must carry at least this
+// share of the way to the target (and past the obstacle), else only "aim around it"
+export const WARN_WORDS = Object.freeze({ settle: 0.35, minReachK: 0.5 });
 export const LIP_NEAR = 30; // X71: m; from sand the auto-pick skips a club whose full shot hits the ground this close, still climbing (the lip)
 
 // --- Ball control (Phase BC, core/shape.js) ---

@@ -1,7 +1,7 @@
 // L2: a hole session's HUD wiring, split out of session.js: the HUD refresh, the free band of the screen the
 // aiming view must fit in (V1), the view button (V2), the ▦ Slopes toggle (SG1), the ball icon (BC5), ⏩ Skip
 // (X9) and the aim marker's label (S22). It reads and writes only the session's shared state `st`
-// ({ state, view, warn, marks }, see session.js) and the parts it is handed; core keeps every rule.
+// ({ state, view, warn, words, marks }, see session.js) and the parts it is handed; core keeps every rule.
 import { CAM } from '../core/config.js';
 import { aimMarkLabel } from '../core/play.js';
 import { nextView, controlsOverBall } from '../core/views.js';
@@ -22,7 +22,7 @@ export function createHudWiring(st, { play, meter, hud, props, camera, slopes, d
   // a hint that wraps to another line, the putt bar) and on a resize (resize()).
   let layoutState = null;
   const updateHud = () => {
-    hud.update(st.state, meter.power, st.warn); $view().hidden = st.state !== 'aim'; showSlopesBtn(); showImpact(); document.body.classList.toggle('flyover', st.state === 'flyover');
+    hud.update(st.state, meter.power, st.words); $view().hidden = st.state !== 'aim'; showSlopesBtn(); showImpact(); document.body.classList.toggle('flyover', st.state === 'flyover');
     if (st.state !== layoutState) { layoutState = st.state; measureFrame(); }
   };
   const FRAME_PANELS = ['info', 'windBox', 'minimap', 'pauseBtn', 'bottom', 'aimTools', 'impactBox'];
@@ -52,7 +52,9 @@ export function createHudWiring(st, { play, meter, hud, props, camera, slopes, d
     const bottom = b && b.height ? b.top : H;
     camFrame = { aspect: W / H, fov: camera.fov, top: Math.min(top / H, 0.5), bottom: Math.max(bottom / H, 0.5) };
     if (st.state === 'aim') {
-      controlsUp = controlsOverBall(CONTROLS.map(id => document.getElementById(id)?.getBoundingClientRect()), W, bottom); // hidden = an empty rect
+      // X76: at least the line a longer hint grows into (index.html --hint-line), so the ball is clear with one line or two
+      const line = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hint-line')) || 0;
+      controlsUp = Math.max(line, controlsOverBall(CONTROLS.map(id => document.getElementById(id)?.getBoundingClientRect()), W, bottom)); // hidden = an empty rect
     }
     if (controlsUp) camFrame.clear = (bottom - controlsUp - CAM.ballGap) / H;
     return camFrame;
