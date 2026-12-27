@@ -295,7 +295,7 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 - [x] **VA4** ✅ (M, artist, #321) Mountain props: timber cableway with moving cabins, round rocks and a rocky peak, A-frame, log hut, firewood, pointed church. Spec `docs/art/mountain-props/SPEC.md`. No hay on the mountain (owner).
 - [x] **MP1** ✅ (dev, #324, QA #325) Man-made pieces and the cableway: beyond the real OB edge, cabins move, a line may end at a station or run on out of sight past its last pylon.
 - [x] **MP2** ✅ (dev, #326, QA #328) Rocks in play: boulder, slab, crag and cliff. The ball hits the drawn faces (within 2 mm) and always rolls off the top.
-- [ ] **MP3** (course designer) Placement (SPEC §7). Side props first, after MP1: **a** ✅ (#327) alp-01, 06, 09 (cable car and village), **b** ✅ (#331) alp-02's and 07's huts, 08's church, and the chalets off 02 to 08. After MP2, measured the VG0 way, one PR per hole: **c** (running) alp-02 crag, **d** alp-04 rock gate, **e** alp-05 rock field.
+- [ ] **MP3** (course designer) Placement (SPEC §7). Side props first, after MP1: **a** ✅ (#327) alp-01, 06, 09 (cable car and village), **b** ✅ (#331) alp-02's and 07's huts, 08's church, and the chalets off 02 to 08. After MP2, measured the VG0 way, one PR per hole: **c** (running) alp-02 crag, **d** alp-04 rock gate (same PR: correct the "5 Iron hits the peak" text of `alp2-over-the-peak` and in `alp-02.js`, QA #333 B1), **e** alp-05 rock field.
 - [ ] **MP4** (S to M, dev, later) The tee camera above a steep edge, so alp-06 can have a real cliff (SPEC §8); then the cliff itself with its own hole study.
 - [x] **VA5** ✅ closed: the owner keeps all windmills for now (2026-12-26), so mdw-04, 06, 09 and 12 keep theirs beside the plan's mdw-01, 08, 15, 18. Cows stay on mdw-04 and 07 only.
 
@@ -320,4 +320,5 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 - [ ] **X71** (S, dev, Low, from #320) mdw-13, far left end of the corner bunker: the game suggests a 3 Wood, which hits the lip and barely moves; a 5 Iron or shorter gets out.
 - [x] **X72** ✅ (dev, #330) Ball right against a tall rock: no grey veil over the screen (the camera is inside the rock), the red marker leaves the ball visible, and the warning doesn't say "0 yd" or "change your power" when no power helps. (The two caches are refreshed in MP3b.)
 - [x] **X73** ✅ (dev, #330) A stone or scenery tree right at the end of a hole's map leaves its painted shadow as a long dark stripe on the ground beyond (found in MP3a).
+- [ ] **X74** (S, dev) On a high shot over the rocky peak, the following camera flies through its top and the rock vanishes for about a second (QA #333, B2: alp-02, ball at (-20, -255), full S Wedge at (-17, -292)). Best: the camera rises over or goes round a tall rock.
 - [ ] **X68** (XS, owner's call) alp-08: one grey mountain face fills much of the sky; turn that hole's horizon if the owner dislikes it (`HORIZON_AT.hornPeaks`).
