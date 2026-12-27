@@ -21,8 +21,9 @@ const steepTee = (id, drop) => makeAlpHole({
     depth: 1.1, bank: 5, lip: 'rock', lipW: 2.2, meander: { amp: 2, len: 60, wvar: 0.2, seed: 65 } },
   ob: { x0: -60, x1: 60, z0: -256, z1: 18 },
   forest: { size: [1.0, 1.6], seed: 161, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
-  // their front (+z) turned to the green
-  obstacles: [-26, 0, 26].map(x => cliff(x, x ? -39 : -41, { turn: Math.PI, scale: 1.15 })),
+  // Their front (+z) is turned to the green. They stand at the foot of the face: on the face itself the ground is steeper
+  // than a rock may stand on. With the 19 m drop the middle one is smaller: at 1.15 its top hides the green from the tee
+  obstacles: [-26, 0, 26].map(x => cliff(x, x ? -39 : -41, { turn: Math.PI, scale: x || drop > 20 ? 1.15 : 0.9 })),
   scenery: { eventProps: [TEE_DRESS.bench] },
   intro: alpIntro({
     par: 3,

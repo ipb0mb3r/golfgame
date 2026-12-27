@@ -23,7 +23,8 @@ export const CAM = Object.freeze({
   ballProbe: 16, ballGap: 4,
   // The chase camera (the flight's 'behind' view): back m behind the ball, up m over the ground under it (more as the
   // ball climbs), never under clear m over the ground at the camera; ease: how fast it follows (1/s).
-  chase: Object.freeze({ full: Object.freeze({ back: 11, up: 3.5, clear: 1.5, ease: 2.2 }), putt: Object.freeze({ back: 3.5, up: 1.6, clear: 0.8, ease: 3 }) }),
+  // MP4: a ball falling out of the picture tips the look down after it, at most tipSpeed rad/s and to `steep` rad down.
+  chase: Object.freeze({ full: Object.freeze({ back: 11, up: 3.5, clear: 1.5, ease: 2.2 }), putt: Object.freeze({ back: 3.5, up: 1.6, clear: 0.8, ease: 3 }), tipSpeed: 1.6, steep: 1.1 }),
   // X74 (core/flightAvoid.js): the chase camera goes over the tall pieces. over: m above a piece's top; side: m round
   // it that counts as in the way, fall: how fast (m per m) that ends beside it; up / down: m/s the lift may rise / come
   // down; smooth: s, the half-width of each of the two passes that round its corners; dt: s between the planned frames;

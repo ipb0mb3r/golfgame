@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { isAimView, isBallMoving, isFlyover } from '../core/states.js';
 import { CAM } from '../core/config.js';
-import { aimView, landingView, readView, flightHolds } from '../core/views.js';
+import { aimView, landingView, readView, flightHolds, ballTip, tipLook, edgeTilt } from '../core/views.js';
 import { chaseSpot, tallPieces, planLift, canMeet, needAt, liftAt, liftLook } from '../core/flightAvoid.js';
 
 export function createCameraRig(camera, heightAt, obstacles) {
@@ -61,11 +61,14 @@ export function createCameraRig(camera, heightAt, obstacles) {
   let ease = null;
   const fromPos = new THREE.Vector3(), fromLook = new THREE.Vector3();
   // Place the three camera: the followed spot and look, lifted over the tall pieces (X74)
-  const place = v => {
+  let tip = 0, edgeOf = null, edge = false; // MP4: rad the look is tipped down after a ball falling from a steep edge; the flight `edge` is for
+  const place = (v, dt) => {
     camera.position.copy(camPos);
-    if (!lift) { camera.lookAt(camLook); return; }
-    camera.position.y += lift;
-    const l = liftLook(camera.position, camLook, v.ball, lift, v.frame);
+    let l = camLook;
+    if (lift) { camera.position.y += lift; l = liftLook(camera.position, camLook, v.ball, lift, v.frame); }
+    const need = edge && chasing && !v.isPutt ? ballTip(camera.position, l, v.ball, v.frame) : 0, most = CAM.chase.tipSpeed * dt; // MP4
+    tip = cut ? 0 : tip + Math.min(most, Math.max(-most, need - tip));
+    if (tip) l = tipLook(camera.position, l, tip);
     camera.lookAt(l.x, l.y, l.z);
   };
   // X74: the lift of this frame. Planned once per shot from where the camera is as the ball leaves, the ball's way
@@ -96,8 +99,9 @@ export function createCameraRig(camera, heightAt, obstacles) {
   }
   return {
     easeFrom(dur, lift) { ease = { t: 0, dur, lift }; fromPos.copy(camPos); fromLook.copy(camLook); },
-    snap(v) { ease = null; lift = 0; goal(v); camPos.copy(wantPos); camLook.copy(wantLook); place(v); },
+    snap(v) { ease = null; lift = 0; goal(v); camPos.copy(wantPos); camLook.copy(wantLook); tip = 0; place(v, 0); },
     update(v, dt) {
+      if (v.flight !== edgeOf) { edgeOf = v.flight; edge = !!v.flight && edgeTilt(heightAt, v.ball) < Infinity; } // the first frame: the ball is still where it lay
       const k = goal(v);
       if (ease && !isAimView(v.state)) ease = null; // the ball was hit mid-ease: follow it as usual
       if (ease && !cut) {
@@ -115,7 +119,7 @@ export function createCameraRig(camera, heightAt, obstacles) {
       keepAboveGround(camPos, 0.5);
       if (lift && isBallMoving(v.state)) camLook.lerp(v.ball, 1 - Math.exp(-CAM.flightEase.look * Math.min(1, lift / CAM.avoid.lookFull) * dt)); // lifted: the look keeps up with the ball
       if (pieces.length) lift = lifted(v, dt);
-      place(v);
+      place(v, dt);
     },
   };
 }

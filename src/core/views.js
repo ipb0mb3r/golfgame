@@ -271,6 +271,22 @@ export function flightHolds({ putt, kind, t, landed }) {
   return kind === 'behind' && TUNE.CAM_BEHIND_STAY >= 0.5 && !landed;
 }
 
+// MP4: the look of the following flight camera trails the ball, so a ball falling far from above a steep edge dropped out
+// of the picture for a second (a shot from there only, edgeTilt: the others are filmed as before). ballTip: how much farther down (rad, 0 = none) the look must tip for the ball to stay
+// above the meter panel (frame.bottom), never past CAM.chase.steep in all; tipLook: that look (same spot, same column).
+// game/camera.js follows it at CAM.chase.tipSpeed at most, so nothing jumps when the ball passes right under the camera.
+export function ballTip(pos, look, ball, frame) {
+  const s = project({ pos, look }, ball, frame), low = 1 - 2 * frame.bottom, t = Math.tan(frame.fov * DEG / 2);
+  if (!s.front || s.y >= low) return 0;
+  const down = Math.atan2(pos.y - look.y, Math.hypot(look.x - pos.x, look.z - pos.z));
+  return clamp(Math.atan(low * t) - Math.atan(s.y * t), 0, Math.max(0, CAM.chase.steep - down));
+}
+export function tipLook(pos, look, tip) {
+  const h = Math.hypot(look.x - pos.x, look.z - pos.z) || 1e-6, L = Math.hypot(h, look.y - pos.y);
+  const down = Math.max(Math.atan2(pos.y - look.y, h), Math.min(CAM.chase.steep, Math.atan2(pos.y - look.y, h) + tip)), k = Math.cos(down) * L / h;
+  return { x: pos.x + (look.x - pos.x) * k, y: pos.y - Math.sin(down) * L, z: pos.z + (look.z - pos.z) * k };
+}
+
 // --- V4: the hole flyover -------------------------------------------------------------------------
 // The hole's regular route (owner: no need to show every route): tee → the landing area → green.
 // Par 3: tee → cup. Par 4/5: the landing area is the hole's `aimTarget`, else `teeAim` (the S21 tee aim
@@ -398,7 +414,7 @@ export function flyoverPath(heightAt, route) {
     for (let i = 1; i < N; i++) ys[i].y = Math.max(ys[i].y, ys[i - 1].y - c.vertical * cross[i - 1]);
     for (let i = N - 2; i >= 0; i--) ys[i].y = Math.max(ys[i].y, ys[i + 1].y - c.vertical * cross[i]);
     ys = smoothArr(ys, Math.round(wG / 4), v => [v.y], (o, [y]) => { o.y = y; });
-    travel *= Math.max(1, fastest() / c.vertical);
+    travel *= Math.max(1, 1.01 * fastest() / c.vertical);
   }
   // 4. the look target: lead along the path, damped, from the tee box to the flag
   const cupPt = { x: b.x, y: heightAt(b.x, b.z), z: b.z }, teePt = { x: t0.x, y: heightAt(t0.x, t0.z), z: t0.z };
