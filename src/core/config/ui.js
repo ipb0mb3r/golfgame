@@ -19,7 +19,7 @@ export const FLAG_FX = Object.freeze({ clothW: 0.9, clothH: 0.55, clothDrop: 0.3
 // from a biome set; the biome readability rules (core/biome.js, ART_STYLE §4.4) check every palette against them.
 // X25: the aim guide's other states, read by props.js (3D) and hud.js (minimap) from here: capped = the
 // lie's power cap (the minimap's grey is a touch lighter, as before), hazard = lands in water or OB (S23).
-export const UI_COLORS = Object.freeze({ aim: '#ffd447', warn: '#ff4a3a', aimDot: '#ffffff', capped: '#b8b8b8', cappedMap: '#c8c8c8', hazard: '#46b4ff' });
+export const UI_COLORS = Object.freeze({ aim: '#ffd447', warn: '#ff4a3a', aimDot: '#ffffff', capped: '#b8b8b8', cappedMap: '#c8c8c8', hazard: '#46b4ff', rockOutline: '#2f333a' }); // (rockOutline: X72, a cut rock's edges)
 // X26: the minimap draws a tree in its canopy colour and a boulder in its rock colour; when one is too
 // close to the fairway or the rough (core/biome.js MINIMAP_READABILITY), the minimap darkens it ONE fixed
 // step: each RGB channel moves this share of the way to black (0.5: half way, so they read clearly, not

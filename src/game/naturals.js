@@ -4,7 +4,7 @@
 // aim mark is drawn half see-through (core/seeThrough.js): its depth first (one more draw call), then its nearest faces over
 // what is behind it. The treetop sway does not touch the oak. Everything is in the hole's scene (disposeScene frees it).
 import * as THREE from 'three';
-import { SEE_THROUGH, OAK_SWING } from '../core/config.js';
+import { SEE_THROUGH, OAK_SWING, UI_COLORS } from '../core/config.js';
 import { naturalOf, naturalGroup, placeNatural } from '../core/naturals.js';
 import { pieceTriangles, seeThrough, cameraIn, cutsAway, cutDepth, fadeTo } from '../core/seeThrough.js';
 import { oakSwingAngle } from '../core/motion.js';
@@ -60,7 +60,7 @@ export function addNaturals({ scene, hole, heightAt, look, toon }, obstacles) {
   const slice = (p, view, at) => {
     const { mesh, plane } = p.meshes[0], on = p.c > 0;
     if (on && !p.lines) {
-      p.lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 20), new THREE.LineBasicMaterial({ color: 0x2f333a, transparent: true, depthWrite: false }));
+      p.lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 20), new THREE.LineBasicMaterial({ color: UI_COLORS.rockOutline, transparent: true, depthWrite: false }));
       p.lines.name = `${mesh.name}, outline`; p.lines.position.copy(mesh.position);
       scene.add(p.lines);
     }
