@@ -355,7 +355,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       if (marks) { Object.assign(target, { x: marks.x, y: marks.y, z: marks.z }); len = dist2D(ball.pos, target); }
       props.setAimGuide(true, ball.pos, d, len, target, play.club.putter, st.warn, marks);
       // Keep the slope readout and club distance in step with the aim
-      const key = play.aim.toFixed(3) + play.clubIdx;
+      const key = `${play.aim.toFixed(3)}|${play.clubIdx}|${st.warn?.at}|${st.warn?.kind}`; // X70: and the hint with the red marker
       if (key !== lastAimKey) { lastAimKey = key; updateHud(); }
     } else { st.warn = null; st.marks = null; props.setAimGuide(false); }
     slopeGrid.update({ on: !!slopes.on && isAim, putt: !!play.club.putter, centre: st.marks ?? target, ball: ball.pos, cup, nowMs: performance.now() }); // SG1
