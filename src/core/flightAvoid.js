@@ -38,7 +38,7 @@ const clamp01 = v => Math.min(1, Math.max(0, v));
 const smooth = v => { const t = clamp01(v); return t * t * (3 - 2 * t); };
 
 // How high (m over cam.y) the camera has to be where it is.
-function needAt(pieces, cam) {
+export function needAt(pieces, cam) {
   const c = CAM.avoid;
   let need = 0;
   for (const p of pieces) {
@@ -48,6 +48,13 @@ function needAt(pieces, cam) {
   return need;
 }
 const inside = (pieces, p, lift) => pieces.some(q => Math.hypot(p.x - q.x, p.z - q.z) < q.r && p.y + lift < q.top && p.y + lift > q.under);
+
+// A quick no, before anything is simulated: could the shot (from, dir, reach from play.flightReach) come near a piece?
+export const canMeet = (pieces, { from, reach }, dir) => pieces.some(p => {
+  const c = CAM.avoid, dx = p.x - from.x, dz = p.z - from.z, along = dx * dir.x + dz * dir.z, lat = Math.abs(dx * dir.z - dz * dir.x);
+  const back = CAM.chase.full.back + p.r + 2 * c.side;
+  return along > -back && along < reach + p.r && lat < p.r + c.wide + c.spread * Math.max(0, along);
+});
 
 // The camera's way over the shot, as game/camera.js will follow it. → [{ cam, standing (a standing flight camera) }]
 function followFrames(heightAt, { track, start, flight, putt, dir }) {
@@ -77,7 +84,7 @@ const widest = (a, w) => a.map((_, i) => { let m = 0; for (let j = Math.max(0, i
 const mean = (a, w) => a.map((_, i) => { let n = 0; for (let j = Math.max(0, i - w); j <= i + w; j++) n += a[Math.min(a.length - 1, j)]; return n / (2 * w + 1); });
 
 // The lift of a whole shot: { dt, lift: [m, one per frame], frames }, or null when the camera needs none. shot = { track
-// (play.flightTrack(CAM.avoid.dt)), start (where the camera is when the ball is hit), flight ({ kind, spot }), putt, dir }
+// (play.flightTrack(CAM.avoid.dt)'s frames, all of them), start (where the camera is when the ball is hit), flight ({ kind, spot }), putt, dir }
 export function planLift(heightAt, pieces, shot) {
   if (!pieces.length || !shot.track.length) return null;
   const c = CAM.avoid, frames = followFrames(heightAt, shot);
@@ -100,7 +107,7 @@ export function planLift(heightAt, pieces, shot) {
   // too late to get over it (it would only go through somewhere else): leave the camera alone
   const through = l => frames.reduce((n, f, i) => n + (!f.standing && inside(pieces, f.cam, l ? l[i] : 0) ? 1 : 0), 0);
   if (through(lift) > through(null)) return null;
-  return { dt: c.dt, lift, frames };
+  return { dt: c.dt, lift, frames, rest: shot.track.length * c.dt }; // rest = s after the hit the ball stops
 }
 // The planned lift t s after the hit
 export function liftAt(plan, t) {
@@ -108,10 +115,14 @@ export function liftAt(plan, t) {
   return plan.lift[a] + (plan.lift[b] - plan.lift[a]) * (i - a);
 }
 
-// What a lifted camera looks at: the further up, the more at the ball itself (the eased look trails it). No lift = look.
-export function liftLook(look, ball, lift) {
-  const k = smooth(lift / CAM.avoid.lookFull);
-  return { x: look.x + (ball.x - look.x) * k, y: look.y + (ball.y - look.y) * k, z: look.z + (ball.z - look.z) * k };
+// What a lifted camera (at pos) looks at: the further up, the more toward the ball itself (the eased look trails it),
+// but no steeper than needed to keep the ball low in the picture, so some horizon stays. No lift = look. frame = the
+// screen ({ fov, bottom }, core/views.js).
+export function liftLook(pos, look, ball, lift, frame) {
+  const c = CAM.avoid, k = smooth(lift / c.lookFull), h = Math.hypot(ball.x - pos.x, ball.z - pos.z);
+  const toBall = Math.atan2(pos.y - ball.y, h), room = Math.atan(Math.max(0, 2 * frame.bottom - 1) * c.low * Math.tan(frame.fov * Math.PI / 360));
+  const down = Math.min(toBall, Math.max(c.level, toBall - room)), at = { x: ball.x, y: pos.y - h * Math.tan(down), z: ball.z };
+  return { x: look.x + (at.x - look.x) * k, y: look.y + (at.y - look.y) * k, z: look.z + (at.z - look.z) * k };
 }
 
 // Is a standing flight camera's spot inside a tall piece or right against it? (core/views.js: it is not used then)

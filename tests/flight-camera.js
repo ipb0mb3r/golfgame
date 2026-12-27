@@ -26,15 +26,15 @@ export function gapTo(obstacles, p) {
 }
 
 // play = a hole play with the ball placed and aimed. → the frames of the shot [{ t, ball, pos, dir (the camera's look,
-// unit), landed }], or [] when no shot came. opts: avoid (false = a rig that knows no pieces), view (the flight view
+// unit), landed }] (back = true: then 4 s more, back to the aiming view, those with back: true), or [] when no shot came. opts: avoid (false = a rig that knows no pieces), view (the flight view
 // { kind, spot }, default behind), frame (the screen).
-export function filmShot(play, club, power, { avoid = true, view = null, frame = PORTRAIT, fps = 60 } = {}) {
+export function filmShot(play, club, power, { avoid = true, view = null, frame = PORTRAIT, fps = 60, back = false } = {}) {
   const heightAt = play.terrain.heightAt, camera = new THREE.PerspectiveCamera(frame.fov, frame.aspect, 0.1, 3000);
   const rig = createCameraRig(camera, heightAt, avoid ? play.obstacles : []);
   play.setClub(club);
   const putter = !!play.club.putter, flight = { kind: 'behind', spot: null, ...view, dropped: false, landed: false };
   flight.cut = !!flight.spot;
-  const v = { state: 'aim', ball: play.ball.pos, dir: dirFromAim(play.aim), putter, isPutt: putter, shotDir: play.shotDir, frame, view: null, flight: null, shotT: 0, track: play.flightTrack, mark: null, cup: play.cup };
+  const v = { state: 'aim', ball: play.ball.pos, dir: dirFromAim(play.aim), putter, isPutt: putter, shotDir: play.shotDir, frame, view: null, flight: null, shotT: 0, track: play.flightTrack, reach: play.flightReach, mark: null, cup: play.cup };
   rig.snap(v);
   if (!play.swing({ power, acc: 0, outcome: 'normal' })) return [];
   Object.assign(v, { flight, isPutt: play.isPutt, state: play.isPutt ? 'roll' : 'flight' });
@@ -47,6 +47,11 @@ export function filmShot(play, club, power, { avoid = true, view = null, frame =
     rig.update(v, dt);
     camera.getWorldDirection(dir);
     frames.push({ t, ball: { ...play.ball.pos }, pos: camera.position.clone(), dir: { x: dir.x, y: dir.y, z: dir.z }, landed: flight.landed });
+  }
+  if (back) { // the next shot's aiming view, as the game goes on to it
+    play.proceed();
+    Object.assign(v, { state: 'aim', dir: dirFromAim(play.aim), flight: null });
+    for (let i = 0; i < 4 * fps; i++) { rig.update(v, dt); camera.getWorldDirection(dir); frames.push({ back: true, ball: { ...play.ball.pos }, pos: camera.position.clone(), dir: { x: dir.x, y: dir.y, z: dir.z } }); }
   }
   return frames;
 }

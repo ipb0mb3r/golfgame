@@ -27,7 +27,7 @@ export function createShotCamera(st, { play, hole, seed, flyover, classicCam, fl
   let fly = flyover ? { path: null, t0: 0, cam: null } : null;
   const view = () => ({ state: st.state, ball: ball.pos, dir: dirFromAim(play.aim), putter: play.club.putter, isPutt: play.isPutt, shotDir: play.shotDir,
     mark: isAimGuide(st.state) || st.state === 'intro' ? camMark() : null, cup, view: st.view, frame: frame() || measureFrame(),
-    flight, shotT: st.shotT, track: play.flightTrack, fly: st.state === 'flyover' ? fly?.cam : null });
+    flight, shotT: st.shotT, track: play.flightTrack, reach: play.flightReach, fly: st.state === 'flyover' ? fly?.cam : null });
 
   return {
     view,

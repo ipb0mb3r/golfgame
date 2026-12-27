@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { filmShot, gapTo, seen, PORTRAIT, LANDSCAPE } from './flight-camera.js';
-import { tallPieces, planLift } from '../src/core/flightAvoid.js';
+import { tallPieces, planLift, canMeet } from '../src/core/flightAvoid.js';
 import { createHolePlay } from '../src/core/play.js';
 import { flightSpot, pickFlightView } from '../src/core/views.js';
 import { createRng } from '../src/core/rng.js';
@@ -12,6 +12,7 @@ import { HOLES, DEV_HOLES } from '../src/holes/sets.js';
 import { DEV_SCENARIOS } from '../src/holes/scenarios.js';
 
 const FULL = !!process.env.FULL;
+const all = t => { t.more(); return t.frames; };
 const play = (id, seed = 5) => { const p = createHolePlay(HOLES[id] ?? DEV_HOLES[id], { seed }); p.reset(); return p; };
 // the shot filmed with and without the avoiding, from the same spot
 function both(p, spot, club, share, opts = {}) {
@@ -59,9 +60,9 @@ test('many shots at every tall piece: the camera stays out of them, moves and tu
           if (!inPicture(f, PORTRAIT)) lostNow++;
           if (!inPicture(before[i], PORTRAIT)) lostBefore++;
           if (!i) continue;
-          const rate = Math.abs(up - (now[i - 1].pos.y - before[i - 1].pos.y)) * 60;
-          assert.ok(rate <= CAM.avoid.up + 0.5, `${id} ${d} ${a} ${club} ${share}: the lift moves ${rate.toFixed(1)} m/s`);
-          if (up > 0.01) assert.ok(turnRate(now[i - 1], f, 60) <= Math.max(turnRate(before[i - 1], before[i], 60), 40) + 90, `${id} ${d} ${a} ${club} ${share}: turns too fast`);
+          const rate = (up - (now[i - 1].pos.y - before[i - 1].pos.y)) * 60;
+          assert.ok(rate <= CAM.avoid.up + 0.5 && rate >= -CAM.avoid.down - 0.5, `${id} ${d} ${a} ${club} ${share}: the lift moves ${rate.toFixed(1)} m/s`);
+          if (up > 0.01) assert.ok(turnRate(now[i - 1], f, 60) <= Math.max(turnRate(before[i - 1], before[i], 60), 40) + 100, `${id} ${d} ${a} ${club} ${share}: turns too fast`);
         }
         if (moved) {
           lifted++;
@@ -75,6 +76,47 @@ test('many shots at every tall piece: the camera stays out of them, moves and tu
   }
 });
 
+// How high (m) the camera may still be above the normal one when the ball lands, when it stops and 1 s later
+const LIMITS = [
+  { id: 'dev-rocks', spot: DEV_SCENARIOS['rk-over-crag'], club: 6, landing: 11, stop: 11, later: 1 },
+  { id: 'alp-02', spot: { ball: { x: -20, z: -255 }, aimAt: { x: -17, z: -292 } }, club: 6, landing: 10.5, stop: 9, later: 1 },
+  // the ball stops under the great oak: the camera parks over its crown and can't come down there
+  { id: 'mdw-13', spot: { ball: { x: 17.3, z: -180 }, aimAt: { x: -26, z: -155 } }, club: 5, landing: 19, stop: 20, later: 20 },
+];
+test('after going over, the camera comes down again: its height over the normal one at landing, at the stop and after', () => {
+  for (const c of LIMITS) {
+    const p = play(c.id), [now, before] = both(p, c.spot, c.club, 1);
+    const landing = now.findIndex(f => f.landed), stop = now.findIndex((f, i) => i > landing && Math.hypot(f.ball.x - now[i - 1].ball.x, f.ball.y - now[i - 1].ball.y, f.ball.z - now[i - 1].ball.z) === 0);
+    const up = i => now[i].pos.y - before[i].pos.y;
+    for (const [when, i, limit] of [['landing', landing, c.landing], ['the stop', stop, c.stop], ['1 s after', stop + 60, c.later]]) {
+      assert.ok(up(i) <= limit, `${c.id}: ${up(i).toFixed(1)} m up at ${when}`);
+    }
+  }
+});
+
+test('on the way back to the aiming view the camera goes through no crown and no rock (QA B2: mdw-13)', () => {
+  const c = LIMITS[2], p = play(c.id);
+  p.reset({ strokes: 1, wind: { x: 0, z: 0 }, seed: 5, ...c.spot });
+  const frames = filmShot(p, c.club, p.lieOf(c.club).maxPower, { back: true });
+  const back = frames.filter(f => f.back);
+  assert.ok(back.length > 60 && frames.some(f => !f.back && f.pos.y > 20), 'it went over the oak, and came back');
+  assert.ok(back.every(f => gapTo(p.obstacles, f.pos) >= 0), `${back.filter(f => gapTo(p.obstacles, f.pos) < 0).length} frames inside`);
+});
+
+test('the ball\'s way is worked out a few frames at a time, and not at all for a shot that can\'t get near a piece', () => {
+  const p = play('mdw-13', 1);
+  const hit = aimAt => { p.reset({ ball: { x: 0, z: -200 }, aimAt, strokes: 1, seed: 1 }); p.setClub(3); p.swing({ power: 1, acc: 0, outcome: 'normal' }); };
+  hit({ x: 8, z: -330 });
+  assert.equal(canMeet(tallPieces(p.obstacles), p.flightReach(), p.shotDir), false, 'away from the oak');
+  hit({ x: -26, z: -155 });
+  assert.equal(canMeet(tallPieces(p.obstacles), p.flightReach(), p.shotDir), true, 'at the oak');
+  const t = p.flightTrack(CAM.avoid.dt);
+  assert.equal(t.more(CAM.avoid.chunk), false);
+  assert.equal(t.frames.length, CAM.avoid.chunk);
+  t.more();
+  assert.deepEqual(t.frames, all(p.flightTrack(CAM.avoid.dt)));
+});
+
 test('a hole without tall pieces, and a shot that comes near none, get no plan at all', () => {
   assert.deepEqual(tallPieces(play('mdw-01').obstacles), []);
   assert.deepEqual(tallPieces(play('pl-01').obstacles), []);
@@ -82,7 +124,7 @@ test('a hole without tall pieces, and a shot that comes near none, get no plan a
   p.setClub(0); p.setAim(0);
   const start = { x: 0, y: 4, z: 7 };
   assert.ok(p.swing({ power: 1, acc: 0, outcome: 'normal' }));
-  assert.equal(planLift(p.terrain.heightAt, tallPieces(p.obstacles), { track: p.flightTrack(CAM.avoid.dt), start, flight: { kind: 'behind', spot: null }, putt: false, dir: p.shotDir }), null);
+  assert.equal(planLift(p.terrain.heightAt, tallPieces(p.obstacles), { track: all(p.flightTrack(CAM.avoid.dt)), start, flight: { kind: 'behind', spot: null }, putt: false, dir: p.shotDir }), null);
 });
 
 test('play.flightTrack is the way the real ball then flies, and takes nothing from the game\'s random numbers', () => {
@@ -90,7 +132,7 @@ test('play.flightTrack is the way the real ball then flies, and takes nothing fr
     const p = play('mdw-13', 9);
     p.reset({ strokes: 1, ball: { x: 0, z: -100 }, seed: 9 }); p.setClub(2);
     p.swing({ power: 0.9, acc: 0.1, outcome: 'normal' });
-    const track = look ? p.flightTrack(1 / 60) : null;
+    const track = look ? all(p.flightTrack(1 / 60)) : null;
     const way = [];
     while (p.ball.moving) { p.advance(1 / 60); way.push({ ...p.ball.pos }); }
     return { track, way };

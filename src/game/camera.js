@@ -4,12 +4,13 @@ import * as THREE from 'three';
 import { isAimView, isBallMoving, isFlyover } from '../core/states.js';
 import { CAM } from '../core/config.js';
 import { aimView, landingView, readView, flightHolds } from '../core/views.js';
-import { chaseSpot, tallPieces, planLift, liftAt, liftLook } from '../core/flightAvoid.js';
+import { chaseSpot, tallPieces, planLift, canMeet, needAt, liftAt, liftLook } from '../core/flightAvoid.js';
 
 export function createCameraRig(camera, heightAt, obstacles) {
   // X74: the lift over the tall pieces, on top of the followed camPos (which is never changed by it)
   const pieces = tallPieces(obstacles);
-  let lift = 0, chasing = false, planned = null, plan = null; // planned = the flight the plan is for
+  let lift = 0, chasing = false;
+  let planned = null, job = null, plan = null, planT = 0; // the flight the plan is for, its making, it, and s since the hit
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   const wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
   const keepAboveGround = (p, clearance) => { p.y = Math.max(p.y, heightAt(p.x, p.z) + clearance); };
@@ -64,21 +65,34 @@ export function createCameraRig(camera, heightAt, obstacles) {
     camera.position.copy(camPos);
     if (!lift) { camera.lookAt(camLook); return; }
     camera.position.y += lift;
-    const l = liftLook(camLook, v.ball, lift);
+    const l = liftLook(camera.position, camLook, v.ball, lift, v.frame);
     camera.lookAt(l.x, l.y, l.z);
   };
-  // X74: planned once per shot, from where the camera is as the ball leaves (v.track = play.flightTrack)
+  // X74: the lift of this frame. Planned once per shot from where the camera is as the ball leaves, the ball's way
+  // (v.track = play.flightTrack) worked out a few frames at a time, and only when the shot can get near a piece
   function lifted(v, dt) {
-    if (isBallMoving(v.state) && v.flight && v.flight !== planned) {
-      planned = v.flight;
-      plan = planLift(heightAt, pieces, { track: v.track(CAM.avoid.dt), start: camPos, flight: v.flight, putt: v.isPutt, dir: v.shotDir });
+    const c = CAM.avoid, moving = isBallMoving(v.state), down = c.down * dt;
+    if (moving && v.flight && v.flight !== planned) {
+      planned = v.flight; plan = null; planT = 0;
+      job = canMeet(pieces, v.reach(), v.shotDir) ? { track: v.track(c.dt), start: { x: camPos.x, y: camPos.y, z: camPos.z }, flight: v.flight, putt: v.isPutt, dir: { ...v.shotDir } } : null;
     }
-    const down = CAM.avoid.down * dt;
-    if (isAimView(v.state)) return Math.max(0, lift - down * 2); // back to the aiming view
-    if (!isBallMoving(v.state)) return lift; // the shot is over: it stays
-    const f = v.flight, hold = f && flightHolds({ putt: v.isPutt, kind: f.kind, t: v.shotT ?? 0, landed: f.landed });
-    if (f?.spot && !f.dropped && !hold) return 0; // a standing camera
-    return plan ? liftAt(plan, v.shotT ?? 0) : Math.max(0, lift - down);
+    if (isAimView(v.state)) { // back to the aiming view: down again, but over a piece on the way, never through it
+      job = plan = null;
+      if (!lift) return 0;
+      if (needAt(pieces, wantPos)) { camPos.copy(wantPos); camLook.copy(wantLook); return 0; } // it stands against one: cut
+      return Math.max(lift - down, Math.min(needAt(pieces, camPos), lift + 2 * c.up * dt));
+    }
+    if (job && job.track.more(c.chunk)) { plan = planLift(heightAt, pieces, { ...job, track: job.track.frames }); job = null; }
+    const f = v.flight;
+    if (moving) {
+      planT = v.shotT ?? 0;
+      const hold = f && flightHolds({ putt: v.isPutt, kind: f.kind, t: planT, landed: f.landed });
+      if (f?.spot && !f.dropped && !hold) return 0; // a standing camera
+    } else if (plan) {
+      if (planT < plan.rest - 0.5) return lift; // skipped to the end: it stays
+      planT += dt;
+    } else return lift;
+    return plan ? Math.min(liftAt(plan, planT), lift + 1.5 * c.up * dt) : Math.max(0, lift - down);
   }
   return {
     easeFrom(dur, lift) { ease = { t: 0, dur, lift }; fromPos.copy(camPos); fromLook.copy(camLook); },
