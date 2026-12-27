@@ -117,7 +117,7 @@
   #hintRow > * { flex-shrink: 0; }
   :root { --hint-line: 17px; }
   /* HUD1: the hint is a small pill in the panel colours, readable on snow and sand; hidden (keeping its row) when empty */
-  #hint { max-width: 100%; padding: 3px 12px 4px; border-radius: var(--r-pill); text-align: center; font-size: 13px; font-weight: 700; line-height: 1.3;
+  #hint { text-wrap: balance; max-width: 100%; padding: 3px 12px 4px; border-radius: var(--r-pill); text-align: center; font-size: 13px; font-weight: 700; line-height: 1.3;
     color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
   #hint:empty { visibility: hidden; }
   #hint.warn { color: var(--clay); background: var(--clay-soft); border-color: rgba(180, 83, 43, .25); } /* K4: the shot would hit a tree or a rock */
@@ -558,6 +558,10 @@
     #swingBtn { min-width: 0; padding: 0 16px; font-size: 18px; }
     #club .name b { font-size: 15px; }
   }
+  /* X76: narrow phones: the warning in a slightly smaller type, so the longest one is two lines (320 px: it may take
+     three, and the buttons stand back one line more) */
+  @media (max-width: 400px) { #hint.warn { font-size: 12px; padding-left: 8px; padding-right: 8px; } }
+  @media (max-width: 340px) { :root { --hint-line: 33px; } }
   /* M5: the narrowest phones (320 px): the controls row fits (SWING was cut off on the right) */
   @media (max-width: 360px) {
     #controls { gap: 5px; }
