@@ -20,6 +20,18 @@ export default {
     hole: 'alp-02', ball: { x: 0, z: 0 }, aimAt: { x: 22, z: -250 }, strokes: 0, seed: 3201, wind: { x: 0, z: 0 }, lie: 'tee',
     name: 'Edelweiss 2: down the low side', text: 'Down the right, inside the lone pine, toward the creek side of the slope: the green opens up from there, with no bunker in the way.',
   },
+  'alp2-round-the-peak': {
+    hole: 'alp-02', ball: { x: -31, z: -182 }, strokes: 1, seed: 3204, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Edelweiss 2: the rocky peak in the way', text: 'A drive pulled into the left rough: the rocky peak stands between you and the flag. Turn right of it and stay short, or lay up on the fairway.',
+  },
+  'alp2-over-the-peak': {
+    hole: 'alp-02', ball: { x: -24, z: -215 }, strokes: 1, seed: 3205, wind: { x: 0, z: 0 }, lie: 'fairway',
+    name: 'Edelweiss 2: over the rocky peak', text: 'From the left edge of the fairway: a high 7 Iron just clears the peak. A 5 Iron flies into it.',
+  },
+  'alp2-beside-the-peak': {
+    hole: 'alp-02', ball: { x: -19, z: -283 }, strokes: 2, seed: 3206, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Edelweiss 2: beside the rocky peak', text: 'Right behind the rocky peak: turn away from it and play a short shot out to one side, or a pitch past its shoulder toward the green.',
+  },
   'alp2-bunker': {
     hole: 'alp-02', ball: { x: -18, z: -342 }, strokes: 2, seed: 3202, lie: 'sand',
     name: 'Edelweiss 2: the deep front-left bunker', text: 'In the deep bunker guarding the front left of the raised green: up and over the lip to the flag on the high back-left lobe.',

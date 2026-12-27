@@ -52,10 +52,10 @@ export default makeAlpHole({
   forest: { size: [1.0, 1.6], seed: 121, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false },
   obstacles: [
     pine(41, -210, 1.3), // the lone pine on the right of the landing zone: the brave line goes inside it
-    // MP3c: the rocky peak, in the rough on the left, about 50 m short of the green. The two usual lines pass right of it; a
-    // drive pulled into the left rough has it on the line to the flag. Its long side runs along the hole (turn 1.5), so
-    // no stone stands on the fairway
-    crag(-19, -310, { turn: 1.5, scale: 1.1 }),
+    // MP3c: the rocky peak, in the rough on the left, about 70 m short of the green. From the middle and the right of the
+    // fairway the flag is open past it; from the left edge only a high 7 Iron clears it, and a drive pulled into the left
+    // rough has to go round. Its long side runs along the hole (turn -1.6), so no stone stands on the fairway
+    crag(-17, -292, { turn: -1.6 }),
   ],
   scenery: {
     eventProps: [TEE_DRESS.bench],
