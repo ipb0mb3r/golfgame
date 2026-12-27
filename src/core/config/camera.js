@@ -12,13 +12,19 @@ export const CAM = Object.freeze({
   aim:  Object.freeze({ back: 7, up: 2.6, ahead: 30, clear: 1.5 }),
   putt: Object.freeze({ back: 3.5, up: 1.6, ahead: 5, clear: 0.8 }),
   ballMax: 0.97, losStep: 2,
+  // MP4: above a steep edge the aiming camera looks out over it instead of down into it. drop: m the lowest ground on
+  // the circle aim.ahead m round the ball lies under the ball, from where the limit starts to where it is full (the
+  // real holes: 10.1 m at most, so none is touched); tilt: the most it then looks down (m per m; a normal tee: 0.07–0.17);
+  // dirs: how many directions of the circle are looked at.
+  edge: Object.freeze({ drop: Object.freeze([11, 14]), tilt: 0.16, dirs: 24 }),
   // X69: the buttons above the meter cover part of the free band (▦ Slopes sits over the middle of a phone
   // in portrait). Any of them within ballProbe px of the screen's centre column counts, and the whole drawn
   // ball stays ballGap px above the highest one (measured, game/sessionHud.js).
   ballProbe: 16, ballGap: 4,
   // The chase camera (the flight's 'behind' view): back m behind the ball, up m over the ground under it (more as the
   // ball climbs), never under clear m over the ground at the camera; ease: how fast it follows (1/s).
-  chase: Object.freeze({ full: Object.freeze({ back: 11, up: 3.5, clear: 1.5, ease: 2.2 }), putt: Object.freeze({ back: 3.5, up: 1.6, clear: 0.8, ease: 3 }) }),
+  // MP4: a ball falling out of the picture tips the look down after it, at most tipSpeed rad/s and to `steep` rad down.
+  chase: Object.freeze({ full: Object.freeze({ back: 11, up: 3.5, clear: 1.5, ease: 2.2 }), putt: Object.freeze({ back: 3.5, up: 1.6, clear: 0.8, ease: 3 }), tipSpeed: 1.6, steep: 1.1 }),
   // X74 (core/flightAvoid.js): the chase camera goes over the tall pieces. over: m above a piece's top; side: m round
   // it that counts as in the way, fall: how fast (m per m) that ends beside it; up / down: m/s the lift may rise / come
   // down; smooth: s, the half-width of each of the two passes that round its corners; dt: s between the planned frames;
@@ -52,14 +58,14 @@ export const CAM = Object.freeze({
   // rise to see the tee over a bank); lead: a path point that far down the first leg (a straight start);
   // height: m over the (smoothed) ground on the way, endHeight at the stop endBack m short of the cup;
   // rise / descend: m over which it eases from the start height / to the end height; minClear: never
-  // lower than this over the ground. The path: `samples` per spline segment, smoothed smoothPasses × over
+  // lower than this over the ground; vertical: the fastest (m/s) it may go down or up (MP4, a steep edge). The path: `samples` per spline segment, smoothed smoothPasses × over
   // ±smoothM m, resampled every `step` m; the ground under it smoothed over ±groundSmoothM m; the look
   // target leads lookAhead m along it, damped over ±lookSmoothM m (it starts on the tee box and turns
   // ahead over the first teeLook m), and slides onto the flag over the
   // last lookCup m. Time: length / CAM_FLYOVER_SPEED clamped to [minTime, maxTime] s, speeding up over
   // `accel` and slowing over `decel` of it; then CAM_FLYOVER_PAUSE, then an orbit of orbitDeg in
   // CAM_FLYOVER_ORBIT s. easeTime / easeLift: the ease into the aiming view (s, m up mid-way).
-  flyover:    Object.freeze({ startBack: 14, startHeight: 20, teeLook: 100, startLiftMax: 30, lead: 40, height: 20, endHeight: 18, minClear: 8,
+  flyover:    Object.freeze({ startBack: 14, startHeight: 20, teeLook: 100, startLiftMax: 30, lead: 40, height: 20, endHeight: 18, minClear: 8, vertical: 9,
     rise: 120, descend: 140, endBack: 35, samples: 24, smoothPasses: 4, smoothM: 30, step: 2, groundSmoothM: 40,
     lookAhead: 110, lookSmoothM: 40, lookCup: 120, orbitDeg: 50, minTime: 5, maxTime: 16, accel: 0.25, decel: 0.3,
     easeTime: 1.0, easeLift: 35 }),
