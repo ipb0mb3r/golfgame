@@ -1,5 +1,5 @@
 // HUD: scorecard panel, club box, swing meter, wind arrow, flash messages and the cards.
-import { M2Y, MPS_TO_MPH, TIMING, HUD, TUNE, UI_COLORS, METER_LOOK } from '../core/config.js';
+import { M2Y, MPS_TO_MPH, TIMING, HUD, TUNE, UI_COLORS, METER_LOOK, WARN_MARK } from '../core/config.js';
 import { swingClicks } from '../core/swing.js';
 import { meterPct as barPct, barLayout, sparkPaths } from '../core/meterLook.js';
 import { isAimGuide } from '../core/states.js';
@@ -36,7 +36,13 @@ const PUTT_HINTS = {
 const WARN_TEXT = { trunk: 'a tree', leaves: 'the trees', boulder: 'a rock', stump: 'the stump', log: 'the fallen log',
   rock: { boulder: 'the big boulder', slab: 'the flat rock', crag: 'the rocky peak', cliff: 'the cliff' } }; // MP2: by its look
 const WARN_AT = { pin: 'at ⚑ power', full: 'at full power', both: 'at ⚑ and full power' }; // PM on PR #33: say which
-export const warnHint = w => `⚠ ${WARN_AT[w.at] ?? ''} this shot hits ${WARN_TEXT[w.kind][w.look] ?? WARN_TEXT[w.kind]} (${yd(w.dist)} yd): aim around it or change your power`.replace('⚠ a', '⚠ A');
+// X72: a hit this close can't be played over or under at any power, so no distance and no word about the power
+const nearHint = what => {
+  const many = what.endsWith('s'); // ("the trees")
+  return `⚠ ${what[0].toUpperCase()}${what.slice(1)} ${many ? 'are' : 'is'} right in front of you: aim around ${many ? 'them' : 'it'}`;
+};
+const warnName = w => WARN_TEXT[w.kind][w.look] ?? WARN_TEXT[w.kind];
+export const warnHint = w => w.dist < WARN_MARK.near ? nearHint(warnName(w)) : `⚠ ${WARN_AT[w.at] ?? ''} this shot hits ${warnName(w)} (${yd(w.dist)} yd): aim around it or change your power`.replace('⚠ a', '⚠ A');
 const FLASH_BAND = 60, FLASH_MIN_W = 120; // px: panels this close above/below the flash text count as beside it
 const FLASH_TILT = Math.sin(3 * Math.PI / 180); // HUD3: the stamp's −3° tilt (index.html #msg)
 

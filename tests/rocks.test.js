@@ -11,7 +11,10 @@ import { ROCKS, G, BALL_R, OBSTACLE_SLIDE } from '../src/core/config.js';
 import { makeColliders, solidGap, solidsOf } from '../src/core/obstacles.js';
 import { ROCK_LOOKS, rockStones, rockThings, stoneSkin, stoneEdges, segStone } from '../src/core/rocks.js';
 import { naturalShape, naturalOf, placeNatural, naturalThings, naturalShadow, clearOfNaturals, bigBoulder, slab, crag, cliff } from '../src/core/naturals.js';
-import { pieceTriangles, seeThrough, cameraIn } from '../src/core/seeThrough.js';
+import { pieceTriangles, seeThrough, cameraIn, cutsAway, cutDepth, segmentHit } from '../src/core/seeThrough.js';
+import { aimView } from '../src/core/views.js';
+import { warnHint } from '../src/game/hud.js';
+import { dirFromAim } from '../src/core/vec.js';
 import { createHolePlay } from '../src/core/play.js';
 import { createShotEvents } from '../src/core/events.js';
 import { createRng } from '../src/core/rng.js';
@@ -177,7 +180,7 @@ test('see-through when a rock hides the ball or the aim mark; the debug outlines
     const p = drawn(MAKE[id](0, -20)), R = 9;
     assert.equal(seeThrough(p, eye(-6), at(-20 - R)), true, `${id}: the ball behind it`);
     assert.equal(seeThrough(p, eye(0), at(-20 + R + 1)), false, `${id}: the ball in front`);
-    assert.equal(seeThrough(p, eye(-6), at(-20 + R), { mark: at(-90) }), true, `${id}: the mark`);
+    assert.equal(seeThrough(p, eye(-6), at(-20 + R), { mark: at(-90) }), id === 'slab', `${id}: the mark (X72: a tall rock stays solid)`);
     assert.equal(seeThrough(p, eye(20), at(13), { mark: at(-90) }), false, `${id}: far ahead it is what one plays round`);
     assert.equal(cameraIn(p, { x: 0, y: 1.5, z: -20 }), true); assert.equal(cameraIn(p, eye(0).pos), false);
     for (const s of solidsOf(p.solid)) {
@@ -186,6 +189,43 @@ test('see-through when a rock hides the ball or the aim mark; the debug outlines
       for (let i = 0; i < e.length; i += 3) near(stoneSkin(s, e[i], e[i + 1], e[i + 2]).d, 0, 1e-3, `${id} edge`);
     }
   }
+});
+
+// ---- X72: the ball right beside a rock ----
+test('X72: beside a rock no veil: cut away only where the camera is in it or it covers the ball, without flicker', () => {
+  const hole = readyHole(getHole(DEV_ROCKS_ID));
+  for (const [k, look] of ROCK_LOOKS.entries()) {
+    const s = DEV_SCENARIOS[`rk-behind-${look}`], p = createHolePlay(hole, { seed: s.seed }); p.reset({ ball: s.ball, wind: s.wind, strokes: 1, aimAt: s.aimAt });
+    const solid = p.obstacles[k], o = hole.obstacles[k], mesh = pieceTriangles(placeNatural(solid, o, hole.heightAt)), ball = p.ball.pos, piece = { solid, mesh };
+    let was = false, cuts = 0, switches = 0, first = null;
+    for (let deg = 0; deg <= 720; deg++) { // twice round, a degree at a time
+      const a = p.aim + (deg % 360) * Math.PI / 180, dir = dirFromAim(a);
+      const v = aimView(hole.heightAt, { ball, dir }, { aspect: 390 / 844, fov: 55, top: 0.1, bottom: 0.75 });
+      const fx = v.look.x - v.pos.x, fy = v.look.y - v.pos.y, fz = v.look.z - v.pos.z, L = Math.hypot(fx, fy, fz), forward = { x: fx / L, y: fy / L, z: fz / L };
+      const rl = Math.hypot(fx, fz), right = { x: -fz / rl, y: 0, z: fx / rl }, up = { x: right.y * forward.z - right.z * forward.y, y: right.z * forward.x - right.x * forward.z, z: right.x * forward.y - right.y * forward.x };
+      const view = { pos: v.pos, right, up, forward }, cut = cutsAway(piece, view, ball, { was });
+      if (deg > 360 && cut !== was) switches++;
+      if (cut) cuts++;
+      else { // left solid, it never hides the ball's middle
+        const c = { x: ball.x, y: ball.y + BALL_R, z: ball.z };
+        if (segmentHit(mesh.tris, v.pos, c) < 1) assert.ok(segmentHit(mesh.tris, v.pos, { x: c.x, y: c.y + BALL_R * 0.8, z: c.z }) === Infinity, `${look} ${deg}: the ball hidden`);
+      }
+      const d = cutDepth(view, ball, 1), bd = (ball.x - v.pos.x) * forward.x + (ball.y + BALL_R - v.pos.y) * forward.y + (ball.z - v.pos.z) * forward.z;
+      assert.ok(d > bd, `${look}: cut just past the ball`); assert.equal(cutDepth(view, ball, 0), 0);
+      was = cut; first ??= cut;
+    }
+    assert.ok(switches <= 4, `${look}: ${switches} switches in a turn`);
+    if (look !== 'slab') assert.ok(cuts > 0 && cuts < 721, `${look}: ${cuts}`);
+  }
+});
+
+test('X72: the warning for a hit right in front gives no distance and no word about the power', () => {
+  const t = (kind, look, dist) => warnHint({ at: 'full', kind, look, dist });
+  assert.equal(t('rock', 'boulder', 0.35), '⚠ The big boulder is right in front of you: aim around it');
+  assert.equal(t('leaves', undefined, 1), '⚠ The trees are right in front of you: aim around them');
+  assert.equal(t('log', undefined, 2.9), '⚠ The fallen log is right in front of you: aim around it');
+  assert.equal(t('boulder', undefined, 0), '⚠ A rock is right in front of you: aim around it');
+  assert.match(t('trunk', undefined, 3), /^⚠ At full power this shot hits a tree \(3 yd\): .*change your power$/);
 });
 
 // ---- the dev spot ----
