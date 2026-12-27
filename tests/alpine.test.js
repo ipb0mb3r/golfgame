@@ -248,11 +248,12 @@ test('alp-06: no weak tee shot gets stuck at the cliff', () => {
     n++;
     if (d > 26 && d < 36) inside++;
     let best = 0;
-    for (const c of ['5i', '7i', '9i', 'pw', 'sw']) for (const turn of [0, -0.45, 0.45]) {
+    // straight on first, then every 15 degrees all the way round, until one shot gains 50 m
+    for (const deg2 of Array.from({ length: 24 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 15)) for (const c of ['7i', '5i', '3w', '9i', 'pw']) for (const k of [0.9, 0.6]) {
       if (best > 50) break;
       p.reset({ seed: 3, ball, strokes: 1, wind: calm });
       const from = p.distToCup();
-      set(c); p.setAim(p.aim + turn); p.hit(p.lieOf().maxPower, 0);
+      set(c); p.setAim(p.aim + deg2 * Math.PI / 180); p.hit(Math.min(k, p.lieOf().maxPower), 0);
       if (!play()) best = Math.max(best, from - p.distToCup());
     }
     assert.ok(best > 50, `${club} ${deg}° ${pw.toFixed(2)}: from (${ball.x.toFixed(1)}, ${ball.z.toFixed(1)}) the best shot gains ${best.toFixed(0)} m`);

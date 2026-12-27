@@ -115,7 +115,9 @@ test('X69: on the real holes no button, chip or panel covers the ball while aimi
           count.moved++; count.most = Math.max(count.most, by);
           assert.ok(by > 0 && frame.clear !== undefined, `${hole.id} ${name}: tilted for nothing`);
           const tip = { x: ball.x + d.x * 30, y: play.terrain.heightAt(ball.x + d.x * 30, ball.z + d.z * 30), z: ball.z + d.z * 30 };
-          if (project(before, tip, frame).y < 0.9) assert.ok(project(view, tip, frame).y < 1, `${hole.id} ${name}: 30 m ahead left the screen`);
+          // MP4b: not right behind the rock wall of alp-06: the rock fills the view there, what lies 30 m ahead is behind it
+          const atRock = play.obstacles.some(o => o.type === 'rock' && Math.hypot(o.x - ball.x, o.z - ball.z) < o.reach + 6);
+          if (!atRock && project(before, tip, frame).y < 0.9) assert.ok(project(view, tip, frame).y < 1, `${hole.id} ${name}: 30 m ahead left the screen`);
         }
       }
     }
