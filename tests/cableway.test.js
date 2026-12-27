@@ -187,8 +187,15 @@ test('the scene: the towers join the hole\'s big props, no scenery tree under th
   assert.equal(L.towers.length, 4); assert.deepEqual(L.bigList.slice(-4), L.towers);
   const free = cablewayClear(L.towers, L.cableway.ends); assert.deepEqual(L.cableway, { ends: [null, null], cabins: 8 }); assert.ok(L.trees.spots.every(([x, z]) => free(x, z))); assert.equal(free(58, -100), false);
   assert.equal(sceneLayout(dev, terrain, resolveBiome('meadow-day')).towers.length, 0);
-  const pl = HOLES['alp-01']; assert.deepEqual(sceneLayout(pl, createHolePlay(pl, { seed: 1 }).terrain, resolveBiome('alpine-day')).towers, []); assert.equal(cablewayClear([]), null);
-  for (const h of Object.values(HOLES)) assert.equal(h.scenery.cableway, undefined, h.id); // MP3 places them
+  const pl = HOLES['alp-02']; assert.deepEqual(sceneLayout(pl, createHolePlay(pl, { seed: 1 }).terrain, resolveBiome('alpine-day')).towers, []); assert.equal(cablewayClear([]), null);
+  // MP3a: the real holes with a line, each within the rules (checkHoleLooks) and with no scenery tree under it; every other hole has none
+  const lines = Object.values(HOLES).filter(h => h.scenery.cableway);
+  assert.deepEqual(lines.map(h => h.id).sort(), ['alp-01', 'alp-06', 'alp-09']);
+  for (const h of lines) {
+    checkHoleLooks(h);
+    const R = sceneLayout(h, createHolePlay(h, { seed: 1 }).terrain, resolveBiome('alpine-day')), clear = cablewayClear(R.towers, R.cableway.ends);
+    assert.ok(R.trees.spots.length && R.trees.spots.every(([x, z]) => clear(x, z)), h.id);
+  }
   const open = DEV_HOLES['dev-open-line'], O = sceneLayout(open, createHolePlay(open, { seed: 1 }).terrain, resolveBiome('alpine-day'));
   assert.doesNotThrow(() => validateHole(open)); assert.doesNotThrow(() => checkHoleLooks(open)); assert.ok(O.towers.length > 2 && O.cableway.cabins > 3 && O.cableway.ends.every(Boolean));
 });

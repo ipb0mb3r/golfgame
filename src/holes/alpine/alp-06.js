@@ -1,7 +1,7 @@
 // Edelweiss Peaks, hole 6 "Adlerhorst" (the eagle's nest): par 3, about 195 m, from a cliff-top tee. Difficulty 3.
 // Plan (docs/COURSE_PLAN_ALPINE.md): the course's signature par 3. The tee sits on a rock shelf about 20 m above the
-// valley floor; below, a two-tier green, the creek running past its right side, two chalets and the horn peaks behind
-// it: the postcard. The ball hangs in the air a long time, so the wind matters.
+// valley floor; below, a two-tier green, the creek running past its right side, the cable car passing on the right
+// (MP3a) and the horn peaks behind it: the postcard. The ball hangs in the air a long time, so the wind matters.
 // Safe: the big upper tier at the back left, away from the creek (a long putt down the step). Brave: at the flag on
 // the lower front-right tier, between the pot bunker and the creek. Short is an apron of fairway at the foot of the
 // slope (no trouble); long left is the back bunker.
@@ -20,7 +20,7 @@ export default makeAlpHole({
   // intro flyover's camera descend faster than tests/views.test.js V4 allows), then flat-ish to the green; soft rolls
   base: (x, z) => -19 * ss(12, 140, -z) + 0.4 * Math.sin(x / 17 + 0.9) * Math.cos(z / 27),
   hills: [
-    { x: 0, z: -300, r: 60, h: 18 },     // the slope behind the green, beyond OB (the chalets)
+    { x: 0, z: -300, r: 60, h: 18 },     // the slope behind the green, beyond OB
     { x: -40, z: -215, r: 22, h: 2 },    // a bank left of the green
   ],
   // the clearing: the cliff-top tee, down the slope, round the valley floor; deep rough at its edge
@@ -47,10 +47,9 @@ export default makeAlpHole({
   obstacles: [],
   scenery: {
     eventProps: [TEE_DRESS.bench],
-    bigProps: [
-      { id: 'chalet', x: -30, z: -300, turn: 0.1, scale: 1 },        // behind the green: the postcard
-      { id: 'chaletTall', x: 36, z: -306, turn: -0.3, scale: 1 },
-    ],
+    // the cable car passes by (MP3a), right of the shot and beyond the creek; the line is open at both ends.
+    // In place of the two chalets
+    cableway: { towers: [{ id: 'pylon', x: 78, z: -120 }, { id: 'pylon', x: 55, z: -268 }, { id: 'pylon', x: 50, z: -410 }], cabins: 6 },
   },
   intro: alpIntro({
     par: 3, prev: 'alp-05', next: 'alp-07',
