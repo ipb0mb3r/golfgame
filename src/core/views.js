@@ -9,6 +9,7 @@
 //   only when a button covers the screen's centre) = the fraction the whole ball must stay above.
 import { TUNE, CAM, BALL_R } from './config.js';
 import { firstHit } from './obstacles.js';
+import { inPiece } from './flightAvoid.js';
 import { clamp } from './vec.js';
 
 const DEG = Math.PI / 180;
@@ -193,6 +194,7 @@ export function flightSpot(heightAt, kind, shot, side, tryAt = { up: 0, off: 0 }
 function seesShot(world, spot, shot) {
   const { heightAt, surfaceAt, obstacles = [], penalty = () => false } = world;
   if (surfaceAt && penalty(surfaceAt(spot.x, spot.z))) return false;
+  if (inPiece(obstacles, spot)) return false; // X74: not in a rock or the oak's leaves
   const top = { x: (shot.from.x + shot.land.x) / 2, y: shot.from.y + shot.apex, z: (shot.from.z + shot.land.z) / 2 };
   const land = { ...shot.land, y: shot.land.y + 1 }, from = { ...shot.from, y: shot.from.y + 1 };
   for (const p of [land, top, from]) {

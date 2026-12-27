@@ -4,8 +4,12 @@ import * as THREE from 'three';
 import { isAimView, isBallMoving, isFlyover } from '../core/states.js';
 import { CAM } from '../core/config.js';
 import { aimView, landingView, readView, flightHolds } from '../core/views.js';
+import { chaseSpot, tallPieces, planLift, liftAt, liftLook } from '../core/flightAvoid.js';
 
-export function createCameraRig(camera, heightAt) {
+export function createCameraRig(camera, heightAt, obstacles) {
+  // X74: the lift over the tall pieces, on top of the followed camPos (which is never changed by it)
+  const pieces = tallPieces(obstacles);
+  let lift = 0, chasing = false, planned = null, plan = null; // planned = the flight the plan is for
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   const wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
   const keepAboveGround = (p, clearance) => { p.y = Math.max(p.y, heightAt(p.x, p.z) + clearance); };
@@ -18,7 +22,7 @@ export function createCameraRig(camera, heightAt) {
   let lookK = 0, cut = false; // set by goal(): the look eases at its own speed (0 = with the position); cut = jump there now
   function goal(v) {
     const { ball, dir: d } = v;
-    lookK = 0; cut = false;
+    lookK = 0; cut = false; chasing = false;
     if (isFlyover(v.state) && v.fly) { want(v.fly); cut = true; return 0; } // V4: the path is already smooth
     const gy = heightAt(ball.x, ball.z);
     if (isAimView(v.state)) { // incl. the S8 phases grace / nopower (Gate A A3: this list used to miss them)
@@ -44,12 +48,10 @@ export function createCameraRig(camera, heightAt) {
         lookK = CAM.flightEase.look;
         return 0;
       }
-      const back = v.isPutt ? 3.5 : 11, s = v.shotDir;
-      wantPos.set(ball.x - s.x * back, 0, ball.z - s.z * back);
-      wantPos.y = gy + Math.max((ball.y - gy) * 0.6, 0) + (v.isPutt ? 1.6 : 3.5);
-      keepAboveGround(wantPos, v.isPutt ? 0.8 : 1.5);
+      chasing = true;
+      wantPos.copy(chaseSpot(heightAt, ball, v.shotDir, v.isPutt));
       wantLook.set(ball.x, ball.y, ball.z);
-      return v.isPutt ? 3 : 2.2;
+      return (v.isPutt ? CAM.chase.putt : CAM.chase.full).ease;
     }
     return 1.5; // wait / holed / result: drift toward the last goal
   }
@@ -57,9 +59,30 @@ export function createCameraRig(camera, heightAt) {
   // rising `lift` m mid-way so it passes over the trees
   let ease = null;
   const fromPos = new THREE.Vector3(), fromLook = new THREE.Vector3();
+  // Place the three camera: the followed spot and look, lifted over the tall pieces (X74)
+  const place = v => {
+    camera.position.copy(camPos);
+    if (!lift) { camera.lookAt(camLook); return; }
+    camera.position.y += lift;
+    const l = liftLook(camLook, v.ball, lift);
+    camera.lookAt(l.x, l.y, l.z);
+  };
+  // X74: planned once per shot, from where the camera is as the ball leaves (v.track = play.flightTrack)
+  function lifted(v, dt) {
+    if (isBallMoving(v.state) && v.flight && v.flight !== planned) {
+      planned = v.flight;
+      plan = planLift(heightAt, pieces, { track: v.track(CAM.avoid.dt), start: camPos, flight: v.flight, putt: v.isPutt, dir: v.shotDir });
+    }
+    const down = CAM.avoid.down * dt;
+    if (isAimView(v.state)) return Math.max(0, lift - down * 2); // back to the aiming view
+    if (!isBallMoving(v.state)) return lift; // the shot is over: it stays
+    const f = v.flight, hold = f && flightHolds({ putt: v.isPutt, kind: f.kind, t: v.shotT ?? 0, landed: f.landed });
+    if (f?.spot && !f.dropped && !hold) return 0; // a standing camera
+    return plan ? liftAt(plan, v.shotT ?? 0) : Math.max(0, lift - down);
+  }
   return {
     easeFrom(dur, lift) { ease = { t: 0, dur, lift }; fromPos.copy(camPos); fromLook.copy(camLook); },
-    snap(v) { ease = null; goal(v); camPos.copy(wantPos); camLook.copy(wantLook); camera.position.copy(camPos); camera.lookAt(camLook); },
+    snap(v) { ease = null; lift = 0; goal(v); camPos.copy(wantPos); camLook.copy(wantLook); place(v); },
     update(v, dt) {
       const k = goal(v);
       if (ease && !isAimView(v.state)) ease = null; // the ball was hit mid-ease: follow it as usual
@@ -76,7 +99,8 @@ export function createCameraRig(camera, heightAt) {
         camPos.lerp(wantPos, a); camLook.lerp(wantLook, al);
       }
       keepAboveGround(camPos, 0.5);
-      camera.position.copy(camPos); camera.lookAt(camLook);
+      if (pieces.length) lift = lifted(v, dt);
+      place(v);
     },
   };
 }

@@ -72,7 +72,7 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     get pickedUp() { return p.strokes >= hole.maxStrokes; },
     get canSwing() { return !ball.moving && !p.next && !p.finished; },
     reset, newWind, prepare, hit, swing, setClub, setAim, setImpact, advance, skip, step, proceed, returnToLastPos, landingPoint,
-    restPoint, aimWarning, shotWarning, treeCheck, aimMarks, flightLanding, clubReach, puttPlaysLike, lieOf, pinPower, distToCup, targetDist, defaultTarget, teeFacing, slope, simulate,
+    restPoint, flightTrack, aimWarning, shotWarning, treeCheck, aimMarks, flightLanding, clubReach, puttPlaysLike, lieOf, pinPower, distToCup, targetDist, defaultTarget, teeFacing, slope, simulate,
   };
 
   function newWind() {
@@ -514,8 +514,27 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     p.isPutt = shot.kind === 'putt';
     copy(p.shotDir, shot.dir);
     ball.launch(shot);
+    lastShot = shot;
     acc = 0;
     return shot;
+  }
+
+  // X74: where the shot in the air will go, for the flight camera: the same physics (wind, obstacles, the same random
+  // numbers) on a second ball, sampled every dt s of screen time. The real ball and the game's RNG are untouched. Call it
+  // right after the swing. → [{ pos, phase ('flight' | 'roll' | 'rest'), landed }], one per frame, until the ball stops.
+  let lastShot = null, track = null;
+  function flightTrack(dt, max = 40) {
+    if (!lastShot) return [];
+    if (!track) { const r = createRng(1); track = { rng: r, ball: createBall({ terrain, surfaces, cup, wind, rng: r, obstacles, pole }) }; }
+    const b = track.ball, speed = p.isPutt ? 1 : TUNE.FLIGHT_SPEEDUP, out = [];
+    track.rng.reseed(rng.state());
+    copy(b.pos, lastPos);
+    b.launch(lastShot);
+    for (let t = 0, left = 0, landed = false; t < max && b.moving; t += dt) {
+      for (left += dt * speed; left >= PHYSICS_DT && b.moving; left -= PHYSICS_DT) if (b.step(PHYSICS_DT)?.type === 'landed') landed = true;
+      out.push({ pos: { x: b.pos.x, y: b.pos.y, z: b.pos.z }, phase: b.phase, landed });
+    }
+    return out;
   }
 
   // One fixed physics step. A penalty costs a stroke here. The event that ends the shot sets p.next.

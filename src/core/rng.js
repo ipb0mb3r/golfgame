@@ -16,5 +16,6 @@ export function createRng(seed = 1) {
   };
   // Start the sequence again from a seed, so a retry replays exactly the same numbers.
   rng.reseed = (n = seed) => { s = n | 0; };
+  rng.state = () => s; // reseed(state()) on another stream: it then gives the same numbers as this one
   return rng;
 }

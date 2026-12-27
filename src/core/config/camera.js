@@ -16,6 +16,14 @@ export const CAM = Object.freeze({
   // in portrait). Any of them within ballProbe px of the screen's centre column counts, and the whole drawn
   // ball stays ballGap px above the highest one (measured, game/sessionHud.js).
   ballProbe: 16, ballGap: 4,
+  // The chase camera (the flight's 'behind' view): back m behind the ball, up m over the ground under it (more as the
+  // ball climbs), never under clear m over the ground at the camera; ease: how fast it follows (1/s).
+  chase: Object.freeze({ full: Object.freeze({ back: 11, up: 3.5, clear: 1.5, ease: 2.2 }), putt: Object.freeze({ back: 3.5, up: 1.6, clear: 0.8, ease: 3 }) }),
+  // X74 (core/flightAvoid.js): the chase camera goes over the tall pieces. over: m above a piece's top; side: m round
+  // it that counts as in the way, fall: how fast (m per m) that ends beside it; up / down: m/s the lift may rise / come
+  // down; smooth: s, the half-width of each of the two passes that round its corners; lookFull: m of lift at which the
+  // camera looks right at the ball; dt: s between the planned frames; rest: s planned past the ball's stop.
+  avoid: Object.freeze({ over: 2, side: 2, fall: 4, up: 12, down: 8, smooth: 0.35, lookFull: 4, dt: 1 / 30, rest: 2.5 }),
   // V2 views (the buttons while aiming). landing: from backK × the carry behind the marker (clamped),
   // heightK × that above it; the marker shows at markAt of the free band.
   landing:   Object.freeze({ backK: 0.25, backMin: 22, backMax: 60, heightK: 0.6, markAt: 0.55, clear: 2 }),
