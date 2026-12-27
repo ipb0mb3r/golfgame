@@ -110,8 +110,8 @@ test('K12: hole 3 is measured along its play line (about 408 yd), the others tee
   bad([h3.tee, { x: 0, z: -100 }]);
 });
 
-test('K12: the warning hint says to aim around it or change the power', () => {
-  const t = warnHint({ at: 'pin', kind: 'leaves', dist: 100 });
+test('K12: the full-power warning hint says to aim around it or change the power', () => {
+  const t = warnHint({ at: 'full', kind: 'leaves', dist: 100 });
   assert.match(t, /aim around it or change your power$/);
   assert.doesNotMatch(t, /higher club/);
 });

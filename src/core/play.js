@@ -208,8 +208,8 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
     const found = hit => ({ kind: hit.kind, index: hit.o.i, x: hit.x, y: hit.y, z: hit.z, dist: dist2D(ball.pos, hit), ...(hit.kind === 'rock' && { look: obstacles[hit.o.i].look }) });
     if (!sh) {
       const { vel } = launchVelocity(bag[i], Math.max(power, MIN_POWER), a); // as resolveShot
-      const near = nearLine(vel); // X14: only what the flight passes over can be hit (same answer, ~4× faster)
-      for (let k = 0; k < n; k++) {
+      const { near, past } = nearLine(vel); // X14: only what the flight passes over can be hit (same answer, ~4× faster)
+      for (let k = 0; k < n && !past(q); k++) {
         copy(q0, q);
         vel.y -= G * h;
         q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
@@ -222,8 +222,8 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
       const { dir: d } = sh, flight = shapedFlight(sh, n);
       let wide = 0;
       for (const pt of flight.path) wide = Math.max(wide, Math.abs((pt.x - ball.pos.x) * d.z - (pt.z - ball.pos.z) * d.x));
-      const near = nearLine(d, wide), vel = { ...sh.vel }, c = sh.curve;
-      for (let k = 0; k < n; k++) {
+      const { near, past } = nearLine(d, wide), vel = { ...sh.vel }, c = sh.curve;
+      for (let k = 0; k < n && !past(q); k++) {
         copy(q0, q);
         vel.y -= G * h; vel.x += c.x * h; vel.z += c.z * h; // ball.js flight with no wind
         q.x += vel.x * h; q.y += vel.y * h; q.z += vel.z * h;
@@ -267,18 +267,24 @@ export function createHolePlay(hole, { seed = 1, player = DEFAULT_PLAYER, handed
   // keeps it conservative; the list keeps the obstacles' order, so firstHit picks the same one.
   const NEAR_MARGIN = 1;
   // BC4: `extra` widens the band (m) for a shaped flight, which strays up to that far from the ray.
+  // X70: returns { near, past }: past(q) = the ball is beyond the last of them, so the flight can stop there (same
+  // answer; with nothing near it doesn't start), which pays for flying two shots per aim step.
   function nearLine(vel, extra = 0) {
     const len = Math.hypot(vel.x, vel.z);
-    if (!(len > 0)) return obstacles;
+    if (!(len > 0)) return { near: obstacles, past: () => false };
     const ux = vel.x / len, uz = vel.z / len, bx = ball.pos.x, bz = ball.pos.z;
+    let end = -Infinity;
     const close = (x, z, r) => {
       const ex = x - bx, ez = z - bz, along = ex * ux + ez * uz;
       const R = r + BALL_R + NEAR_MARGIN + extra;
-      return along >= -R && Math.abs(ex * uz - ez * ux) <= R;
+      if (along < -R || Math.abs(ex * uz - ez * ux) > R) return false;
+      end = Math.max(end, along + R);
+      return true;
     };
-    return obstacles.filter(o => o.type === 'tree'
-      ? close(o.x, o.z, o.r) || close(o.canopy.x, o.canopy.z, o.canopy.rx)
+    const near = obstacles.filter(o => o.type === 'tree'
+      ? [close(o.x, o.z, o.r), close(o.canopy.x, o.canopy.z, o.canopy.rx)].some(Boolean) // (both: each moves the end)
       : close(o.x, o.z, o.reach ?? o.r)); // (reach: a log, VP2; a rock, MP2)
+    return { near, past: q => (q.x - bx) * ux + (q.z - bz) * uz > end };
   }
   // X70: the power (0..the lie's cap) at which a straight, windless shot with club i, aimed at the default aim
   // point, stops there: pinPower's answer found with a handful of played-out shots (within FLAG_POWER.tol m) instead
