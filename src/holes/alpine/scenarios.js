@@ -78,11 +78,15 @@ export default {
   },
   'alp5-over-the-corner': {
     hole: 'alp-05', ball: { x: 0, z: 0 }, aimAt: { x: 45, z: -240 }, strokes: 0, seed: 3501, wind: { x: 0, z: 0 }, lie: 'tee',
-    name: 'Edelweiss 5: over the corner', text: 'A full Driver over the corner, between the pines: it reaches the fairway at the foot of the climb and leaves a wedge. A little short is the corner bunker or the deep rough; a little right is rough.',
+    name: 'Edelweiss 5: over the rock wall', text: 'Take the Driver. At full power it flies over the wall to the fairway at the foot of the climb and leaves a wedge. At 85% it hits the wall.',
   },
   'alp5-deep-rough': {
     hole: 'alp-05', ball: { x: 46, z: -170 }, strokes: 1, seed: 3502, wind: { x: 0, z: 0 }, lie: 'deepRough',
-    name: 'Edelweiss 5: caught in the corner', text: 'A brave drive that came up short, in the deep rough inside the corner: punch out to the fairway, or try the long shot up the hill.',
+    name: 'Edelweiss 5: caught in the corner', text: 'In the deep rough inside the corner, behind the rocks: punch out to the fairway, or try the long shot up the hill.',
+  },
+  'alp5-in-the-rocks': {
+    hole: 'alp-05', ball: { x: 20, z: -137 }, strokes: 1, seed: 3504, wind: { x: 0, z: 0 }, lie: 'rough',
+    name: 'Edelweiss 5: in the rock field', text: 'A short drive ended between the small boulder and the wall. Straight at the flag the ball hits the wall. Turn well left with the Sand Wedge and chip out to the fairway.',
   },
   'alp5-hill-bunker': {
     hole: 'alp-05', ball: { x: 66, z: -306 }, strokes: 2, seed: 3503, lie: 'sand',

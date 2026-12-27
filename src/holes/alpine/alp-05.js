@@ -1,14 +1,16 @@
 // Edelweiss Peaks, hole 5 "Felsenecke" (the rock corner): par 4, about 330 m, dogleg right, uphill to a hilltop
 // green. Difficulty 2, the breather before the big par 3.
 // Plan (docs/COURSE_PLAN_ALPINE.md): the fairway runs straight out, then turns right and climbs to a green on a
-// hilltop, a hill beyond it. The inside of the corner is deep rough, pines, a bunker and a rock outcrop.
+// hilltop, a hill beyond it. The inside of the corner is deep rough, pines, a bunker and the rock field.
 // Safe (the default): lay back short of the corner, then a mid-iron up the hill. Brave: straight at the green over
 // the corner, between the pines: only a full drive, well aimed, reaches the narrow fairway at the foot of the climb
 // (owner, 2026-12-16: possible, not easy) and leaves a wedge. Short is the corner bunker or a punch-out from the deep
-// rough; right is rough. Rock outcrops dot the right side (owner: bigger, and more of them). A drive straight through the corner runs into a bunker. Deep bunkers cut into the hill short left
+// rough; right is rough. A drive straight through the corner runs into a bunker. Deep bunkers cut into the hill short left
 // of the green catch an approach that comes up short.
+// The rock field (MP3e, the owner's pick for this hole): five solid rocks right of the first leg and inside the corner, in
+// place of the three painted outcrops (owner: bigger, and more of them). A full drive flies over them, a short one does not.
 // — Agent: course-designer
-import { makeAlpHole, alpIntro, pine, TEE_DRESS } from './course.js';
+import { makeAlpHole, alpIntro, pine, bigBoulder, slab, cliff, TEE_DRESS } from './course.js';
 
 const TEE = { x: 0, z: 0 };
 const CUP = { x: 96, z: -311 }; // in the middle of the green's back lobe (L18), on the hilltop
@@ -22,7 +24,7 @@ export default makeAlpHole({
   base: (x, z) => 0.5 * Math.sin(x / 20 + 0.2) * Math.cos(z / 35) + 0.3 * Math.sin(z / 29 + x / 43),
   hills: [
     { x: 94, z: -310, r: 62, h: 11 },    // the hilltop: the second leg climbs it to the green
-    { x: 62, z: -146, r: 20, h: 1 },     // the low knoll under the rock outcrop
+    { x: 62, z: -146, r: 20, h: 1 },     // the low knoll beside the big boulder
     { x: 170, z: -300, r: 45, h: 14 },   // the next hill, beyond OB
     { x: -70, z: -160, r: 40, h: 6 },    // the valley side, left, beyond OB
   ],
@@ -43,13 +45,6 @@ export default makeAlpHole({
     // behind the green on the right: a long approach
     { cx: 112, cz: -318, rx: 5, rz: 8, rot: -0.4, wob: 0.1, seed: 55, depth: 1.5 },
   ],
-  // a small rock outcrop by the pines inside the corner, beside the brave line (not on it: a ball landing on rock
-  // bounces a long way forward, which would reward a short drive)
-  rocks: [
-    { cx: 62, cz: -146, rx: 10, rz: 8, rot: 0.4, h: 1.6 },  // inside the corner, by the pines (owner: bigger)
-    { cx: 32, cz: -94, rx: 5.5, rz: 4.5, rot: -0.3, h: 1.2 },  // right of the first leg
-    { cx: 108, cz: -268, rx: 6, rz: 9, rot: 0.2, h: 1.4 },  // right of the climb, below the green
-  ],
   deepRoughs: [
     { cx: -27, cz: -160, rx: 7, rz: 40, rot: 0.05, wob: 0.08, seed: 56 },  // the left of the first leg
     { cx: 46, cz: -170, rx: 13, rz: 12, rot: 0.4, wob: 0.08, seed: 58 },   // inside the corner: the brave carry (short = a punch-out)
@@ -58,8 +53,18 @@ export default makeAlpHole({
   ob: { x0: -36, x1: 126, z0: -354, z1: 18 },
   // the brave line stays clear of edge trees
   forest: { size: [1.0, 1.6], seed: 151, keep: 5, edgeGap: [5, 15], inset: [3, 9], clump: 3, back: false, clear: [{ pts: [{ x: 0, z: -10 }, { x: 66, z: -235 }], w: 10 }] },
-  // pines by the outcrop, either side of the brave line (it stays open)
-  obstacles: [pine(24, -146, 1.3), pine(22, -124, 1.1), pine(76, -178, 1.3), pine(47, -136, 1.2), pine(56, -186, 1.1)],
+  obstacles: [
+    // pines among the rocks, right of the brave line
+    pine(76, -178, 1.3), pine(47, -136, 1.2), pine(56, -186, 1.1),
+    // MP3e, the rock field. The rock wall is the guard: across the brave line, about 10 m high, 148 m out, where a full drive is
+    // about 12 m up and one hit at 92 % about 9 m. A wall, not a boulder: its sheer side throws a short drive back or down, a
+    // boulder's round top kicked it on, out of bounds or right to the green. Its tall back faces the tee
+    cliff(26, -145.5, { turn: 3, scale: 0.6 }),
+    bigBoulder(57, -152, { turn: 2, scale: 1 }),       // the big one by the pines, right of the line (was the painted outcrop at (62, -146))
+    bigBoulder(20, -126, { turn: 1, scale: 0.6 }),     // a small one in front of the wall, by the fairway: the corner you walk round
+    slab(28, -97, { scale: 0.8 }),                     // a flat rock right of the first leg (was the painted outcrop at (32, -94))
+    bigBoulder(108, -268, { turn: 1, scale: 0.65 }),   // right of the climb, below the green (was the painted outcrop there)
+  ],
   scenery: {
     eventProps: [TEE_DRESS.bench],
   },
@@ -67,9 +72,9 @@ export default makeAlpHole({
     par: 4, prev: 'alp-04', next: 'alp-06',
     tagline: 'A breather: round the rocks and up the hill.',
     steps: [
-      'The fairway turns right around a corner of pines, rocks and deep rough, and climbs to a hilltop green.',
+      'The fairway turns right around a field of big rocks and climbs to a hilltop green.',
       '<b>Safe:</b> lay back short of the corner, then a mid-iron up the hill.',
-      '<b>Brave:</b> a full drive over the corner, between the pines, to a narrow bit of fairway: a wedge. Short is sand or deep rough.',
+      '<b>Brave:</b> a full drive over the rock wall to a narrow bit of fairway: a wedge. Too short and the ball hits the wall.',
       'Deep bunkers cut into the hill short left of the green.',
     ],
     blurb: 'Edelweiss Peaks, hole 5: a dogleg right up to a hilltop green.',
