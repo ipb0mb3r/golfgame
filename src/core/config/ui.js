@@ -31,6 +31,7 @@ export const MINIMAP_DARKEN = 0.5;
 // roughDeep/rough, roughDeep/fairway and roughDeep/ob (ΔE / ΔL) in every set today (tools/biome-check.mjs); 0.2 left
 // it only ΔE 14 from mtn-default's rough and ΔE 4–6 from the ground beyond OB.
 export const DEEP_ROUGH_DARKEN = 0.3;
+export const INDOOR_DARKEN = 0.55; // MP2: `indoor`, the dark inside of a wooden house = the trunk colour this much darker
 
 // --- HUD display thresholds ---
 // S22 (owner, playtest 1): the power bar is split into POWER_SECTIONS equal parts, and the aim line

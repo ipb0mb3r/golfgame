@@ -109,7 +109,7 @@ export function validateHole(hole, { shots = true } = {}) {
   // shot may run into trees since S21: the K4 warning shows it and the player adjusts; see below.)
   if (hole.obstacles !== undefined) {
     if (!Array.isArray(hole.obstacles)) bad('obstacles must be a list');
-    const FIELDS = { tree: ['trunkR', 'trunkH', 'canopyR', 'canopyH'], boulder: ['r'], stump: [], log: [] };
+    const FIELDS = { tree: ['trunkR', 'trunkH', 'canopyR', 'canopyH'], boulder: ['r'], stump: [], log: [], rock: [] };
     hole.obstacles.forEach((o, i) => {
       const where = `obstacles[${i}]`;
       if (!o || !Object.hasOwn(FIELDS, o.type)) bad(`${where}.type must be one of ${Object.keys(FIELDS).join(', ')} (got ${o?.type})`);
@@ -122,10 +122,10 @@ export function validateHole(hole, { shots = true } = {}) {
       if (s === 'fairway' && o.onFairway !== true) bad(`${where} (${o.x}, ${o.z}) stands on the fairway (set onFairway: true if that is the design)`);
       if (o.onFairway !== undefined && typeof o.onFairway !== 'boolean') bad(`${where}.onFairway must be true or false`);
       // AP5: a tree may name its look (a library onTrees piece; src/holes/sets.js readyHole checks it exists)
-      if (o.look !== undefined && (o.type !== 'tree' || typeof o.look !== 'string' || !o.look)) bad(`${where}.look must be a tree piece id, on trees only (got ${JSON.stringify(o.look)})`);
+      if (o.look !== undefined && (!['tree', 'rock'].includes(o.type) || typeof o.look !== 'string' || !o.look)) bad(`${where}.look must be a tree piece id, on trees only (or a rock's look on type "rock") (got ${JSON.stringify(o.look)})`);
       // AP7b palm collider rule (no "hitting air"): a palm look needs a wide, flat canopy collider
       if (o.type === 'tree' && o.look === 'palmTree' && isNum(o.canopyH) && isNum(o.canopyR)) { const e = palmColliderError(o); if (e) bad(`${where}: ${e}`); }
-      { const e = naturalError(o, hole.heightAt, at); if (e) bad(`${where} ${e}`); } // VP2: the great oak, the stump and the log
+      { const e = naturalError(o, hole.heightAt, at); if (e) bad(`${where} ${e}`); } // VP2: the great oak, the stump and the log; MP2: the rocks
     });
   }
   for (let i = 0; i <= SAMPLES; i++) for (let j = 0; j <= SAMPLES; j++) {

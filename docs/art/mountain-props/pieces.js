@@ -102,14 +102,28 @@ const disc = (x, y, z, r, t, n = 12) => xf(lathe([[0, -t / 2, 0], [r, -t / 2, 0]
 
 const flowerbox = (x, y, z, w) => [P(box(x, y, z, w, 0.5, 0.7), 'mossLow', 'moss'), RED(box(x, y + 0.45, z, w * 0.9, 0.4, 0.6))];
 
-// Rocks may be in play, so each is drawn close to a solid the game already has: SOLIDS below. Every rock is round seen from above.
+// Rocks may be in play. Each stone is convex (no dents), and the ball hits its drawn faces themselves (MP2): SOLIDS below is the
+// plan the stones are cut from. Every rock is round seen from above.
+// Changed in MP2 (dev): every flat top rises a little to one point (`lean`), which on a ledge is on the side of the taller
+// stone behind it, so a ball that lands on a rock always finds a way down and never lies in a corner. The slab's rim is lower
+// and its middle higher, for the same reason.
 // a ball-shaped stone of radius r whose middle is `up` m above the ground
 const ball = (x, z, r, up, seed, o = {}) => rocky(lump(x, up, z, r * 1.03, r * 1.03, r * 1.03, seed, { rough: 0.025 }), { at: 0.76, minY: up + r * 0.5, ...o });
-// an upright rock with nearly straight sides, r wide and h high
-const post = (x, z, r, h, seed, n = 10, o = {}) => rocky(lathe([[r * 1.04, -2.5, 0], [r * 1.05, h * 0.3, 0.4], [r * 1.02, h * 0.7, 0.7], [r, h - r * 0.22, 0.9], [r * 0.78, h, 1], [0, h + 0.05, 1]], n, { bump: 0.035, seed, turn: seed }), { at: 0.55, minY: h - r * 0.6, ...o }).map(p => xf(p, { x, z }));
-const CLIFF = [[-8.8, 0, 4.4, 13], [-1.4, -0.6, 4.8, 16], [6.8, 0.2, 4.6, 14], [-5.2, 4, 3.1, 7], [2.8, 4.6, 3.3, 8.4], [10.6, 3.4, 2.8, 6]];
-// what the ball should hit, m as drawn: [x, z, radius, height of the middle] for a ball, [x, z, radius, height of the top] for a post
-export const SOLIDS = { boulder: { balls: [[0, 0, 6.2, 4], [7.2, 2.8, 2.5, 1.6], [-6.4, 3.4, 1.8, 1.1]] }, slab: { posts: [[0, 0, 7, 2.2]] }, crag: { posts: [[0, 0, 5, 4.6], [-1, -0.6, 3.9, 8.4], [-0.3, -1.2, 2.8, 11.8], [-1.2, -1.4, 1.7, 14.4], [4.6, 1.8, 3, 2.8], [-4.8, 2.4, 2.4, 2]] }, cliff: { posts: CLIFF } };
+const domed = (p, n, [dx, dz]) => ({ ...p, positions: p.positions.map((v, i) => (i < p.positions.length - n * 3 ? v : i % 3 === 0 ? v + dx : i % 3 === 2 ? v + dz : v)) });
+// an upright rock with nearly straight sides, r wide and h high; lean = [dx, dz]: where the top's highest point is
+const post = (x, z, r, h, seed, n = 10, lean = [0, 0]) => rocky(domed(lathe([[r * 1.04, -2.5, 0], [r * 1.05, h * 0.3, 0.4], [r * 1.02, h * 0.7, 0.7], [r, h - r * 0.22, 0.9], [r * 0.78, h, 1], [0, h + r * 0.1, 1]], n, { bump: 0.035, seed, turn: seed }), n, lean), { at: 0.55, minY: h - r * 0.6 }).map(p => xf(p, { x, z }));
+const CRAG = [[0, 0, 5, 4.6], [-1, -0.6, 3.9, 8.4], [-0.3, -1.2, 2.8, 11.8], [-1.2, -1.4, 1.7, 14.4], [4.6, 1.8, 3, 2.8], [-4.8, 2.4, 2.4, 2]];
+const CLIFF = [[-8.8, 0, 4.4, 13], [-1.4, -0.6, 4.8, 16], [6.8, 0.2, 4.6, 14], [-5.2, 4, 3.1, 7], [2.8, 4.1, 3.3, 8.4], [10.6, 3.4, 2.8, 6]];
+// toward the taller stones that stand against this one, 0.6 r (well inside the rim)
+const leanOf = (list, i) => {
+  const [x, z, r, h] = list[i];
+  let dx = 0, dz = 0;
+  for (const [X, Z, R, H] of list) { const l = Math.hypot(X - x, Z - z); if (H > h && l < R + r) { dx += (X - x) / l; dz += (Z - z) / l; } }
+  const l = Math.hypot(dx, dz);
+  return l ? [dx / l * r * 0.6, dz / l * r * 0.6] : [0, 0];
+};
+// what the ball hits, m as drawn: [x, z, radius, height of the middle] for a ball, [x, z, radius, height of the rim] for a post
+export const SOLIDS = { boulder: { balls: [[0, 0, 6.2, 4], [7.2, 2.8, 2.5, 1.6], [-6.4, 3.4, 1.8, 1.1]] }, slab: { posts: [[0, 0, 7, 2]] }, crag: { posts: CRAG }, cliff: { posts: CLIFF } };
 const logs = (x, y, z, w, d, n, h = 1) => Array.from({ length: n }, (_, i) => WOOD(box(x, y + (i + 0.5) * h, z, w - (i % 2) * 0.5, h * 0.92, d - ((i + 1) % 2) * 0.5), 0.25 + (i % 2) * 0.55));
 const flagPole = (x, z, h) => [WOOD(bar([x, 0, z], [x, h, z], 0.35), 0.8), RED(box(x + 1.7, h - 1.2, z, 3.2, 2.2, 0.15)), WHITE(box(x + 1.7, h - 1.2, z, 1.5, 0.45, 0.25)), WHITE(box(x + 1.7, h - 1.2, z, 0.45, 1.5, 0.25))];
 const roofStones = (y, w, d) => [[-w, d], [w * 0.9, -d], [w, d * 0.8], [-w * 0.9, -d * 0.9]].map(([x, z], i) => STONE(lump(x, y, z, 0.7, 0.45, 0.7, i + 2, { split: false }), 0.8));
@@ -125,9 +139,9 @@ const SHAPES = {
   pylon: () => [STONE(box(0, 0.4, 0, 9.5, 2.4, 5, 0.86), 0.7), ...[-1, 1].map(s => WOOD(bar([s * 4, 1, 0], [s * 1.9, 24.5, 0], 1.35, 1.5))), ...[8, 15.5].map(y => WOOD(box(0, y, 0, 8.4 - y * 0.2, 1, 1), 0.9)), WOOD(bar([-3.2, 8, 0], [2.3, 15.5, 0], 0.75), 0.6), WOOD(box(0, 24.2, 0, 10, 1.3, 1.5), 0.9), ...[-1, 1].flatMap(s => [RED(box(s * 5, 25.2, 0, 0.8, 1, 3.4)), WOOD(bar([s * 2.2, 21.6, 0], [s * 4.1, 24, 0], 0.7))]), ...roofs(0, 26.4, 0, 12, 1.8, 2.6, 0.8, 0.5).map(p => ROOF(p)), WOOD(box(0, 25.8, 0, 0.9, 2.6, 0.9))],
   cabin: () => [STEEL(box(0, 0.1, 0, 0.7, 0.7, 2.6)), STEEL(bar([0, 0, 0], [0, -2.7, 0], 0.5)), RED(box(0, -6.6, 0, 4, 1.9, 5.8)), GLASS(box(0, -4.7, 0, 3.7, 2.1, 5.5)), ...[-1, 1].flatMap(s => [-1, 1].map(q => RED(box(s * 1.75, -4.7, q * 2.65, 0.55, 2.1, 0.55)))), ...[-1, 1].map(s => RED(box(s * 1.85, -4.7, 0, 0.35, 2.1, 0.5))), WHITE(box(0, -3.3, 0, 4.5, 0.8, 6.3, 0.72)), WHITE(box(0, -6.4, 0, 4.12, 0.5, 5.92)), DARK(box(0, -7.75, 0, 3.4, 0.5, 5))],
   boulder: () => SOLIDS.boulder.balls.map(([x, z, r, up], i) => ball(x, z, r, up, 3 + i, i ? { cap: null } : {})),
-  slab: () => rocky(lathe([[6.9, -2, 0], [7.15, 1.1, 0.5], [6.75, 2.2, 1], [0, 2.22, 1]], 14, { bump: 0.02, seed: 4 }), { cap: 'pale', at: 0.9 }),
-  crag: () => SOLIDS.crag.posts.map(([x, z, r, h], i) => post(x, z, r, h, 11 + i * 3, 9 - (i > 2))),
-  cliff: () => CLIFF.map(([x, z, r, h], i) => post(x, z, r, h, 3 + i, 9)),
+  slab: () => rocky(lathe([[6.9, -2, 0], [7.15, 1.1, 0.5], [6.75, 2, 1], [0, 2.45, 1]], 14, { bump: 0.02, seed: 4 }), { cap: 'pale', at: 0.9 }),
+  crag: () => CRAG.map(([x, z, r, h], i) => post(x, z, r, h, 11 + i * 3, 9 - (i > 2), leanOf(CRAG, i))),
+  cliff: () => CLIFF.map(([x, z, r, h], i) => post(x, z, r, h, 3 + i, 9, leanOf(CLIFF, i))),
   // huts: mix 2 (owner), the A-frame with a log hut, stacked firewood and the pointed church
   aFrame: () => [STONE(box(0, 0.3, 0, 11, 2, 9.4), 0.7), WOOD(gable(0, 1.2, 0, 9.6, 10, 8.4), 0.7), ...roofs(0, 1.2, 0, 9.6, 10, 8.4, 0.9, 0.7).map(p => ROOF(p)), DARK(box(0, 3, 4.3, 2.2, 3.6, 0.2)), GLASS(box(0, 7, 4.3, 1.5, 1.5, 0.2)), ...flowerbox(0, 5.7, 4.6, 2.4), ...flagPole(7.4, 3, 11)],
   chapel: () => [STONE(box(0, 0.4, 0, 12, 1.8, 19), 0.7), WHITE(box(0, 5.1, -1.2, 10.4, 8, 15)), WHITE(gable(0, 9.1, -1.2, 10.4, 5.4, 15)), ...roofs(0, 9.1, -1.2, 10.4, 5.4, 15, 0.9, 0.6).map(p => ROOF(p)), WHITE(box(0, 9, 6.4, 5.4, 16, 5.4)), DARK(box(0, 14.6, 6.4, 5.6, 2.8, 2.6)), DARK(box(0, 14.6, 6.4, 2.6, 2.8, 5.6)), GOLD(xf(lathe([[1.1, -1.1, 0], [0.8, 0.2, 1], [0, 1, 1]], 8), { y: 14.6, z: 9.1 })), RED(xf(lathe([[4.7, 17, 0], [1.9, 20, 0.5], [0, 30, 1]], 4, { turn: TAU / 8 }), { z: 6.4 })), GOLD(bar([0, 29.6, 6.4], [0, 32.6, 6.4], 0.35)), GOLD(box(0, 31.6, 6.4, 1.5, 0.35, 0.35)), WOOD(box(0, 3.1, 9.2, 2.4, 4.2, 0.3)), GLASS(disc(0, 9.2, 9.2, 1.1, 0.25, 8)), ...[-1, 1].flatMap(s => [-5.4, -1, 3].map(z => GLASS(box(s * 5.25, 5.4, z - 0.6, 0.2, 3.4, 1.5))))],
@@ -136,7 +150,7 @@ const SHAPES = {
 };
 export const HANG = { mountainStation: [3.2, 10, 9], valleyStation: [3.2, 10, 9], pylon: [5.75, 25.5, 0] };
 
-const SLOTS = { wood: 'wood', dark: 'trunk', red: 'accent', white: 'propSnow', glass: 'glass', roof: 'roof', rockLow: 'bank', rock: 'path', pale: 'propSnow', mossLow: 'leaf', moss: 'leafTop', gold: 'subAccent', steel: 'roof', cut: 'path', inside: 'shadow' };
+const SLOTS = { wood: 'wood', dark: 'trunk', red: 'accent', white: 'propSnow', glass: 'glass', roof: 'roof', rockLow: 'bank', rock: 'path', pale: 'propSnow', mossLow: 'leaf', moss: 'leafTop', gold: 'subAccent', steel: 'roof', cut: 'path', inside: 'indoor' };
 const parts = v => ({ body: v.flat(9) });
 const slotsOf = list => Object.fromEntries([...new Set(list.flatMap(p => [p.lo, p.hi]))].map(k => [k, SLOTS[k]]));
 export const trisOf = list => list.reduce((n, p) => n + p.indices.length / 3, 0);

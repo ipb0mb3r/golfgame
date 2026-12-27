@@ -384,6 +384,24 @@ The meadow's three **natural** pieces. Unlike the side props (§8b) they may sta
 - **The swing** hangs from the oak's limb and moves 0.05 rad (calm) to 0.16 rad (strong wind), 3.6 s a swing; still off screen and with Reduce motion. The treetop sway does not touch the oak.
 - Cost: oak 616 triangles and 2 draw calls, stump 190 and 1, log 256 and 1; one more draw call per part while see-through. Counted in the estimate's `treesInPlay`.
 
+#### The mountain's rocks ✅ (MP2; the artist's owner-approved spec `docs/art/mountain-props/SPEC.md` §5)
+Four natural pieces for Edelweiss Peaks that may stand **in play**. They exist beside today's plain boulder (`{ type: 'boulder', x, z, r }`), which is unchanged. Core `src/core/rocks.js`, shapes `mountainPropShapes.js` `ROCK_SHAPES`, limits `ROCKS`, tests/rocks.test.js. Look and try: `?hole=dev-rocks`, spots `?scenario=rk-boulder`, `rk-slab`, `rk-crag`, `rk-cliff`, `rk-behind-…`.
+
+| Rock | A hole writes (kit) | Stones | Size at `scale` 1 (m) | Triangles |
+|---|---|---|---|---|
+| `boulder` | `bigBoulder(x, z, { turn, scale })` | one big ball, two small | 18.0 × 12.8, 10.5 high | 240 |
+| `slab` | `slab(…)` | one flat table | 14.2 × 14.1, 2.5 high | 70 |
+| `crag` | `crag(…)` | a peak in four steps, two low stones | 15.2 × 10.4, 14.6 high | 459 |
+| `cliff` | `cliff(…)` | six columns | 26.7 × 13.1, 16.5 high | 486 |
+
+- In the data: `{ type: 'rock', look, x, z, turn, scale, onFairway }`; `turn` = radians about y, `scale` 0.6–1.15. `validateHole` refuses other keys and sizes, any part out of bounds or on the tee, green or fringe (on the fairway without `onFairway`), and ground steeper than 35 % under a stone. The hole's biome set must offer the rock (`bigRocks`; alpine-day offers all four).
+- **What you see is what the ball hits, exactly.** Each stone is convex, and its solid is the space behind its own drawn faces (not a ball or a post near it): sides, rounded rims and tops, at any turn, scale and slope. So a stone's shape may change, but it must stay convex.
+- **On a slope** each stone stands upright on the ground under its own middle (the crag's four steps as one). The slab leans with the ground.
+- **No ball ever rests on a rock**, the same rule as for boulders, trunks and logs. A hard hit bounces like off a trunk (`OBSTACLE_REST`, `OBSTACLE_KEEP`). A ball that has stopped bouncing runs down the stone by its own weight. Every top slopes a little, and a ledge slopes away from the taller stones behind it, so there is no corner to lie in. Usually it is off in under a second, in 2–4 s from the middle of the slab, 7.6 s at worst. `ROCKS.stuck` (20 s) is a safety net no shot has needed.
+- Event `hitObstacle` kind `'rock'` (session event `hit`, `rock`, the same sound as a plain boulder), flash "Off the rock!". The warning says "hits the big boulder", "the flat rock", "the rocky peak" or "the cliff".
+- Minimap: every stone in its real size and place, in the set's rock colour. Painted shadow: round, as wide as the big stone; the cliff's is long and narrow. Small props and planted trees keep clear. See-through like the meadow's pieces. Collider outlines: cyan, the solid's own edges.
+- Cost: one draw call each (one more while see-through); triangles count in the estimate's `treesInPlay`. Six rocks (24 stones) in the line of play add about 0.1 ms to an aim step and 0.002 ms a frame to the flight in Node.
+
 ## 5. Terrain and slopes ✅ (hole 2)
 
 ### Rules
@@ -593,6 +611,7 @@ A biome set is **one data file**, `src/biomes/<id>.js`. **Real sets are register
     - `roughDeep` (the deep-rough surface): derived fallback `{ from: 'rough', darken: DEEP_ROUGH_DARKEN }` (0.3: each RGB channel × 0.7). Must pass `roughDeep/rough` (ΔE ≥ 15, ΔL ≥ 8), `roughDeep/fairway` (15 / 8) and `roughDeep/ob` (vs `land`, 10 / 5).
     - `land` (VA2): the colour the ground beyond OB is drawn in (painted map and far ground plane); fallback `deepRough`. `meadow-day` `#faee60`.
     - `propWood` / `propWoodDark` (X50; fallback `wood` / `trunk`).
+    - `indoor` (MP2; fallback `trunk`, 55 % darker, `INDOOR_DARKEN`): the dark inside of a wooden house, the cableway's stations.
     - `cowCoat` / `cowPatch` / `cowNose`: fixed defaults `#f6f1e4` / `#2f3134` / `#f1a39b`.
     - `hay` / `hayLow` (VP1, light and shaded hay): fixed defaults `#ffc21a` / `#c58a52`.
 - **The library** (`src/biomes/library.js`) holds every piece once and says which palette key colours each material slot (and how instanced copies are shaded); `src/game/scene.js` builds each piece. Pieces: `roundTree`, `coneTree`, `pineTree`, `spruceTree`, `palmTree`, `roundCanopy`, `birchTree`, `roundBoulder`, `flatSky`, `gradientSky`, `roundHills`, `hornPeaks`, `hazeHills`, `ocean`, `clothFlag`, `ballMarkers`, `whiteStakes`, `flatPond` (not drawn), plus `LIBRARY.smallProps`, `.bigProps`, `.fences`, `.eventProps` (below).
@@ -1007,6 +1026,7 @@ src/
     windmills.js           ✅ the windmill's turning sails
     cowShape.js, cows.js   ✅ the cow: part groups, patch layouts; rules (pose / pattern, ≤ 6, fence clearance), drop, grazing pitch, animation
     warnMarker.js         ✅ VP2: the red K4 marker's size and place on screen close up
+    rocks.js              ✅ MP2: the mountain's rocks in play: stones, their solids (the drawn faces), the lie on a slope, fields and checks
     naturals.js, seeThrough.js ✅ VP2: the great oak, the stump and the log in play (fields, checks, where they are drawn); when they go half see-through
     footprint.js, meadowPropShapes.js ✅ VP1: a piece's real outline and the real-OB-edge rule; the hay and wall shapes
     propParts.js, mountainPropShapes.js ✅ MP1: the shared building parts of prop shapes; the mountain huts, stations, pylon and cabin
@@ -1030,7 +1050,7 @@ src/
     meadows/               ✅ Buttercup Meadows: course.js (makeMdwHole, meadow-day, TEE_DRESS), mdw-01.js … mdw-18.js, index.js { id, name, dir, holes, scenarios }, scenarios.js (its ?scenario= spots), plan.js (par / length / difficulty per hole: tests only, tests/course-plan.test.js)
     mountain/              ✅ Mountain 9: course.js (makeMtnHole, mtn-default), mtn-01.js … mtn-09.js, index.js, scenarios.js, plan.js
     prototype/             ✅ pl-01..03 (hole1–3.js), trees.js inPlayTree (holes 1–2's in-bounds trees), index.js, scenarios.js
-    dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough), dev-side-props (VP1), dev-naturals (VP2) + their spots in scenarios.js, and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set
+    dev/                   ✅ dev only: dev-deep-rough (?hole=dev-deep-rough), dev-side-props (VP1), dev-naturals (VP2), dev-rocks (MP2) + their spots in scenarios.js, and the overlays dev-big-props / dev-fences / dev-event-props used only with their test-* set
     sets.js                ✅ COURSES (one entry per course folder's index, menu order; COURSES_BY_AGE = oldest first), HOLES registry (builds nothing at import), DEV_HOLES, SETS (playlists of any length), resolveHole, resolveSet, readyHole
     scenarios.js           ✅ merges every folder's scenarios.js (TL4: prototype, then COURSES_BY_AGE; a clashing id throws) into SCENARIOS, + DEV_SCENARIOS; resolveScenario (each spot checked when first resolved)
   game/                    ← Three.js + DOM only. Reads core state, never owns rules.
@@ -1107,7 +1127,7 @@ export default {
   intro: { subtitle, tagline, steps, ... },                 // intro card text; {yards} in the subtitle = holeLength; tagline = one line for the compact hole card; grid = a sentence put in place of {grid} in a step only when the green has a grid
   playLine: [tee, { x, z }, ..., cup],                      // optional: how a dogleg plays, for its yardage; default tee → cup
   features: { green, bunkers, pond, hills },                // used by the painter & surfaceAt; green { cx, cz } = approach default aim
-  obstacles: [{ type: 'tree', x, z, trunkR, trunkH, canopyR, canopyH, look }, { type: 'boulder', x, z, r, sink }, { type: 'stump' | 'log', x, z, turn, scale }], // optional (§4 "Obstacles"); look (optional) = an onTrees piece, or 'greatOak' (VP2)
+  obstacles: [{ type: 'tree', x, z, trunkR, trunkH, canopyR, canopyH, look }, { type: 'boulder', x, z, r, sink }, { type: 'stump' | 'log', x, z, turn, scale }, { type: 'rock', look: 'boulder' | 'slab' | 'crag' | 'cliff', x, z, turn, scale }], // optional (§4 "Obstacles"); look (optional) = an onTrees piece, or 'greatOak' (VP2)
   difficulty: 2,                                            // required, 1–5 (HOLE_GUIDELINES §2, rivals)
   heightAt(x, z) { ... },                                   // may use helpers from core/terrain.js
   surfaceAt(x, z) { ... },

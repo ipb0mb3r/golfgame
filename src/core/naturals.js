@@ -2,6 +2,8 @@
 // docs/art/meadow-props/SPEC.md §6): what a hole writes for them, the checks, and where their drawing goes. Pure (no
 // Three.js, no DOM), tested in tests/naturals.test.js. Their colliders are core/obstacles.js, their shapes
 // core/meadowPropShapes.js NATURAL_SHAPES, the drawing game/naturals.js.
+// MP2: the mountain's rocks (boulder, slab, crag, cliff) are natural pieces too: their fields, solids and lie are core/rocks.js,
+// and the functions below hand them on, so whatever draws or keeps clear of a natural piece takes all seven.
 // In a hole's `obstacles` (the kit's greatOak / hollowStump / hollowLog write them):
 //   { type: 'tree', look: 'greatOak', x, z, turn?, scale?, trunkR, trunkH, canopyR, canopyH }  a tree with its own look; its
 //      sizes are NATURALS.greatOak × scale, so the drawing and the collider can never differ
@@ -11,11 +13,14 @@ import { NATURALS } from './config.js';
 import { NATURAL_SHAPES, NATURAL_PIVOTS } from './meadowPropShapes.js';
 import { merge } from './bigPropShapes.js';
 import { lieLog } from './obstacles.js';
+import { rockOf, rockStones, rockError, rockThings, rockShadow, placeRock } from './rocks.js';
 
 export const GREAT_OAK = 'greatOak';
 const OF_TYPE = Object.freeze({ stump: 'hollowStump', log: 'hollowLog' });
-// The natural piece an obstacle is ('greatOak' | 'hollowStump' | 'hollowLog'), or null (an ordinary tree, a boulder)
-export const naturalOf = o => (o?.type === 'tree' ? (o.look === GREAT_OAK ? GREAT_OAK : null) : OF_TYPE[o?.type] ?? null);
+// The natural piece an obstacle is ('greatOak' | 'hollowStump' | 'hollowLog', or a rock's look), or null (an ordinary tree, a plain boulder)
+export const naturalOf = o => (o?.type === 'tree' ? (o.look === GREAT_OAK ? GREAT_OAK : null) : OF_TYPE[o?.type] ?? rockOf(o));
+// The library group a natural piece's drawing is in (src/biomes/library.js)
+export const naturalGroup = o => (rockOf(o) ? 'bigRocks' : 'naturals');
 
 // What a hole writes (the course kit re-exports these)
 const placed = (o, { turn, scale, onFairway }) => ({ ...o, ...(turn !== undefined && { turn }), ...(scale !== undefined && { scale }), ...(onFairway !== undefined && { onFairway }) });
@@ -23,6 +28,12 @@ export const greatOak = (x, z, opts = {}) => placed({ type: 'tree', look: GREAT_
   ...Object.fromEntries(Object.entries(NATURALS.greatOak).map(([k, v]) => [k, v * (opts.scale ?? 1)])) }, opts);
 export const hollowStump = (x, z, opts = {}) => placed({ type: 'stump', x, z }, opts);
 export const hollowLog = (x, z, opts = {}) => placed({ type: 'log', x, z }, opts);
+// MP2 (bigBoulder: the kit's boulder(x, z, r) is the plain one)
+const rock = look => (x, z, opts = {}) => placed({ type: 'rock', look, x, z }, opts);
+export const bigBoulder = rock('boulder');
+export const slab = rock('slab');
+export const crag = rock('crag');
+export const cliff = rock('cliff');
 
 // A piece's shape: { parts: { body, swing? } (merged, m at 1×), roots ([first vertex, after the last] of each root), tris, foot (m at 1×: the farthest point low enough to stand
 // on the ground, its roots), size }. Built once.
@@ -30,6 +41,10 @@ const SIZES = Object.freeze({ greatOak: 1.5, hollowStump: 0.9, hollowLog: 0.8 })
 const ROOTS_AT = Object.freeze({ greatOak: 1, hollowStump: 3 }); // which part of the body is its first root
 const cache = new Map();
 export function naturalShape(id) {
+  if (!cache.has(id) && !Object.hasOwn(NATURAL_SHAPES, id)) { // a rock (its drawn size is 1)
+    const stones = rockStones(id), body = merge(stones.flatMap(s => s.body));
+    cache.set(id, Object.freeze({ parts: { body }, roots: [], tris: body.tris, foot: Math.max(...stones.map(s => Math.hypot(s.x, s.z) + s.r)), size: 1 }));
+  }
   if (!cache.has(id)) {
     const parts = Object.fromEntries(Object.entries(NATURAL_SHAPES[id]()).map(([k, v]) => [k, merge(v)])), p = parts.body.positions, R = NATURALS.roots[id], roots = [];
     let foot = 0, at = 0;
@@ -46,6 +61,7 @@ const KEYS = Object.freeze(['type', 'x', 'z', 'turn', 'scale', 'onFairway']);
 const NO = Object.freeze({ ob: 'is out of bounds', tee: 'is on the tee', green: 'is on the green', fringe: 'is on the fringe' });
 export function naturalError(o, heightAt, at) {
   const id = naturalOf(o);
+  if (o?.type === 'rock') return rockError(o, heightAt, at);
   if (!id) return null;
   const keys = id === GREAT_OAK ? [...KEYS, 'look', ...Object.keys(NATURALS.greatOak)] : KEYS, [lo, hi] = NATURALS.scale;
   for (const k of Object.keys(o)) if (!keys.includes(k)) return `(${id}) has an unknown key "${k}" (known: ${keys.join(', ')}; its size comes from scale)`;
@@ -76,6 +92,7 @@ export function naturalError(o, heightAt, at) {
 
 // Round things small props keep clear of: [{ x, z, r }] (m)
 export function naturalThings(o) {
+  if (rockOf(o)) return rockThings(o);
   const id = naturalOf(o), k = o.scale ?? 1;
   if (id !== 'hollowLog') return [{ x: o.x, z: o.z, r: naturalShape(id).foot * SIZES[id] * k }];
   const L = NATURALS.hollowLog, n = 8;
@@ -84,6 +101,7 @@ export function naturalThings(o) {
 // What a natural piece's painted soft shadow lies under (core/ground.js): the oak its wide crown (as every tree), the stump
 // a round foot, the log a long, narrow line
 export function naturalShadow(o) {
+  if (rockOf(o)) return rockShadow(o);
   const k = o.scale ?? 1, id = naturalOf(o);
   if (id === GREAT_OAK) return { x: o.x, z: o.z, r: o.canopyR };
   if (id === 'hollowStump') return { x: o.x, z: o.z, r: NATURALS.hollowStump.r * 1.4 * k };
@@ -104,6 +122,7 @@ export function clearOfNaturals(obstacles, clear) {
 // shows under them on a slope; the log lies as its collider does.
 export function placeNatural(c, o, heightAt) {
   const id = naturalOf(o), shape = naturalShape(id), scale = shape.size * (o.scale ?? 1), turn = o.turn ?? 0;
+  if (rockOf(o)) { const { positions, radius } = placeRock(c, o, shape.parts.body.positions, heightAt); return { id, x: c.x, y: c.y0, z: c.z, turn, scale, radius, body: { ...shape.parts.body, positions }, swing: null }; }
   const cy = Math.cos(turn), sy = Math.sin(turn), log = c.type === 'log', axis = NATURALS.hollowLog.axis * (o.scale ?? 1), cp = log ? Math.cos(c.pitch) : 1, sp = log ? Math.sin(c.pitch) : 0;
   const y0 = log ? c.y : c.y0, foot = 0.5; // the ground's rise and fall is taken over up to `foot` m (at 1×) of the trunk
   const put = (x, y, z) => {

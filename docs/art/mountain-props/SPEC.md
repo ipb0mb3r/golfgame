@@ -13,6 +13,7 @@ Twelve pieces in three sets for Edelweiss Peaks, so each hole feels like its own
 | `06-huts-and-village.jpg` | the huts on holes 2, 7, 8, the village on 9, the cliff on 6 |
 | `07-hole-2-stones.jpg` | hole 2, three choices for the rocks (C picked) |
 | `08-hole-4.jpg` | the boulders on hole 4 |
+| `11-rocks-in-the-game.jpg` | MP2: the artist's rocks (top) and the same rocks in the game |
 
 The pictures are the real game with the pieces slipped in (`rig.cjs`, jobs in `jobs2.cjs`, sheets by `sheets.py`). They are mock-ups: balls hit nothing in them, and the placement rules were switched off.
 
@@ -26,9 +27,9 @@ Rustic look · cableway **A** (timber and stone) with **moving cabins** · rocks
 | `pylon` | 168 | 13.6 × 5.0 × 28.5 | 7.1 | man-made, beyond OB |
 | `cabin` | 156 | 4.5 × 6.3, hangs 8 m below the cable | – | hangs on the line (§4) |
 | `boulder` | 240 | 18.0 × 12.8 × 10.5 | 10.3 | natural, **may be in play** |
-| `slab` | 70 | 14.2 × 14.1 × 2.2 | 7.3 | natural, **may be in play** |
-| `crag` | 459 | 15.2 × 10.4 × 14.5 | 8.2 | natural, **may be in play** |
-| `cliff` | 486 | 26.7 × 13.6 × 16.1 | 14.1 | natural, **may be in play** |
+| `slab` | 70 | 14.2 × 14.1 × 2.5 | 7.3 | natural, **may be in play** |
+| `crag` | 459 | 15.2 × 10.4 × 14.6 | 8.2 | natural, **may be in play** |
+| `cliff` | 486 | 26.7 × 13.1 × 16.5 | 14.1 | natural, **may be in play** |
 | `aFrame` | 138 | 16.4 × 10.2 × 11.6 (with its flag) | 11.1 | man-made, beyond OB |
 | `logHut` | 438 | 11.4 × 11.8 × 10.6 | 7.6 | man-made, beyond OB |
 | `woodPile` | 720 | 14.4 × 5.0 × 6.2 | 7.6 | man-made, beyond OB |
@@ -43,6 +44,7 @@ Hole `scale` range: man-made pieces 0.9–1.15; rocks 0.6–1.15 (the pictures u
 - **pylon:** *(MP1: the cables hang 0.75 m farther out, the top beam is 10 m and the two small braces are steeper, so no hanger or cabin touches the timber.)* two leaning timber legs on a stone foot, two cross beams, a brace, a small shingle roof. Its wide side is x, so the cables run along z.
 - **cabin:** a square red cabin, a band of windows, a white roof, a steel hanger.
 - **boulder:** one ball-shaped rock with moss on top and two small stones beside it. **slab:** a low round table. **crag:** a rocky peak, wide at the foot, four mossy steps up to a point, two low stones beside it. **cliff:** six fat columns, three high at the back and three low in front.
+  *Changed in MP2 (dev), so a ball always rolls off:* every flat top rises a little to one point, on a ledge toward the taller stones behind it; the slab's rim is 2 m and its middle 2.45 m high; one front column of the cliff stands 0.5 m farther back.
 - **aFrame:** roofs down to the ground, one window with flowers, a red flag with a white cross on a pole.
 - **logHut:** log walls on four mushroom-shaped stone feet, stones on the roof, two windows with flowers, wooden steps.
 - **woodPile:** three rows of cut logs, ends to the front, under a sloping roof.
@@ -60,7 +62,7 @@ All keys exist in every set, so nothing new is needed.
 | `moss`, `mossLow` | `leafTop`, `leaf` | moss, flower box leaves |
 | `wood`, `dark` | `wood`, `trunk` | timber, shaded wood, door openings |
 | `roof`, `steel` | `roof` | shingles, the cabin's hanger |
-| `inside` | `shadow` | the dark doorway inside a station |
+| `inside` | `indoor` | the dark doorway inside a station: a dark brown, the trunk colour made darker *(MP2; it was `shadow`, the mountains' own blue-green)* |
 | `red` | `accent` | cabins, wheel, sign, flag, flowers, spire |
 | `gold` | `subAccent` | bell, cross |
 | `glass` | `glass` | windows |
@@ -80,14 +82,16 @@ Suggested data: `scenery.cableway: { towers: [{ id, x, z, turn }, …], cabins: 
 **If the dev wants to build it in two steps:** first the cables with cabins hanging still in good places, then the movement. The shapes and the data stay the same.
 
 ## 5. Solid parts of the rocks
+> **Built in MP2 (dev), tighter than asked:** the ball hits the drawn faces themselves. Each stone is convex and its solid is the space behind its faces, so the difference is 0 (2 mm with the sums), on the sides, the rims and the tops, at any turn, scale and slope. The table below is the plan the stones are cut from. A changed stone must stay convex (tested). No ball rests on a rock: it rolls off. The fit figures below are the artist's, from before.
+
 Metres at scale 1, in the piece's own frame (`SOLIDS` in `pieces.js`); multiply by the hole's `scale`. All are kinds the game has: a ball like today's boulder, and an upright post with a flat top like the hollow stump. **No new kind of solid is needed**, but posts must come in other sizes than the stump's.
 
 | Piece | Solids: (x, z), radius, height |
 |---|---|
 | `boulder` | balls: (0, 0) r 6.2, middle 4.0 up · (7.2, 2.8) r 2.5, 1.6 up · (−6.4, 3.4) r 1.8, 1.1 up |
-| `slab` | post: (0, 0) r 7, top 2.2 |
+| `slab` | post: (0, 0) r 7, rim 2, middle 2.45 |
 | `crag` | posts: (0, 0) r 5, top 4.6 · (−1, −0.6) r 3.9, top 8.4 · (−0.3, −1.2) r 2.8, top 11.8 · (−1.2, −1.4) r 1.7, top 14.4 · (4.6, 1.8) r 3, top 2.8 · (−4.8, 2.4) r 2.4, top 2 |
-| `cliff` | posts: (−8.8, 0) r 4.4, top 13 · (−1.4, −0.6) r 4.8, top 16 · (6.8, 0.2) r 4.6, top 14 · (−5.2, 4) r 3.1, top 7 · (2.8, 4.6) r 3.3, top 8.4 · (10.6, 3.4) r 2.8, top 6 |
+| `cliff` | posts: (−8.8, 0) r 4.4, top 13 · (−1.4, −0.6) r 4.8, top 16 · (6.8, 0.2) r 4.6, top 14 · (−5.2, 4) r 3.1, top 7 · (2.8, 4.1) r 3.3, top 8.4 · (10.6, 3.4) r 2.8, top 6 |
 
 - **Fit, measured on the sides:** the drawn rock is at most 0.36 m inside or 0.30 m outside its solid; the `crag` is looser, 0.58 / 0.42 m. That is looser than the meadow's log and stump (0.12 / 0.15 m), because these rocks are three times bigger with flat faces. If the reviewer wants it tighter, use more sides.
 - **Not checked:** the rims on top (the drawing is slightly rounded there), and rocks standing on a slope, where they must follow the ground.

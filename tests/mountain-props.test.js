@@ -50,7 +50,7 @@ test('the cabin and the cable\'s holds are the artist\'s', () => {
 });
 
 test('colours: only keys every set has; alpine-day offers the seven, the test sets show them in the Meadow and Island palettes', () => {
-  for (const p of [...IDS.map(id => LIBRARY.bigProps[id]), ...Object.values(LIBRARY.cableway)]) for (const k of Object.values(p.slots)) assert.ok(!(k in OPTIONAL_PALETTE_KEYS), k);
+  for (const p of [...IDS.map(id => LIBRARY.bigProps[id]), ...Object.values(LIBRARY.cableway)]) for (const [slot, k] of Object.entries(p.slots)) assert.ok(!(k in OPTIONAL_PALETTE_KEYS) || (slot === 'inside' && k === 'indoor'), k); // (MP2: a station's inside, the trunk made darker in a set without the key)
   for (const id of IDS) assert.ok(alpine.bigProps.includes(id), id);
   for (const set of Object.values(BIOMES)) { const look = pieceColours(set, LIBRARY); for (const [g, ids] of [['bigProps', IDS], ['cableway', ['cabin', 'cable']]]) for (const id of ids) for (const c of Object.values(look(g, id))) assert.ok(parseColour(c), `${set.id} ${id}`); }
   for (const id of ['test-mountain-meadow', 'test-mountain-island']) { assert.doesNotThrow(() => validateBiomeSet(BIOMES[id], LIBRARY)); assert.ok(IDS.every(p => resolveBiome(id).bigProps.includes(p)), id); }

@@ -6,9 +6,8 @@
 // facing +z. Three groups, by what the game does with them:
 //   MOUNTAIN_SHAPES  man-made, beside the course only (library bigProps, ob: 'edge')
 //   CABIN, HANG      the cableway's cabin and where each tower holds the two cables (core/cableway.js)
-//   (MP2: the rocks in play, boulder, slab, crag and cliff, come here as a third group beside their solids, like
-//   NATURAL_SHAPES in core/meadowPropShapes.js; their helpers are the spec's ball / post / rocky)
-import { TAU, P, xf, box, bar, lathe, lump } from './propParts.js';
+//   ROCK_SHAPES      MP2: the rocks in play, each a list of stones; what is drawn is also what the ball hits (core/rocks.js)
+import { TAU, rnd, P, xf, box, bar, lathe, lump } from './propParts.js';
 
 // ---- paints ----
 const WOOD = (p, w = null) => P(p, 'dark', 'wood', w), DARK = p => P(p, 'dark'), RED = p => P(p, 'red'), WHITE = p => P(p, 'white'), GLASS = p => P(p, 'glass');
@@ -84,3 +83,53 @@ export const CABIN = () => [
   WHITE(box(0, -3.3, 0, 4.5, 0.8, 6.3, 0.72)), WHITE(box(0, -6.4, 0, 4.12, 0.5, 5.92)), DARK(box(0, -7.75, 0, 3.4, 0.5, 5))];
 // where a tower holds the two cables, in its own frame: [half the gap (x), height (y), z]
 export const HANG = Object.freeze({ mountainStation: Object.freeze([3.2, 10, 9]), valleyStation: Object.freeze([3.2, 10, 9]), pylon: Object.freeze([5.75, 25.5, 0]) });
+
+// ---- the rocks in play (MP2) ----
+// ROCK_SHAPES[id]() → its stones, each { body: [painted parts], x, z (its middle), r (its reach), foot (m its drawing goes
+// under the ground), ground: the stone whose ground it stands on (its own index, or another's) }. Every stone is convex:
+// core/rocks.js makes the ball's solid from these same faces, so never add a dent.
+// shade by height: dark foot, light head
+const rise = p => { let lo = Infinity, hi = -Infinity; for (let i = 1; i < p.positions.length; i += 3) { lo = Math.min(lo, p.positions[i]); hi = Math.max(hi, p.positions[i]); } return { ...p, w: p.w.map((_, i) => Math.min(1, Math.max(0, (p.positions[i * 3 + 1] - lo) / (hi - lo)))) }; };
+// a shape in stone, every face its own tone; the faces that look up get their own colour (moss, or pale stone on the slab)
+function rocky(p, { cap = 'moss', at = 0.8, minY = 1, vary = 0.16 } = {}) {
+  const shade = rnd(p.indices.length + Math.round(Math.abs(p.positions[0]) * 10));
+  const side = { positions: [], indices: [], w: [] }, top = { positions: [], indices: [], w: [] }, q = rise(p);
+  for (let i = 0; i < p.indices.length; i += 3) {
+    const v = [0, 1, 2].map(k => { const j = p.indices[i + k]; return [...p.positions.slice(j * 3, j * 3 + 3), q.w[j]]; });
+    const a = v[1].map((c, k) => c - v[0][k]), b = v[2].map((c, k) => c - v[0][k]), n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const up = Math.abs(n[1]) / (Math.hypot(...n) || 1), o = cap && up > at && (v[0][1] + v[1][1] + v[2][1]) / 3 > minY ? top : side;
+    const tone = (shade() - 0.5) * 2 * vary;
+    for (const c of v) { o.indices.push(o.positions.length / 3); o.positions.push(c[0], c[1], c[2]); o.w.push(o === top ? (cap === 'moss' ? 0.75 : 0.4) + tone : Math.max(0, Math.min(1, 0.08 + 0.72 * c[3] + tone))); }
+  }
+  return [P(side, 'rockLow', 'rock'), ...(top.w.length ? [P(top, cap === 'moss' ? 'mossLow' : 'rock', cap)] : [])];
+}
+// a ball-shaped stone of radius r, its middle `up` m above the ground
+const ball = (x, z, r, up, seed, o = {}) => rocky(lump(x, up, z, r * 1.03, r * 1.03, r * 1.03, seed, { rough: 0.025 }), { at: 0.76, minY: up + r * 0.5, ...o });
+// a turned shape whose top point (its last ring) is moved sideways by [dx, dz]
+const domed = (p, n, [dx, dz]) => ({ ...p, positions: p.positions.map((v, i) => (i < p.positions.length - n * 3 ? v : i % 3 === 0 ? v + dx : i % 3 === 2 ? v + dz : v)) });
+// an upright rock with nearly straight sides, r wide and h high; lean = where its top's highest point is
+const post = (x, z, r, h, seed, n, lean) => rocky(domed(lathe([[r * 1.04, -2.5, 0], [r * 1.05, h * 0.3, 0.4], [r * 1.02, h * 0.7, 0.7], [r, h - r * 0.22, 0.9], [r * 0.78, h, 1], [0, h + r * 0.1, 1]], n, { bump: 0.035, seed, turn: seed }), n, lean), { at: 0.55, minY: h - r * 0.6 }).map(p => xf(p, { x, z }));
+// A ledge rises toward the taller stones standing against it (its top point is 0.6 r that way, inside its rim): a ball on it
+// always rolls away from them, never into the corner.
+function leanOf(list, i) {
+  const [x, z, r, h] = list[i];
+  let dx = 0, dz = 0;
+  for (const [X, Z, R, H] of list) { const l = Math.hypot(X - x, Z - z); if (H > h && l < R + r) { dx += (X - x) / l; dz += (Z - z) / l; } }
+  const l = Math.hypot(dx, dz);
+  return l ? [dx / l * r * 0.6, dz / l * r * 0.6] : [0, 0];
+}
+// [x, z, radius, height of the middle] / [x, z, radius, height of the rim], m
+const BOULDER = [[0, 0, 6.2, 4], [7.2, 2.8, 2.5, 1.6], [-6.4, 3.4, 1.8, 1.1]];
+const CRAG = [[0, 0, 5, 4.6], [-1, -0.6, 3.9, 8.4], [-0.3, -1.2, 2.8, 11.8], [-1.2, -1.4, 1.7, 14.4], [4.6, 1.8, 3, 2.8], [-4.8, 2.4, 2.4, 2]];
+const CLIFF = [[-8.8, 0, 4.4, 13], [-1.4, -0.6, 4.8, 16], [6.8, 0.2, 4.6, 14], [-5.2, 4, 3.1, 7], [2.8, 4.1, 3.3, 8.4], [10.6, 3.4, 2.8, 6]];
+const FOOT = 2.5;
+export const ROCK_SHAPES = {
+  // one ball-shaped rock with moss on top and two small stones beside it
+  boulder: () => BOULDER.map(([x, z, r, up], i) => ({ body: ball(x, z, r, up, 3 + i, i ? { cap: null } : {}), x, z, r, foot: r - up, ground: i })),
+  // a low round table, a little higher in the middle
+  slab: () => [{ body: rocky(lathe([[6.9, -2, 0], [7.15, 1.1, 0.5], [6.75, 2, 1], [0, 2.45, 1]], 14, { bump: 0.02, seed: 4 }), { cap: 'pale', at: 0.9 }), x: 0, z: 0, r: 7, foot: 2, ground: 0 }],
+  // a rocky peak in four mossy steps (they stand in each other, so on one ground) and two low stones beside it
+  crag: () => CRAG.map(([x, z, r, h], i) => ({ body: post(x, z, r, h, 11 + i * 3, 9 - (i > 2), leanOf(CRAG, i)), x, z, r, foot: FOOT, ground: i < 4 ? 0 : i })),
+  // six fat columns, three high at the back and three low in front
+  cliff: () => CLIFF.map(([x, z, r, h], i) => ({ body: post(x, z, r, h, 3 + i, 9, leanOf(CLIFF, i)), x, z, r, foot: FOOT, ground: i })),
+};

@@ -37,6 +37,7 @@ export default {
   onTrees: ['pineTree', 'spruceTree', 'birchTree'], // soft pines, teal spruces (leafAlt) and a few birches (AP7a)
   offTrees: ['spruceTree', 'pineTree'], // spruce and pine forest; no birches off course (triangle budget)
   rocks: ['roundBoulder'],
+  bigRocks: ['boulder', 'slab', 'crag', 'cliff'], // the big rocks that may stand in play (docs/art/mountain-props/SPEC.md §5; MP2)
   sky: 'gradientSky', // the gradient sky (AP6a)
   backdrop: 'hornPeaks',  // the wide stylised horn peaks + forested slopes (AP6a, from docs/art/alpine/)
   furniture: { flag: 'clothFlag', teeMarkers: 'ballMarkers', stakes: 'whiteStakes', pond: 'flatPond' },
