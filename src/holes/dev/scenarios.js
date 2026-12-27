@@ -51,6 +51,8 @@ export default {
   'rk-slab': rkSpot(2442, { x: 12, z: -40 }, { x: 28, z: -96 }, 'rough', 'onto the slab', 'Play the wedge the game picks at the power it shows: the ball lands on the flat rock, runs over it and rolls off. It never stays up there.'),
   'rk-crag': rkSpot(2443, { x: -22.6, z: -140.6 }, { x: -38.8, z: -248 }, 'rough', 'over the rocky peak', 'An iron or a wedge flies over the peak. Take the driver and the warning says it hits the rocky peak. Try both.'),
   'rk-cliff': rkSpot(2444, { x: 14, z: -130 }, { x: 31, z: -194 }, 'rough', 'against the cliff', 'Play the club the game picks: the ball hits the cliff, falls and rolls back.'),
+  // X74: the camera that follows the ball goes over the peak, not through it
+  'rk-over-crag': rkSpot(2449, { x: -30, z: -148 }, { x: -30, z: -190 }, 'rough', 'the camera over the rocky peak', 'Take the S Wedge (‹ › beside the club name) and click the power as far up as the bar is lit. The ball flies over the peak and the camera follows it up and over: the rock passes below, never through the picture.'),
   'rk-behind-boulder': rkSpot(2445, { x: -28, z: -96.4 }, { x: 0, z: -10 }, 'rough', 'behind the boulder', 'The ball lies on the far side of the boulder. Turn the aim all the way round it: the ball stays in view and the boulder goes half see-through where it would hide it.'),
   'rk-behind-slab': rkSpot(2446, { x: 28, z: -102.1 }, { x: 0, z: -10 }, 'rough', 'behind the slab', 'The ball lies behind the flat rock. It is low, but no club gets over it from this close. Turn the aim round to find the way out.'),
   'rk-behind-crag': rkSpot(2447, { x: -31, z: -195.5 }, { x: 0, z: -100 }, 'rough', 'behind the rocky peak', 'The ball lies behind the peak. Turn the aim round to find the way out.'),
