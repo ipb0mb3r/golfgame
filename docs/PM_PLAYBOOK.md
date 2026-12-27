@@ -111,7 +111,7 @@ Things this environment **can't** do (as of 2026-11-17): delete branches from a 
 
 **Mountain props:** VA4 #321 merged (artist session `session_01Rv6NgARjaibgVwCRJC3GnP`). **MP1 #324** merged. Running: **MP3a** cable car on alp-01, 06, 09 (`course/mp3a-cable-car`) and **MP2** rocks in play (`dev/MP2-rocks`); then MP3b, then MP3c to e. One dev at a time.
 
-**Next:** review MP3a and MP2. Owner to decide: the wall on mdw-02, how see-through the log is, VG0b. Also open: X66 menu-check, X67, X68, CZ5 vibration, owner playtest tweaks (puffs, MAX! shake, plonk!, sound levels), a sound for hitting wood or rock, SND1b lip-out, X65, L1b, L3b, SG2, CS2 / CS3, TL6–TL8, "check and spin back".
+**Next:** MP2 #326 is ready (FULL 1350, QA #328), MP3a #327 waits for the PM's full run; then X72, MP3b, MP3c to e. Owner to decide: the wall on mdw-02, how see-through the log is, VG0b. Also open: X66 menu-check, X67, X68, CZ5 vibration, owner playtest tweaks (puffs, MAX! shake, plonk!, sound levels), a sound for hitting wood or rock, SND1b lip-out, X65, L1b, L3b, SG2, CS2 / CS3, TL6–TL8, "check and spin back".
 **Lesson:** subagents share the PM's checkout: after an agent works, run `git status` and switch back to the PM branch before editing docs (the L2 dev's first edit landed on the PM branch and was reverted). Since L3: tell dev / QA to work in their own `git worktree`, and QA to branch its report from origin/main (QA #203 was built on the dev branch and carried its 68 files).
 
 ### Sixth PM session handoff (2026-11-26 → 12-01)

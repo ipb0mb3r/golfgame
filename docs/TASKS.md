@@ -318,4 +318,6 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 - [ ] **X67** (XS, dev, Low, from #304) A ball on a painted-over corner of the oval tee looks like rough but reads "Tee box".
 - [ ] **X70** (S, dev, Low, from #319) The red aim warning only checks the full-power shot: close to a log, stump or tree, a softer shot at the marked power can hit it with no warning.
 - [ ] **X71** (S, dev, Low, from #320) mdw-13, far left end of the corner bunker: the game suggests a 3 Wood, which hits the lip and barely moves; a 5 Iron or shorter gets out.
+- [ ] **X72** (S, dev, before MP3c) Ball right against a tall rock: no grey veil over the screen (the camera is inside the rock), the red marker leaves the ball visible, and the warning doesn't say "0 yd" or "change your power" when no power helps. Same PR: refresh `tri-estimate.json` and `hole-study.json` once #326 and #327 are on main.
+- [ ] **X73** (S, dev) A stone or scenery tree right at the end of a hole's map leaves its painted shadow as a long dark stripe on the ground beyond (found in MP3a).
 - [ ] **X68** (XS, owner's call) alp-08: one grey mountain face fills much of the sky; turn that hole's horizon if the owner dislikes it (`HORIZON_AT.hornPeaks`).
