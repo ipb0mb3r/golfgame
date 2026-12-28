@@ -423,9 +423,9 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   // natural = it played to the end: ease into the tee's aiming view (owner on #63); a skip cuts at once
   function endFlyover(natural = false) {
     if (st.state !== 'flyover') return;
-    cam.endFlyover();
+    const lift = cam.endFlyover();
     readyForShot(!natural); // (its updateHud brings the bottom panel back)
-    if (natural) rig.easeFrom(CAM.flyover.easeTime, CAM.flyover.easeLift);
+    if (natural) rig.easeFrom(CAM.flyover.easeTime, lift);
   }
 
   // Pause (M3). A swing in progress is cancelled with no stroke (the meter runs on real time, so it

@@ -77,6 +77,14 @@ export const CAM = Object.freeze({
     rise: 120, descend: 140, endBack: 35, samples: 24, smoothPasses: 4, smoothM: 30, step: 2, groundSmoothM: 40,
     lookAhead: 110, lookSmoothM: 40, lookCup: 120, orbitDeg: 50, minTime: 5, maxTime: 16, accel: 0.25, decel: 0.3,
     easeTime: 1.0, easeLift: 35 }),
+  // X80 (core/lookBack.js, a hole's `flyoverFrom`): the opening flight that first looks back at the wall under the tee. It
+  // starts up m over the ground there and ends back m behind and over m above the tee. hold: s it looks at the wall before
+  // it turns; turn: s the half turn takes (ramp = the share of it that speeds up, and slows down: 54 deg/s at most);
+  // rest: s it looks at the green; rise: from when to when it climbs (s). easeLift: m the ease into the aiming view rises
+  // (none: it is close). The checks: far: m the start may be from the tee, drop: m the tee is above it at least, clear: m
+  // the camera keeps from ground, rocks and trees in play, check: s between two looks.
+  lookBack: Object.freeze({ up: 10, back: 12, over: 10, hold: 1.2, turn: 4.8, ramp: 0.3, rest: 0.4, rise: Object.freeze([0.2, 5.8]), easeLift: 0,
+    far: Object.freeze([90, 220]), drop: 12, clear: 3, check: 0.05 }),
   holdMs: 300,  // V2: a press on a view button longer than this is a hold (the view goes back on release); shorter is a tap (stays until tapped again)
   ease: Object.freeze({ aim: 5, view: 4 }), // how fast the camera eases to the aiming view / a button view (1/s)
   bandProbe: 60, // px each side of the screen's centre: a top panel inside this column pushes the free band down (portrait)

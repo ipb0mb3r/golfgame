@@ -311,6 +311,10 @@ Where the camera stands is pure math in core (`src/core/views.js`, tests/views.t
 - It **stops 35 m short of the cup at 18 m**, above the green, looking at the flag. Travel = `length / CAM_FLYOVER_SPEED` (45 m/s), 5–16 s, speeding up over the first 25% and slowing over the last 30%, on the real clock.
 - Then no still pause (`CAM_FLYOVER_PAUSE` 0), a slow 50° orbit round the cup in `CAM_FLYOVER_ORBIT` (1.4 s), and a 1.0 s ease (rising over the trees) into the tee's aiming view.
 - ✅ **Over a steep edge (MP4)** the smoothed ground would take the camera down faster than its limit (`CAM.flyover.vertical`, 9 m/s; 12.9 for a 19 m drop, 16.3 for 25 m). Then it stays higher and comes down over a longer way, and flies a little slower (5.3 and 5.4 s in place of 5). It keeps the limit for drops up to about 30 m. A flyover inside the limit is not touched: all of today's are the same.
+- ✅ **A look back at the wall (X80, `core/lookBack.js`, `CAM.lookBack`)**, only for a hole that asks for it with `flyoverFrom: { x, z }` (today alp-06). It replaces the regular flyover:
+  - It starts 10 m above that spot in the valley, looking back up at the wall with the tee on top, and drifts closer for 1.2 s. Then it flies up over the wall and the tee while it turns round once in 4.8 s (at most 52°/s; the shorter way round), and ends 12 m behind and 10 m above the tee, looking at the green (par 4/5: the landing area). 6.4 s, then the 1.0 s ease into the aiming view, which is close by, so it doesn't rise.
+  - `validateHole` refuses a spot from which the flight can't work: 90–220 m from the tee, the tee at least 12 m higher and in sight, no climb over 9 m/s, 3 m clear of ground, rocks and trees in play. Skipping, the setting and when it plays are the same.
+  - On a phone in portrait the picture is too narrow for a 100 m wide wall: it shows the middle piece, both gaps and the inner edges of the side pieces. Wide screens show all of it.
 - Smoothness is tested on every hole (look ≤ 60°/s, look jerk ≤ 300°/s², heading ≤ 90°/s, climb ≤ 9 m/s at 30 Hz).
 - A `flyover` game state (`states.js`) after the intro or hole card; meanwhile the bottom panel shows only the "Tap to skip the flyover" hint. **A tap, Space, Enter or ⏩ skips it**; it never swings.
 - It plays the first time a hole starts from its tee in a game (each hole of a round, `?hole=` links, practice holes), not on `?scenario=` spots, a restart or Play again on one hole; a new round plays them again. **Settings → Hole flyover: On / Off** (default On). The tools (session-check, menu-check, baseline) skip it where they wait for aiming.
@@ -1042,6 +1046,7 @@ src/
     scorecard.js           ✅ CZ3: how a result is drawn on the cards (stamp kind + colours, round dots, pencil marks)
     rivals.js              ✅ the 5 rivals, difficulties, seeded per-hole scores, leaderboard with ties
     views.js               ✅ camera views: aiming, landing and green-reading views, flight view choice (seeded), flyover route and path
+    lookBack.js            ✅ the opening flight that first looks back at the wall under the tee (X80, `flyoverFrom`) and its checks; holeFlyover picks the flight a hole plays
     menu.js                ✅ what the menus list (from SETS / HOLES / SCENARIOS), launches, dev links that skip the menu, settings parsing
     touch.js               ✅ 44 px tap areas and the near-button guard (swingAllowedAt)
     assets.js              ✅ the asset loader's pure part: model path rule, MODEL_PICKS, modelPieceError, modelFiles, loading text
@@ -1151,6 +1156,7 @@ export default {
   tee: { x: 0, z: 0 }, cup: { x: 26, z: -448 },
   aimTarget: { x: 9, z: -270 },                             // optional, par 4/5: the landing area; only the tee auto-pick's distance (it doesn't steer the aim)
   teeFacing: { x, z },                                      // optional: the point a turned tee box faces; the tee shot aims straight along it. Default: straight down −z
+  flyoverFrom: { x, z },                                    // optional (X80): the opening flight starts here, in front of a cliff-top tee, looking back up at the wall (§4 V4)
   layups: [{ x, z }],                                       // optional: lay-up points for a wet line (§3 "Default aim")
   bag: ['driver','3w','5i','7i','9i','pw','sw','putter'],   // optional, defaults to all
   windMax: 5.5,                                             // or wind: { x, z } for a fixed wind

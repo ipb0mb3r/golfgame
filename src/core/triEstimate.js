@@ -29,7 +29,8 @@ import { cowGroups } from './cowShape.js';
 import { layFence } from './fences.js';
 import { placeEventProps } from './eventProps.js';
 import { eventPropShape } from './eventPropShapes.js';
-import { aimView, flyoverRoute, flyoverPath } from './views.js';
+import { aimView } from './views.js';
+import { holeFlyover } from './lookBack.js';
 import { terrainLod, sceneryTreeKept, smallPropLimits, pickRung, qualityChoice } from './quality.js';
 
 // Three.js primitive triangle counts (r187 SphereGeometry skips the degenerate pole triangles; CylinderGeometry
@@ -172,7 +173,7 @@ function smallPropsDrawn(hole, play, biome, layout, lim) {
   };
   const dx = play.target.x - ball.x, dz = play.target.z - ball.z, dl = Math.hypot(dx, dz) || 1;
   const tee = from(aimView(terrain.heightAt, { ball, dir: { x: dx / dl, z: dz / dl } }));
-  const path = flyoverPath(terrain.heightAt, flyoverRoute(hole, play.target));
+  const path = holeFlyover(terrain.heightAt, hole, play.target);
   let flyover = 0;
   for (let t = 0; t <= path.duration; t += FLYOVER_DT) flyover = Math.max(flyover, from(path.at(t)));
   return { tee, flyover };
