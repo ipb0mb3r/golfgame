@@ -30,7 +30,8 @@ export function gapTo(obstacles, p) {
 // { kind, spot }, default behind), frame (the screen).
 export function filmShot(play, club, power, { avoid = true, view = null, frame = PORTRAIT, fps = 60, back = false } = {}) {
   const heightAt = play.terrain.heightAt, camera = new THREE.PerspectiveCamera(frame.fov, frame.aspect, 0.1, 3000);
-  const rig = createCameraRig(camera, heightAt, avoid ? play.obstacles : [], (x, z) => !play.surfaces[play.terrain.surfaceAt(x, z)]?.penalty);
+  const rig = createCameraRig(camera, heightAt, avoid ? play.obstacles : [], (x, z) => !play.surfaces[play.terrain.surfaceAt(x, z)]?.penalty,
+    e => { throw e; }); // X82: in the tests a planning error still fails
   play.setClub(club);
   const putter = !!play.club.putter, flight = { kind: 'behind', spot: null, ...view, dropped: false, landed: false };
   flight.cut = !!flight.spot;

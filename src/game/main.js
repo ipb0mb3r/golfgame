@@ -39,6 +39,7 @@ import { setupHolePage, showLoading, showAssetNotice } from './hud.js';
 import { modelFiles, loadingProgress, missingNotice } from '../core/assets.js';
 import { greenStyle } from '../core/menu.js';
 import { LIBRARY } from '../biomes/library.js';
+import { reportOnce, createFailStreak } from './errors.js';
 
 const $ = id => document.getElementById(id);
 // GB5 (Gate B compat B1): index.html shows "Loading…" on a disabled Tee off until the game's modules have loaded (this
@@ -441,7 +442,25 @@ if (skipsMenu(params)) {
 // THREE.Timer (Clock is deprecated since r183, AP2). update() with no timestamp reads performance.now(),
 // as Clock did. (tools/baseline.mjs replaces Timer.getDelta with a fixed frame time.)
 const timer = new THREE.Timer();
+// X82: the next frame is asked for first, so an error in one frame can't stop the loop. It is told once; when nothing
+// but failed frames come for FRAME_ERROR.giveUp s, the player is offered a reload (a good frame takes that away again).
+const failing = createFailStreak();
 function frame() {
+  requestAnimationFrame(frame);
+  try {
+    step();
+    failing.ok();
+    if (!$('frameStuck').classList.contains('hidden')) $('frameStuck').classList.add('hidden');
+  } catch (e) {
+    reportOnce('frame loop', e);
+    if (failing.fail(performance.now())) {
+      $('frameStuckRound').hidden = !round;
+      $('frameStuck').classList.remove('hidden');
+    }
+  }
+}
+$('frameStuckBtn').addEventListener('click', () => location.reload());
+function step() {
   timer.update();
   const rawDt = timer.getDelta();
   const dt = Math.min(rawDt, MAX_FRAME_DT);        // game time (capped so a hiccup can't teleport the ball)
@@ -456,7 +475,6 @@ function frame() {
     renderSession();
     perf.frame(rawDt);
   }
-  requestAnimationFrame(frame);
 }
 // L4: the fps safety net (QUALITY.fpsNet, ?tune=FPS_NET:0 = off). Auto / Medium only: the frame times of the first
 // fpsNet.seconds s of play on a hole (not under its card, the flyover, the result, a menu or the pause menu); when
