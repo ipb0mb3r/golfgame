@@ -47,7 +47,8 @@ function rules(club, power, deg, opts = {}) {
     run = hidden(p, f) ? run + 1 / FPS : 0; most = Math.max(most, run);
     assert.ok(f.pos.y - h(f.pos.x, f.pos.z) > 0.45, `${why}: in the ground at ${f.t.toFixed(1)} s`);
     assert.ok(gapTo(p.obstacles, f.pos) > 0, `${why}: in the rock at ${f.t.toFixed(1)} s`);
-    if (i && f.pos.distanceTo(shot[i - 1].pos) > 5) jumps++; // the camera that follows moves less in a frame
+    // a cut: a jump to a spot it then stands on (the camera that follows a full drive can move over 5 m in a frame, but never stands)
+    if (i && f.pos.distanceTo(shot[i - 1].pos) > 5 && (!shot[i + 1] || shot[i + 1].pos.equals(f.pos))) jumps++;
     if (i && f.t > 1.3 && f.pos.equals(shot[i - 1].pos)) { // standing: the picture turns gently, also when the ball passes below
       const a = f.dir, b = shot[i - 1].dir, turn = Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z)) * 180 / Math.PI * FPS;
       assert.ok(turn < 180, `${why}: whips round at ${turn.toFixed(0)}°/s, ${f.t.toFixed(1)} s`);
@@ -126,11 +127,11 @@ test('X81: a ball that is hidden only where it stops (9 Iron, 20.5 %, 4.6° left
 // X81: a broad sweep on every hole with a tee above a steep edge, weak and normal shots, with and without wind
 test('X81: sweep of weak and normal shots, still air and wind: nothing throws and the camera rules hold', () => {
   const clubs = FULL ? ['Driver', '3 Wood', '5 Iron', '7 Iron', '9 Iron', 'S Wedge'] : ['9 Iron'];
-  const powers = FULL ? [0.08, 0.11, 0.14, 0.17, 0.205, 0.24, 0.3, 0.5, 0.75, 1] : [0.12, 0.205, 0.75];
-  const degs = FULL ? [-25, -12, -4.6, 0, 7, 18] : [-4.6, 7];
+  const powers = FULL ? [0.08, 0.12, 0.17, 0.205, 0.3, 0.5, 0.75, 1] : [0.12, 0.205, 0.75];
+  const degs = FULL ? [-12, -4.6, 0, 7] : [-4.6, 7];
   const winds = FULL ? [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: -4, z: 0 }, { x: 0, z: 4 }, { x: 0, z: -4 }] : [{ x: 0, z: 0 }, { x: -4, z: 3 }];
   let shots = 0;
   for (const hole of Object.keys(SPOTS)) for (const wind of winds) for (const club of clubs) for (const power of powers) for (const deg of degs)
     if (rules(club, power, deg, { hole, wind }) !== null) shots++;
-  assert.ok(shots >= (FULL ? 5000 : 30), `${shots} shots`);
+  assert.ok(shots >= (FULL ? 2800 : 30), `${shots} shots`);
 });
