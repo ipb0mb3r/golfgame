@@ -12,7 +12,7 @@
 //   skip()         (X9) run the rest of the shot at once: the same fixed steps, nothing drawn, same end
 //   proceed()      do it (after whatever delay the game shows): prepares the next shot, or nothing when the hole is over
 import {
-  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, LAYUP_AIM, PUTT, LANDING_SIM, FLAG_POWER, WARN_WORDS, LIP_NEAR, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
+  G, ROLL_G, PHYSICS_DT, MIN_POWER, BALL_R, TUNE, AUTO_CLUB_REACH, LAYUP_AIM, PUTT, LANDING_SIM, FLAG_POWER, WARN_WORDS, WARN_MARK, LIP_NEAR, WIND_MAX, HUD, POWER_SECTIONS, MINIMAP_TICKS, M2Y, SHAPE_PREVIEW,
 } from './config.js';
 import { v3, copy, set, dist2D, aimAt, dirFromAim, rightFromAim } from './vec.js';
 import { createRng } from './rng.js';
@@ -33,8 +33,11 @@ import { isShotEnd } from './states.js';
 // S23: when the marker lands in a penalty (water, out of bounds) the label names it instead of the
 // ground: "171 yd · Water", "203 yd · OB".
 const HAZARD_LABEL = { ob: 'OB' };
-export function aimMarkLabel(m) {
+// X78: while the red warning shows, the label says where the ball hits instead: w = the warning as worded in the
+// message (core/warnWords.js), so the two give the same distance. A hit right in front (X72) has no distance.
+export function aimMarkLabel(m, w = null) {
   if (!m) return '';
+  if (w) return w.dist < WARN_MARK.near ? '⚠ blocked' : `⚠ hits at ${Math.round(w.dist * M2Y)} yd`;
   if (m.hazard) return `${Math.round(m.dist * M2Y)} yd · ${HAZARD_LABEL[m.hazard.id] ?? m.hazard.name}`;
   const ground = m.ground === 'flat' ? 'Flat' : `${m.ground === 'up' ? '▲' : '▼'} ${Math.max(1, Math.round(Math.abs(m.rise) * M2Y))} yd`;
   return `${Math.round(m.dist * M2Y)} yd · ${ground}`;
