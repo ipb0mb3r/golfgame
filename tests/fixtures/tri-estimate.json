@@ -946,12 +946,12 @@
   }
  },
  "alp-06": {
-  "key": "07af163f21c2a923:38f9f552f3a2d2b2",
-  "tee": 170970,
-  "flyover": 172336,
+  "key": "07af163f21c2a923:f0bf8966f3972ba2",
+  "tee": 170964,
+  "flyover": 172330,
   "parts": {
    "farGround": 2,
-   "terrain": 88728,
+   "terrain": 88722,
    "water": 1750,
    "teeMarkers": 336,
    "stakes": 1152,
@@ -969,8 +969,8 @@
   "picked": {
    "rung": 0,
    "fits": true,
-   "tee": 170970,
-   "flyover": 172336
+   "tee": 170964,
+   "flyover": 172330
   }
  },
  "alp-07": {

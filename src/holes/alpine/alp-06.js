@@ -24,7 +24,7 @@ const ROCKS_AT = 38, SIDE = 35, GAP = 16.5;                       // the wall's 
 // up to 26 %; at the 20 % of before a slow one crept for many seconds. Under the stones all together stays below the 35 % a rock may
 // stand on. Touchy: small changes here leave more balls behind the wall (tests/alpine.test.js "no weak tee shot gets stuck").
 const FALL = 0.133, OUT = 0.154, BACK = 0.13, DIG = 0.071; // m down (BACK: up) per m
-const LIFT = 0.8;                                           // m, so that the rocks stand about as high as before the channel
+const LIFT = 0.7;                                           // m, so that the rocks stand about as high as before the channel
 const ahead = z => TEE.z - z;
 const rockFloor = (x, d) => {
   const e = Math.abs(Math.abs(x) - GAP), off = Math.min(Math.max(0, e - 0.7), 19), q = Math.max(d, FOOT); // e, off = m from the nearest gap
