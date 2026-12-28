@@ -17,14 +17,19 @@ const CUP = { x: 8, z: -194 }; // in the middle of the lower front-right tier (L
 const LEDGE = 6.5, WALL = 18.5;                                   // the two drops: to the ledge, then sheer to the valley (25 m)
 const EDGE = 26, FOOT = 28;                                       // the sheer edge, and where the ground behind the wall starts
 const ROCKS_AT = 38, SIDE = 35, GAP = 16.5;                       // the wall's middle; its side pieces; the two gaps between the pieces
-// The ground under and behind the wall is a sloping rock floor: a ball that drops behind the wall rolls away from the wall, along it
-// to the nearest gap, and out to the front. FALL = toward the gap, LEAN = away from the wall, OUT = through the gap.
-// Together they stay under the 35 % a rock may stand on. The steep part of a rough face would hold a ball for good.
-const FALL = 0.16, LEAN = 0.09, OUT = 0.16;
+// The ground under and behind the wall is a sloping rock floor: a ball that drops behind the wall rolls along it to the nearest
+// gap, and out to the front. FALL = toward the gap, OUT = out to the front, BACK = what keeps it off the stones on the way.
+// MP4c: in the gaps the floor goes down DIG steeper, as a wide shallow channel (all of it within 2 m of the gap's middle, nothing
+// 25 m away) that levels out in front of the wall: about 25 % with OUT and the soft rolls. The rock's friction holds a ball back
+// up to 26 %; at the 20 % of before a slow one crept for many seconds. Under the stones all together stays below the 35 % a rock may
+// stand on. Touchy: small changes here leave more balls behind the wall (tests/alpine.test.js "no weak tee shot gets stuck").
+const FALL = 0.133, OUT = 0.154, BACK = 0.13, DIG = 0.071; // m down (BACK: up) per m
+const LIFT = 0.7;                                           // m, so that the rocks stand about as high as before the channel
 const ahead = z => TEE.z - z;
 const rockFloor = (x, d) => {
-  const off = Math.min(Math.max(0, Math.abs(Math.abs(x) - GAP) - 0.7), 19), q = Math.max(d, FOOT); // off = m from the nearest gap
-  return OUT * Math.max(0, 48 - q) + (FALL * off + (LEAN + OUT) * Math.min(q - FOOT, 8) * Math.min(off / 24, 1)) * ss(84, 38, d);
+  const e = Math.abs(Math.abs(x) - GAP), off = Math.min(Math.max(0, e - 0.7), 19), q = Math.max(d, FOOT); // e, off = m from the nearest gap
+  const channel = DIG * Math.min(Math.max(0, d - FOOT), 18.5) * (1 - ss(46.5, 70, d)) * (1 - Math.min(Math.max(0, e - 2) / 23, 1));
+  return OUT * Math.max(0, 48.39 - q) + (FALL * off + BACK * Math.min(q - FOOT, 8) * Math.min(off / 21, 1)) * ss(120, 38, d) + LIFT * ss(84, 46.5, d) - channel;
 };
 
 export default makeAlpHole({
@@ -56,7 +61,7 @@ export default makeAlpHole({
     depth: 1.1, bank: 5, lip: 'rock', lipW: 2.2, meander: { amp: 2, len: 60, wvar: 0.2, seed: 65 } },
   rocks: [
     // the sheer edge and the floor behind the wall, bare rock so that no ball stays there; and out through the two gaps
-    { cx: 0, cz: TEE.z - 34, rx: 110, rz: 8.4, h: 0 }, { cx: -GAP, cz: TEE.z - 40, rx: 3.5, rz: 13, h: 0 }, { cx: GAP, cz: TEE.z - 40, rx: 3.5, rz: 13, h: 0 },
+    { cx: 0, cz: TEE.z - 34, rx: 110, rz: 8.4, h: 0 }, { cx: -GAP, cz: TEE.z - 40, rx: 3.5, rz: 13.5, h: 0 }, { cx: GAP, cz: TEE.z - 40, rx: 3.5, rz: 13.5, h: 0 },
     // outcrops on the valley floor, either side of the line
     { cx: -28, cz: -64, rx: 7, rz: 5, rot: 0.4, h: 1.4 }, { cx: 26, cz: -80, rx: 6, rz: 5, rot: -0.3, h: 1.2 },
   ],
