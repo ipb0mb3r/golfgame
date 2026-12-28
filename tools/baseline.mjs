@@ -68,6 +68,9 @@ const THREE_FILE = join(ROOT, JSON.parse(readFileSync(join(ROOT, 'index.html'), 
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json' };
 
+// X82: the game catches a frame's error and plays on, so a page error must fail the run by itself
+const pageErrors = [];
+
 async function openBrowser(fps) {
   const { chromium } = require('playwright');
   // Fixed frame time: every rendered frame advances the game by exactly 1/fps seconds.
@@ -103,7 +106,7 @@ async function openBrowser(fps) {
 
 async function startHole(ctx, hole) {
   const page = await ctx.newPage();
-  page.on('pageerror', e => console.error('page error:', e.message));
+  page.on('pageerror', e => { pageErrors.push(e.message); console.error('page error:', e.message); });
   await page.goto(`http://golf.test/${PAGES[pagesArg][hole]}`);
   await page.waitForFunction(() => window.__golf && window.__golf.state === 'intro');
   await page.evaluate(() => document.getElementById('startBtn').click());
@@ -208,6 +211,7 @@ if (mode === 'record') {
   };
   writeFileSync(FIXTURE, JSON.stringify(out, null, 2) + '\n');
   console.log(`wrote ${out.shots.length} shots to ${FIXTURE}`);
+  if (pageErrors.length) process.exitCode = 1;
 } else {
   const base = JSON.parse(readFileSync(FIXTURE, 'utf8'));
   const results = await replay(fpsArg, base.shots);
@@ -243,6 +247,7 @@ if (mode === 'record') {
     console.log(`${ok ? 'ok ' : 'BAD'} | #${i + 1} ${b.scenario} p${b.power} a${b.acc} | ${b.start.club}/${r.start.club} | ` +
       `(${b.end.x.toFixed(2)}, ${b.end.z.toFixed(2)}) | (${r.end.x.toFixed(2)}, ${r.end.z.toFixed(2)}) | ${d.toFixed(3)} | ${tookOld}/${took} | ${note}`);
   });
+  if (pageErrors.length) { bad++; console.log(`BAD | page errors: ${pageErrors.join(' | ')}`); }
   console.log(bad ? `${bad} problem(s)` : `all ${results.length} shots match`);
   process.exitCode = bad ? 1 : 0;
 }

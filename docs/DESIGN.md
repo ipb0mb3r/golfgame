@@ -1119,6 +1119,7 @@ src/
     eventProps.js          ✅ the event props drawn (instanced per piece)
     slopeGrid.js           ✅ the slope grid drawn (one see-through shader mesh)
     camera.js              ✅ eases the camera toward the view core/views.js gives
+    errors.js              ✅ X82: an error is told once (console + uncaught), and how long frames have been failing
     hud.js                 ✅ HUD panel, meter, minimap, cards, flash
     input.js               ✅ keyboard, mouse, touch (primary press only, button guard)
     roundUi.js             ✅ hole-end card (stamp, round dots, See scorecard), paper scorecard (groups of 9, pencil marks), personal best, leaderboard and standings
@@ -1256,3 +1257,4 @@ The game needs **ES modules, import maps and WebGL 2**. That sets the floor:
 - **WebGL 2** must be available (Three.js r163+ has no WebGL 1). If it isn't, the page says so in plain words ✅ (also for a too-old browser, `file://` and a file that didn't load).
 - Run from a web server (GitHub Pages or `python3 -m http.server`), not from `file://`.
 - ✅ **Lost graphics** (Gate B GB4): when the phone drops the WebGL context (a tab in the background, low memory) the game shows **"Graphics stopped, tap to reload"** over everything; a tap reloads the page. If the browser gives the context back by itself, Three.js rebuilds its state and the message goes away.
+- ✅ **One error never freezes the game** (X82, `game/errors.js`, `FRAME_ERROR`): the next frame is asked for before this one is drawn. An error in a frame is logged once (`console.error`, plus one uncaught page error so tools and tests still see it) and the game goes on. After about 2 s of nothing but failed frames the player sees **"Something went wrong and the game is stuck"** with a **Reload** button (in a round also "A round isn't saved yet: reloading starts it over"); a good frame takes the message away again. An error while planning a special flight view (the lift over tall pieces, the spot over a steep edge) is caught in `game/camera.js` and the shot is filmed the regular way. Personal bests and settings are saved on the device; a round in progress is not.

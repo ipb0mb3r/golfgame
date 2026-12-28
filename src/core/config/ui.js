@@ -85,3 +85,8 @@ export const JUICE = Object.freeze({
   // tickMs / tickSteps = the round chip's count from the old total to the new one
   squash: Object.freeze({ x: 1.08, y: 0.92, ms: 250 }), plusOneMs: 1100, tickMs: 400, tickSteps: 12,
 });
+
+// --- Errors (X82: game/errors.js) ---
+// giveUp = s of nothing but failed frames before the player is offered a reload, maxStep = s one failed frame counts
+// at most (MAX_FRAME_DT's size; a sleeping tab doesn't count), maxKinds = different errors told to the console in a visit.
+export const FRAME_ERROR = Object.freeze({ giveUp: 2, maxStep: 0.25, maxKinds: 20 });

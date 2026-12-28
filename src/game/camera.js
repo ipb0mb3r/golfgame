@@ -6,8 +6,10 @@ import { CAM } from '../core/config.js';
 import { aimView, landingView, readView, flightHolds, ballTip, tipLook, edgeTilt } from '../core/views.js';
 import { chaseSpot, tallPieces, planLift, canMeet, needAt, liftAt, liftLook, followFrames } from '../core/flightAvoid.js';
 import { planOver, wayClear } from '../core/edgeCamera.js';
+import { reportOnce } from './errors.js';
 
-export function createCameraRig(camera, heightAt, obstacles, inBounds) {
+// onPlanError = told when planning a special flight view threw (X82); the tests pass one that throws it on
+export function createCameraRig(camera, heightAt, obstacles, inBounds, onPlanError = e => reportOnce('flight camera', e)) {
   // X74: the lift over the tall pieces, on top of the followed camPos (which is never changed by it)
   const pieces = tallPieces(obstacles);
   let lift = 0, chasing = false;
@@ -118,12 +120,16 @@ export function createCameraRig(camera, heightAt, obstacles, inBounds) {
     } else return lift;
     return plan ? Math.min(liftAt(plan, planT), lift + 1.5 * c.up * dt) : Math.max(0, lift - down);
   }
+  // X82: planning threw: drop it, and film this shot the regular way (a lift already up eases down)
+  function giveUp(flight, e) { job = plan = over = null; edge = false; planned = edgeOf = flight; onPlanError(e); }
   return {
     easeFrom(dur, lift) { ease = { t: 0, dur, lift }; fromPos.copy(camPos); fromLook.copy(camLook); },
     snap(v) { ease = null; lift = 0; over = null; stood = false; goal(v); camPos.copy(wantPos); camLook.copy(wantLook); tip = 0; place(v, 0); },
     update(v, dt) {
-      if (v.flight !== edgeOf) { edgeOf = v.flight; edge = !!v.flight && edgeTilt(heightAt, v.ball) < Infinity; } // the first frame: the ball is still where it lay
-      watchFall(v);
+      try {
+        if (v.flight !== edgeOf) { edgeOf = v.flight; edge = !!v.flight && edgeTilt(heightAt, v.ball) < Infinity; } // the first frame: the ball is still where it lay
+        watchFall(v);
+      } catch (e) { giveUp(v.flight, e); }
       const k = goal(v);
       if (stood && isAimView(v.state)) { stood = false; if (!wayClear(world, camPos, wantPos)) cut = true; } // X79: back to the aim view, never through the rock
       if (ease && !isAimView(v.state)) ease = null; // the ball was hit mid-ease: follow it as usual
@@ -141,7 +147,9 @@ export function createCameraRig(camera, heightAt, obstacles, inBounds) {
       }
       keepAboveGround(camPos, 0.5);
       if (lift && isBallMoving(v.state)) camLook.lerp(v.ball, 1 - Math.exp(-CAM.flightEase.look * Math.min(1, lift / CAM.avoid.lookFull) * dt)); // lifted: the look keeps up with the ball
-      if (pieces.length || edge || job) lift = lifted(v, dt);
+      if (pieces.length || edge || job) {
+        try { lift = lifted(v, dt); } catch (e) { giveUp(v.flight, e); lift = Math.max(0, lift - CAM.avoid.down * dt); }
+      }
       place(v, dt);
     },
   };

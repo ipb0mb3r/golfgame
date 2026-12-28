@@ -210,7 +210,7 @@
   .overlay.hidden { display: none; }
   /* Phase 7: cards and menus sit above the debug overlay (z 5) and the pause button; the pause menu above every card */
   .overlay { z-index: 10; }
-  #glLost { z-index: 30; align-items: center; }
+  #glLost, #frameStuck { z-index: 30; align-items: center; }
   #pause { z-index: 20; }
   /* QA1 (#259): text that says "green" (hole intros use var(--good)) stays green but readable on paper: --forest, 6:1 */
   .card { --good: var(--forest); }
@@ -802,6 +802,7 @@
 <link rel="modulepreload" href="src/game/hud.js">
 <link rel="modulepreload" href="src/core/assets.js">
 <link rel="modulepreload" href="src/biomes/library.js">
+<link rel="modulepreload" href="src/game/errors.js">
 <link rel="modulepreload" href="vendor/three-0.187.0/three.core.js">
 <link rel="modulepreload" href="src/core/surfaces.js">
 <link rel="modulepreload" href="src/core/clubs.js">
@@ -1139,6 +1140,14 @@
   <div class="card" style="text-align:center;max-width:360px">
     <p id="glLostText" style="font-size:18px;font-weight:700;margin:6px 0 12px">Graphics stopped, tap to reload</p>
     <button class="big" id="glLostBtn">Reload</button>
+  </div>
+</div>
+<!-- X82: every frame has failed for a while (main.js frame()). Only the button reloads: a round isn't saved. -->
+<div id="frameStuck" class="overlay hidden" role="alertdialog" aria-labelledby="frameStuckText">
+  <div class="card" style="text-align:center;max-width:360px">
+    <p id="frameStuckText" style="font-size:18px;font-weight:700;margin:6px 0 12px">Something went wrong and the game is stuck</p>
+    <p id="frameStuckRound" style="margin:0 0 12px" hidden>A round isn't saved yet: reloading starts it over.</p>
+    <button class="big" id="frameStuckBtn">Reload</button>
   </div>
 </div>
 <div id="pause" class="overlay hidden">
