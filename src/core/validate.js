@@ -10,6 +10,7 @@ import { parseSeaSide } from './backdrop.js';
 import { palmColliderError } from './trees.js';
 import { naturalError } from './naturals.js';
 import { bigPropsFormatError } from './bigProps.js';
+import { lookBackError } from './lookBack.js';
 import { cablewayFormatError } from './cableway.js';
 import { fencesFormatError, fencesError } from './fences.js';
 import { eventPropsFormatError, eventPropsError } from './eventProps.js';
@@ -97,6 +98,12 @@ export function validateHole(hole, { shots = true } = {}) {
     if (Math.hypot(hole.teeFacing.x - hole.tee.x, hole.teeFacing.z - hole.tee.z) < 1) bad('teeFacing must be away from the tee (it sets the direction the tee box faces)');
     at(hole.teeFacing.x, hole.teeFacing.z);
   }
+  // X80: where the opening flight starts, looking back at the wall under the tee (the way itself is checked below the obstacles)
+  if (hole.flyoverFrom !== undefined) {
+    if (!isPoint(hole.flyoverFrom)) bad('flyoverFrom must be { x, z } with finite numbers (the spot in front of the wall where the opening flight starts)');
+    const { x, z } = hole.flyoverFrom;
+    if (x < m.x0 || x > m.x1 || z < m.z0 || z > m.z1) bad(`flyoverFrom (${x}, ${z}) is off the map`);
+  }
   // K12: an optional play line (a dogleg's yardage): tee first, cup last
   if (hole.playLine !== undefined) {
     const pl = hole.playLine, same = (a, b) => a.x === b.x && a.z === b.z;
@@ -128,6 +135,7 @@ export function validateHole(hole, { shots = true } = {}) {
       { const e = naturalError(o, hole.heightAt, at); if (e) bad(`${where} ${e}`); } // VP2: the great oak, the stump and the log; MP2: the rocks
     });
   }
+  if (hole.flyoverFrom !== undefined) { const e = lookBackError(hole, hole.aimTarget ?? hole.cup); if (e) bad(e); } // X80
   for (let i = 0; i <= SAMPLES; i++) for (let j = 0; j <= SAMPLES; j++) {
     at(m.x0 + (m.x1 - m.x0) * i / SAMPLES, m.z0 + (m.z1 - m.z0) * j / SAMPLES);
   }
