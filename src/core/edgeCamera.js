@@ -43,7 +43,7 @@ export function thinned(track, dt, from) {
     if (last && Math.hypot(p.x - last.ball.x, p.y - last.ball.y, p.z - last.ball.z) < CAM.over.every) { last.dt += dt; return; }
     out.push(last = { t, dt, ball: p });
   });
-  if (last) { const end = track[track.length - 1].pos; out.push({ t: track.length * dt, dt: CAM.over.stay, ball: end }); } // where it stops counts too
+  if (track.length) out.push({ t: track.length * dt, dt: CAM.over.stay, ball: track[track.length - 1].pos }); // where it stops counts too: never empty
   return out;
 }
 
@@ -79,7 +79,8 @@ export function planOver(world, { track, dt, eyes, dir }) {
   const end = track[track.length - 1].pos, out = world.inBounds && !world.inBounds(end.x, end.z); // out: it isn't played from there
   const seen = eyes.slice(0, track.length + (out ? 0 : Math.round(c.stay / dt))).map((eye, i) => ({ t: (i + 1) * dt, dt, ball: track[Math.min(i, track.length - 1)].pos, eye })), now = hiddenRun(world, seen);
   if (now.most <= c.hidden) return job;
-  const at = now.at, way = thinned(track, dt, at), spots = spotsRound(way, dir, track[0].pos.y);
+  // X81: hidden only near or after the stop: the cut still comes while the ball moves (game/camera.js cuts no later)
+  const at = Math.max(0, Math.min(now.at, track.length * dt - c.lead)), way = thinned(track, dt, at), spots = spotsRound(way, dir, track[0].pos.y);
   let i = 0, best = now.most, calm = true; // calm: first only spots from which the picture doesn't whip round
   job.more = (n = Infinity) => {
     for (; n > 0 && i < spots.length; i++) {

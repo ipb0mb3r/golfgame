@@ -9,11 +9,16 @@ import { ballInSight, planOver, wayClear } from '../src/core/edgeCamera.js';
 import { createHolePlay } from '../src/core/play.js';
 import { edgeTilt } from '../src/core/views.js';
 import { TIMING } from '../src/core/config.js';
-import { HOLES } from '../src/holes/sets.js';
+import { DEV_HOLES, HOLES, readyHole } from '../src/holes/sets.js';
 import { SCENARIOS } from '../src/holes/scenarios.js';
 
 const FPS = 30, BALL = 0.1; // m over the ball's lowest point
-const tee = () => { const p = createHolePlay(HOLES['alp-06'], { seed: 3604 }); p.reset({ id: 'alp6-cliff-tee', ...SCENARIOS['alp6-cliff-tee'] }); return p; };
+const SPOTS = { 'alp-06': 'alp6-cliff-tee', 'dev-steep-tee': null, 'dev-steep-tee-25': null }; // the holes with a tee above a steep edge
+const tee = (id = 'alp-06', wind = { x: 0, z: 0 }) => {
+  const p = createHolePlay(HOLES[id] ?? readyHole(DEV_HOLES[id]), { seed: 3604 }), name = SPOTS[id];
+  p.reset({ id: name ?? id, ...(name ? SCENARIOS[name] : { seed: 3604 }), wind });
+  return p;
+};
 const clubOf = (p, name) => p.bag.findIndex(c => c.name === name);
 // Is the ball behind the ground or a rock? Worked out here on its own, not with the code under test
 function hidden(p, f) {
@@ -24,12 +29,41 @@ function hidden(p, f) {
   }
   return false;
 }
-function film(club, power, deg, opts) {
-  const p = tee(), c = clubOf(p, club);
+function film(club, power, deg, { hole, wind, ...opts } = {}) {
+  const p = tee(hole, wind), c = clubOf(p, club);
   p.setClub(c); p.aim += deg * Math.PI / 180;
   const all = filmShot(p, c, power, { fps: FPS, back: true, ...opts }), shot = all.filter(f => !f.back);
   const rest = shot.length ? shot.at(-1).t - 2 : 0; // filmShot goes on for 2 s, the game for TIMING.afterStop
   return { p, shot: shot.filter(f => f.t <= rest + TIMING.afterStop / 1000), back: all.filter(f => f.back) };
+}
+
+// Films one shot and holds it to the rules. → the number of cuts, or null when no shot came
+function rules(club, power, deg, opts = {}) {
+  const { p, shot, back } = film(club, power, deg, opts), h = p.terrain.heightAt;
+  const why = `${opts.hole ?? 'alp-06'} ${club} ${power} ${deg}° wind ${opts.wind ? `${opts.wind.x},${opts.wind.z}` : 'none'}`;
+  if (!shot.length) return null;
+  let run = 0, most = 0, jumps = 0;
+  shot.forEach((f, i) => {
+    run = hidden(p, f) ? run + 1 / FPS : 0; most = Math.max(most, run);
+    assert.ok(f.pos.y - h(f.pos.x, f.pos.z) > 0.45, `${why}: in the ground at ${f.t.toFixed(1)} s`);
+    assert.ok(gapTo(p.obstacles, f.pos) > 0, `${why}: in the rock at ${f.t.toFixed(1)} s`);
+    // a cut: a jump to a spot it then stands on (the camera that follows a full drive can move over 5 m in a frame, but never stands)
+    if (i && f.pos.distanceTo(shot[i - 1].pos) > 5 && (!shot[i + 1] || shot[i + 1].pos.equals(f.pos))) jumps++;
+    if (i && f.t > 1.3 && f.pos.equals(shot[i - 1].pos)) { // standing: the picture turns gently, also when the ball passes below
+      const a = f.dir, b = shot[i - 1].dir, turn = Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z)) * 180 / Math.PI * FPS;
+      assert.ok(turn < 180, `${why}: whips round at ${turn.toFixed(0)}°/s, ${f.t.toFixed(1)} s`);
+    }
+  });
+  assert.ok(most <= 1, `${why}: hidden for ${most.toFixed(1)} s`);
+  assert.ok(jumps <= 1, `${why}: ${jumps} cuts`);
+  // back to the aiming view: over the ground, in the rock only where the aiming view itself stands in one (cut away, X72)
+  const end = back.at(-1).pos, still = gapTo(p.obstacles, end) > 0;
+  for (const f of back) {
+    assert.ok(f.pos.y - h(f.pos.x, f.pos.z) > 0.45, `${why}: in the ground on the way back`);
+    if (still && jumps) assert.ok(gapTo(p.obstacles, f.pos) > 0, `${why}: through the rock on the way back`);
+  }
+  assert.ok(back[FPS * 2].pos.distanceTo(end) < 0.1, `${why}: at the aiming view within 2 s`);
+  return jumps;
 }
 
 test('X79: weak shots over the cliff of mountain 6: the ball is never hidden for more than 1 s, the camera never in the ground or the rock, at most one cut', () => {
@@ -39,30 +73,9 @@ test('X79: weak shots over the cliff of mountain 6: the ball is never hidden for
   const list = [['3 Wood', 0.07, -3]]; // the one that needs the longest search
   for (const club of clubs) for (const power of powers) for (const deg of degs) list.push([club, power, deg]);
   for (const [club, power, deg] of list) {
-    const { p, shot, back } = film(club, power, deg), why = `${club} ${power} ${deg}°`, h = p.terrain.heightAt;
-    if (!shot.length) continue;
-    shots++;
-    let run = 0, most = 0, jumps = 0;
-    shot.forEach((f, i) => {
-      run = hidden(p, f) ? run + 1 / FPS : 0; most = Math.max(most, run);
-      assert.ok(f.pos.y - h(f.pos.x, f.pos.z) > 0.45, `${why}: in the ground at ${f.t.toFixed(1)} s`);
-      assert.ok(gapTo(p.obstacles, f.pos) > 0, `${why}: in the rock at ${f.t.toFixed(1)} s`);
-      if (i && f.pos.distanceTo(shot[i - 1].pos) > 5) jumps++; // the camera that follows moves less in a frame
-      if (i && f.t > 1.3 && f.pos.equals(shot[i - 1].pos)) { // standing: the picture turns gently, also when the ball passes below
-        const a = f.dir, b = shot[i - 1].dir, turn = Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z)) * 180 / Math.PI * FPS;
-        assert.ok(turn < 180, `${why}: whips round at ${turn.toFixed(0)}°/s, ${f.t.toFixed(1)} s`);
-      }
-    });
-    assert.ok(most <= 1, `${why}: hidden for ${most.toFixed(1)} s`);
-    assert.ok(jumps <= 1, `${why}: ${jumps} cuts`);
-    cuts += jumps;
-    // back to the aiming view: over the ground, in the rock only where the aiming view itself stands in one (cut away, X72)
-    const end = back.at(-1).pos, still = gapTo(p.obstacles, end) > 0;
-    for (const f of back) {
-      assert.ok(f.pos.y - h(f.pos.x, f.pos.z) > 0.45, `${why}: in the ground on the way back`);
-      if (still && jumps) assert.ok(gapTo(p.obstacles, f.pos) > 0, `${why}: through the rock on the way back`);
-    }
-    assert.ok(back[FPS * 2].pos.distanceTo(end) < 0.1, `${why}: at the aiming view within 2 s`);
+    const n = rules(club, power, deg);
+    if (n === null) continue;
+    shots++; cuts += n;
   }
   assert.ok(shots >= (FULL ? 400 : 35) && cuts >= shots / 6, `${cuts} of ${shots} shots cut`);
 });
@@ -102,4 +115,23 @@ test('X79: planOver and its helpers on a plain step: no plan while the ball is i
   assert.ok(lost.plan && ballInSight(world, lost.plan.spot, { x: 0, y: -20, z: -14 }), 'a spot that sees it');
   assert.ok(planOver(world, { track: [], dt, eyes: [], dir }).more());
   assert.ok(wayClear(world, { x: 0, y: 5, z: 0 }, { x: 0, y: 5, z: -30 }) && !wayClear(world, { x: 0, y: 5, z: 0 }, { x: 0, y: -15, z: -20 }));
+});
+
+// X81: a ball hidden only once it has stopped left planOver with an empty way, it threw, and the game froze
+test('X81: a ball that is hidden only where it stops (9 Iron, 20.5 %, 4.6° left): no crash, one cut, and it is seen where it lies', () => {
+  const { p, shot } = film('9 Iron', 0.205, -4.6), at = shot.findIndex((f, i) => i && f.pos.distanceTo(shot[i - 1].pos) > 5);
+  assert.ok(at > 0, 'the cut');
+  for (const f of shot.slice(at)) assert.ok(f.pos.equals(shot[at].pos) && !hidden(p, f), `at ${f.t.toFixed(1)} s`);
+});
+
+// X81: a broad sweep on every hole with a tee above a steep edge, weak and normal shots, with and without wind
+test('X81: sweep of weak and normal shots, still air and wind: nothing throws and the camera rules hold', () => {
+  const clubs = FULL ? ['Driver', '3 Wood', '5 Iron', '7 Iron', '9 Iron', 'S Wedge'] : ['9 Iron'];
+  const powers = FULL ? [0.08, 0.12, 0.17, 0.205, 0.3, 0.5, 0.75, 1] : [0.12, 0.205, 0.75];
+  const degs = FULL ? [-12, -4.6, 0, 7] : [-4.6, 7];
+  const winds = FULL ? [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: -4, z: 0 }, { x: 0, z: 4 }, { x: 0, z: -4 }] : [{ x: 0, z: 0 }, { x: -4, z: 3 }];
+  let shots = 0;
+  for (const hole of Object.keys(SPOTS)) for (const wind of winds) for (const club of clubs) for (const power of powers) for (const deg of degs)
+    if (rules(club, power, deg, { hole, wind }) !== null) shots++;
+  assert.ok(shots >= (FULL ? 2800 : 30), `${shots} shots`);
 });
