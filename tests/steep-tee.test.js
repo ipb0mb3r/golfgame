@@ -126,15 +126,18 @@ test('MP4: the flight camera leaves the tee and drops down the face: never in th
       const fr = filmShot(p, c, power, { fps: 30, back: true, frame: FRAMES.phone }), why = `${pre}-${s} ${p.bag[c]?.name} ${power} ${turn}`;
       if (!fr.length) continue;
       shots++;
-      let off = 0, run = 0;
+      let off = 0, run = 0, cuts = 0;
       fr.forEach((f, i) => {
         assert.ok(gapTo(p.obstacles, f.pos) > 0 || f.back, `${why}: in the rock at ${f.t?.toFixed(1)} s`);
         assert.ok(f.pos.y - h(f.pos.x, f.pos.z) > 0.4, `${why}: in the ground at ${f.t?.toFixed(1)} s`);
         if (f.back) return;
         const q = seen(f, f.ball, FRAMES.phone);
         run = q.front && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? 0 : run + 1; off = Math.max(off, run);
+        // X79: a ball the ground would hide is filmed from a standing spot, reached with one cut
+        if (i && f.pos.distanceTo(fr[i - 1].pos) > 1 && fr[i + 1]?.pos.equals(f.pos)) { cuts++; return; }
         if (i) { const g = fr[i - 1].dir, w = Math.acos(Math.min(1, f.dir.x * g.x + f.dir.y * g.y + f.dir.z * g.z)) * 180 / Math.PI * 30; assert.ok(w < 190, `${why}: turns ${w.toFixed(0)}°/s at ${f.t.toFixed(1)} s`); }
       });
+      assert.ok(cuts <= 1, `${why}: ${cuts} cuts`);
       if (off > 3) lost++; // a ball that comes back off the rock, past the camera
     }
   }

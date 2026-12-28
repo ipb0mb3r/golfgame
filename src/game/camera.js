@@ -4,9 +4,10 @@ import * as THREE from 'three';
 import { isAimView, isBallMoving, isFlyover } from '../core/states.js';
 import { CAM } from '../core/config.js';
 import { aimView, landingView, readView, flightHolds, ballTip, tipLook, edgeTilt } from '../core/views.js';
-import { chaseSpot, tallPieces, planLift, canMeet, needAt, liftAt, liftLook } from '../core/flightAvoid.js';
+import { chaseSpot, tallPieces, planLift, canMeet, needAt, liftAt, liftLook, followFrames } from '../core/flightAvoid.js';
+import { planOver, wayClear } from '../core/edgeCamera.js';
 
-export function createCameraRig(camera, heightAt, obstacles) {
+export function createCameraRig(camera, heightAt, obstacles, inBounds) {
   // X74: the lift over the tall pieces, on top of the followed camPos (which is never changed by it)
   const pieces = tallPieces(obstacles);
   let lift = 0, chasing = false;
@@ -54,6 +55,7 @@ export function createCameraRig(camera, heightAt, obstacles) {
       wantLook.set(ball.x, ball.y, ball.z);
       return (v.isPutt ? CAM.chase.putt : CAM.chase.full).ease;
     }
+    if (v.flight?.kind === 'over') { wantLook.set(ball.x, ball.y, ball.z); lookK = CAM.flightEase.look; } // X79: after ⏩ Skip it turns to where the ball is
     return 1.5; // wait / holed / result: drift toward the last goal
   }
   // V4: ease from where the camera is (the end of the flyover) into the view goal() gives, over `dur` s,
@@ -71,13 +73,24 @@ export function createCameraRig(camera, heightAt, obstacles) {
     if (tip) l = tipLook(camera.position, l, tip);
     camera.lookAt(l.x, l.y, l.z);
   };
+  // X79: a ball the ground would hide after falling over a steep edge: one cut to the spot core found, and it stays there
+  const world = { heightAt, obstacles: obstacles ?? [], inBounds };
+  let over = null, stood = false; // the plan in the making; the last shot was filmed from such a spot
+  function watchFall(v) {
+    if (!over || !isBallMoving(v.state)) { if (isAimView(v.state)) over = null; return; }
+    const done = over.more(CAM.over.chunk);
+    if (!over.plan || (v.shotT ?? 0) < over.plan.at || (!done && over.plan.hidden > CAM.over.hidden)) return; // still looking for a good one
+    Object.assign(v.flight, { kind: 'over', spot: over.plan.spot, cut: true, dropped: false });
+    over = plan = null; stood = true;
+  }
   // X74: the lift of this frame. Planned once per shot from where the camera is as the ball leaves, the ball's way
   // (v.track = play.flightTrack) worked out a few frames at a time, and only when the shot can get near a piece
   function lifted(v, dt) {
     const c = CAM.avoid, moving = isBallMoving(v.state), down = c.down * dt;
     if (moving && v.flight && v.flight !== planned) {
       planned = v.flight; plan = null; planT = 0;
-      job = canMeet(pieces, v.reach(), v.shotDir) ? { track: v.track(c.dt), start: { x: camPos.x, y: camPos.y, z: camPos.z }, flight: v.flight, putt: v.isPutt, dir: { ...v.shotDir } } : null;
+      const meet = canMeet(pieces, v.reach(), v.shotDir);
+      job = meet || edge ? { meet, edge: edge && !v.isPutt, track: v.track(c.dt), start: { x: camPos.x, y: camPos.y, z: camPos.z }, flight: v.flight, putt: v.isPutt, dir: { ...v.shotDir } } : null;
     }
     if (isAimView(v.state)) { // back to the aiming view: down again, but over a piece on the way, never through it
       job = plan = null;
@@ -85,7 +98,15 @@ export function createCameraRig(camera, heightAt, obstacles) {
       if (needAt(pieces, wantPos)) { camPos.copy(wantPos); camLook.copy(wantLook); return 0; } // it stands against one: cut
       return Math.max(lift - down, Math.min(needAt(pieces, camPos), lift + 2 * c.up * dt));
     }
-    if (job && job.track.more(c.chunk)) { plan = planLift(heightAt, pieces, { ...job, track: job.track.frames }); job = null; }
+    if (job && job.track.more(c.chunk)) {
+      const shot = { ...job, track: job.track.frames };
+      plan = job.meet ? planLift(heightAt, pieces, shot) : null;
+      if (job.edge) { // X79: would the ground hide the ball?
+        const eyes = followFrames(heightAt, shot).map((f, i) => ({ ...f.cam, y: f.cam.y + (plan ? liftAt(plan, (i + 1) * c.dt) : 0) }));
+        over = planOver(world, { track: shot.track, dt: c.dt, eyes, dir: job.dir });
+      }
+      job = null;
+    }
     const f = v.flight;
     if (moving) {
       planT = v.shotT ?? 0;
@@ -99,10 +120,12 @@ export function createCameraRig(camera, heightAt, obstacles) {
   }
   return {
     easeFrom(dur, lift) { ease = { t: 0, dur, lift }; fromPos.copy(camPos); fromLook.copy(camLook); },
-    snap(v) { ease = null; lift = 0; goal(v); camPos.copy(wantPos); camLook.copy(wantLook); tip = 0; place(v, 0); },
+    snap(v) { ease = null; lift = 0; over = null; stood = false; goal(v); camPos.copy(wantPos); camLook.copy(wantLook); tip = 0; place(v, 0); },
     update(v, dt) {
       if (v.flight !== edgeOf) { edgeOf = v.flight; edge = !!v.flight && edgeTilt(heightAt, v.ball) < Infinity; } // the first frame: the ball is still where it lay
+      watchFall(v);
       const k = goal(v);
+      if (stood && isAimView(v.state)) { stood = false; if (!wayClear(world, camPos, wantPos)) cut = true; } // X79: back to the aim view, never through the rock
       if (ease && !isAimView(v.state)) ease = null; // the ball was hit mid-ease: follow it as usual
       if (ease && !cut) {
         ease.t += dt;
@@ -118,7 +141,7 @@ export function createCameraRig(camera, heightAt, obstacles) {
       }
       keepAboveGround(camPos, 0.5);
       if (lift && isBallMoving(v.state)) camLook.lerp(v.ball, 1 - Math.exp(-CAM.flightEase.look * Math.min(1, lift / CAM.avoid.lookFull) * dt)); // lifted: the look keeps up with the ball
-      if (pieces.length) lift = lifted(v, dt);
+      if (pieces.length || edge || job) lift = lifted(v, dt);
       place(v, dt);
     },
   };

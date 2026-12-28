@@ -35,6 +35,14 @@ export const CAM = Object.freeze({
   // in the picture (so some horizon stays); low: how far down the free band the ball may go (share of its lower half).
   avoid: Object.freeze({ over: 2, side: 2, fall: 4, up: 12, down: 16, smooth: 0.2, dt: 1 / 30, rest: 3.5,
     chunk: 24, wide: 12, spread: 0.25, lookFull: 7, level: 0.3, low: 0.9 }),
+  // X79 (core/edgeCamera.js): a shot from above a steep edge whose ball the ground or a rock would hide for more than `hidden` s
+  // in a row is filmed from a standing spot instead. The spots tried: away m from the ball's way, in dirs directions, up m over
+  // where the ball lay; the cheapest (turnCost per rad off the line behind the ball, upCost per m, awayCost per m farther than
+  // the first, midCost per anchor after the first) that never loses the ball for more than `good` s wins, else the best one.
+  // near: m it keeps from the ball, under: m beside it per m above it (0.25: it looks down 76° at most), turn: rad/s it turns round at most, or the picture would whip round as the ball passes; clear: m over the ground there; every: m the ball moves between two looks; step: m between samples on a line of sight,
+  // lift: m over the ball it starts; graze: m per m the line must clear the ground by, for the following camera and for a spot; stay: s the ball at rest is watched before the next aim (TIMING.afterStop); chunk: spots looked at per drawn frame.
+  over: Object.freeze({ hidden: 0.8, good: 0.1, away: Object.freeze([14, 8, 20, 28]), dirs: 12, near: 8, under: 0.25, turn: 2.6, up: Object.freeze([4, 10, -4, 16, 24]),
+    turnCost: 4, upCost: 0.3, awayCost: 0.2, midCost: 1, clear: 3, every: 0.75, step: 0.35, lift: 0.1, graze: Object.freeze([0.02, 0.1]), stay: 1.3, chunk: 6 }),
   // V2 views (the buttons while aiming). landing: from backK × the carry behind the marker (clamped),
   // heightK × that above it; the marker shows at markAt of the free band.
   landing:   Object.freeze({ backK: 0.25, backMin: 22, backMax: 60, heightK: 0.6, markAt: 0.55, clear: 2 }),
