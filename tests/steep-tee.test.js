@@ -1,6 +1,6 @@
 // MP4: the cameras above a steep edge (DESIGN §4 "Camera"), on the dev holes with a 19 m and a 25 m drop right in front of
 // the tee (src/holes/dev/dev-steep-tee.js): the aiming view looks out over the edge, the flyover keeps its limits, the
-// flight camera stays out of the rock and the ground and keeps the falling ball in the picture. No real hole's view moves.
+// flight camera stays out of the rock and the ground and keeps the falling ball in the picture. No other real hole's view moves.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { aimView, ballOnScreen, edgeTilt, flyoverPath, flyoverRoute, landingView, lineClear, project } from '../src/core/views.js';
@@ -15,6 +15,8 @@ import { filmShot, gapTo, seen } from './flight-camera.js';
 import { FULL, sampledHole } from './helpers.js';
 
 const STEEP = [DEV_STEEP_TEE_ID, DEV_STEEP_TEE_25_ID];
+const REAL = ['alp-06']; // MP4b: the real holes whose tee stands above a steep edge
+const holeOf = id => DEV_HOLES[id] ?? HOLES[id];
 // The free band as the game measured it on this hole (window.__golf.camFrame)
 const FRAMES = {
   phone: { aspect: 390 / 844, fov: 55, top: 0.125, bottom: 0.815, clear: 0.758 },
@@ -22,14 +24,14 @@ const FRAMES = {
   desktop: { aspect: 1280 / 720, fov: 55, top: 0, bottom: 0.783 },
 };
 const pitch = v => Math.atan2(v.pos.y - v.look.y, Math.hypot(v.look.x - v.pos.x, v.look.z - v.pos.z)) * 180 / Math.PI;
-const playOf = id => { const p = createHolePlay(readyHole(DEV_HOLES[id]), { seed: 5 }); p.reset(); return p; };
+const playOf = id => { const p = createHolePlay(readyHole(holeOf(id)), { seed: 5 }); p.reset(); return p; };
 const fullClubs = p => p.bag.map((c, i) => i).filter(i => !p.bag[i].putter);
 const spot = (p, id) => { p.reset({ id, ...DEV_SCENARIOS[id] }); return p; };
 
 test('MP4: on the steep tee every club shows the ball, the aim mark, the green and the sky, on a phone, in landscape and on a desktop', () => {
-  for (const id of STEEP) {
+  for (const id of [...STEEP, ...REAL]) {
     const p = playOf(id), h = p.terrain.heightAt, ball = p.ball.pos;
-    validateHole(readyHole(DEV_HOLES[id]));
+    validateHole(readyHole(holeOf(id)));
     for (const c of fullClubs(p)) for (const at of [p.cup, { x: -10, z: -165 }]) { // at the flag, and a lay-up on the apron
       p.setClub(c); p.aim = Math.atan2(at.x - ball.x, -(at.z - ball.z));
       const dir = dirFromAim(p.aim), mark = p.aimMarks();
@@ -96,8 +98,8 @@ test('MP4: from the edge, the foot and the face the ball is in the picture and t
 
 test('MP4: the flyover over a steep edge keeps its limits (9 m/s up or down) and still ends above the green', () => {
   const dt = 1 / 30;
-  for (const id of STEEP) {
-    const p = playOf(id), h = p.terrain.heightAt, path = flyoverPath(h, flyoverRoute(p.hole ?? DEV_HOLES[id], p.target));
+  for (const id of [...STEEP, ...REAL]) {
+    const p = playOf(id), h = p.terrain.heightAt, path = flyoverPath(h, flyoverRoute(p.hole ?? holeOf(id), p.target));
     let fall = 0, turn = 0;
     const dir = v => { const d = { x: v.look.x - v.pos.x, y: v.look.y - v.pos.y, z: v.look.z - v.pos.z }, l = Math.hypot(d.x, d.y, d.z); return [d.x / l, d.y / l, d.z / l]; };
     for (let t = 0; t + dt < path.travel; t += dt) {
@@ -139,18 +141,19 @@ test('MP4: the flight camera leaves the tee and drops down the face: never in th
   assert.ok(shots > 300 * (FULL ? 1.5 : 0.8) && lost <= shots * 0.02, `${lost} of ${shots} shots lose the ball`);
 });
 
-test('MP4: no real hole lies above a steep edge: from every tee, test spot and place in play the aiming view is as before', () => {
+test('MP4: from every tee, test spot and place in play of the real holes the aiming view is as before, except at the edge of alp-06 (MP4b)', () => {
   // the view of before MP4, written out once
   const before = (h, ball, dir) => { const c = CAM.aim, x = ball.x - dir.x * c.back, z = ball.z - dir.z * c.back, lx = ball.x + dir.x * c.ahead, lz = ball.z + dir.z * c.ahead;
     return { pos: { x, y: Math.max(h(ball.x, ball.z) + c.up, h(x, z) + c.clear), z }, look: { x: lx, y: h(lx, lz), z: lz } }; };
-  let n = 0;
+  let n = 0, edge = 0;
   for (const hole of Object.values(HOLES).filter(q => sampledHole(q.id))) {
     const p = createHolePlay(hole, { seed: 1 }), h = p.terrain.heightAt, m = hole.map;
-    const check = (x, z) => { for (let a = 0; a < 12; a++) { const ball = { x, y: h(x, z), z }, dir = dirFromAim(a * Math.PI / 6); assert.deepEqual(aimView(h, { ball, dir }), before(h, ball, dir), `${hole.id} (${x}, ${z})`); n++; } };
+    const check = (x, z) => { if (REAL.includes(hole.id) && edgeTilt(h, { x, z }) !== Infinity) { edge++; return; } for (let a = 0; a < 12; a++) { const ball = { x, y: h(x, z), z }, dir = dirFromAim(a * Math.PI / 6); assert.deepEqual(aimView(h, { ball, dir }), before(h, ball, dir), `${hole.id} (${x}, ${z})`); n++; } };
     check(hole.tee.x, hole.tee.z);
     for (const s of Object.values(SCENARIOS)) if (s.hole === hole.id) check(s.ball.x, s.ball.z);
     for (let x = m.x0; x <= m.x1; x += 12) for (let z = m.z0; z <= m.z1; z += 12) if (!p.surfaces[p.terrain.surfaceAt(x, z)]?.penalty) check(x, z);
   }
   assert.ok(n > 10000, `${n} views`);
+  if (sampledHole('alp-06')) assert.ok(edge > 0, 'the tee of alp-06 stands above a steep edge');
   assert.equal(edgeTilt(() => 0, { x: 0, z: 0 }), Infinity);
 });

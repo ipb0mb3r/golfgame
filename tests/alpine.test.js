@@ -5,7 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HOLES } from '../src/holes/sets.js';
 import ALPINE from '../src/holes/alpine/index.js';
+import { createHolePlay } from '../src/core/play.js';
 import { shot, startAt } from './course-shots.js';
+import { sampled } from './helpers.js';
 import { blobR, grownBlob } from '../src/holes/kit/geom.js';
 
 test('Edelweiss Peaks: the default first shot stays out of trouble, and the safe line makes par or better', () => {
@@ -220,14 +222,43 @@ test('Edelweiss Peaks: no bunker overlaps a green or its fringe (L19)', () => {
   }
 });
 
-test('alp-06: a 20 m drop; aimed at the flag a 7 Iron holds the lower tier; the default lands safe on the apron', () => {
-  const h = HOLES['alp-06'];
-  assert.ok(h.heightAt(0, 0) - h.heightAt(0, -200) > 18, 'the tee sits about 20 m above the green');
+test('alp-06: a 25 m cliff; aimed at the flag a 7 Iron holds the lower tier; the default (the 5 Iron) lands safe on the apron', () => {
+  const h = HOLES['alp-06'], { tee } = h;
+  assert.ok(h.heightAt(tee.x, tee.z) - h.heightAt(0, -200) > 24, 'the tee sits about 25 m above the green');
+  assert.equal(startAt(h).club.id, '5i', 'not the 7 Iron, whose default aim ends 45 m short');
   const d = shot(startAt(h));
-  assert.ok(d.ev !== 'penalty' && d.surface === 'fairway', `the default tee shot: ${d.surface}`);
+  assert.ok(d.ev !== 'penalty' && d.surface === 'fairway' && d.toCup < 33, `the default tee shot: ${d.surface}, ${d.toCup.toFixed(0)} m from the flag`);
   assert.equal(shot(startAt(h), { at: h.cup, club: '7i', power: 0.94 }).surface, 'green');
   assert.ok(h.heightAt(-9, -207) - h.heightAt(8, -194) > 0.3, 'the back-left tier sits above the front-right one');
   assert.equal(h.surfaceAt(38, -200), 'water', 'the creek runs past the green\'s right');
+});
+
+// MP4b: a topped or very weak tee shot stops on the ledge, or falls behind the rock wall, where the bare rock floor lets it
+// roll out through a gap. From wherever it stops, one ordinary shot gets it well on its way: nobody is stuck in the rocks
+test('alp-06: no weak tee shot gets stuck at the cliff', () => {
+  const h = HOLES['alp-06'], calm = { x: 0, z: 0 }, p = createHolePlay(h, { seed: 1 });
+  const play = () => { let ev = null; for (let n = 0; p.ball.moving && n < 200000; n++) { const e = p.step(); if (e?.type === 'penalty') ev = e; } return ev; };
+  let n = 0, inside = 0, i = 0;
+  for (const club of ['5i', '7i']) for (let deg = -32; deg <= 32; deg += 4) for (let pw = 0.07; pw < 0.185; pw += 0.01) {
+    if (!sampled(i++, 5)) continue;
+    const set = c => p.setClub(p.bag.findIndex(b => b.id === c));
+    p.reset({ seed: 1, wind: calm }); set(club); p.setAim(deg * Math.PI / 180); p.hit(pw, 0);
+    if (play()) continue;
+    const ball = { x: p.ball.pos.x, z: p.ball.pos.z }, d = h.tee.z - ball.z;
+    n++;
+    if (d > 26 && d < 36) inside++;
+    let best = 0;
+    // straight on first, then every 15 degrees all the way round, until one shot gains 50 m
+    for (const deg2 of Array.from({ length: 24 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 15)) for (const c of ['7i', '5i', '3w', '9i', 'pw']) for (const k of [0.9, 0.6]) {
+      if (best > 50) break;
+      p.reset({ seed: 3, ball, strokes: 1, wind: calm });
+      const from = p.distToCup();
+      set(c); p.setAim(p.aim + deg2 * Math.PI / 180); p.hit(Math.min(k, p.lieOf().maxPower), 0);
+      if (!play()) best = Math.max(best, from - p.distToCup());
+    }
+    assert.ok(best > 50, `${club} ${deg}° ${pw.toFixed(2)}: from (${ball.x.toFixed(1)}, ${ball.z.toFixed(1)}) the best shot gains ${best.toFixed(0)} m`);
+  }
+  assert.ok(n > 60 && inside <= n * 0.05, `${inside} of ${n} stop between the edge and the wall`);
 });
 
 test('alp-07: across a mountainside falling left to the creek; the shelf is flatter; the green tilts toward the creek', () => {
