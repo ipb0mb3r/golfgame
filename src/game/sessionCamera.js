@@ -5,7 +5,8 @@ import { CAM, G } from '../core/config.js';
 import { createRng } from '../core/rng.js';
 import { isAimGuide, isBallMoving } from '../core/states.js';
 import { dist2D, dirFromAim } from '../core/vec.js';
-import { pickFlightView, flyoverRoute, flyoverPath } from '../core/views.js';
+import { holeFlyover } from '../core/lookBack.js';
+import { pickFlightView } from '../core/views.js';
 
 // parts = { play, hole, seed, flyover (bool: this hole plays the flyover after the card), classicCam (V3 setting),
 //           flightHistory (main.js's shared array), frame () → the measured free band or null, measureFrame () → it measured now }
@@ -51,10 +52,10 @@ export function createShotCamera(st, { play, hole, seed, flyover, classicCam, fl
       }
     },
     // V4: the hole flyover, once, after the card: the regular route (core/views.js flyoverRoute) from
-    // the tee to the green.
+    // the tee to the green, or first a look back at the wall under the tee (X80, core/lookBack.js).
     get hasFlyover() { return !!fly; },
     startFlyover() {
-      fly.path = flyoverPath(terrain.heightAt, flyoverRoute(hole, play.target));
+      fly.path = holeFlyover(terrain.heightAt, hole, play.target);
       fly.cam = fly.path.at(0); fly.t0 = 0;
     },
     // One frame of the flyover, on the real clock (a slow frame or a headless browser doesn't stretch it).
@@ -64,7 +65,8 @@ export function createShotCamera(st, { play, hole, seed, flyover, classicCam, fl
       fly.cam = fly.path.at(now - fly.t0);
       return now - fly.t0 >= fly.path.duration;
     },
-    endFlyover() { fly = null; },
+    // → the m the ease into the aiming view rises
+    endFlyover() { const lift = fly?.path?.easeLift ?? CAM.flyover.easeLift; fly = null; return lift; },
     // for window.__golf (tools)
     get flightInfo() { return flight && { kind: flight.kind, side: flight.side, dropped: flight.dropped }; },
     get flyoverInfo() { return fly?.path ? { duration: fly.path.duration, length: fly.path.length } : null; },

@@ -25,7 +25,7 @@ const SCENERY = {
 
 // ---- the hole builder ----
 // spec fields (all positions in metres, tee at the origin is the convention, holes play toward −z):
-//   id, number, name, par, difficulty, maxStrokes, tee, cup, aimTarget?, layups?, teeFacing?, playLine?, windMax?, intro
+//   id, number, name, par, difficulty, maxStrokes, tee, cup, aimTarget?, layups?, teeFacing?, flyoverFrom?, playLine?, windMax?, intro
 //   base(x, z)        overall ground profile (drops and climbs), default flat
 //   hills: [{ x, z, r, h }]        bumps and dips (terrain.bump)
 //   teePad: { h, r }  the tee box sits on a flat pad h metres above the base (raised tee), radius r
@@ -57,6 +57,7 @@ function courseMeta(spec) {
     ...(spec.aimTarget ? { aimTarget: spec.aimTarget } : {}),
     ...(spec.layups ? { layups: spec.layups } : {}), // X63: lay-up aim points (the default aim when the line to the green is wet)
     ...(spec.teeFacing ? { teeFacing: spec.teeFacing } : {}), // S21: the point a turned tee box faces
+    ...(spec.flyoverFrom ? { flyoverFrom: spec.flyoverFrom } : {}), // X80: the opening flight starts here, looking back at the wall under the tee
     ...(spec.playLine ? { playLine: spec.playLine } : {}),
     bag: spec.bag ?? ['driver', '3w', '5i', '7i', '9i', 'pw', 'sw', 'putter'],
     windMax: spec.windMax ?? 4.5,

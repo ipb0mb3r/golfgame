@@ -30,6 +30,7 @@ const rockFloor = (x, d) => {
 export default makeAlpHole({
   id: 'alp-06', number: 6, name: 'Edelweiss Peaks · 6', par: 3, difficulty: 3,
   tee: TEE, cup: CUP, teeFacing: CUP, // the default aim is at the flag's line: the short tee shot then ends 29 m from it, not 31
+  flyoverFrom: { x: -14, z: -150 }, // X80: the opening flight starts here in the valley, looking back up at the wall
   teePad: { h: 1.0, r: 4.5 },
   // the ledge, the sheer edge, the valley floor (then flat-ish to the green); soft rolls
   base: (x, z) => -LEDGE * ss(10, 21, ahead(z)) - (WALL - rockFloor(x, ahead(z))) * ss(EDGE, FOOT + 0.2, ahead(z)) + 0.4 * Math.sin(x / 17 + 0.9) * Math.cos(z / 27),
