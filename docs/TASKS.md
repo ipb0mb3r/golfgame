@@ -296,7 +296,7 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 - [x] **MP1** ✅ (dev, #324, QA #325) Man-made pieces and the cableway: beyond the real OB edge, cabins move, a line may end at a station or run on out of sight past its last pylon.
 - [x] **MP2** ✅ (dev, #326, QA #328) Rocks in play: boulder, slab, crag and cliff. The ball hits the drawn faces (within 2 mm) and always rolls off the top.
 - [x] **MP3** ✅ (course designer) Placement (SPEC §7). Side props first, after MP1: **a** ✅ (#327) alp-01, 06, 09 (cable car and village), **b** ✅ (#331) alp-02's and 07's huts, 08's church, and the chalets off 02 to 08. After MP2, measured the VG0 way, one PR per hole: **c** ✅ (#332, at (-17, -292), QA #333) alp-02 crag, **d** ✅ (#336) alp-04 rock gate, **e** ✅ (#338) alp-05 rock field.
-- [ ] **MP4** (SPEC §8) **a** (S to M, dev, #342 ready) The tee camera above a steep edge. **b** (course designer, running) alp-06's real cliff, with its own hole study.
+- [ ] **MP4** (SPEC §8) **a** ✅ (dev, #342) The tee camera above a steep edge. **b** ✅ (course designer, #344) alp-06's real cliff, with its own hole study.
 - [x] **VA5** ✅ closed: the owner keeps all windmills for now (2026-12-26), so mdw-04, 06, 09 and 12 keep theirs beside the plan's mdw-01, 08, 15, 18. Cows stay on mdw-04 and 07 only.
 
 **Gameplay (course changes)**
@@ -322,7 +322,13 @@ Make every hole of Buttercup Meadows and Edelweiss Peaks its own place. **Rules:
 - [x] **X73** ✅ (dev, #330) A stone or scenery tree right at the end of a hole's map leaves its painted shadow as a long dark stripe on the ground beyond (found in MP3a).
 - [x] **X74** ✅ (dev, #334, QA #335) On a high shot over the rocky peak, the following camera flies through its top and the rock vanishes for about a second (QA #333, B2: alp-02, ball at (-20, -255), full S Wedge at (-17, -292)). Best: the camera rises over or goes round a tall rock.
 - [ ] **X75** (S, dev, Low, from #334) A ball that stops under the great oak (mdw-13 from (17.3, -180), full P Wedge at (-26, -155)) is seen from above the crown until the aim view. Rising and falling alone can't fix it; the camera needs a sideways or backward move.
-- [ ] **X76** (S, dev, running, from QA #339) Aim warning, second step: name the club that really gets over ("use a 7 Iron") instead of "a higher club", also where only "aim around it" shows; and keep it calm while turning past trees: words that don't change back and forth, no buttons jumping when the message grows to two lines.
+- [x] **X76** ✅ (dev, #341, from QA #339) Aim warning, second step: name the club that really gets over ("use a 7 Iron") instead of "a higher club", also where only "aim around it" shows; and keep it calm while turning past trees: words that don't change back and forth, no buttons jumping when the message grows to two lines.
 - [ ] **X77** (S, dev, Low, from #342) On alp-06, mdw-06 and some others, a high shot drops behind the meter panel for up to 1.5 s in flight. The tip-down built for steep edges would fix it, but changes how today's holes are filmed: show the owner a before / after first.
-- [ ] **X78** (S, dev, owner to decide, from #341) While a warning shows, the red label says where the ball hits ("hits at 84 yd") instead of the full-power distance. PM advice: yes.
+- [x] **X78** ✅ (dev, #343, from #341) While a warning shows, the red label says where the ball hits ("hits at 84 yd") instead of the full-power distance. PM advice: yes.
+- [x] **X79** ✅ (dev, #346, from QA #345 B1) A topped tee shot on alp-06 that falls behind the wall leaves seconds of plain green on screen: keep the ball, or where it falls, in view.
+- [x] **X80** ✅ (S to M, dev, #347, owner chose the opening flight, from #344) Show the rock wall of alp-06 before or during the tee shot: today only the landing camera does, about 1 tee shot in 4. Options: the flyover turns round for a moment; the first tee shot always uses the landing camera.
+- [x] **X81** ✅ (S, dev, #349, High, from #348) A rare crash in the camera code of #346, on main, freezes the game until a reload: a ball that is only hidden after it stops gives `planOver` an empty list. Known case: alp-06 tee, 9 Iron, 20.5%, 4.6° left.
+- [x] **X82** ✅ (S, dev, #350, from #349) Safety net: an error while planning the camera or drawing one frame can't freeze the game; a way out if every frame fails.
+- [ ] **X83** (M, dev, owner to decide, from #350) Save a round in progress on the device, so closing or reloading the page doesn't lose it: "Continue your round" in the menu.
+- [x] **MP4c** ✅ (S, course designer, #348, from #346) alp-06: the rock floor in the gaps of the wall slopes about 20%, so a weak ball creeps for up to 8 s. Try about 28% or more (untested); nobody may get stuck, same measurements as #344.
 - [ ] **X68** (XS, owner's call) alp-08: one grey mountain face fills much of the sky; turn that hole's horizon if the owner dislikes it (`HORIZON_AT.hornPeaks`).
