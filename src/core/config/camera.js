@@ -79,7 +79,7 @@ export const CAM = Object.freeze({
     easeTime: 1.0, easeLift: 35 }),
   // X80 (core/lookBack.js, a hole's `flyoverFrom`): the opening flight that first looks back at the wall under the tee. It
   // starts up m over the ground there and ends back m behind and over m above the tee. hold: s it looks at the wall before
-  // it turns; turn: s the half turn takes (ramp = the share of it that speeds up, and slows down: 53 deg/s at most);
+  // it turns; turn: s the half turn takes (ramp = the share of it that speeds up, and slows down: 54 deg/s at most);
   // rest: s it looks at the green; rise: from when to when it climbs (s). easeLift: m the ease into the aiming view rises
   // (none: it is close). The checks: far: m the start may be from the tee, drop: m the tee is above it at least, clear: m
   // the camera keeps from ground, rocks and trees in play, check: s between two looks.
