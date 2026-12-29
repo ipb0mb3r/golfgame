@@ -352,18 +352,14 @@ ok(!(await ev(() => window.__golf.app.debugOpen)), 'the debug overlay closes in 
 await items(['settings']);
 await click('#setDebug');
 await click('#setGrid [data-value="hole"]');
-// Owner on PR #40: hole 2's intro mentions the grid only when its green has one
-const gridText = async v => {
-  await items(['settings']);
-  await click(`#setGrid [data-value="${v}"]`);
-  await openItem(['play', 'practice'], 'pl-02');
+// HC1: a hole opens with its number, par, yards, course and Tee off, and none of the hole file's notes
+for (const [id, hole] of [['pl-02', 'Hole 2'], ['pl-01', 'Hole 1']]) {
+  await openItem(['play', 'practice'], id);
   await page.waitForFunction(() => window.__golf.state === 'intro');
-  const has = await ev(() => /grid/i.test(document.getElementById('introSteps').textContent));
+  const card = await ev(() => ({ text: document.querySelector('#intro .card').innerText.replace(/\s+/g, ' ').trim(), lists: document.querySelectorAll('#intro li').length }));
+  ok(card.lists === 0 && new RegExp(`^${hole} Par \\d \\d+ yards (Tee off|Loading…) Back to menu$`).test(card.text), `${id}: the intro card has no notes ("${card.text}")`);
   await ev(() => window.__golf.app.toMenu());
-  return has;
-};
-ok(!(await gridText('off')), 'putt grid Off: hole 2\'s intro says nothing about a grid');
-ok(await gridText('hole'), 'putt grid Hole default: hole 2\'s intro mentions its grid');
+}
 
 // A page where storage throws still starts on the menu
 const p2 = await ctx.newPage();

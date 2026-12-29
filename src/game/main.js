@@ -37,7 +37,6 @@ import { createAudio } from './audio.js';
 import { ambienceFor } from '../core/sound.js';
 import { setupHolePage, showLoading, showAssetNotice } from './hud.js';
 import { modelFiles, loadingProgress, missingNotice } from '../core/assets.js';
-import { greenStyle } from '../core/menu.js';
 import { LIBRARY } from '../biomes/library.js';
 import { reportOnce, createFailStreak } from './errors.js';
 
@@ -187,7 +186,7 @@ function loadHole(h, opts = {}) {
   const biome = biomeOf(h), files = modelFiles(biome, LIBRARY);
   if (assets.ready(files)) return buildHole(h, biome, files, opts);
   const hole = readyHole(h), compact = !!opts.round && opts.round.number > 1;
-  setupHolePage(hole, opts.round ?? null, { links: !game?.fromMenu, green: greenStyle(hole.scenery.paint.green, settings.puttGrid) });
+  setupHolePage(hole, opts.round ?? null, { links: !game?.fromMenu });
   showAssetNotice('');
   loading = { id: h.id };
   const progress = (done, total) => { if (token === loadToken) showLoading(compact, loadingProgress(done, total)); };

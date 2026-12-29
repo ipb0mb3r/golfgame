@@ -255,9 +255,23 @@
      CZ2: new tokens and fonts only; the paper scorecard and hole-end card layout are CZ3. */
   #holeCard { cursor: pointer; }
   #holeCard .card { text-align: center; max-width: 360px; }
-  #holeCard h2 { margin-bottom: 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .6px; }
-  #holeCard p { margin: 6px 0; color: var(--ink); }
+  #holeCard h2 { margin-bottom: 4px; font-size: 14px; text-transform: uppercase; letter-spacing: .6px; }
+  #holeCard p { margin: 6px 0; }
   #holeCard .tapHint { color: var(--ink-soft); font-size: 13px; font-weight: 400; }
+  /* HC1: the two cards a hole opens with are small and sit at the bottom, and their scrim is light and never blurred,
+     so the hole shows behind them */
+  #intro > .card, #holeCard > .card { max-width: 360px; margin: auto auto 0; text-align: center; padding-top: 16px; padding-bottom: 14px; }
+  #intro::before, #holeCard::before { background: rgba(40, 30, 10, .12); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  /* the meter and buttons would peek out round a card at the bottom: they wait until it closes */
+  body:has(#intro:not(.hidden)) #bottom, body:has(#holeCard:not(.hidden)) #bottom { visibility: hidden; }
+  #intro .eyebrow { margin: 0; }
+  #intro h1, #holeCard h1 { margin: 0; font-size: 40px; line-height: 1.15; }
+  #intro h1 small, #holeCard h1 small { font-size: 18px; font-weight: 500; color: var(--ink-soft); }
+  #intro h2 { margin: 0; }
+  #intro .big { margin-top: 10px; }
+  #intro .notice { text-align: left; margin: 0 0 10px; }
+  #intro .introLinks { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 18px; margin-top: 6px; }
+  #intro .introLinks p { margin: 0; }
   /* CZ3 (UI spec docs/ui/cozy/SPEC.md §4): the hole-end card. Section label, the result stamp (a pill tilted -3deg, its
      colours from core/scorecard.js STAMP_COLORS via --st-fg / --st-bg), the round dots, the round line, Next hole and the
      small "See scorecard" link. */
@@ -578,17 +592,6 @@
   @media (max-width: 360px) {
     .card { padding: 18px 14px 14px; }
     #menu h1.logo { font-size: 34px; }
-  }
-  /* SF1 (X28): the intro card on a small phone (320x568): tighter, so the steps, the loading line and Tee off fit without scrolling */
-  @media (max-width: 360px) and (max-height: 600px) {
-    #intro { padding: 8px; }
-    #intro .card { padding: 12px 16px; }
-    #intro h1 { font-size: 24px; }
-    #intro h2 { margin-bottom: 6px; font-size: 14px; }
-    #intro ol { line-height: 1.35; font-size: 14px; margin-bottom: 6px; padding-left: 18px; }
-    #intro p { line-height: 1.35; margin: 4px 0; }
-    #intro .loadLine { margin: 6px 0; }
-    #intro .big { margin-top: 6px; padding: 9px; }
   }
   /* Short screens (phone landscape): the minimap keeps the hole's full size here and hud.js fitMinimap()
      shrinks it, keeping its shape, only as far as it must to end above the meter and controls (S22; before: a fixed cap of 100vh − 240 px, H1 PR #15). */
@@ -1062,16 +1065,19 @@
 
 <div id="intro" class="overlay">
   <div class="card">
-    <h1>Pocket Links</h1>
+    <!-- HC1: the card is the hole's number, par, yards, course and Tee off; the hole file's notes are not shown.
+         "Pocket Links" stands only until a hole is set up (and on a start-up error) -->
     <p id="notice" class="notice" hidden></p>
+    <p id="introCourse" class="eyebrow" hidden></p>
+    <h1 id="introTitle">Pocket Links</h1>
     <h2 id="introSub"></h2>
-    <ol id="introSteps"></ol>
-    <p id="introBlurb"></p>
     <p id="introAssetNotice" class="notice" hidden></p>
     <div id="introLoad" class="loadLine" hidden><div class="loadBar"><i></i></div><span></span></div>
     <button class="big" id="startBtn" disabled data-boot>Loading…</button>
-    <p style="text-align:center;margin-bottom:0"><a id="introLink" href="#"></a></p>
-    <p style="text-align:center;margin:0"><button class="linkBtn" id="introMenuBtn">Back to menu</button></p>
+    <div class="introLinks">
+      <p><a id="introLink" href="#"></a></p>
+      <p><button class="linkBtn" id="introMenuBtn">Back to menu</button></p>
+    </div>
   </div>
 </div>
 
@@ -1092,7 +1098,6 @@
   <div class="card">
     <h1 id="holeCardTitle">Hole 2</h1>
     <h2 id="holeCardSub"></h2>
-    <p id="holeCardLine"></p>
     <p id="holeCardAssetNotice" class="notice" hidden></p>
     <div id="holeCardLoad" class="loadLine" hidden><div class="loadBar"><i></i></div><span></span></div>
     <p class="tapHint">Tap to tee off</p>
