@@ -357,7 +357,7 @@ for (const [id, hole] of [['pl-02', 'Hole 2'], ['pl-01', 'Hole 1']]) {
   await openItem(['play', 'practice'], id);
   await page.waitForFunction(() => window.__golf.state === 'intro');
   const card = await ev(() => ({ text: document.querySelector('#intro .card').innerText.replace(/\s+/g, ' ').trim(), lists: document.querySelectorAll('#intro li').length }));
-  ok(card.lists === 0 && new RegExp(`^${hole} Par \\d \\d+ yards (Tee off|Loading…) Back to menu$`).test(card.text), `${id}: the intro card has no notes ("${card.text}")`);
+  ok(card.lists === 0 && new RegExp(`^${hole} Par \\d · \\d+ yards (Tee off|Loading…) Back to menu$`).test(card.text), `${id}: the intro card has no notes ("${card.text}")`);
   await ev(() => window.__golf.app.toMenu());
 }
 
