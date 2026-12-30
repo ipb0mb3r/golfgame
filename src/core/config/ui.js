@@ -53,6 +53,11 @@ export const HUD = { slopeMinPct: 0.5, elevMinM: 0.5, pinTickMax: 1.02, pinFlagF
 export const METER_LOOK = Object.freeze({ numMaxPct: 96.5, sparks: 6, sparkReach: Object.freeze({ rx: 22, ry: 14, lift: 6 }),
   flashMs: 500, pulseMs: 420, sparkMs: 600, sparkStaggerMs: 25 });
 
+// HC2 (owner: less clutter, let the player figure it out): the hint above the meter teaches the swing only until it is
+// learned on this device (core/calmHud.js). fullSwings = completed three-click shots; 3 is about one hole of them, so
+// each click's line is read a few times. putts = completed two-click putts; a putt is simpler, 2 is one green.
+export const LEARNED = Object.freeze({ fullSwings: 3, putts: 2 });
+
 // GB3 (Gate B compat B2, Gate A C7): touch safety for the HUD buttons (DESIGN §8 "Touch targets"). Every HUD / aim button
 // takes taps in at least target × target px (the look may stay smaller: index.html .hit44), and a press on the course
 // canvas within guard px of a button's hit area is not a swing (core/touch.js swingAllowedAt).

@@ -9,6 +9,7 @@ import { flagColour, minimapColours, holeTreeLooks } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
 import { shoreMapColour } from '../core/backdrop.js';
 import { esc } from '../core/esc.js';
+import { lieMatters, teachingLearned } from '../core/calmHud.js';
 import { COURSES } from '../holes/sets.js';
 import { SURFACE_LOOKS } from '../core/surfaces.js';
 import { flashColors } from '../core/hudLook.js';
@@ -175,7 +176,8 @@ function drawImpactBall() {
 // SF1: the HUD's "Stroke: N" (the coming stroke while aiming), never above the stroke limit the card shows
 export const strokeShown = (play, aiming) => Math.min(play.strokes + (aiming ? 1 : 0), play.hole.maxStrokes);
 
-export function createHud(play) {
+// learned = { swingsLearned, puttsLearned } (HC2: the settings object; read on every update)
+export function createHud(play, learned) {
   const { cup, terrain, surfaces, wind, bag } = play;
   let msgTimer = 0;
   // Where a meter value sits on the bar (%). The left end is METER_MIN (the accuracy side), or 0 for a
@@ -297,6 +299,7 @@ export function createHud(play) {
     showDist(state);
     const lie = play.lieOf();
     $('lieTxt').textContent = lieText(lie, putt);
+    $('lieTxt').classList.toggle('calm', !lieMatters(lie, putt)); // HC2: only when the ground makes the shot harder
     drawLie(lie);
     $('slopeTxt').textContent = aiming ? slopeText() : '-';
     $('slopeRow').hidden = !(putt && aiming); // HUD4: the slope chip only on the green (a putt), while aiming
@@ -312,6 +315,8 @@ export function createHud(play) {
     const warn = state === 'aim' ? warnNow : null;
     $('hint').textContent = warn ? warnHint(warn) : (putt ? PUTT_HINTS : HINTS)[state] || '';
     $('hint').classList.toggle('warn', !!warn);
+    // HC2: a lesson already learned stays in the page for screen readers, but isn't drawn (index.html #hint.learned)
+    $('hint').classList.toggle('learned', teachingLearned({ state, putt, warn: !!warn }, learned));
     const pm = $('powerMark');
     if (state === 'runon' || state === 'accuracy' || state === 'contact' || state === 'flight' || state === 'roll') { pm.style.display = 'block'; pm.style.left = `${meterPct(power)}%`; }
     else pm.style.display = 'none';

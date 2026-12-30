@@ -93,7 +93,8 @@ export const FLIGHT_CAM = Object.freeze(['varied', 'classic']);
 export { GRAPHICS };
 export const SOUND = SOUND_SETTING;
 export { HUD_STYLE };
-export const DEFAULT_SETTINGS = Object.freeze({ debug: false, puttGrid: 'hole', flightCam: 'varied', flyover: true, graphics: 'auto', sound: SOUND_DEFAULT, hudStyle: HUD_STYLE_DEFAULT, reduceMotion: false });
+export const DEFAULT_SETTINGS = Object.freeze({ debug: false, puttGrid: 'hole', flightCam: 'varied', flyover: true, graphics: 'auto', sound: SOUND_DEFAULT, hudStyle: HUD_STYLE_DEFAULT, reduceMotion: false,
+  swingsLearned: 0, puttsLearned: 0 }); // HC2: completed swings and putts, until the teaching hints stop (core/calmHud.js)
 
 // Stored text → settings. Anything missing, broken or out of range falls back to the default, so a
 // bad value can never stop the game from starting.
@@ -110,6 +111,7 @@ export function parseSettings(text) {
     if (SOUND.includes(v.sound)) s.sound = v.sound;
     if (HUD_STYLE.includes(v.hudStyle)) s.hudStyle = v.hudStyle;
     if (typeof v.reduceMotion === 'boolean') s.reduceMotion = v.reduceMotion;
+    for (const k of ['swingsLearned', 'puttsLearned']) if (Number.isInteger(v[k]) && v[k] > 0) s[k] = v[k];
   }
   return s;
 }

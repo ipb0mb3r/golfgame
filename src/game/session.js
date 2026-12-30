@@ -34,6 +34,7 @@ import { DEFAULT_PLAYER } from '../core/player.js';
 import { resultName, resultText } from '../core/scoring.js';
 import { dist2D, dirFromAim } from '../core/vec.js';
 import { disposeScene } from './scene.js';
+import { countSwing } from '../core/calmHud.js';
 import { setupHolePage, fitMinimap, warnHint, yd } from './hud.js';
 import { greenStyle } from '../core/menu.js';
 import { buildHoleScene } from './sessionScene.js';
@@ -65,7 +66,8 @@ const OFF = { boulder: 'Off the rock!', stump: 'Off the stump!', log: 'Off the l
 //          slopes (SG1: { on }, the ▦ Slopes toggle; main.js shares one object so it stays on from hole to hole),
 //          quality (L4: { choice, floor }: the Graphics setting or ?quality=, and the fps safety net's lowest rung; core/quality.js),
 //          player (TL3: core/player.js createPlayer(): handedness, golfer, ball look; play reads the handedness) }
-export function createHoleSession(hole, { renderer, input, seed, biome, models = () => null, start = null, info = () => [], round = null, puttGrid = 'hole', links = true, flyover = false, classicCam = false, flightHistory = [], slopes = { on: false }, quality = { choice: 'auto', floor: 0 }, player = DEFAULT_PLAYER }) {
+export function createHoleSession(hole, { renderer, input, seed, biome, models = () => null, start = null, info = () => [], round = null, puttGrid = 'hole', links = true, flyover = false, classicCam = false, flightHistory = [], slopes = { on: false }, quality = { choice: 'auto', floor: 0 }, player = DEFAULT_PLAYER,
+  learned = { swingsLearned: 0, puttsLearned: 0 }, onLearned = () => {} }) {
   const play = createHolePlay(hole, { seed, player });
   const events = createEmitter(); // TL3: this hole's event list (cleared in dispose)
   const shotEvents = createShotEvents();
@@ -80,7 +82,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   const compact = !!round && round.number > 1;
   $intro().classList.toggle('hidden', compact);
   $holeCard().classList.toggle('hidden', !compact);
-  const view = buildHoleScene(hole, play, { renderer, biome, models, green, quality });
+  const view = buildHoleScene(hole, play, { renderer, biome, models, green, quality, learned });
   const { scene, camera, colliderOutlines, smallProps, bigProps, cableway, fences, naturals, water, props, rig, hud, drawMinimap, slopeGrid, motion } = view;
 
   // The session's shared state, read (and, where noted, written) by the parts above:
@@ -218,6 +220,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
       return null;
     }
     emit(shotEvents.launch(play, shot, result, graceClick)); // TL3
+    if (countSwing(learned, { putt: shot.kind === 'putt', outcome: result.outcome })) onLearned(); // HC2
     if (perfectShot) juice.perfect(); // J1a: the rainbow word replaces the "Perfect!" stamp
     else if (shot.label) hud.flash(shot.label); // a putt has no label (S14)
     st.state = shot.kind === 'putt' ? 'roll' : 'flight';

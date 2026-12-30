@@ -315,12 +315,16 @@ await ev(() => window.__golf.app.quit(true));
 await items(['settings']);
 await click('#setDebug');
 await click('#setGrid [data-value="on"]');
-const stored = await ev(() => localStorage.getItem('pocketlinks.settings.v1'));
+// HC2: the hints' counts are saved in the same place; they depend on how much was played above, so compare them apart
+const counted = await ev(() => JSON.parse(localStorage.getItem('pocketlinks.settings.v1')));
+ok(counted.swingsLearned === 3 && counted.puttsLearned === 2, `HC2: completed swings and putts are counted (${counted.swingsLearned}, ${counted.puttsLearned})`);
+const savedSettings = () => ev(() => { const { swingsLearned, puttsLearned, ...rest } = JSON.parse(localStorage.getItem('pocketlinks.settings.v1')); return JSON.stringify(rest); });
+const stored = await savedSettings();
 ok(stored === JSON.stringify({ debug: true, puttGrid: 'on', flightCam: 'varied', flyover: true, graphics: 'auto', sound: 'medium', hudStyle: 'paper', reduceMotion: false }), `settings saved (${stored})`);
 // Phase V: the flight camera and flyover switches save too (then back to their defaults for the checks below)
 await click('#setCam [data-value="classic"]');
 await click('#setFlyover');
-const storedV = await ev(() => localStorage.getItem('pocketlinks.settings.v1'));
+const storedV = await savedSettings();
 ok(storedV === JSON.stringify({ debug: true, puttGrid: 'on', flightCam: 'classic', flyover: false, graphics: 'auto', sound: 'medium', hudStyle: 'paper', reduceMotion: false }), `Phase V settings saved (${storedV})`);
 // HUD5: HUD style Glass applies at once (the body's data-hud) and saves; then back to Paper for the checks below
 ok(await ev(() => document.body.dataset.hud) === 'paper', 'HUD5: the HUD style is Paper by default');
