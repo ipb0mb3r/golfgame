@@ -84,6 +84,9 @@
   #info .chip b { color: var(--p-ink); font-weight: 800; }
   #info .chip.pin { color: var(--p-ink); font-weight: 800; }
   #info .chip[hidden] { display: none; }
+  /* HC2: the lie pill on easy ground. Unseen but keeping its line (it is the last chip), so the pause button and the
+     aim view stay where they were */
+  #lieTxt.calm { visibility: hidden; }
 
   /* Top right: wind + minimap */
   #side { position: fixed; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
@@ -1001,8 +1004,8 @@
 <div id="info">
   <div id="infoTop" class="panel"><span class="title" id="holeTitle">Hole</span><span class="stroke">Stroke <b id="strokeTxt">1</b></span></div>
   <div class="chip panel pin"><b id="distTxt">-</b> to pin<span id="playsTxt"></span></div>
-  <div class="chip panel" id="lieTxt">Tee box</div>
   <div class="chip panel" id="slopeRow" hidden>Slope: <b id="slopeTxt">Flat</b></div>
+  <div class="chip panel calm" id="lieTxt">Tee box</div>
   <button class="hit44 hudBtn" id="pauseBtn" title="Pause (Esc)" aria-label="Pause" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1.8"/><rect x="9.4" y="2" width="3.6" height="12" rx="1.8"/></svg></button>
 </div>
 

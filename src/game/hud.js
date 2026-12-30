@@ -299,7 +299,7 @@ export function createHud(play, learned) {
     showDist(state);
     const lie = play.lieOf();
     $('lieTxt').textContent = lieText(lie, putt);
-    $('lieTxt').hidden = !lieMatters(lie, putt); // HC2: only when the ground makes the shot harder
+    $('lieTxt').classList.toggle('calm', !lieMatters(lie, putt)); // HC2: only when the ground makes the shot harder
     drawLie(lie);
     $('slopeTxt').textContent = aiming ? slopeText() : '-';
     $('slopeRow').hidden = !(putt && aiming); // HUD4: the slope chip only on the green (a putt), while aiming
