@@ -12,7 +12,7 @@ import { createWindUniforms, createMotion } from './motion.js';
 
 // opts = { renderer, biome (the resolved biome set), models (path → loaded model geometry or null), green (core/menu.js greenStyle),
 //          quality (L4: { choice, floor }, core/quality.js pickRung: the Graphics setting or ?quality=, and the fps net's floor) }
-export function buildHoleScene(hole, play, { renderer, biome, models, green, quality = { choice: 'auto', floor: 0 } }) {
+export function buildHoleScene(hole, play, { renderer, biome, models, green, quality = { choice: 'auto', floor: 0 }, learned }) {
   const { terrain, cup } = play;
   // L4: the quality rung, from the same triangle estimate node --test checks (rung 0 on every hole within budget)
   const pick = pickHoleRung(hole, play, biome, quality);
@@ -29,7 +29,7 @@ export function buildHoleScene(hole, play, { renderer, biome, models, green, qua
   const motion = createMotion({ scene, hole, biome, heightAt: terrain.heightAt, surfaceAt: terrain.surfaceAt, rung: pick.rung, uniforms: windU, bigProps, flowerSpots: smallProps?.flowerSpots ?? [] });
   const props = createProps(scene, hole, terrain, cup, biome);
   const rig = createCameraRig(camera, terrain.heightAt, play.obstacles, (x, z) => !play.surfaces[terrain.surfaceAt(x, z)]?.penalty);
-  const hud = createHud(play);
+  const hud = createHud(play, learned);
   const drawMinimap = createMinimap(hole, minimapBase, cup, play.obstacles, biome, shore);
   const slopeGrid = createSlopeGrid(scene, terrain.heightAt); // SG1: built on first use
   const rung = { rung: pick.rung, fits: pick.fits, estimate: pick.estimate && { tee: pick.estimate.tee, flyover: pick.estimate.flyover }, choice: quality.choice, floor: quality.floor };

@@ -208,6 +208,8 @@ function buildHole(h, biome, files, opts) {
     slopes, // SG1: the ▦ Slopes toggle, kept from hole to hole for the visit
     quality: { choice: qualityPick(), floor: qualityFloor }, // L4: the hole's quality rung (core/quality.js pickRung)
     player: createPlayer(), // TL3: handedness (?tune=BC_LEFTY:1 maps in here), golfer, ball look
+    // HC2: the hints' counts live with the settings (storage blocked: they still count for this visit)
+    learned: settings, onLearned: () => saveSettings(settings),
   });
   // TL5: this hole's events play the sounds (detached before the hole is disposed); SND1: and its ambience beds play
   audio.attach(session.events, { ambience: ambienceFor({ biome: biome.id, hole: session.hole }) });

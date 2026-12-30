@@ -120,6 +120,9 @@
   #hint { text-wrap: balance; max-width: 100%; padding: 3px 12px 4px; border-radius: var(--r-pill); text-align: center; font-size: 13px; font-weight: 700; line-height: 1.3;
     color: var(--p-ink); background: var(--p-bg); border: 1px solid var(--p-edge); box-shadow: var(--p-sh); -webkit-backdrop-filter: var(--p-blur); backdrop-filter: var(--p-blur); }
   #hint:empty { visibility: hidden; }
+  /* HC2: a learned lesson isn't drawn but stays readable by a screen reader. The row keeps its height, so the
+     buttons and the camera's aim view are where they were, and a warning appears without moving anything */
+  #hint.learned { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   #hint.warn { color: var(--clay); background: var(--clay-soft); border-color: rgba(180, 83, 43, .25); } /* K4: the shot would hit a tree or a rock */
   /* HUD2: the meter frame (a panel) holds the track and its labels, so nothing is drawn straight on the course (HUD9a: its parts are in the bar block at the end) */
   /* S22: the label at the aim marker (full-power carry and the ground there): a sun pill with a little pointer;
@@ -873,6 +876,7 @@
 <link rel="modulepreload" href="src/core/states.js">
 <link rel="modulepreload" href="src/core/meterLook.js">
 <link rel="modulepreload" href="src/core/events.js">
+<link rel="modulepreload" href="src/core/calmHud.js">
 <link rel="modulepreload" href="src/game/sessionScene.js">
 <link rel="modulepreload" href="src/game/sessionCamera.js">
 <link rel="modulepreload" href="src/game/sessionHud.js">
@@ -1029,7 +1033,7 @@
   </div>
   <div id="tuned" hidden></div>
   <div id="biomeBadge" hidden></div>
-  <div id="hintRow"><div id="hint">Click or press Space to start your swing</div></div>
+  <div id="hintRow"><div id="hint"></div></div>
   <div id="meterWrap">
     <!-- HUD9a: bar A. The 12 px track (clips its fill), then under it the numbers and the accuracy target strip + ▲,
          and over it the lines (set power, ⚑, the marker), which stick out above and below the track -->
