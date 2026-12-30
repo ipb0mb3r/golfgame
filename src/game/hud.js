@@ -9,6 +9,7 @@ import { flagColour, minimapColours, holeTreeLooks } from '../core/biome.js';
 import { LIBRARY } from '../biomes/library.js';
 import { shoreMapColour } from '../core/backdrop.js';
 import { esc } from '../core/esc.js';
+import { COURSES } from '../holes/sets.js';
 import { SURFACE_LOOKS } from '../core/surfaces.js';
 import { flashColors } from '../core/hudLook.js';
 
@@ -58,9 +59,9 @@ export function holeHref(id) { return `?hole=${encodeURIComponent(id)}`; }
 // In a round (Phase 6) `round` = { number, of }: the hole is numbered by its place in the round
 // ("Hole 4 of 9"), and the links to other holes are hidden (the round moves on by itself, A6).
 // links = false hides them too (a hole started from the menu: the menu is the way to other holes, M0).
-// green = the green style actually painted (the putt-grid setting, Phase 7): a step's {grid} is replaced by
-// the hole's `intro.grid` sentence only when the green has a grid, so the card never mentions a grid you can't see.
-export function setupHolePage(hole, round = null, { links = true, green = hole.scenery.paint.green } = {}) {
+// HC1: the cards show no notes (owner: the player finds the hole out by playing it). The hole file's intro
+// steps, blurb, tagline, subtitle and grid sentence are the designers' notes; of the intro only the links show.
+export function setupHolePage(hole, round = null, { links = true } = {}) {
   const yards = yd(holeLength(hole)); // K12: along the play line on a dogleg
   const num = round ? round.number : hole.number;
   document.title = round ? `Pocket Links: Hole ${num} of ${round.of}` : `Pocket Links: Hole ${num}`;
@@ -68,12 +69,12 @@ export function setupHolePage(hole, round = null, { links = true, green = hole.s
   $('holeTitle').innerHTML = `<span class="wordLong">Hole </span><span class="wordShort">H</span>${round ? `${num}/${round.of}` : num} · Par ${hole.par}`;
   $('holeTitle').setAttribute('aria-label', round ? `Hole ${num} of ${round.of}, par ${hole.par}` : `Hole ${num}, par ${hole.par}`);
   const it = hole.intro;
-  // GB1: the intro texts are the hole file's own markup (code, like the hole itself: <b>, <kbd>, <i>); the values put
-  // into them are escaped
-  $('introSub').innerHTML = esc(round ? `Hole ${num} of ${round.of} · ` : `Hole ${num} · `) + it.subtitle.replace('{yards}', esc(yards));
-  const gridLine = green === 'grid' ? (it.grid ?? '') : '';
-  $('introSteps').innerHTML = it.steps.map(s => `<li>${s.replaceAll('{grid}', gridLine)}</li>`).join('');
-  $('introBlurb').textContent = it.blurb;
+  const bigNumber = `Hole ${esc(num)}` + (round ? ` <small>of ${esc(round.of)}</small>` : '');
+  const course = COURSES.find(c => c.holes.includes(hole))?.name ?? ''; // the prototype and dev holes have none
+  $('introCourse').textContent = course;
+  $('introCourse').hidden = !course;
+  $('introTitle').innerHTML = bigNumber;
+  $('introSub').textContent = `Par ${hole.par} · ${yards} yards`;
   for (const [id, link] of [['introLink', it.link], ['resultLink', it.resultLink]]) {
     const a = $(id);
     if (link && !round && links) { a.href = holeHref(link.hole); a.textContent = link.text; a.parentElement.style.display = ''; } else a.parentElement.style.display = 'none';
@@ -81,9 +82,8 @@ export function setupHolePage(hole, round = null, { links = true, green = hole.s
   // Phase 6 (PM on PR #38): holes 2+ of a round open with a compact card instead of the full intro
   if (round) {
     const straight = yd(dist2D(hole.tee, hole.cup));
-    $('holeCardTitle').textContent = `Hole ${num} of ${round.of}`;
+    $('holeCardTitle').innerHTML = bigNumber;
     $('holeCardSub').textContent = `Par ${hole.par} · ${straight} yd` + (yards > straight ? ` · plays ${yards} yd` : '');
-    $('holeCardLine').textContent = it.tagline ?? it.blurb.split(/(?<=\.)\s/)[0];
   }
   // S22 (owner on PR #53): the minimap is MINIMAP_SCALE × the hole's size (canvas pixels too, so it stays sharp)
   const mm = hole.scenery.minimap, root = document.documentElement.style, k = TUNE.MINIMAP_SCALE;

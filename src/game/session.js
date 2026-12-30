@@ -74,7 +74,7 @@ export function createHoleSession(hole, { renderer, input, seed, biome, models =
   const meter = createMeter();
 
   const green = greenStyle(hole.scenery.paint.green, puttGrid);
-  setupHolePage(hole, round, { links, green });
+  setupHolePage(hole, round, { links });
   // A new hole starts behind its intro card. In a round, holes 2+ get the compact hole card instead
   // (PM on PR #38): it closes by itself after TIMING.holeCard ms, or on a tap, so the round keeps its rhythm.
   const compact = !!round && round.number > 1;

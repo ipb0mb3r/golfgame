@@ -33,7 +33,7 @@ Everything is hole data: no engine change. A field left out keeps the old behavi
 (`tests/terrain-exact.test.js`). Copy any Buttercup hole (`src/holes/meadows/mdw-0N.js`) as a starting point. **A new hole = its file in the course folder + one line in that folder's `index.js`** (holes in playing order; since L3 `sets.js` imports courses only). Its test spots go in the folder's `scenarios.js` (2–3 per hole; ids unique across every course) and its par / length / difficulty in the folder's `plan.js` (TL4: so two course designers never edit the same file).
 
 **A new course** (TL4), e.g. Alpine in `src/holes/alpine/`:
-1. `course.js`: wraps the kit's `makeCourseHole` with the course's biome (the kit has no default) and intro (copy `meadows/course.js`).
+1. `course.js`: wraps the kit's `makeCourseHole` with the course's biome (the kit has no default) and intro (copy `meadows/course.js`). The intro's steps, blurb and tagline are **your design notes: players don't see them on the hole cards** (HC1, owner: the player finds the hole out himself), so don't write them for players. Only the Practice list shows a tagline, and it lists only the prototype holes.
 2. The holes, `alp-01.js` …, and `index.js`: `export default { id, name, tag?, dir: 'alpine', holes: [...], scenarios }` (copy `meadows/index.js`).
 3. `scenarios.js`: `export default { 'alp1-…': { hole: 'alp-01', … } }` (copy `meadows/scenarios.js`).
 4. `plan.js`: `export default { par, biome?, lengths: { 3: [lo, hi], 4: …, 5: … }, minLength?, holes: { 'alp-01': [par, length m, difficulty] } }` (copy `meadows/plan.js`).
